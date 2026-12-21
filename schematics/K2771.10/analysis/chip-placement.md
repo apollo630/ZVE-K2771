@@ -50,7 +50,7 @@ location of every chip in the photo, which is how the table below was verified.
 | DPCO | T302 | 74S02 | KR531LE1 | HD74S02P |
 | DNCW | K193 | 74LS193 | DL193D | 74LS193 |
 | DJCI | SW | DIP switch S1 | yellow DIP switch | white DIP switch |
-| CWCL | Y622 | 74S571 PROM (PZA decoder) | MH74S571 (Tesla, vertical) | N82S131? (vertical) |
+| CWCL | Y622 | 74S571 PROM (PZA decoder) | MH74S571 (Tesla, vertical) | (vertical, marking not legible) |
 | CIAO | U226 | 8226 | K589AP26 | M5L8226P |
 | CKAW | T551 | 74LS51 | DL051D | 74LS51 |
 | CIBG | U287 | 8287 | KR580VA87 | DP8303N |
@@ -77,7 +77,7 @@ location of every chip in the photo, which is how the table below was verified.
 | GHDS | Q340 | 8259A PIC | SAB8259A | M5L8259AP |
 | EDDS | Q337 | 8255A PPI | D8255AC-2 | D8255AC-5 |
 | (illegible, "D?DS") | Q335 | 8253 PIT | KR580VI53 | M5L8253P-5 |
-| (illegible, "C?DS") | Q334 | 8251A USART | D8251AFC | M5L8251AP |
+| (illegible, "C?DS") | Q334 | 8251A USART | D8251AFC | M5L8251A |
 | AHDS | Q330 | 8086 CPU | P8086-2 | SAB8086 |
 | GVEK | M125 | 74125 | K155LP8 | SN74125N |
 | FKEK | U286 | 8286 (Centronics data) | KR580VA86 | SAB8286AP |
