@@ -4,7 +4,7 @@
 (property "Value" "U284" (at 0 -13.97 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "8284 / K1810GF84 (Taktgenerator)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "8284 / K1810GF84 (clock generator)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "U284_0_1" (rectangle (start -7.62 12.7) (end 7.62 -12.7) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "U284_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "CSYNC" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -32,7 +32,7 @@
 (property "Value" "Y" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Quarz" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Crystal" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "Y_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "Y_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -44,7 +44,7 @@
 (property "Value" "C" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Kondensator" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Capacitor" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "C_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "C_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -56,7 +56,7 @@
 (property "Value" "R3" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Widerstandsnetzwerk SIL8" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Resistor network SIL8" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "R3_0_1" (rectangle (start -7.62 7.62) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "R3_1_1"
 (pin passive line (at -10.16 5.08 0) (length 2.54) (name "01" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -74,7 +74,7 @@
 (property "Value" "R102" (at 0 -8.89 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Widerstandsnetzwerk SIL10" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Resistor network SIL10" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "R102_0_1" (rectangle (start -7.62 7.62) (end 7.62 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "R102_1_1"
 (pin passive line (at -10.16 5.08 0) (length 2.54) (name "01" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -94,7 +94,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X728_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X728_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -105,7 +105,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X727_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X727_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -116,7 +116,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X726_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X726_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -127,7 +127,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X725_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X725_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -138,7 +138,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X724_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X724_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -185,7 +185,7 @@
 (property "Value" "R" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Widerstand" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Resistor" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "R_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "R_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -197,7 +197,7 @@
 (property "Value" "R2" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Widerstandsnetzwerk SIL8" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Resistor network SIL8" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "R2_0_1" (rectangle (start -7.62 7.62) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "R2_1_1"
 (pin passive line (at -10.16 5.08 0) (length 2.54) (name "01" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -383,7 +383,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X744_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X744_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -394,7 +394,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X743_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X743_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -405,7 +405,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X742_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X742_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -440,7 +440,7 @@
 (property "Value" "R101" (at 0 -8.89 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Widerstandsnetzwerk SIL10" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Resistor network SIL10" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "R101_0_1" (rectangle (start -7.62 7.62) (end 7.62 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "R101_1_1"
 (pin passive line (at -10.16 5.08 0) (length 2.54) (name "01" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -484,7 +484,7 @@
 (property "Value" "M125" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "74125 (4x Tri-State)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "74125 (4x tri-state)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "M125_0_1" (rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "M125_1_1"
 (pin passive line (at -10.16 7.62 0) (length 2.54) (name "1OE_N" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -558,7 +558,7 @@
 (property "Value" "U282" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "8282 (Latch)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "8282 (latch)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "U282_0_1" (rectangle (start -7.62 12.7) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "U282_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "DI0" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -588,7 +588,7 @@
 (property "Value" "U287" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "8287 (Bustreiber inv.)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "8287 (bus transceiver inv.)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "U287_0_1" (rectangle (start -7.62 12.7) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "U287_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "A0" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -618,7 +618,7 @@
 (property "Value" "U226" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "8226 (Bustreiber 4bit inv.)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "8226 (bus driver 4-bit inv.)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "U226_0_1" (rectangle (start -7.62 12.7) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "U226_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "CS_N" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -694,7 +694,7 @@
 (property "Value" "U288" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "8288 / KR580WG88 (Buscontroller)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "8288 / KR580WG88 (bus controller)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "U288_0_1" (rectangle (start -7.62 12.7) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "U288_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "IOB" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -724,7 +724,7 @@
 (property "Value" "U289" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "8289 / KR580WG89 (Busarbiter)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "8289 / KR580WG89 (bus arbiter)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "U289_0_1" (rectangle (start -7.62 12.7) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "U289_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "S2_N" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -754,7 +754,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X738_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X738_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -765,7 +765,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X739_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X739_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -776,7 +776,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X736_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X736_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -787,7 +787,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X737_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X737_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -798,7 +798,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X824_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X824_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -809,7 +809,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X808_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X808_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -820,7 +820,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X735_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X735_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -831,7 +831,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X734_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X734_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -842,7 +842,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X733_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X733_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -853,7 +853,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X741_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X741_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -864,7 +864,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X740_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X740_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -901,7 +901,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X723_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X723_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -912,7 +912,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X722_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X722_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -923,7 +923,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X721_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X721_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -934,7 +934,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X720_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X720_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -969,7 +969,7 @@
 (property "Value" "T123" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "unbekannt, 16pol. Verknuepfungsglied (&, Eingaenge E/K/S)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "unknown 16-pin gate (&, inputs E/K/S)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "T123_0_1" (rectangle (start -7.62 12.7) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "T123_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "01" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -995,7 +995,7 @@
 (property "Value" "SW" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "DIL-Schalter" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "DIP switch" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "SW_DJCI_0_1" (rectangle (start -7.62 2.54) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "SW_DJCI_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "01" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1009,7 +1009,7 @@
 (property "Value" "V4" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Optokoppler" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Optocoupler" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "V4_0_1" (rectangle (start -7.62 5.08) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "V4_1_1"
 (pin passive line (at -10.16 2.54 0) (length 2.54) (name "A" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1025,7 +1025,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X705_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X705_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1036,7 +1036,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X703_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X703_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1047,7 +1047,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X707_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X707_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1058,7 +1058,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X704_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X704_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1069,7 +1069,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X708_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X708_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1080,7 +1080,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X706_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X706_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1091,7 +1091,7 @@
 (property "Value" "CONN" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Steckverbinder" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Connector" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "CONN_X3_0_1" (rectangle (start -7.62 7.62) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "CONN_X3_1_1"
 (pin passive line (at -10.16 5.08 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1108,7 +1108,7 @@
 (property "Value" "K193" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "74LS193 (Zaehler)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "74LS193 (counter)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "K193_0_1" (rectangle (start -7.62 12.7) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "K193_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "B" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1134,7 +1134,7 @@
 (property "Value" "P450" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "unbekannt (Leitungstreiber/-empfaenger)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "unknown (line driver/receiver)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "P450_0_1" (rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "P450_1_1"
 (pin passive line (at -10.16 7.62 0) (length 2.54) (name "G" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1171,7 +1171,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X712_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X712_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1182,7 +1182,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X713_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X713_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1193,7 +1193,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X709_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X709_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1204,7 +1204,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X714_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X714_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1215,7 +1215,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X710_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X710_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1226,7 +1226,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X711_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X711_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1237,7 +1237,7 @@
 (property "Value" "N140" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "7440 (2x NAND4 Leistung)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "7440 (2x NAND4 buffer)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "N140_0_1" (rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "N140_1_1"
 (pin passive line (at -10.16 7.62 0) (length 2.54) (name "1A" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1261,7 +1261,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X836_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X836_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1272,7 +1272,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X804_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X804_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1283,7 +1283,7 @@
 (property "Value" "Q212" (at 0 -19.05 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "EPROM 2764 / K573RF4 (28pol. Fassung)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "EPROM 2764 / K573RF4 (28-pin socket)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "Q212_0_1" (rectangle (start -7.62 20.32) (end 7.62 -17.78) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "Q212_1_1"
 (pin passive line (at -10.16 17.78 0) (length 2.54) (name "VPP" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1371,7 +1371,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X729_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X729_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1382,7 +1382,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X730_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X730_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1393,7 +1393,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X732_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X732_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1404,7 +1404,7 @@
 (property "Value" "M155" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "74155 (Dekoder)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "74155 (decoder)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "M155_0_1" (rectangle (start -7.62 12.7) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "M155_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "1C" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1526,7 +1526,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X903_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X903_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1537,7 +1537,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X902_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X902_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1548,7 +1548,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X927_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X927_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1559,7 +1559,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X926_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X926_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1570,7 +1570,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X905_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X905_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1581,7 +1581,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X904_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X904_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1592,7 +1592,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X916_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X916_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1603,7 +1603,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X915_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X915_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1614,7 +1614,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X914_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X914_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1625,7 +1625,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X913_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X913_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1636,7 +1636,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X924_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X924_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1647,7 +1647,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X717_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X717_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1658,7 +1658,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X715_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X715_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1669,7 +1669,7 @@
 (property "Value" "U286" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "8286 (Bustreiber)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "8286 (bus transceiver)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "U286_0_1" (rectangle (start -7.62 12.7) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "U286_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "A0" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1699,7 +1699,7 @@
 (property "Value" "R103" (at 0 -8.89 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Widerstandsnetzwerk SIL10" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Resistor network SIL10" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "R103_0_1" (rectangle (start -7.62 7.62) (end 7.62 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "R103_1_1"
 (pin passive line (at -10.16 5.08 0) (length 2.54) (name "01" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -1719,7 +1719,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X731_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X731_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1730,7 +1730,7 @@
 (property "Value" "CONN" (at 0 -57.15 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Steckverbinder" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Connector" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "CONN_X2_0_1" (rectangle (start -7.62 55.88) (end 7.62 -55.88) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "CONN_X2_1_1"
 (pin passive line (at -10.16 53.34 0) (length 2.54) (name "A01" (effects (font (size 1.0 1.0)))) (number "A01" (effects (font (size 1.0 1.0)))))
@@ -1825,7 +1825,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X929_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X929_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1836,7 +1836,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X928_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X928_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1847,7 +1847,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X907_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X907_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1858,7 +1858,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X906_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X906_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1869,7 +1869,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X930_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X930_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1880,7 +1880,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X931_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X931_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1891,7 +1891,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X919_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X919_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1902,7 +1902,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X920_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X920_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1913,7 +1913,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X901_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X901_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1924,7 +1924,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X912_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X912_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1935,7 +1935,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X923_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X923_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1946,7 +1946,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X917_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X917_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1957,7 +1957,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X918_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X918_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1968,7 +1968,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X921_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X921_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1979,7 +1979,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X932_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X932_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -1990,7 +1990,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X933_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X933_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2001,7 +2001,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X909_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X909_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2012,7 +2012,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X908_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X908_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2023,7 +2023,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X910_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X910_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2034,7 +2034,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X911_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X911_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2045,7 +2045,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X925_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X925_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2056,7 +2056,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X922_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X922_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2067,7 +2067,7 @@
 (property "Value" "CONN" (at 0 -52.07 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Steckverbinder" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Connector" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "CONN_X1_0_1" (rectangle (start -7.62 53.34) (end 7.62 -50.8) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "CONN_X1_1_1"
 (pin passive line (at -10.16 50.8 0) (length 2.54) (name "A01" (effects (font (size 1.0 1.0)))) (number "A01" (effects (font (size 1.0 1.0)))))
@@ -2156,7 +2156,7 @@
 (property "Value" "CONN" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Steckverbinder" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Connector" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "CONN_X4_0_1" (rectangle (start -7.62 15.24) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "CONN_X4_1_1"
 (pin passive line (at -10.16 12.7 0) (length 2.54) (name "A01" (effects (font (size 1.0 1.0)))) (number "A01" (effects (font (size 1.0 1.0)))))
@@ -2188,7 +2188,7 @@
 (property "Value" "CONN" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Steckverbinder" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Connector" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "CONN_X5_0_1" (rectangle (start -7.62 17.78) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "CONN_X5_1_1"
 (pin passive line (at -10.16 15.24 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2221,7 +2221,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X838_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X838_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2232,7 +2232,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X807_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X807_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2243,7 +2243,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X819_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X819_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2254,7 +2254,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X803_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X803_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2265,7 +2265,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X845_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X845_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2276,7 +2276,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X813_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X813_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2287,7 +2287,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X818_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X818_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2298,7 +2298,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X826_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X826_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2309,7 +2309,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X821_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X821_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2320,7 +2320,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X806_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X806_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2331,7 +2331,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X846_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X846_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2342,7 +2342,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X812_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X812_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2353,7 +2353,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X805_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X805_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2364,7 +2364,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X835_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X835_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2375,7 +2375,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X840_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X840_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2386,7 +2386,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X830_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X830_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2397,7 +2397,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X841_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X841_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2408,7 +2408,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X802_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X802_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2419,7 +2419,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X827_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X827_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2430,7 +2430,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X822_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X822_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2441,7 +2441,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X815_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X815_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2452,7 +2452,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X848_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X848_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2463,7 +2463,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X831_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X831_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2512,7 +2512,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X842_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X842_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2523,7 +2523,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X844_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X844_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2534,7 +2534,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X823_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X823_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2545,7 +2545,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X843_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X843_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2556,7 +2556,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X817_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X817_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2567,7 +2567,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X829_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X829_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2578,7 +2578,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X833_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X833_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2589,7 +2589,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X810_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X810_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2600,7 +2600,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X801_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X801_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2611,7 +2611,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X825_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X825_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2622,7 +2622,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X828_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X828_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2633,7 +2633,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X814_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X814_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2644,7 +2644,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X811_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X811_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2655,7 +2655,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X839_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X839_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2666,7 +2666,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X816_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X816_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2677,7 +2677,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X832_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X832_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2688,7 +2688,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X834_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X834_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2699,7 +2699,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X809_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X809_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2710,7 +2710,7 @@
 (property "Value" "K123" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "74LS123 (2x Monoflop)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "74LS123 (2x one-shot)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "K123_0_1" (rectangle (start -7.62 12.7) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "K123_1_1"
 (pin passive line (at -10.16 10.16 0) (length 2.54) (name "1A" (effects (font (size 1.0 1.0)))) (number "01" (effects (font (size 1.0 1.0)))))
@@ -2736,7 +2736,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X718_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X718_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2747,7 +2747,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X719_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X719_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2758,7 +2758,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X716_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X716_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2769,7 +2769,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X702_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X702_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
@@ -2780,7 +2780,7 @@
 (property "Value" "PIN" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-(property "Description" "Loet-/Wickelstift" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "Description" "Solder/wire-wrap pin" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "PIN_X701_0_1" (rectangle (start -7.62 2.54) (end 7.62 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "PIN_X701_1_1"
 (pin passive line (at -10.16 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))

@@ -1,8 +1,8 @@
-# K2771.10 Blatt 1 – Netzliste, aus Scan abgeschrieben
-# Format: <Positionscode> <Typ> | <pin>=<netz> ...   (mehrere Zeilen je Position werden zusammengefasst)
-# Netznamen: Signalname aus dem Plan, sonst N<handschriftliche Netznummer>, sonst n_<beschreibung>
-# "?" am Netznamen = unsicher gelesen. +5V = A, GND = B.
-# Diskrete Bauteile: Typ R/C/D/Y, Pins 1/2 (Diode: 1=K, 2=A).
+# K2771.10 sheet 1 - netlist transcribed from the scan
+# Format: <position code> <type> | <pin>=<net> ...   (several lines per position are merged)
+# Net names: signal name from the drawing, else N<handwritten net number>, else n_<description>
+# trailing "?" on a net = uncertain reading. +5V = A, GND = B, +12V = D.
+# Discrete parts: type R/C/D/Y, pins 1/2 (diode: 1=K, 2=A).
 
 DLBG U284  | 17=n_XT1 16=n_XT2 13=/SEL-EFI 14=EFI 01=N577 04=N513 03=N502 07=/SB-AEN 06=N520 11=/AUX-RESET 12=N205 08=CLK 02=C-PCL 05=READY 10=INIT
 V5   Y     | 1=n_XT2 2=n_XTC
@@ -29,7 +29,7 @@ DPBC T504  | 01=/RDY2C 02=n_RDY2C
 GNBG T574  | 04=H3 02=N512 03=N508 01=N586 05=N513
 SNBG T574  | 10=N586 12=N519 11=N508 13=N503? 09=N520
 SNBG T502  | 11=n_RDY2C? 12=/XACK? 13=N519
-# --- links Mitte (Datenbus-Steuerung, NMI)
+# --- left middle (data bus control, NMI)
 ENBG T502  | 09=LBC-DEN 08=SBC-DEN 10=/DB-CS
 ENAO T500  | 01=LBC-DEN? 02=n_ENAO_02? 03=n_ENAO_03 12=n_ENAD_06 13=n_BMBG_03 11=/SW-CS 10=/SW-CS 09=n_ENAD_06 08=/SB-DA-CS
 DIAU R102  | 08=/CSC-DB 10=/SB-RAM-DATA-EN 02=/ZPS-NMI
@@ -62,7 +62,7 @@ BMBG T508  | 05=n_BMBG_05? 04=SB-RAM-MODE? 06=/ADR-CS
 COBO M125  | 09=N141 10=n_COBO_10? 08=N257
 ENBW T508  | 09=n_ENBW_09? 10=N257 08=/SB-AD-CS
 ENCG T504  | 13=n_ENCG_13? 12=n_ENCG_12?
-# --- Wartegenerator WG
+# --- wait state generator WG
 ENBO T500  | 01=/S0? 02=/S1? 03=N646 04=n_ENBO_04? 05=n_ENBO_05? 06=N649? 09=T4? 10=n_ENBO_10? 08=/CLK-T4
 FLBQ K175  | 04=N646 05=n_WG_D2? 12=N516? 13=n_WG_D4? 09=N649 01=N650 02=T2? 03=n_WG_Q1N 07=N516? 06=n_WG_Q2N 10=T4? 11=n_WG_Q3N 15=n_WG_Q4 14=n_WG_Q4N
 ENBG T502  | 03=n_ENBG_03? 02=n_ENBG_02? 01=n_ENBG_01
@@ -72,7 +72,7 @@ GLAW R2    | 04=/ALES
 ENBW T508  | 01=n_ENBW_01? 02=n_ENBW_02? 03=n_ENBW_03? 05=/LBC-INTA 04=n_LBC-MCE_N 06=n_ENBW_06
 FNCW T504  | 09=LBC-MCE 08=n_LBC-MCE_N 11=n_FNCO_12 10=n_FNCW_10?
 FNCO T510  | 13=n_ENBW_06 02=n_FNCO_02? 01=n_FNCO_01? 12=n_FNCO_12
-# --- Adressregister AR (8282) und Adresstreiber (8287/8226) zum Systembus
+# --- address register AR (8282) and address drivers (8287/8226) to the system bus
 BGBW U282  | 01=AD0 02=AD1 03=AD2 04=AD3 05=AD4 06=AD5 07=AD6 08=AD7 09=N640 11=LBC-ALE? 19=AB0 18=AB1 17=AB2 16=AB3 15=AB4 14=AB5 13=AB6 12=AB7
 AEBO U282  | 01=AD8 02=AD9 03=ADA 04=ADB 05=ADC 06=ADD 07=ADE 08=ADF 09=N640 11=LBC-ALE? 19=AB8 18=AB9 17=ABA 16=ABB 15=ABC 14=ABD 13=ABE 12=ABF
 AEBW U282  | 01=AD10 02=AD11 03=AD12 04=AD13 05=/S0 06=/S1 07=/S2 08=N529? 09=N640 11=LBC-ALE? 19=AB10 18=AB11 17=AB12 16=AB13 15=/S0L 14=/S1L 13=/S2L 12=NC
@@ -81,7 +81,7 @@ CIBG U287  | 01=AB8 02=AB9 03=ABA 04=ABB 05=ABC 06=ABD 07=ABE 08=ABF 09=N664? 11
 CIAO U226  | 03=AB10 06=AB11 10=AB12 13=AB13 04=/ADR10 07=/ADR11 09=/ADR12 12=/ADR13 02=/ADR10 05=/ADR11 11=/ADR12 14=/ADR13 01=N651? 15=N652?
 # --- CPU
 AHDS Q330  | 02=ADE 03=ADD 04=ADC 05=ADB 06=ADA 07=AD9 08=AD8 09=AD7 10=AD6 11=AD5 12=AD4 13=AD3 14=AD2 15=AD1 16=AD0 17=N521 18=INTR 19=CLK 21=RESET 22=READY 23=/TEST 24=QS1 25=QS0 26=/S0 27=/S1 28=/S2 29=/LOCK 30=RQ/GT1? 31=RQ/GT0 32=NC 33=GND 34=/BHE 35=AD13 36=AD12 37=AD11 38=AD10 39=ADF
-# --- Buscontroller SBC/LBC, Arbiter
+# --- bus controllers SBC/LBC, arbiter
 GJDI U288  | 19=/S0 03=/S1 18=/S2 01=GND 15=N565 06=N576? 02=CLK 07=/MRDC 09=/MWTC 08=NC 13=/IORC 11=/IOWC 12=NC 14=/INTA 04=SBC-DT/R? 16=SBC-DEN 17=NC 05=SBC-ALE
 EQDI U288  | 19=/S0 03=/S1 18=/S2 01=n_LBC_AEN 15=N240 06=n_LBC_AEN 02=CLK 07=/MEM-RD 09=NC 08=/ADV-MEM-WRT 13=/IO-RD? 11=/IO-WT? 12=NC 14=/LBC-INTA 04=LBC-DT/R 16=LBC-DEN 17=LBC-MCE 05=LBC-ALE
 FLDI U289  | 18=/S0 19=/S1 01=/S2 16=N643 17=CLK 15=N586 04=N586 14=ANYRQ 02=N586? 03=N565 06=/INIT? 05=/BCLK 09=n_BPRN 13=/SB-AEN 07=/BREQ 08=n_BPRO 11=/BUSY 12=n_CBRQ

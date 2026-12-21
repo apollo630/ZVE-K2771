@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Erzeugt das KiCad-Projekt (KiCad 7 Format) fuer ZVE K2771.10 aus den
-abgeschriebenen Netzlisten schematics/K2771.10/kicad/netlist/blatt*.net.txt.
+"""Generates the KiCad project (KiCad 7 format) for ZVE K2771.10 from the
+hand-transcribed netlists schematics/K2771.10/kicad/netlist/sheet*.net.txt.
 
-Netzlisten-Format (eine Zeile je Bauteil, mehrere Zeilen je Position erlaubt):
-    <Position> <Typ> | <pin>=<netz> <pin>=<netz> ...
-Kommentare mit '#'. Netz 'NC' setzt ein No-Connect-Flag.
+Netlist format (one line per part; several lines per position are merged):
+    <position> <type> | <pin>=<net> <pin>=<net> ...
+Comments start with '#'. Net 'NC' places a no-connect flag.
+A trailing '?' on a net name marks the connection as uncertain (red '?' in the schematic).
 
-Aufbau des Plans: je Blatt ein hierarchischer Unterplan; jedes IC als ein Gehaeuse
-mit allen Pins; Verbindungen ueber Netz-Labels (global, ausser Namen mit 'n_').
+Schematic structure: one hierarchical sub-sheet per original sheet; every IC is a single
+package with all pins; connections via net labels (global, except names starting 'n_').
 """
 import os
 import re
@@ -20,12 +21,12 @@ from parts import PARTS  # noqa: E402
 PROJECT = "K2771.10"
 BASE = os.path.join(os.path.dirname(__file__), "..", "schematics", "K2771.10", "kicad")
 SHEETS = [
-    ("blatt1", "Blatt 1 - CPU und Systembus"),
-    ("blatt2", "Blatt 2 - Speicher und Peripherie"),
-    ("blatt3", "Blatt 3 - Interrupt, Datenbus, Versorgung"),
+    ("sheet1", "Sheet 1 - CPU and system bus"),
+    ("sheet2", "Sheet 2 - Memory and peripherals"),
+    ("sheet3", "Sheet 3 - Interrupts, data bus, power"),
 ]
 G = 2.54
-CROSS = set()  # lokale Netze, die mehrere Blaetter beruehren -> globale Labels
+CROSS = set()  # local nets touching several sheets -> global labels
 NS = uuid.UUID("6f1c2a4e-2771-4a10-9c1d-5a7e00000000")
 
 
@@ -41,21 +42,21 @@ def fnum(v):
     return ("%.2f" % v).rstrip("0").rstrip(".")
 
 
-# ---------------------------------------------------------------- Netzlisten
+# ---------------------------------------------------------------- Netlists
 class Part:
     def __init__(self, pos, typ, sheet, key=None):
         self.pos, self.typ, self.sheet = pos, typ, sheet
         self.key = key or pos
         self.pins = {}  # pin -> net
-        self.unsure = set()  # Pins mit unsicher gelesener Verbindung
+        self.unsure = set()  # pins whose connection was read with uncertainty
 
-    ref = None  # wird in assign_refs() gesetzt
+    ref = None  # set in assign_refs()
 
 
 def assign_refs(plist):
-    """KiCad braucht Referenzen der Form <Praefix><Nummer>. Diskrete Teile behalten
-    ihre Plan-Bezeichnung (R15, C601, V101, X724); ICs werden D1.., Widerstands-
-    netzwerke RN1.., Schalter S1 nummeriert. Der Robotron-Positionscode steht im Feld 'Position'."""
+    """KiCad needs references of the form <prefix><number>. Discrete parts keep their
+    designator from the drawing (R15, C601, V101, X724); ICs are numbered D1.., resistor
+    networks RN1.., switches S1. The Robotron position code is kept in the field 'Position'."""
     cnt = {}
     for p in plist:
         if p.typ == "SW":
@@ -94,7 +95,7 @@ def read_netlists():
             pos, typ = head.split()[:2]
             key = pos
             if key in parts and parts[key].typ != typ:
-                print("WARN Position %s mit Typ %s und %s" % (pos, parts[key].typ, typ), file=sys.stderr)
+                print("WARN position %s used with type %s and %s" % (pos, parts[key].typ, typ), file=sys.stderr)
                 key = pos + "_" + typ
             if key not in parts:
                 parts[key] = Part(pos, typ, sh, key)
@@ -143,7 +144,7 @@ def sym_name(p):
 
 
 def layout_pins(pins):
-    """Linke Haelfte / rechte Haelfte."""
+    """Left half / right half."""
     n = len(pins)
     if n <= 2:
         return pins[:1], pins[1:]
@@ -189,7 +190,7 @@ def sym_def(name, p, lib_prefix=""):
     return "\n".join(out), coords, height
 
 
-# ---------------------------------------------------------------- Plan
+# ---------------------------------------------------------------- Schematic
 def global_label(name, x, y, ang, key):
     just = "right" if ang == 180 else "left"
     return ('(global_label %s (shape passive) (at %s %s %d) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify %s)) (uuid %s)'
@@ -230,7 +231,7 @@ def gen_sheet(sh, title, parts, root_uuid, page):
     width = x + col_w
     paper = "A1" if width <= 841 else "A0"
     out = ['(kicad_sch (version 20230121) (generator zve_gen)', "(uuid %s)" % uid("sheet", sh), '(paper "%s")' % paper,
-           '(title_block (title %s) (company "VEB Robotron-Elektronik Dresden (Original)") (comment 1 "ZVE K2771.10, Typ 031-0350, Zeichnungs-Nr. 1.31.035010.1/104") (comment 2 "Aus Scan rekonstruiert - Netze mit ? sind unsicher"))' % q(title)]
+           '(title_block (title %s) (company "VEB Robotron-Elektronik Dresden (Original)") (comment 1 "ZVE K2771.10, type 031-0350, drawing no. 1.31.035010.1/104") (comment 2 "Reconstructed from scans - pins marked ? are uncertain"))' % q(title)]
     out.append("(lib_symbols")
     for name, d in libs.items():
         out.append(d)
@@ -280,7 +281,7 @@ def gen_sheet(sh, title, parts, root_uuid, page):
 
 def gen_root(root_uuid):
     out = ['(kicad_sch (version 20230121) (generator zve_gen)', "(uuid %s)" % root_uuid, '(paper "A3")',
-           '(title_block (title "ZVE K2771.10 - Stromlaufplan (rekonstruiert)") (company "VEB Robotron-Elektronik Dresden (Original)") (comment 1 "Leiterplatte Typ 031-0350, Zeichnungs-Nr. 1.31.035010.1/104") (comment 2 "Quelle: schematics/K2771.10/scan"))']
+           '(title_block (title "ZVE K2771.10 - Schematic (reconstructed)") (company "VEB Robotron-Elektronik Dresden (Original)") (comment 1 "PCB type 031-0350, drawing no. 1.31.035010.1/104") (comment 2 "Source: schematics/K2771.10/scan"))']
     out.append("(lib_symbols)")
     for i, (sh, title) in enumerate(SHEETS):
         x, y = 30 + i * 120, 60
@@ -330,14 +331,14 @@ def main():
             nets.setdefault(n, []).append("%s.%s" % (p.ref, pin))
     single = sorted(n for n, v in nets.items() if len(v) == 1 and n not in ("NC",))
     nuns = sum(len(p.unsure) for p in plist)
-    print("Bauteile: %d, Netze: %d, unsichere Anschluesse: %d, Netze mit nur einem Anschluss: %d"
+    print("Parts: %d, nets: %d, uncertain pins: %d, single-pin nets: %d"
           % (len(plist), len(nets), nuns, len(single)))
-    with open(os.path.join(BASE, "netlist", "offene-punkte.txt"), "w") as f:
-        f.write("# Automatisch erzeugt von tools/gen_kicad.py\n")
-        f.write("# Netze mit nur einem Anschluss (Gegenstelle noch nicht erfasst oder Lesefehler):\n")
+    with open(os.path.join(BASE, "netlist", "open-items.txt"), "w") as f:
+        f.write("# Generated by tools/gen_kicad.py - do not edit\n")
+        f.write("# Nets with only one pin (other end not yet transcribed, or misread):\n")
         for n in single:
             f.write("%-24s %s\n" % (n, nets[n][0]))
-        f.write("\n# Unsicher gelesene Anschluesse (im Plan mit rotem ? markiert):\n")
+        f.write("\n# Uncertain pins (marked with a red ? in the schematic):\n")
         for p in plist:
             for pin in sorted(p.unsure):
                 f.write("%s.%s = %s\n" % (p.ref, pin, p.pins.get(pin)))
