@@ -1,0 +1,267 @@
+# Automatisch erzeugt von tools/gen_kicad.py
+# Netze mit nur einem Anschluss (Gegenstelle noch nicht erfasst oder Lesefehler):
+/ADR-CS                  D14.06
+/ADV-IO-ADR              D23.13
+/AENG                    D22.10
+/ALE                     D25.03
+/BHE                     D32.34
+/BHEN                    X1.B25
+/BPRN                    X1.A03
+/CCLK                    X1.C26
+/EXT-CLK                 X916.1
+/F-INTA-ACK              D7.12
+/LB-INTA-DEN             D7.13
+/LB-ZPS-REQ              X2.A24
+/MBHEN                   X2.C15
+/PROM-IO                 D6.01
+/RESET                   D4.06
+/SB-AD-CS                D16.08
+/SB-INTR-OUT             D60.08
+/ZPS-CS                  X2.A25
+C-2458K                  D42.03
+C-614K                   D42.06
+C-76K8                   D43.02
+EDE                      X706.1
+INTA-FF                  D63.05
+INTOR                    X801.1
+N148                     D17.08
+N210                     D17.06
+N219                     D14.08
+N256                     D17.09
+N260                     D53.05
+N265                     D19.06
+N503                     D10.13
+N522                     D16.13
+N536                     D53.04
+N550                     D53.03
+N552                     D53.01
+N553                     D53.12
+N576                     D33.06
+N602                     D45.01
+N604                     D22.06
+N605                     D22.05
+N632                     D4.02
+N643                     D35.16
+N650                     D24.01
+N653                     D21.02
+N654                     D19.02
+RQ/GT1                   D32.30
+SBC-ALE                  D33.05
+SBC-DT/R                 D33.04
+ZPS-DIR                  X2.C23
+ZPS-INTR                 X2.A09
+n_BMBG_05                D14.05
+n_COBO_10                D21.10
+n_CSC-DB                 D2.10
+n_DPCG_13                D39.13
+n_ECEK_G                 D44.01
+n_ELCW_Q2                D43.06
+n_ELCW_Q3                D43.07
+n_ENAD_05                D15.05
+n_ENAO_02                D13.02
+n_ENAW_06                D46.06
+n_ENAW_08                D46.08
+n_ENBG_02                D12.02
+n_ENBG_03                D12.03
+n_ENBO_04                D23.04
+n_ENBO_05                D23.05
+n_ENBO_10                D23.10
+n_ENBW_01                D16.01
+n_ENBW_02                D16.02
+n_ENBW_03                D16.03
+n_ENBW_09                D16.09
+n_ENCG_12                D22.12
+n_ENCG_13                D22.13
+n_ENCO_08                D38.08
+n_ENCO_11                D38.11
+n_ESEK_1Y                D45.03
+n_ESEK_2Y                D45.12
+n_FNAW_04                D3.04
+n_FNAW_05                D3.05
+n_FNCO_01                D25.01
+n_FNCO_02                D25.02
+n_FNCW_10                D4.10
+n_GNCG_10                D18.10
+n_GNCW_02                D37.02
+n_GNCW_03                D37.03
+n_INTAFF_C               D63.03
+n_INTAFF_D               D63.02
+n_INTAFF_R               D63.01
+n_OPT1_E                 V101.04
+n_OPT2_K                 V102.01
+n_PIT_G1                 D54.14
+n_TO_A                   D64.09
+n_TO_QN                  D64.12
+n_USART_DSR              D55.22
+n_USART_DTR              D55.24
+n_USART_RTS              D55.23
+n_USART_TXE              D55.18
+n_WG_D2                  D24.05
+n_WG_D4                  D24.13
+n_WG_Q1N                 D24.03
+n_WG_Q2N                 D24.06
+n_WG_Q3N                 D24.11
+n_WG_Q4                  D24.15
+n_WG_Q4N                 D24.14
+n_X711                   X711.1
+n_X712                   X712.1
+n_X732                   X732.1
+n_X804                   X804.1
+n_X815                   X815.1
+n_X834                   X834.1
+n_X836                   X836.1
+n_X839                   X839.1
+n_X913                   X913.1
+n_X915                   X915.1
+n_X921                   X921.1
+n_X924                   X924.1
+
+# Unsicher gelesene Anschluesse (im Plan mit rotem ? markiert):
+D2.04 = /NMIOR
+D3.04 = n_FNAW_04
+D3.05 = n_FNAW_05
+D4.10 = n_FNCW_10
+D4.13 = GND
+D5.09 = /ZPS-PR
+D5.13 = OSC
+D6.05 = T2
+D6.11 = /SB-MODE-C
+D7.02 = /NMI-DIS
+D7.04 = /NMIOR
+D7.05 = /ZPS-NMI
+D7.12 = /F-INTA-ACK
+D7.13 = /LB-INTA-DEN
+D10.13 = N503
+D11.11 = n_RDY2C
+D11.12 = /XACK
+D12.02 = n_ENBG_02
+D12.03 = n_ENBG_03
+D13.01 = LBC-DEN
+D13.02 = n_ENAO_02
+D14.02 = /NMI-DIS
+D14.04 = SB-RAM-MODE
+D14.05 = n_BMBG_05
+D15.05 = n_ENAD_05
+D16.01 = n_ENBW_01
+D16.02 = n_ENBW_02
+D16.03 = n_ENBW_03
+D16.09 = n_ENBW_09
+D18.12 = /SELECT-INPUT
+D18.13 = N527
+D19.02 = N654
+D19.08 = SB-DA-DIR
+D21.10 = n_COBO_10
+D22.12 = n_ENCG_12
+D22.13 = n_ENCG_13
+D23.01 = /S0
+D23.02 = /S1
+D23.04 = n_ENBO_04
+D23.05 = n_ENBO_05
+D23.06 = N649
+D23.09 = T4
+D23.10 = n_ENBO_10
+D24.02 = T2
+D24.05 = n_WG_D2
+D24.07 = N516
+D24.10 = T4
+D24.12 = N516
+D24.13 = n_WG_D4
+D25.01 = n_FNCO_01
+D25.02 = n_FNCO_02
+D26.11 = LBC-ALE
+D27.11 = LBC-ALE
+D28.08 = N529
+D28.11 = LBC-ALE
+D29.09 = N664
+D29.11 = N663
+D30.09 = N664
+D30.11 = N663
+D31.01 = N651
+D31.15 = N652
+D32.30 = RQ/GT1
+D33.04 = SBC-DT/R
+D33.06 = N576
+D34.11 = /IO-WT
+D34.13 = /IO-RD
+D35.02 = N586
+D35.06 = /INIT
+D37.02 = n_GNCW_02
+D38.09 = PICDEN
+D38.10 = n_ENCO_10
+D38.12 = n_ENCO_10
+D39.12 = N564
+D39.13 = n_DPCG_13
+V101.04 = n_OPT1_E
+V101.05 = +5V
+V101.06 = n_OPT1_B
+D42.05 = C-983MHZ
+D42.14 = n_CT_CLR
+D43.02 = C-76K8
+D43.03 = C-153K6
+D43.05 = n_DNCW_Q3
+D43.14 = n_CT_CLR
+W103.1 = C-983MHZ
+R9.1 = n_OPT1_B
+D44.01 = n_ECEK_G
+R11.1 = n_ECEK_1A
+R11.2 = RXD
+D45.01 = N602
+D45.02 = TXD
+D45.05 = SDE
+D45.06 = SDE
+D45.13 = TXD
+R1002.2 = GND
+V102.05 = n_OPT2_C
+X714.1 = SD+
+X710.1 = SD+
+X711.1 = n_X711
+D46.06 = n_ENAW_06
+D46.08 = n_ENAW_08
+D47.20 = /PCS0
+D47.22 = n_PROM_OE
+D48.20 = /PCS1
+D48.22 = n_PROM_OE
+D49.20 = /PCS0
+D49.22 = n_PROM_OE
+D50.20 = /PCS1
+D50.22 = n_PROM_OE
+D52.01 = N527
+D52.02 = N527
+D52.03 = AB4
+D52.13 = AB3
+D52.14 = N554
+D54.11 = GATE0-CTL
+D54.13 = TMR1-INTR
+D54.14 = n_PIT_G1
+D54.15 = PIT-C1
+D55.14 = SI-RX-INTR
+D55.17 = GND
+D55.20 = C-PCL
+D55.22 = n_USART_DSR
+X927.1 = PIT-C1
+X2.B29 = GND
+X925.1 = GND
+D59.03 = GND
+D61.05 = GND
+D62.26 = /INTA
+X844.1 = TIME-OUT
+X817.1 = FINTOR
+X833.1 = SINTOR
+X801.1 = INTOR
+X816.1 = /NMIOR
+X809.1 = PB-INTR
+D63.01 = n_INTAFF_R
+D63.02 = n_INTAFF_D
+D63.03 = n_INTAFF_C
+D64.05 = TIME-OUT
+D64.09 = n_TO_A
+D66.09 = /DB-CS
+D66.11 = DB-DIR
+D67.09 = /DB-CS
+D67.11 = DB-DIR
+D68.09 = /SB-DA-CS
+D68.11 = SB-DA-DIR
+D69.09 = /SB-DA-CS
+D69.11 = SB-DA-DIR
+D70.09 = /SW-CS
+D70.11 = SB-DA-DIR
