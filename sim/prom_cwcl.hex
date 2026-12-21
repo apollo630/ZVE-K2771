@@ -1,0 +1,38 @@
+// 74S571 PROM/ZPS address decoder (Y622, position CWCL), transcribed from the manual, appendix 4 (p. 134/135).
+// Address = {A8,A7 (jumpers X720/X722), AB12..AB10, ABF..ABC}; data = {/ZPS, /ZPS-P, CS-EPROM, /EN-EPROM}.
+// A8,A7 = 0
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+F F F F F F F F F F F F F F F F
+F F F F F F F F F F F F F F F F
+B B B B B B B B B B B B B B B B
+B B B B B B B B B B B B B B B B
+F F F F F F F F F F F F F F F F
+F F F F F F F F C C C C E E E E
+// A8,A7 = 1
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+F F F F F F F F F F F F F F F F
+F F F F F F F F F F F F F F F F
+B B B B B B B B B B B B B B B B
+B B B B B B B B B B B B B B B B
+F F F F F F F F F F F F F F F F
+F F F F F F F F F F F F E E E E
+// A8,A7 = 2
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+F F F F F F F F F F F F F F F F
+F F F F F F F F F F F F F F F F
+B B B B B B B B B B B B B B B B
+B B B B B B B B B B B B B B B B
+F F F F F F F F F F F F F F F F
+F F F F F F F F F F F F C C E E
+// A8,A7 = 3
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+F F F F F F F F F F F F F F F F
+F F F F F F F F F F F F F F F F
+B B B B B B B B B B B B B B B B
+B B B B B B B B B B B B B B B B
+F F F F F F F F F F F F F F F F
+F F F F F F F F F F F F F F C E
