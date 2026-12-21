@@ -50,8 +50,8 @@ PARTS = {
     "T574": ("74S74 (2x D-FF)", 14, G74, DIP14),
     "M125": ("74125 (4x Tri-State)", 14, G125, DIP14),
     "N140": ("7440 (2x NAND4 Leistung)", 14, G20, DIP14),
-    "P450": ("75450? (Treiber)", 14, {}, DIP14),
-    "T123": ("74123 (2x Monoflop)", 16, G123, DIP16),
+    "P450": ("unbekannt (Leitungstreiber/-empfaenger)", 14, _p("1:G 2:1A 3:1Y 4:1B 5:1C 6:1E 9:2E 10:2C 11:2B 12:2Y 13:2A"), DIP14),
+    "T123": ("unbekannt, 16pol. Verknuepfungsglied (&, Eingaenge E/K/S)", 16, {}, DIP16),
     "K123": ("74LS123 (2x Monoflop)", 16, G123, DIP16),
     "K175": ("74LS175 (4x D-FF)", 16, G175, DIP16),
     "K193": ("74LS193 (Zaehler)", 16, G193, DIP16),
@@ -109,6 +109,7 @@ PARTS = {
     # Widerstandsnetzwerke: R1-Typ 10pol (gemeinsam 01), R2/R3-Typ 8pol (gemeinsam 08)
     "R101": ("Widerstandsnetzwerk SIL10", 10, {}, {}),
     "R102": ("Widerstandsnetzwerk SIL10", 10, {}, {}),
+    "R103": ("Widerstandsnetzwerk SIL10", 10, {}, {}),
     "R1": ("Widerstandsnetzwerk SIL10", 10, {}, {}),
     "R2": ("Widerstandsnetzwerk SIL8", 8, {}, {}),
     "R3": ("Widerstandsnetzwerk SIL8", 8, {}, {}),

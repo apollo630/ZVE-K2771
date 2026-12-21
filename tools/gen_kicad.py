@@ -52,7 +52,7 @@ class Part:
         t = self.typ
         if t in ("R", "C", "D", "Y", "Q", "PIN", "CONN", "SW") or re.match(r"^[VCRXS]\d", self.pos):
             return self.pos
-        if t in ("R1", "R2", "R3", "R12", "R101", "R102"):
+        if t in ("R1", "R2", "R3", "R12", "R101", "R102", "R103"):
             return "RN_" + self.key
         return "D_" + self.key
 
@@ -120,7 +120,7 @@ def sym_name(p):
     info = PARTS.get(p.typ)
     if p.typ in ("CONN", "SW", "PIN") or (info and info[1] == 0):
         return "%s_%s" % (p.typ, p.pos)
-    if p.typ in ("R1", "R2", "R3", "R12", "R101", "R102"):
+    if p.typ in ("R1", "R2", "R3", "R12", "R101", "R102", "R103"):
         return p.typ
     return p.typ
 
