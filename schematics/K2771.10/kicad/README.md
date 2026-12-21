@@ -45,6 +45,11 @@ Verified with the cross-reference table in the Robotron 1715 service manual:
 `P450` = SN75450 / K155LP7, `U2xx` = Intel 82xx, `Q3xx` = LSI peripherals. `T123` is a 7423
 (dual 4-input NOR with strobe), not a 74123.
 
+The board photo `pics/ZVE-K2771.10.JPG` confirms these mappings: SN7438N (T138), SN7423N (T123),
+SN74S140N (N140), DS75450N / MC75450P (P450), HD74S02P / HD74S04P (T302/T304), DM74S30N (T330),
+74LS51/74LS74A/74LS123/74LS175/74LS193, SN74125N (M125), K155ID4 = 74155 (M155), M5L8226P (U226),
+DP8303N used for the inverting transceivers (U287 = 8287 function), 4 x M2764 EPROMs.
+
 ## Sources used for verification
 
 - Sheet 1: the K2771.30 sheet 1 scan (`../../K2771.30/scan/stitched/ZVE30_1.TIF`) is almost identical
