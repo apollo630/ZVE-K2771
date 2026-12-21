@@ -56,7 +56,7 @@ class Part:
 def assign_refs(plist):
     """KiCad needs references of the form <prefix><number>. Discrete parts keep their
     designator from the drawing (R15, C601, V101, X724); ICs are numbered D1.., resistor
-    networks RN1.., switches S1. The Robotron position code is kept in the field 'Position'."""
+    networks RN1.., switches S1, other wire pins TP1. The Robotron position code is kept in the field 'Position'."""
     cnt = {}
     for p in plist:
         if p.typ == "SW":
@@ -66,6 +66,8 @@ def assign_refs(plist):
             continue
         elif p.typ in ("R1", "R2", "R3", "R12", "R101", "R102", "R103"):
             pre = "RN"
+        elif p.typ == "PIN":
+            pre = "TP"
         else:
             pre = "D"
         cnt[pre] = cnt.get(pre, 0) + 1

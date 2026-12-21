@@ -29,7 +29,7 @@ location of every chip in the photo, which is how the table below was verified.
 | FNAO | T500 | 74LS00 | K555LA3 | 74LS00 |
 | FNAW | T138 | 7438 | K155LA13 | SN7438N |
 | FNBG | T520 | 74LS20 | K555LA1 | 74LS20 |
-| FLBQ | K175 | 74LS175 (WG) | SN74LS175N | 74LS175 |
+| FLBO | K175 | 74LS175 (WG) | SN74LS175N | 74LS175 |
 | FNBW | T302 | 74S02 | KR531LE1 | HD74S02P |
 | FNCG | T574 | 74LS74 (INTA-FF) | DL074D | 74LS74A |
 | FNCO | T510 | 74LS10 | K555LA4 | 74LS10 |
@@ -61,8 +61,8 @@ location of every chip in the photo, which is how the table below was verified.
 | BMBG | T508 | 74LS08 | K555LI1 | 74LS08 |
 | BGBO | U287 | 8287 | KR580VA87 | DP8303N |
 | BGBW | U282 | 8282 | KR580IR82 | MBL8282 |
-| AEAO | U287 | 8287 | KR580VA87 | DP8303N |
-| AEAW | U287 | 8287 (byte swap) | KR580VA87 | DP8303N |
+| AEAO | U287 | 8287 (byte swap) | KR580VA87 | DP8303N |
+| AEAW | U287 | 8287 | KR580VA87 | DP8303N |
 | AEBG | U286 | 8286 | DS8286D | SAB8286AP |
 | AEBO | U282 | 8282 | KR580IR82 | MBL8282 |
 | AEBW | U282 | 8282 | KR580IR82 | MBL8282 |
@@ -72,7 +72,7 @@ location of every chip in the photo, which is how the table below was verified.
 | AHCL | Q212 | EPROM socket, DB8–F | TMS2764 "U265" | M2764 "Q259" |
 | GJDI | U288 | 8288 SBC | SAB8288AP | SAB8288AP |
 | FLDI | U289 | 8289 arbiter | SAB8289P | M5L8289P |
-| EQDI | U288 | 8288 LBC | SAB8288AP | SAB8288AP |
+| EODI | U288 | 8288 LBC | SAB8288AP | SAB8288AP |
 | DNDI | M155 | 74155 | K155ID4 | K155ID4 |
 | GHDS | Q340 | 8259A PIC | SAB8259A | M5L8259AP |
 | EDDS | Q337 | 8255A PPI | D8255AC-2 | D8255AC-5 |

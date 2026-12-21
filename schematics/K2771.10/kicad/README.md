@@ -1,6 +1,7 @@
 # ZVE K2771.10 – KiCad schematic (reconstructed from the scans)
 
-**Status: netlist-style schematic, first pass plus a verification pass.** Not verified for manufacturing.
+**Status: netlist-style schematic, all pins read, no open items.** Every connection comes from the scans and has
+not been checked by continuity measurement on a real board, so it is not verified for manufacturing.
 
 ## Layout
 
@@ -57,9 +58,20 @@ DP8303N used for the inverting transceivers (U287 = 8287 function), 4 x M2764 EP
 - Manual `ZVEK2771.pdf`: connector pinouts, jumper tables (7-9/7-10 EPROM, 7-21 default jumpers).
 - Intel/TI data sheets for 8086, 8284, 8288, 8289, 8282/8286/8287, 8226, 8251, 8253, 8255, 8259, 74xx.
 
+## Consistency checks
+
+- No net with a single pin, no pin marked as uncertain (`netlist/open-items.txt`).
+- All 47 single-signal sheet crossings (`Qnn(xx)`) carry the same signal on every sheet they name.
+- No two push-pull outputs are connected together, and every logic net has a possible source (output,
+  bidirectional pin, pull-up, jumper pin or connector contact).
+- Pins missing from the netlists belong to gates that are not drawn (assumed unused), or are not drawn at all
+  (8284 pin 15 `/ASYNC`, SN75450 pin 8 substrate).
+
 ## Known gaps
 
-See `netlist/open-items.txt` (currently about 90 uncertain pins and 90 single-pin nets).
-Main remaining areas: IFSS interface (P450, optocouplers), clock dividers K193, USART DSR,
-chip-select/direction of the system-bus data drivers (U287), EPROM chip-select assignment,
-some interrupt-matrix pins on sheet 3.
+- **Chip select of the PROM CWCL (74S571, pin 13).** The drawing shows it driven by gate ENBO pin 11, but the
+  handwritten net number (577) is the same as on nets strapped to GND. The drawing was followed.
+- Handwritten net numbers and notes were added to the scans by hand later; the drawing has priority over them.
+- R14 (LED series resistor of V102): the designator is partly cut by a fold in the scan.
+- Values of discrete parts are not given in the drawing.
+- Sheets 2 and 3 exist only as K2771.10 scans; there is no second source to compare them with.
