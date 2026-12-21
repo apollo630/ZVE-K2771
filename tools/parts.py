@@ -2,7 +2,10 @@
 
 Each entry: (description/equivalent, pin count, {pin: name}, supply {pin: net}).
 Pins without a name are named by their number. Pin numbers are two-digit as in the drawing.
-The mapping Robotron code -> standard type is partly assumed (see analysis/scan-analysis.md).
+Robotron type code scheme (verified with the Robotron 1715 service manual, "Schaltkreisuebersicht"):
+  T1xx = 74xx standard TTL, T2xx = 74Hxx, T3xx = 74Sxx, T5xx = 74LSxx (DDR DL0xx),
+  K = 74LS MSI (K175 = 74LS175), M = 74 standard MSI (M125 = 74125), N = 74S MSI (N140 = 74S140),
+  P = 75xxx interface (P450 = SN75450), U = Intel 82xx bus parts (U282 = 8282), Q = LSI peripherals.
 """
 
 
@@ -35,27 +38,27 @@ G193 = _p("1:B 2:QB 3:QA 4:DOWN 5:UP 6:QC 7:QD 9:D 10:C 11:LOAD_N 12:CO_N 13:BO_
 
 PARTS = {
     # Robotron code: (equivalent, pins, pin names, supply)
-    "T138": ("7438 (4x NAND OC)", 14, G00, DIP14),
-    "T302": ("74LS02 (4x NOR)", 14, G02, DIP14),
-    "T304": ("74LS04 (6x INV)", 14, G04, DIP14),
-    "T308": ("74LS08 (4x AND)", 14, G00, DIP14),
-    "T330": ("74LS30 (NAND8)", 14, G30, DIP14),
-    "T500": ("74S00 (4x NAND)", 14, G00, DIP14),
-    "T502": ("74S02 (4x NOR)", 14, G02, DIP14),
-    "T504": ("74S04 (6x INV)", 14, G04, DIP14),
-    "T508": ("74S08 (4x AND)", 14, G00, DIP14),
-    "T510": ("74S10 (3x NAND3)", 14, G10, DIP14),
-    "T520": ("74S20 (2x NAND4)", 14, G20, DIP14),
-    "T551": ("74S51 (AOI)", 14, G51, DIP14),
-    "T574": ("74S74 (2x D-FF)", 14, G74, DIP14),
-    "M125": ("74125 (4x tri-state)", 14, G125, DIP14),
-    "N140": ("7440 (2x NAND4 buffer)", 14, G20, DIP14),
-    "P450": ("unknown (line driver/receiver)", 14, _p("1:G 2:1A 3:1Y 4:1B 5:1C 6:1E 9:2E 10:2C 11:2B 12:2Y 13:2A"), DIP14),
-    "T123": ("unknown 16-pin gate (&, inputs E/K/S)", 16, {}, DIP16),
-    "K123": ("74LS123 (2x one-shot)", 16, G123, DIP16),
-    "K175": ("74LS175 (4x D-FF)", 16, G175, DIP16),
-    "K193": ("74LS193 (counter)", 16, G193, DIP16),
-    "M155": ("74155 (decoder)", 16, G155, DIP16),
+    "T138": ("7438 (4x NAND2 OC buffer)", 14, G00, DIP14),
+    "T302": ("74S02 (4x NOR2)", 14, G02, DIP14),
+    "T304": ("74S04 (6x INV)", 14, G04, DIP14),
+    "T308": ("74S08 (4x AND2)", 14, G00, DIP14),
+    "T330": ("74S30 (NAND8)", 14, G30, DIP14),
+    "T500": ("74LS00 / DL000 (4x NAND2)", 14, G00, DIP14),
+    "T502": ("74LS02 / DL002 (4x NOR2)", 14, G02, DIP14),
+    "T504": ("74LS04 / DL004 (6x INV)", 14, G04, DIP14),
+    "T508": ("74LS08 / DL008 (4x AND2)", 14, G00, DIP14),
+    "T510": ("74LS10 / DL010 (3x NAND3)", 14, G10, DIP14),
+    "T520": ("74LS20 / DL020 (2x NAND4)", 14, G20, DIP14),
+    "T551": ("74LS51 / DL051 (AOI)", 14, G51, DIP14),
+    "T574": ("74LS74 / DL074 (2x D-FF)", 14, G74, DIP14),
+    "M125": ("74125 (4x tri-state buffer)", 14, G125, DIP14),
+    "N140": ("74S140 (2x NAND4 50-ohm line driver)", 14, G20, DIP14),
+    "P450": ("SN75450 / K155LP7 (dual peripheral driver)", 14, _p("1:G 2:1A 3:1Y 4:1B 5:1C 6:1E 9:2E 10:2C 11:2B 12:2Y 13:2A"), DIP14),
+    "T123": ("7423 (2x NOR4 with strobe, expander)", 16, _p("1:1X_N 2:1A 3:1B 4:1G 5:1C 6:1D 7:1Y 9:2Y 10:2A 11:2B 12:2G 13:2C 14:2D 15:1X"), DIP16),
+    "K123": ("74LS123 / DL123 (2x retriggerable one-shot)", 16, G123, DIP16),
+    "K175": ("74LS175 / DL175 (4x D-FF)", 16, G175, DIP16),
+    "K193": ("74LS193 / DL193 (4-bit up/down counter)", 16, G193, DIP16),
+    "M155": ("74155 (dual 2-to-4 decoder)", 16, G155, DIP16),
     "U226": ("8226 (bus driver 4-bit inv.)", 16,
              _p("1:CS_N 2:DO0 3:DB0 4:DI0 5:DO1 6:DB1 7:DI1 9:DI2 10:DB2 11:DO2 12:DI3 13:DB3 14:DO3 15:DIEN_N"), DIP16),
     "Y622": ("74S571 (PROM 512x4)", 16,
