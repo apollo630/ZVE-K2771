@@ -1,0 +1,7 @@
+(kicad_sch (version 20230121) (generator zve_gen)
+(uuid b54ec60a-416e-5d31-ab7f-50865929eb65)
+(paper "A1")
+(title_block (title "Blatt 2 - Speicher und Peripherie") (company "VEB Robotron-Elektronik Dresden (Original)") (comment 1 "ZVE K2771.10, Typ 031-0350, Zeichnungs-Nr. 1.31.035010.1/104") (comment 2 "Aus Scan rekonstruiert - Netze mit ? sind unsicher"))
+(lib_symbols
+)
+)
