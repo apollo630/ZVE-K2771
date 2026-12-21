@@ -1,47 +1,60 @@
-# ZVE K2771.10 – KiCad-Schaltplan (rekonstruiert aus den Scans)
+# ZVE K2771.10 – KiCad schematic (reconstructed from the scans)
 
-**Stand: erster Durchgang, Netzlisten-Plan.** Nicht für die Fertigung geprüft.
+**Status: netlist-style schematic, first pass plus a verification pass.** Not verified for manufacturing.
 
-## Aufbau
+## Layout
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| `K2771.10.kicad_pro` / `.kicad_sch` | Projekt und Wurzelblatt mit 3 hierarchischen Blättern |
-| `blatt1.kicad_sch` | Blatt 1 – CPU, Takt/Reset/Ready, Buscontroller, Arbiter, Adressregister/-treiber |
-| `blatt2.kicad_sch` | Blatt 2 – EPROMs, PROM-Dekoder, E/A-Dekoder, PIT, USART, PPI/Centronics, Bustakt, IFSS |
-| `blatt3.kicad_sch` | Blatt 3 – PIC, Interrupt-Matrix, Datenbus-Treiber, Timeout, Versorgung, Steckverbinder X1–X5 |
-| `zve.kicad_sym` | Symbolbibliothek der Robotron-Typen (Pinbelegung = Intel/TTL-Äquivalent) |
-| `K2771.10.pdf` | PDF-Export zum Ansehen |
-| `netlist/blatt*.net.txt` | **Quelle**: aus den Scans abgeschriebene Netzlisten (von Hand editierbar) |
-| `netlist/offene-punkte.txt` | automatisch erzeugt: Netze mit nur einem Anschluss, unsichere Anschlüsse |
+| `K2771.10.kicad_pro` / `.kicad_sch` | project and root sheet with 3 hierarchical sub-sheets |
+| `sheet1.kicad_sch` | sheet 1 – CPU, clock/reset/ready, bus controllers, arbiter, address latches/drivers |
+| `sheet2.kicad_sch` | sheet 2 – EPROMs, PROM decoder, I/O decoder, PIT, USART, PPI/Centronics, bus clock, IFSS |
+| `sheet3.kicad_sch` | sheet 3 – PIC, interrupt matrix, data bus drivers, time-out, power, connectors X1–X5 |
+| `zve.kicad_sym` | symbol library of the Robotron types (pinout = TTL/Intel equivalent) |
+| `K2771.10.pdf` | PDF export for viewing |
+| `netlist/sheet*.net.txt` | **source**: netlists transcribed from the scans (edit these) |
+| `netlist/open-items.txt` | generated: single-pin nets and uncertain pins |
 
-Die `.kicad_sch`-Dateien werden aus den Netzlisten erzeugt:
+The `.kicad_sch` files are generated from the netlists:
 
 ```
 cd schematics/K2771.10/kicad
 python3 ../../../tools/gen_kicad.py
 ```
 
-Korrekturen deshalb in `netlist/*.net.txt` machen und neu erzeugen (KiCad 7 oder neuer).
+So make corrections in `netlist/*.net.txt` and regenerate (KiCad 7 or newer).
 
-## Konventionen
+## Conventions
 
-- Jedes IC ist **ein Gehäuse mit allen Pins**, die Verbindungen laufen über Netz-Labels
-  (kein Nachzeichnen der Originalgrafik). Gatter sind nicht als Einzel-Units aufgeteilt.
-- Referenzen: ICs `D1…`, Widerstandsnetzwerke `RN1…`; diskrete Bauteile und Stifte behalten die
-  Plan-Bezeichnung (`R15`, `C601`, `V101`, `X724`). Der **Robotron-Positionscode** (z. B. `FNCW`) steht
-  kursiv über jedem Symbol (Feld `Position`), das Äquivalent im Feld `Equivalent`.
-- Netznamen: Signalname aus dem Plan (z. B. `/SB-AEN`), sonst `N<nr>` = handschriftliche Netznummer
-  aus dem Scan, sonst `n_<…>` = lokales Hilfsnetz. `+5V` = A, `GND` = B, `+12V` = D.
-- Ein **rotes „?“** am Pin = Verbindung unsicher gelesen (Liste in `offene-punkte.txt`).
-- Steckverbinder X1–X5 nach Handbuch Anlage 2; Wickel-/Lötstifte X7xx–X9xx als einpolige Bauteile,
-  Brücken (Tab. 7-21) sind **nicht** eingetragen.
+- Every IC is **one package with all pins**; connections use net labels (the original
+  drawing is not redrawn). Gates are not split into units.
+- References: ICs `D1…`, resistor networks `RN1…`; discrete parts and pins keep their designator from
+  the drawing (`R15`, `C601`, `V101`, `X724`). The **Robotron position code** (e.g. `FNCW`) is shown
+  in italics above each symbol (field `Position`), the equivalent type in field `Equivalent`.
+- Net names: signal name from the drawing (e.g. `/SB-AEN`), else `N<no>` = handwritten net number
+  from the scan, else `n_<…>` = local helper net. `+5V` = A, `GND` = B, `+12V` = D.
+- A **red "?"** at a pin = connection read with uncertainty (list in `open-items.txt`).
+- Connectors X1–X5 per the manual, appendix 2; wire-wrap/solder pins X7xx–X9xx are single-pin parts.
+  Jumpers (manual table 7-21) are **not** inserted.
 
-## Bekannte Lücken (erster Durchgang)
+## Robotron type codes
 
-- ca. 115 Netze haben nur einen Anschluss, ca. 150 Anschlüsse sind unsicher (siehe `offene-punkte.txt`).
-  Schwerpunkte: Wartegenerator K175, Ready-Logik, USART-Steuerleitungen, IFSS-Treiber P450, Taktteiler K193.
-- Position `SNBG` erscheint mit zwei Typen (T574 und T502) – vermutlich Lesefehler, als `SNBG_T502` geführt.
-- Typzuordnung einiger Kürzel unsicher: `T123` (16-pol., kein 74123), `P450`, `T138` (7438?).
-- CS/DIR der Datenbus-Treiber (U286/U287) aus Blattverweisen erschlossen.
-- Abblockkondensatoren nur je einer stellvertretend (C101…C105, C502…C551, C201/C202).
+Verified with the cross-reference table in the Robotron 1715 service manual:
+`T1xx` = 74xx, `T2xx` = 74Hxx, `T3xx` = 74Sxx, `T5xx` = 74LSxx (DDR DL0xx), `K` = 74LS MSI
+(`K175` = 74LS175), `M` = 74 standard MSI (`M125` = 74125), `N` = 74S MSI (`N140` = 74S140),
+`P450` = SN75450 / K155LP7, `U2xx` = Intel 82xx, `Q3xx` = LSI peripherals. `T123` is a 7423
+(dual 4-input NOR with strobe), not a 74123.
+
+## Sources used for verification
+
+- Sheet 1: the K2771.30 sheet 1 scan (`../../K2771.30/scan/stitched/ZVE30_1.TIF`) is almost identical
+  and far more legible than the K2771.10 scan; differences in revision are possible.
+- Manual `ZVEK2771.pdf`: connector pinouts, jumper tables (7-9/7-10 EPROM, 7-21 default jumpers).
+- Intel/TI data sheets for 8086, 8284, 8288, 8289, 8282/8286/8287, 8226, 8251, 8253, 8255, 8259, 74xx.
+
+## Known gaps
+
+See `netlist/open-items.txt` (currently about 90 uncertain pins and 90 single-pin nets).
+Main remaining areas: IFSS interface (P450, optocouplers), clock dividers K193, USART DSR,
+chip-select/direction of the system-bus data drivers (U287), EPROM chip-select assignment,
+some interrupt-matrix pins on sheet 3.
