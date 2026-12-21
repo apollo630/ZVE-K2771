@@ -6,8 +6,8 @@ X723 PIN   | 1=GND
 X722 PIN   | 1=n_PZA_A7
 X721 PIN   | 1=H1
 X720 PIN   | 1=n_PZA_A8
-# CWCL CS (pin 13): the drawing shows it driven by ENBO pin 11, but the handwritten net number there is 577,
-# the same as on A7/A8 (strapped to GND via X720/X722-X723) and on 8284 CSYN. Drawing followed; check on a board.
+# CWCL CS (pin 13) = ENBO pin 11, as drawn. Confirmed on the K2771.50 board photos: the track from pin 13 runs
+# to a via, up the solder side and to ENBO pin 11 (the handwritten net number 577 there is wrong, it is not GND).
 ENBO T500  | 12=/SB-MODE-C 13=/ADV-IO-ADR 11=n_PZA_CS
 DPCO T302  | 05=N567 06=/EN-EPROM 04=N568 08=/ZPS-P 09=/ZPS-PR 10=N564 02=/ZPS 03=ZPS-LOCK 01=N563
 GNCG T304  | 01=N568 02=N569
@@ -21,9 +21,13 @@ CMBW T123  | 01=NC 15=NC 04=H1 10=ABB 11=ABA 13=AB9 14=AB8 12=H1 09=N554
 ENCG T504  | 01=AB5 02=N551
 DJCI SW    | 01=CLK-TEST 02=C-9.83MHZ 03=n_BTG_OSC 04=C-9.83MHZ
 # --- bus clock generator BTG
-DLAW U284  | 17=n_BXT1 16=n_BXT2 13=GND 14=GND 01=GND 04=GND 06=GND 03=H1 07=H1 11=H1 12=n_BTG_OSC 08=NC 02=NC 05=NC 10=NC
+DLAW U284  | 17=n_BXT1 16=n_BXT2 13=GND 14=H1 01=GND 04=GND 06=GND 03=H1 07=H1 11=H1 12=n_BTG_OSC 08=NC 02=NC 05=NC 10=NC
 V6   Y     | 1=n_BXT2 2=n_BXTC
 C602 C     | 1=n_BXTC 2=n_BXT1
+# R3/R4 are not in the drawing. They are fitted on the board next to V6 (photos of K2771.10 and K2771.50);
+# connections taken from the layout by Stefan311 (see README, second source).
+R3   R     | 1=GND 2=n_BXTC
+R4   R     | 1=GND 2=n_BXT2
 # --- IFSS receiver (X3)
 W101 R     | 1=ED- 2=n_ED_N
 R401 R     | 1=n_ED_N 2=EDD
@@ -38,9 +42,10 @@ X708 PIN   | 1=n_X3_16
 X706 PIN   | 1=EDE
 X3   CONN  | 13=ED- 14=ED+ 24=n_X3_24 16=n_X3_16
 # --- clock dividers for the PIT (from bus clock)
-DNCW K193  | 15=GND 01=GND 10=GND 09=GND 05=C-9.83MHZ 04=H2 11=H2 14=INIT 03=NC 02=C-2.46MHZ 06=C-1.23MHZ 07=C-615K 12=n_DNCW_CO 13=NC
+DNCW K193  | 15=GND 01=GND 10=GND 09=GND 05=C-9.83MHZ 04=H2 11=H2 14=INIT 03=C-4.92MHZ 02=C-2.46MHZ 06=C-1.23MHZ 07=C-615K 12=n_DNCW_CO 13=NC
 ELCW K193  | 15=GND 01=GND 10=GND 09=GND 05=n_DNCW_CO 04=H2 11=H2 14=INIT 03=NC 02=C-153.6K 06=C-76.8K 07=NC 12=NC 13=NC
-W103 R     | 1=C-9.83MHZ 2=n_W103
+# W103 is a solder link with three pads: 1 = 9.83 MHz (default, link 1-2), 2 = bus clock driver, 3 = 4.92 MHz
+W103 W3    | 1=C-9.83MHZ 2=n_W103 3=C-4.92MHZ
 GNCW T308  | 01=n_W103 02=n_W103 03=n_N140_IN
 # --- IFSS transmitter/receiver
 # Both SN75450 halves form constant current sources (1 transistor senses the 20 mA over R1001/R1002).
@@ -136,8 +141,8 @@ X920 PIN | 1=TONE
 X901 PIN | 1=PC7
 X912 PIN | 1=NMI-MASK
 X923 PIN | 1=/NMI-DIS
-X917 PIN | 1=PC3
-X918 PIN | 1=n_STROBE
+X917 PIN | 1=n_STROBE
+X918 PIN | 1=PC3
 X921 PIN | 1=/EXT-CLK
 X932 PIN | 1=PC2
 X933 PIN | 1=/ACK

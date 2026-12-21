@@ -112,7 +112,7 @@ def read_netlists():
                 if pin in p.pins and p.pins[pin] != net:
                     print("WARN %s pin %s: %s vs %s" % (pos, pin, p.pins[pin], net), file=sys.stderr)
                 p.pins[pin] = net
-    # Versorgung
+    # supply pins from the part table
     for p in parts.values():
         sup = PARTS.get(p.typ, ("", 0, {}, {}))[3]
         for pin, net in sup.items():
@@ -120,9 +120,9 @@ def read_netlists():
     return parts, order
 
 
-# ---------------------------------------------------------------- Symbole
+# ---------------------------------------------------------------- Symbols
 def symbol_pins(p):
-    """Liste (pin, name) in Anzeige-Reihenfolge."""
+    """List of (pin, name) in display order."""
     info = PARTS.get(p.typ)
     if info and info[1] > 0 and p.typ not in ("CONN", "SW"):
         n = info[1]
@@ -216,7 +216,7 @@ def gen_sheet(sh, title, parts, root_uuid, page):
         if name not in libs:
             libs[name] = d
         placed.append((p, name, coords, h))
-    # Layout in Spalten
+    # layout in columns
     col_w = 101.6
     x0, y0 = 50.8, 30.48
     max_h = 530.0
@@ -323,7 +323,7 @@ def main():
         open(os.path.join(BASE, sh + ".kicad_sch"), "w").write(gen_sheet(sh, title, plist, root_uuid, i + 2))
     open(os.path.join(BASE, "zve.kicad_sym"), "w").write(gen_lib(plist))
     open(os.path.join(BASE, "sym-lib-table"), "w").write(
-        '(sym_lib_table\n  (lib (name "zve")(type "KiCad")(uri "${KIPRJMOD}/zve.kicad_sym")(options "")(descr "ZVE K2771 Robotron-Typen"))\n)\n')
+        '(sym_lib_table\n  (lib (name "zve")(type "KiCad")(uri "${KIPRJMOD}/zve.kicad_sym")(options "")(descr "ZVE K2771 Robotron types"))\n)\n')
     pro = os.path.join(BASE, PROJECT + ".kicad_pro")
     if not os.path.exists(pro):
         open(pro, "w").write('{\n  "meta": {"filename": "%s.kicad_pro", "version": 1},\n  "schematic": {},\n  "sheets": []\n}\n' % PROJECT)
