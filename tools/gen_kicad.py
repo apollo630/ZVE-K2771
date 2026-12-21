@@ -25,6 +25,7 @@ SHEETS = [
     ("blatt3", "Blatt 3 - Interrupt, Datenbus, Versorgung"),
 ]
 G = 2.54
+CROSS = set()  # lokale Netze, die mehrere Blaetter beruehren -> globale Labels
 NS = uuid.UUID("6f1c2a4e-2771-4a10-9c1d-5a7e00000000")
 
 
@@ -46,15 +47,28 @@ class Part:
         self.pos, self.typ, self.sheet = pos, typ, sheet
         self.key = key or pos
         self.pins = {}  # pin -> net
+        self.unsure = set()  # Pins mit unsicher gelesener Verbindung
 
-    @property
-    def ref(self):
-        t = self.typ
-        if t in ("R", "C", "D", "Y", "Q", "PIN", "CONN", "SW") or re.match(r"^[VCRXS]\d", self.pos):
-            return self.pos
-        if t in ("R1", "R2", "R3", "R12", "R101", "R102", "R103"):
-            return "RN_" + self.key
-        return "D_" + self.key
+    ref = None  # wird in assign_refs() gesetzt
+
+
+def assign_refs(plist):
+    """KiCad braucht Referenzen der Form <Praefix><Nummer>. Diskrete Teile behalten
+    ihre Plan-Bezeichnung (R15, C601, V101, X724); ICs werden D1.., Widerstands-
+    netzwerke RN1.., Schalter S1 nummeriert. Der Robotron-Positionscode steht im Feld 'Position'."""
+    cnt = {}
+    for p in plist:
+        if p.typ == "SW":
+            pre = "S"
+        elif re.match(r"^[VCRXW]\d+$", p.pos):
+            p.ref = p.pos
+            continue
+        elif p.typ in ("R1", "R2", "R3", "R12", "R101", "R102", "R103"):
+            pre = "RN"
+        else:
+            pre = "D"
+        cnt[pre] = cnt.get(pre, 0) + 1
+        p.ref = "%s%d" % (pre, cnt[pre])
 
 
 def norm_pin(p, typ):
@@ -89,6 +103,9 @@ def read_netlists():
             for tok in body.split():
                 pin, net = tok.split("=", 1)
                 pin = norm_pin(pin, typ)
+                if net.endswith("?"):
+                    net = net[:-1]
+                    p.unsure.add(pin)
                 if pin in p.pins and p.pins[pin] != net:
                     print("WARN %s pin %s: %s vs %s" % (pos, pin, p.pins[pin], net), file=sys.stderr)
                 p.pins[pin] = net
@@ -229,7 +246,7 @@ def gen_sheet(sh, title, parts, root_uuid, page):
         out.append('(property "Value" %s (at %s %s 0) (effects (font (size 1.27 1.27))))' % (q(p.typ), fnum(X), fnum(Y - bot + 3.81)))
         out.append('(property "Footprint" "" (at %s %s 0) (effects (font (size 1.27 1.27)) hide))' % (fnum(X), fnum(Y)))
         out.append('(property "Datasheet" "" (at %s %s 0) (effects (font (size 1.27 1.27)) hide))' % (fnum(X), fnum(Y)))
-        out.append('(property "Position" %s (at %s %s 0) (effects (font (size 1.27 1.27)) hide))' % (q(p.pos), fnum(X), fnum(Y)))
+        out.append('(property "Position" %s (at %s %s 0) (effects (font (size 1.27 1.27) italic)))' % (q(p.pos), fnum(X), fnum(Y - top - 6.35)))
         out.append('(property "Equivalent" %s (at %s %s 0) (effects (font (size 1.27 1.27)) hide))'
                    % (q(PARTS.get(p.typ, ("",))[0]), fnum(X), fnum(Y)))
         for num in coords:
@@ -250,7 +267,10 @@ def gen_sheet(sh, title, parts, root_uuid, page):
             out.append("(wire (pts (xy %s %s) (xy %s %s)) (stroke (width 0) (type default)) (uuid %s))"
                        % (fnum(ax), fnum(ay), fnum(bx), fnum(ay), uid("w", *key)))
             ang = 180 if side == "L" else 0
-            if net.startswith("n_"):
+            if num in p.unsure:
+                out.append('(text "?" (at %s %s 0) (effects (font (size 1.5 1.5) (thickness 0.3) bold (color 255 0 0 1))) (uuid %s))'
+                           % (fnum(ax + dx / 2), fnum(ay - 1.0), uid("unsure", *key)))
+            if net.startswith("n_") and net not in CROSS:
                 out.append(local_label(net, bx, ay, ang, key))
             else:
                 out.append(global_label(net, bx, ay, ang, key))
@@ -287,6 +307,12 @@ def gen_lib(parts):
 def main():
     parts, order = read_netlists()
     plist = [parts[k] for k in order]
+    assign_refs(plist)
+    sh_of = {}
+    for p in plist:
+        for n in p.pins.values():
+            sh_of.setdefault(n, set()).add(p.sheet)
+    CROSS.update(n for n, v in sh_of.items() if len(v) > 1)
     os.makedirs(BASE, exist_ok=True)
     root_uuid = uid("root")
     open(os.path.join(BASE, PROJECT + ".kicad_sch"), "w").write(gen_root(root_uuid))
@@ -303,7 +329,18 @@ def main():
         for pin, n in p.pins.items():
             nets.setdefault(n, []).append("%s.%s" % (p.ref, pin))
     single = sorted(n for n, v in nets.items() if len(v) == 1 and n not in ("NC",))
-    print("Bauteile: %d, Netze: %d, Netze mit nur einem Anschluss: %d" % (len(plist), len(nets), len(single)))
+    nuns = sum(len(p.unsure) for p in plist)
+    print("Bauteile: %d, Netze: %d, unsichere Anschluesse: %d, Netze mit nur einem Anschluss: %d"
+          % (len(plist), len(nets), nuns, len(single)))
+    with open(os.path.join(BASE, "netlist", "offene-punkte.txt"), "w") as f:
+        f.write("# Automatisch erzeugt von tools/gen_kicad.py\n")
+        f.write("# Netze mit nur einem Anschluss (Gegenstelle noch nicht erfasst oder Lesefehler):\n")
+        for n in single:
+            f.write("%-24s %s\n" % (n, nets[n][0]))
+        f.write("\n# Unsicher gelesene Anschluesse (im Plan mit rotem ? markiert):\n")
+        for p in plist:
+            for pin in sorted(p.unsure):
+                f.write("%s.%s = %s\n" % (p.ref, pin, p.pins.get(pin)))
 
 
 if __name__ == "__main__":
