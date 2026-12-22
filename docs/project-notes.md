@@ -84,6 +84,8 @@ CPU card:
   [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md).
 - The coordinate scale is printed on the board edges, and the code names the upper right pin of the chip. The same file has the
   coordinates of all wire-wrap pins. The PPI is at `EODS` (read as `EDDS`), PIT and USART at `DLDS` and `CFDS` (from the photos).
+- **Race in the interrupt acknowledge:** `/F-INTA-ACK` (ENCO pin 11) has a glitch of 8–12 ns at the start of the second INTA cycle, because `LB-INTA` rises before INTA-FF falls. Found by Jens on hardware
+  at 15 MHz, where it ends the cycle too early; see [zve-changes.md](../A7100_V30IDE/zve-changes.md#inta-glitch-fix-no-4).
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
   which the data sheet does not define. Details in [sim/README.md](../original/sim/README.md).
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and

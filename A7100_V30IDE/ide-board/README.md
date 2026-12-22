@@ -19,9 +19,10 @@ Left out of the repository: KiCad backup files, the footprint cache and the zipp
   state after reset. The self test ACT needs the slow clock, because it compares CPU and timer.
 - `SELCLK` is connected to PA4 of the PPI (EDDS pin 40, unused in the original). R3 holds the last value.
 - `CLK` of the D71011 feeds everything that the 8284 fed: CPU, both 8288, 8289, wait generator.
-- **IDE:** GAL U4 decodes I/O `Exxx` with the strobes `/IORC` and `/AIOWC`. `/IDEVALID` enables the data buffers, makes READY active
-  (no wait states) and pulls `/LB-ADR` (in through `/LBADDRIN`, out through `/LBADROUT`), so that the system bus drivers stay off.
+- **IDE:** GAL U4 decodes I/O `Exxx` with the strobes `/IORC` and `/AIOWC`. `/IDEVALID` enables the data buffers, makes READY active and pulls `/LB-ADR` (in through `/LBADDRIN`, out through `/LBADROUT`), so that the system bus drivers stay off.
 - No interrupt, no DMA, no IORDY.
+- **Two statements in the GAL sources and in the drawing are wrong** (Jens, 2026-12-22): the I/O range `Exxx` does not collide with the AMX P516, these are not I/O addresses of that card.
+  And an IDE access does not finish in 4 clocks. Probable reason: `/IDEVALID` waits for `/IORC` or `/AIOWC` and passes two GALs, so READY comes too late for the end of T2 at 15 MHz (not simulated).
 - U3 (NE555) stretches the pulses for the IDE LED.
 
 IDE registers, derived from the GAL equations (`/CS1FX` = AB5, `/CS3FX` = AB4, DA0–DA2 = AB1–AB3), only even addresses:
@@ -50,13 +51,13 @@ All of them agree with our netlist of the original:
 | ABC–ABF | AEBO (8282) pins 15–12; also CIBG pins 5–8, CMBW pins 6, 5, 3, 2, CWCL pins 5, 6, 7, 4 |
 | AB4, AB5 | not marked; in the netlist BGBW pins 15, 14 and EPROM CGCL pins 7, 6 |
 
-`CN1` (control connector) is not marked in the photo. Expected from the netlist and the photos, **to be confirmed by Jens**:
+`CN1` (control connector), confirmed by Jens on 2026-12-22:
 
-| Signal | Expected connection on the ZVE |
+| Signal | Connection on the ZVE |
 |---|---|
 | `/LBADDRIN` | GNCW (now 74F08) pin 8, separated from the net `/LB-ADR` |
 | `/LBADROUT` | the rest of the net `/LB-ADR` |
 | `/IORC` | `/IO-RD`, EODI (8288) pin 13 |
 | `/AIOWC` | EODI (8288) pin 12, unused in the original |
 | `SELCLK` | EDDS (8255) pin 40, PA4 |
-| `IDE_LED` | unknown; a light blue wire leads to the connector X1 or X2 at the upper edge |
+| `IDE_LED` | X1:C11, see [zve-changes.md](../zve-changes.md#ide-led-no-7) |

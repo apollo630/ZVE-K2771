@@ -14,7 +14,8 @@ Folders are created when their data arrive.
 |---|---|---|
 | [`ide-board/`](ide-board/README.md) | piggyback board A7100_V30IDE V1.1: KiCad project, production data, GAL sources, connection to the ZVE | present |
 | `sram-board/` | KiCad schematic of the A7100_SRAM board, for information | missing |
-| [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | draft from the photos |
+| [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
+| [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
 | `rom/` | patched ROM images and what was changed | missing |
 | `mutos-ide-driver/` | IDE driver for MUTOS 1700 | missing |
 | `boot-floppy/` | adapted boot floppy, own as86 code | missing |
@@ -34,14 +35,16 @@ Folders are created when their data arrive.
 
 - **1 MiB RAM on real hardware:** the photo `IMG_20231231_161250_769.jpg` shows `TOTAL MEMORY = 992K`, exactly what the simulation predicts for the
   original ROM. The patched ROM then prints `BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST` and continues.
-- The same photo shows MUTOS 1700 V1.1 with 880k, `V30 IDE Based E000`, and two flash disks (125 MiB and 977 MiB).
+- The same photo shows MUTOS 1700 V1.1 with 880k, `V30 IDE Based E000`, and two flash disks (master: IDE DOM, 125 MiB; slave: CF card, 977 MiB).
 - **PCLK:** the D71011 gives half the CPU clock, so the USART gets 7.5 MHz at its CLK input in fast mode (original 2.4576 MHz). That is more than the
   8251A is specified for (from memory, to be checked with the data sheet). The baud rate comes from the PIT and does not change.
 - The timers and the bus clock keep their own crystal (9.832 MHz), only the CPU side changes its speed.
 
+- **Race in the interrupt acknowledge** of the original circuit, found by Jens with the ASP at 15 MHz, fixed with two inverters: [zve-changes.md](zve-changes.md#inta-glitch-fix-no-4).
+
 ## Open questions
 
-1. Connections of `CN1`, and the changes at GNCW, FNCG, GVEK and GJDI, see [zve-changes.md](zve-changes.md).
+1. Is a CF card that was inserted during operation in the wrong mode? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
 2. How many wait states do EPROM and on-board I/O need at 15 MHz? A clock takes 67 ns instead of 203 ns, and the only wait state comes from the same generator.
 3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.

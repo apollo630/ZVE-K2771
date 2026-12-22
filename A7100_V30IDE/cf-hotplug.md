@@ -1,0 +1,60 @@
+# Changing the CF card during operation
+
+Problem (Jens, 2026-12-22): the IDE bus has an IDE DOM as master and a CF card as slave. When the CF card is changed under MUTOS, the **master** gets into
+trouble, too, and only a power-on reset helps.
+
+## Present circuit
+
+[Sketch](pics/sketch-cf-slave-reset.jpg) of the CF adapter: `/RESET` of the slave is separated from `/RESET` of the master by a diode. A transistor holds the slave in reset while no card is
+inserted (`/CD2` open), and releases it when the card connects `/CD2` to GND.
+
+## Most probable cause: the new card starts in the wrong mode
+
+Documented:
+
+- A CF card enters True IDE mode only if `-OE` (pin 9) is grounded while its supply is switched on. The SanDisk manual, section 3.7.1, says that **removing and
+  reinserting the card with the power on puts it into PC Card ATA mode**, and that the socket must be power cycled with the card inserted to get back
+  ([SanDisk manual](https://www.farnell.com/datasheets/39782.pdf)). [Transcend](https://tw.transcend-info.com/products/images/modelpic/701/No3147_20150916_Datasheet_CF220I%20v1.2.pdf) describes the same rule and an
+  optional detection at other times, so cards can differ.
+- The power contacts are longer (5.0 mm) than the signal contacts (4.25 mm) and the detect contacts (3.5 mm)
+  ([CF specification 2.0](https://engineering.purdue.edu/ece477/Archive/2004/Spring/S04-Grp07/documentation/cfspc2_0_compact_flash.pdf)).
+- In memory mode the card drives D0–D7 while `-CE1` and `-OE` are Low (SanDisk manual, table 3-15). `RESET` is active High in this mode.
+
+Conclusions, not measured:
+
+1. When a card is inserted, it has power before `-OE` touches GND, sees `-OE` as open and starts in memory mode.
+2. The adapter keeps `-OE` at GND, and `-CE1` is `/CS1FX`, which goes Low for **every** access to a command register, also for the master. So the card drives the data bus
+   all the time, also while the host writes to the master. The master receives wrong commands. Wrong data on the master cannot be excluded.
+3. A pulse on `/RESET` cannot repair this. Only switching the supply can. This fits the observation "only POR helps".
+
+## Other possible causes
+
+- **Voltage dip** of the +5 V when the card is inserted (its capacitors are charged from the supply of the DOM). The DOM could hang until the next power-on.
+- **Disturbed strobes** while the contacts touch: a false `/DIOW` pulse is a write to the master.
+- **The driver waits for the slave.** With the slave selected and no card, nobody drives the bus. Without a pull-down at DD7 the status can read as BSY for ever. The master answers for a missing
+  slave only if it did not find one at the last reset ([ATA-3](https://www.pjrc.com/docs/specs/disk/ata3r6_9.html)).
+- The diode raises the Low level of the slave `/RESET` by its forward voltage. With a silicon diode it is about 1 V, above the TTL limit of 0.8 V. A Schottky diode would be better.
+
+## Tests
+
+| Test | Meaning |
+|---|---|
+| After the failure, use the soft reset (pulse on `/IDERESET`), power stays on | still broken: supports the wrong mode, or a DOM hanging after a voltage dip |
+| After the failure, pull the CF card out and use the soft reset | master works again: the card was disturbing the bus |
+| Change the card, then switch only the supply of the CF socket off and on | works: proves the wrong mode |
+| Oscilloscope on +5 V at the DOM while a card is inserted | dip below 4.5 V: supports the second cause |
+
+## Proposal for the present adapter
+
+Switch the supply of the CF socket with a P-channel MOSFET: on only when `/CD1` and `/CD2` are both Low for about 100 ms, with a slow rise. `-OE` stays at GND, and `/RESET` stays Low until
+the supply is stable. An unpowered card can still load the bus through its protection diodes, so data, address and strobes of the card need bus switches that isolate when the card is off.
+Without them, change the card only while the driver does not access the master.
+
+## Proposal for the reimplementation
+
+1. Give the CF card its **own IDE channel**: own data buffers, `/CS`, strobes and reset. The master cannot be disturbed then. In a CPLD this costs mainly pins.
+2. Switch the supply of the socket as above. Sequence in the CPLD: detect, wait, supply on, wait, reset off, buffers on.
+3. A register with card present, card changed and power on/off for the driver, if possible with an interrupt. Pull-down at DD7.
+4. Driver: unmount and write back before removal, a time limit for BSY, and IDENTIFY DEVICE after each change.
+
+With a Raspberry Pi as the CPU the disks are images or USB devices, and the problem does not exist on the bus.
