@@ -467,34 +467,38 @@ class Machine:
 # ---- comparison with the manual
 
 def expected_screen(args):
-    """Screen of the self test for this set-up, after figure 2.6-1 of the manual (without the lines of the monitor)."""
+    """Screen of the self test for this set-up, after figure 2.6-1 and section 2.6 of the manual (without the monitor)."""
     kb = (128 if args.zps else 0) + 256 * args.ops
-    ranges, base = [], 0
+    key = "?" if args.key == "none" else args.key
+    card = " ".join("?" if args.terminal_error >> i & 1 else "." for i in range(7, -1, -1))
+    lines = ["USART/TIMER . . GO", "KEYBOARD . . . . . GO", "ABS or KGS/ABG %s %s" % (card, "NOGO <--------" if args.terminal_error else "GO"),
+             "PIC . .*.%s. GO" % key]
+    if args.key == "A":
+        return lines + ["A C T ABORTED...AND EXIT TO MONITOR"]
+    lines += ["ROMCHECKSUM . GO", "RAM-TEST TOTAL MEMORY = %dK" % kb]
+    base = 0
     if args.zps:
-        ranges.append(("ZPS <= 128K", 1))
+        lines.append("ZPS <= 128K . GO")
         base = 128
-    for i in range(args.ops):
-        ranges.append(("OPS <= %dK" % (base + 256 * (i + 1)), 2))
-    key = {"C": "C", "A": "A", "T": "T", "none": "?"}.get(args.key, args.key)
-    lines = [("USART/TIMER", ". ."), ("KEYBOARD", ". . . . ."), ("ABS or KGS/ABG", ". . . . . . . ."), ("PIC", ". .*.%s." % key),
-             ("ROMCHECKSUM", "."), ("RAM-TEST", "TOTAL MEMORY = %dK" % kb)]
-    lines += [(n, " ".join("." * k)) for n, k in ranges]
-    lines += [("PARITY-TEST", ". . . . .")] + ([("ZPS", ". .")] if args.zps else [])
-    lines += [("OPS PER %s" % p, ". .") for p in ("00", "02", "40")[:args.ops]]
-    lines += [("GENERAL", ". . . . . . . . ."), ("STORAGE-DEVICES", None), ("KES", ". . . . . . .")]
-    return lines + [(":F%d:" % i, ".") for i in range(4)]
+    lines += ["OPS <= %dK . . GO" % (base + 256 * (i + 1)) for i in range(args.ops)]
+    lines += ["PARITY-TEST . . . . . GO"] + ["ZPS . . GO"] * args.zps
+    lines += ["OPS PER %s . . GO" % p for p in ("00", "02", "40")[:args.ops]]
+    lines += ["GENERAL . . . . . . . . . GO", "STORAGE-DEVICES"]
+    if args.kes:
+        lines.append("KES . . . . . . . GO")
+        lines += [":F%d: . %s" % (i, "NOT READY" if d == "none" else "GO") for i, d in enumerate(args.drives.split(","))]
+    return lines
 
 
 def compare(args, screen):
     screen = re.sub(r"<1B>\[[0-9;?]*[a-z]", "", screen)           # control sequences of the terminal
-    got = [" ".join(l.split()) for l in screen.split("\n")]
+    got = [l.replace(" ", "") for l in screen.split("\n")]
     bad = 0
-    for name, dots in expected_screen(args):
-        want = " ".join((name if dots is None else name + " " + dots + ("" if "TOTAL" in dots else " GO")).split())
-        hit = [l for l in got if l.replace(" ", "") == want.replace(" ", "")]
-        if not hit:
+    for want in expected_screen(args):
+        if want.replace(" ", "") not in got:
             bad += 1
-            near = [l for l in got if l.replace(" ", "").startswith(name.replace(" ", ""))]
+            name = want.split(" .")[0].split(" ?")[0].replace(" ", "")
+            near = [" ".join(l.split()) for l in screen.split("\n") if l.replace(" ", "").startswith(name)]
             print("  manual: %-50s board: %s" % (want, near[0] if near else "(missing)"))
     print("screen compared with figure 2.6-1 of the manual: %s" % ("%d lines differ" % bad if bad else "all lines agree"))
 
