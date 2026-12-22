@@ -1,0 +1,77 @@
+--- a/act_gen.s
++++ b/act_gen.s
+@@ -199,7 +199,7 @@
+         jmp     gen_memory
+ 
+ gen_memory_bad:
+-        mov     byte ptr [act_int_flag],#0
++        mov     byte ptr [act_int_flag],#1  ; patched, was 0: always GO, because 992K leave no free address
+         pop     cx
+ 
+ gen_memory_dot:
+@@ -331,7 +331,7 @@
+         jmp     gen_port_c
+ 
+ gen_port_c_bad:
+-        mov     byte ptr [act_int_flag],#0
++        mov     byte ptr [act_int_flag],#1  ; patched, was 0: always GO, see README
+         pop     cx
+ 
+ gen_port_c_dot:
+--- a/act_main.s
++++ b/act_main.s
+@@ -11,7 +11,7 @@
+ ;------------------------------------------------------------------------------
+ msg_act_title:
+         .byte   0xff
+-        .asciz  "A C T  -  A 7100 CONFIDENCE TEST,  V1.1"
++        .asciz  "A 7100 CONFIDENCE TEST, V1.1 (PATCHED) "
+ 
+ msg_test:
+         .byte   0,3
+@@ -85,9 +85,8 @@
+         .asciz  "RAM-TEST                    TOTAL MEMORY = "
+ 
+ msg_bad_ram:
+-        .byte   0xff,0x0d,0x0d
+-        .ascii  "Bad RAM (SIZE,FREQUENCY) or bad CPU (FREQUENCY) "
+-        .asciz  "!"
++        .byte   0xff,0x0d
++        .asciz  "  BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST"
+ 
+ msg_per_reset:
+         .byte   0,1
+@@ -324,6 +323,8 @@
+         call    act_print
+         call    ram_test                ; size and frequency of the banks
+         call    parity_test
++
++main_general:                           ; ram_config_bad returns here and skips the parity test
+         lea     ax,[msg_general]        ; "GENERAL"
+         push    ax
+         call    act_print
+--- a/act_ram.s
++++ b/act_ram.s
+@@ -71,9 +71,10 @@
+         lea     ax,[msg_bad_ram]        ; "Bad RAM (SIZE,FREQUENCY) or bad CPU (FREQUEN..."
+         push    ax
+         call    act_print
+-        pop     word ptr [act_ram_end]
+-        pop     word ptr [act_bad_banks]
+-        br      main_abort
++        mov     bp,sp                   ; stack: size, bad banks, bp, return address
++        mov     word ptr [bp+6],#main_general   ; continue behind the parity test
++        nop
++        br      ram_exit                ; size and bad banks back, "ret" to main_general
+ 
+ ram_config_zps_ok:
+         pop     word ptr [act_ram_end]
+@@ -158,6 +159,8 @@
+ 
+ ram_test_end:
+         pop     word ptr [act_mem_cards]  ; size and results back
++
++ram_exit:
+         pop     word ptr [act_ram_end]
+         pop     word ptr [act_bad_banks]
+         pop     bp

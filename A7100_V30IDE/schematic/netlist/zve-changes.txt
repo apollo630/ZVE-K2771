@@ -1,0 +1,33 @@
+# Changes on the ZVE K2771 relative to the netlists of the original (original/schematics/K2771.10/kicad/netlist).
+# Read by tools/gen_v30ide.py, which stops if the original does not have the state named here. Explanations: ../../zve-changes.md
+#
+# NAME <net> <new name>            net without a name in the original drawing
+# TYPE <position> <old> <new>      part replaced
+# MOVE <position>.<pin> <old net> <new net>     '-' = contact without a connection in the original
+# lines with '|'                   added parts, format as in the netlists. FNCG/P = soldered on top of FNCG (piggyback)
+
+# clock inputs of the socket DLBG, named as on the piggyback board
+NAME N577 CSYNC
+NAME N513 RDY1
+NAME N502 /AEN1
+NAME N520 RDY2
+
+# 1: CPU
+TYPE AHDS Q330 V30
+# 2: clock generator removed, socket takes the plug BU1
+TYPE DLBG U284 SOCKET18
+# 3: local bus decoder; pin 8 cut off from /LB-ADR
+TYPE GNCW T308 74F08
+MOVE GNCW.08 /LB-ADR /LBADDRIN
+# 4: INTA glitch fix
+MOVE ENCO.12 LB-INTA LB-INTA-DEL
+FNCG/P 74LS04 | 03=LB-INTA 04=LB-INTA-N 05=LB-INTA-N 06=LB-INTA-DEL 01=NC 02=NC 08=NC 09=NC 10=NC 11=NC 12=NC 13=NC
+# 5: soft reset
+MOVE EDDS.39 NC SOFT-RESET
+GVEK/P 74LS05 | 09=SOFT-RESET 08=/AUX-RESET 01=NC 02=NC 03=NC 04=NC 05=NC 06=NC 10=NC 11=NC 12=NC 13=NC
+RP1    R 1.5k | 1=SOFT-RESET 2=GND
+# 6: wires to the piggyback board (the other wires do not change a net of the ZVE)
+MOVE EDDS.40 NC SELCLK
+MOVE EODI.12 NC /AIOWC
+# 7: IDE LED
+MOVE X1.C11 - IDE-LED

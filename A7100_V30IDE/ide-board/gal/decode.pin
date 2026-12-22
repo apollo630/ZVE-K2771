@@ -1,0 +1,25 @@
+
+
+ Pin # | Name     | Pin Type
+-----------------------------
+   1   | AB1      | Input
+   2   | AB2      | Input
+   3   | AB3      | Input
+   4   | ABC      | Input
+   5   | ABD      | Input
+   6   | ABE      | Input
+   7   | ABF      | Input
+   8   | /IORC    | Input
+   9   | /AIOWC   | Input
+  10   | GND      | GND
+  11   | /LBADDRIN| Input
+  12   | /LBADROUT| Output
+  13   | /IDEVALID| Output
+  14   | DA0      | Output
+  15   | DA1      | Output
+  16   | DA2      | Output
+  17   | /DIOR    | Output
+  18   | /DIOW    | Output
+  19   | NC       | NC
+  20   | VCC      | VCC
+

@@ -102,6 +102,9 @@ of `vectors.s`. Then use `make rom`.
   `abs_t8`. The byte is always 55H there, so the check of IBF never fails.
 - If the interrupt of the KES does not come, `storage_test` stores 0 as error
   code, so only the "?" is printed and no text "INT:".
+- `ram_bank7`: an error in the RAM from E0000 on restarts the test of this bank
+  without end, before anything is on the screen. No set-up of the A7100 has
+  RAM there (confirmed in the simulation with `--ops 4 --fault ram-top`).
 - `keyb_test` tells two keyboards apart: the K7672 waits for a request, the
   K7637.9x sends FF and 11H first. The first is proven by the documentation of
   the K7672, the second is concluded. FF and 11H are probably the answer to

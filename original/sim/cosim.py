@@ -526,7 +526,7 @@ def compare_chips(m):
     print("interrupt types that point to monitor routines: %s" % " ".join("%02X" % i for i in types))
 
 
-STUCK = {"cell-401": "00401", "low-memory": "00800", "ram": "30800"}      # memory cells with a stuck bit
+STUCK = {"cell-401": "00401", "low-memory": "00800", "ram": "30800", "ram-top": "E8800"}      # memory cells with a stuck bit
 FAULTS = {
     "no-memory": "no memory card at all (manual 2.6.5, error 1)",
     "cell-401": "memory cell 00401 has a stuck bit (error 1)",
@@ -536,6 +536,7 @@ FAULTS = {
     "abs-data": "terminal card returns wrong data (error 4, two series)",
     "abs-both": "both errors of the terminal card (error 4, three series)",
     "ram": "memory cell 30800 has a stuck bit",
+    "ram-top": "memory cell E8800 has a stuck bit (needs --ops 4)",
 }
 
 
@@ -555,6 +556,7 @@ def main():
     ap.add_argument("--k7672-wiring", action="store_true",
                     help="interrupt wiring for the flat keyboard K7672: receiver OR transmitter at IR6 (manual, table 1.4.5.-1)")
     ap.add_argument("--fault", choices=FAULTS)
+    ap.add_argument("--rom", help="other EPROM images: path without the ending 259.rom ... 262.rom, seen from this folder")
     ap.add_argument("--insns", type=int, default=200_000_000)
     ap.add_argument("--seconds", type=float, default=60, help="end of the run in seconds of a real machine")
     ap.add_argument("--clk", type=int, default=0, help="CPU clocks per instruction between bus cycles")
@@ -586,8 +588,9 @@ def run(args, folder):
         jumpers = os.path.join(folder, "jumpers.txt")
         open(jumpers, "w").write(wires.replace("X814 X830 ", "X830 X817\nX840 X833\nX801 X814 "))
     subprocess.run([sys.executable, "gen_verilog.py", jumpers], stdout=open(board, "w"), stderr=subprocess.DEVNULL, check=True)
-    subprocess.run("iverilog -g2012 -I . -s cosim -o %s/cosim.vvp config.vh models_ttl.v models_lsi.v cpu_bfm.v %s backplane.v cosim.v"
-                   % (folder, board), shell=True, check=True)
+    rom = "'-DROMDIR=\"%s\"'" % args.rom if args.rom else ""
+    subprocess.run("iverilog -g2012 %s -I . -s cosim -o %s/cosim.vvp config.vh models_ttl.v models_lsi.v cpu_bfm.v %s backplane.v cosim.v"
+                   % (rom, folder, board), shell=True, check=True)
     plusargs = ["+ops=%d" % args.ops] + ["+zps"] * args.zps + ["+kes"] * args.kes + ["+cold"] * args.cold
     if args.fault in STUCK:
         plusargs.append("+stuck=" + STUCK[args.fault])

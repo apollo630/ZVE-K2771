@@ -4,6 +4,7 @@ The pages follow the functional groups of the original drawing. Signals run from
 the left and right edge. put("FNAO.08", x, y) places the unit with pin 08 of the IC at position FNAO so that this pin is at
 (x, y), in steps of 1.27 mm; see page.py for the other calls. Connections are not given here, they come from the netlists.
 """
+import page
 from page import CONST, Page, fx, q, uid
 
 LX, RX = 44, 288      # columns of the labels at the left and right edge
@@ -688,7 +689,7 @@ def supply(d):
                 out = u.pins[-1] if u.kind != "block" else u.pins[0]
                 w = 8 if u.kind == "rn" else u.body[2] - u.body[0] + 6
                 if x + w > 290:
-                    x, y = 24, y + 18
+                    x, y = 24, y + 24
                 p.put("%s.%s" % (part.key, out.num), x + (w if u.kind != "block" else 0), y)
                 x += w + 14
     return p
@@ -741,6 +742,8 @@ NOTES = (
     "Dashed orange lines: jumpers as set in the factory for the A7100. They are drawn only, not connected.",
     "The connections come from netlist/sheet1-3.net.txt; tools/check_kicad.py compares them with this drawing.",
 )
+NOTES_AT = (150, 226, 4.5)
+HEADING = "ZVE K2771.10: block diagram and contents"
 
 
 def overview(d):
@@ -753,7 +756,7 @@ def overview(d):
         out.append('(sheet (at %d %d) (size %d %d) (fields_autoplaced) (stroke (width 0.25) (type solid)) (fill (color 0 0 0 0)) (uuid %s)' % (x, y, w, h, uid("sheetbox", p.key)))
         out.append('(property "Sheetname" %s (at %d %s 0) %s)' % (q(p.title), x + 2, y + 10.5, fx(1.5, just="left", extra=" bold")))
         out.append('(property "Sheetfile" %s (at %d %s 0) %s)' % (q(p.key + ".kicad_sch"), x, y + h + 0.6, fx(just="left top", hide=True)))
-        out.append('(instances (project "K2771.10" (path %s (page %s)))))' % (q("/" + uid("root")), q(i + 2)))
+        out.append('(instances (project %s (path %s (page %s)))))' % (q(page.PROJECT), q("/" + uid("root")), q(i + 2)))
         text(x + 2, y + 5, "page %d" % (i + 2), 2.5, True)
         for k, s in enumerate(lines):
             text(x + 2, y + 15.5 + 4 * k, s)
@@ -763,7 +766,7 @@ def overview(d):
                        % (" ".join("(xy %s %s)" % a for a in pts), 0.3 if name == "CLK" else 1, col, uid("ovline", name, pts)))
         for x, y in places:
             text(x, y, name, 1.8, True, col)
-    text(20, 20, "ZVE K2771.10: block diagram and contents", 3, True)
+    text(20, 20, HEADING, 3, True)
     for k, s in enumerate(NOTES):
-        text(150, 226 + 4.5 * k, s, 1.8 if k == 0 else 1.5, k == 0)
+        text(NOTES_AT[0], NOTES_AT[1] + NOTES_AT[2] * k, s, 1.8 if k == 0 else 1.5, k == 0)
     return out

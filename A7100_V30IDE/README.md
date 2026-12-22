@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-22): waiting for the design data. The first goal is a complete schematic.**
+**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. Driver and boot floppy are still missing.**
 
 ## Folders
 
@@ -12,14 +12,17 @@ Folders are created when their data arrive.
 
 | Folder | Content | Status |
 |---|---|---|
-| `ide-board/` | KiCad project of the piggyback board A7100_V30IDE, with production data, logic sources and parts list | missing |
-| `sram-board/` | KiCad schematic of the A7100_SRAM board, for information | missing |
-| `zve-changes/` | list of all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | missing |
-| `rom/` | patched ROM images and what was changed | missing |
+| [`ide-board/`](ide-board/README.md) | piggyback board A7100_V30IDE V1.1: KiCad project, production data, GAL sources, connection to the ZVE | present |
+| `sram/` | the A7100_SRAM board, for information | in work, separate pull request |
+| [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
+| [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
+| [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
 | `mutos-ide-driver/` | IDE driver for MUTOS 1700 | missing |
 | `boot-floppy/` | adapted boot floppy, own as86 code | missing |
-| `schematic/` | result: complete modified ZVE with the piggyback board, changes against the original marked | not started |
-| `pics/` | `ZVE-K2771.10 - IDE.JPG`: photo of a K2771.10 with signal names (`DB0`–`DBF`, `AB1`–`ABF`) written into it. It still shows the 8086 and the original crystals | present |
+| [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
+| `tools/` | generator and check of the schematic | present |
+| [`sim/`](sim/README.md) | simulation of the interrupt acknowledge at 15 MHz | present |
+| `pics/` | `ZVE-K2771.10 - IDE.JPG`: the card before the change, with the solder points for the piggyback board. The other photos show the board, the modified card and the machine (reduced to 3000 pixels; the date in `DSC*` is wrong) | present |
 
 ## Plan
 
@@ -27,19 +30,39 @@ Folders are created when their data arrive.
 2. Write the changes on the ZVE as a machine-readable list relative to the original netlists
    (`../original/schematics/K2771.10/kicad/netlist/`), so that original and modification cannot drift apart.
 3. Check the list against the piggyback board, the ROM and the photos.
-4. Generate the schematic of the modified card and compare its netlist with the list.
-5. Disassemble the ROM changes against the commented sources of V1.1.
+4. Generate the schematic of the modified card and compare its netlist with the list. (Steps 1–4 done for the ZVE and the piggyback board.)
+5. Disassemble the ROM changes against the commented sources of V1.1. (Done: [rom/README.md](rom/README.md).)
+
+## Findings
+
+- **1 MiB RAM on real hardware:** the photo `IMG_20231231_161250_769.jpg` shows `TOTAL MEMORY = 992K`, exactly what the simulation predicts for the
+  original ROM. The patched ROM then prints `BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST` and continues; the simulation of the patched image shows the same.
+- The same photo shows MUTOS 1700 V1.1 with 880k, `V30 IDE Based E000`, and two flash disks (master: IDE DOM, 125 MiB; slave: CF card, 977 MiB).
+- **PCLK:** the D71011 gives half the CPU clock, so the USART gets 7.5 MHz at its CLK input in fast mode (original 2.4576 MHz). That is more than the
+  8251A is specified for (from memory, to be checked with the data sheet). The baud rate comes from the PIT and does not change.
+- The timers and the bus clock keep their own crystal (9.832 MHz), only the CPU side changes its speed.
+
+- **Race in the interrupt acknowledge** of the original circuit, found by Jens with the ASP at 15 MHz, fixed with two inverters: [zve-changes.md](zve-changes.md#inta-glitch-fix-no-4).
+
+- **Clock:** ROM, ACT and boot floppy run at 3.6864 MHz, MUTOS switches to 15 MHz (Jens, 2026-12-22): [reasons](ide-board/README.md#clock-switching-and-the-reason-for-it).
+- **Jumpers:** all wire-wrap jumpers of the modified card are in the original state (Jens, 2026-12-22).
+- **Slots** (Jens, 2026-12-22): the ZVE is in slot 3 (third from below). The three OPS cards were removed, the 1 MiB SRAM card replaces them.
+  Conclusions from the slot table of the operating manual ([a7100-system.md](../original/docs/a7100-system.md#slots-17)), not measured:
+  - Slot 3 is the normal ZVE slot of a machine without a ZPS (set-ups a1 and a2).
+  - Slot 3 is on neither secondary bus. `/HIGH`, `/LOW` and `/PROM-LOCK` on X2 therefore reach no other card, and the SRAM card can reach the ZVE only over the
+    system bus X1.
+  - The priority chain is not affected: the KES (slot 5) and the graphics or character card (slot 6) come before the ZVE, the normal OPS slots
+    (2, 4, 1 or 7) after it.
+  - X1:C11 is listed as "no bus connection" for every slot, so the IDE LED wire has to start at the contact of slot 3. In another slot the LED
+    stays dark, everything else on that contact stays unaffected.
 
 ## Open questions
 
-1. Where does the 15 MHz clock come from, and which parts get it? In the original the 8284 (crystal 14.7456 MHz) divides by 3 and
-   its 4.915 MHz go to the CPU, both 8288, the 8289, the wait generator and the `T4` logic. A 15 MHz clock from the
-   divider would need 45 MHz. The undivided oscillator (`OSC`) would be 14.7456 MHz; this is only a guess.
-2. How many wait states do EPROM, on-board I/O and system bus get? A clock at 15 MHz takes 67 ns instead of 203 ns, so the single
-   wait state of the original is about three times shorter.
+1. Is a CF card that was inserted during operation in the wrong mode? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
+2. How many wait states do EPROM and on-board I/O need at 15 MHz? A clock takes 67 ns instead of 203 ns, and the only wait state comes from the same generator.
 3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
-   ([simulation](../original/sim/README.md#findings-about-the-circuit)). Is there a change for this?
-4. Where is the SRAM connected (X1, X2 or CPU socket), which addresses does it use, and does it replace the ZPS and the OPS? ROM V1.1 aborts the self test
-   with 1 MiB on the system bus ([details](../original/docs/a7100-act-monitor.md#more-ram-than-the-act-allows)).
-5. Which addresses and which interrupt does the IDE interface use?
-6. Is the patched ROM based on V1.1, and are its sources available?
+   ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
+4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
+   before that? To be checked in the simulation.
+5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
+6. Is there a pull-up resistor on an address line? Jens remembers one that cured a divide error. Not on the photos; two possible causes and what to measure: [zve-changes.md](zve-changes.md#divide-error-possible-pull-up-resistor-not-confirmed).
