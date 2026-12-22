@@ -25,7 +25,8 @@ act_reset:
         out     #PPI_CTL,al
         mov     al,#9                   ; PC4 = 1
         out     #PPI_CTL,al
-        xor     bx,bx                   ; reset of the parity error latches, see parity_reset
+        xor     bx,bx                   ; clear the parity errors, see parity_reset. NMI stays disabled, the
+                                        ; parity bits in the RAM are still random
         mov     es,bx
         mov     bx,#0x0400
         seg     es
@@ -158,8 +159,8 @@ break_found:
         mov     byte ptr [act_key],#0x41  ; like key "A": abort the ACT, leave the RAM unchanged
 
 ;------------------------------------------------------------------------------
-; Wait for the ABS. The RAM test has taken the time already, so the delay is
-; shorter for much RAM.
+; Wait for the ABS or KGS, which first executes its own self test. The RAM test
+; has taken the time already, so the delay is shorter for much RAM.
 ;------------------------------------------------------------------------------
 reset_cont3:
         cmp     bx,#0xa55a              ; A55A = RAM test done

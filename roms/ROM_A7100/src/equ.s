@@ -11,22 +11,42 @@ KORG = 0x50d0                   ; offset of the KES driver: (KESSEG - ROMSEG) * 
 ;------------------------------------------------------------------------------
 ; Ports. The devices are connected to the low data byte, so the addresses are even.
 ;------------------------------------------------------------------------------
-OPS_PER0 = 0x00                 ; parity error registers (PER) of the OPS memory
-OPS_PER1 = 0x02                 ; cards; the address is selected on the card
+; Parity error register (PER) of the OPS memory cards. The address is selected on the card and must differ;
+; recommended: OPS 1 = 00, OPS 2 = 02, OPS 3 = 40.
+; Read: 0F = no error, bit 0 = 0: error in the low byte, bit 1 = 0: error in the high byte, bit 2 = inverted
+; address bit ADR11 (A17) of the error, bit 3 always 1, bits 4-7 always 0. The first error is kept.
+; Write: clears the register, bit 0 = 1: normal (odd) parity, bit 0 = 0: even parity for tests.
+; An error also activates the bus line /INT0 (= NMI in the A7100) until the PER is read or written.
+OPS_PER0 = 0x00
+OPS_PER1 = 0x02
 OPS_PER2 = 0x40
 OPS_PER3 = 0x42
 PIC_CMD = 0xc0                  ; 8259A interrupt controller
 PIC_DATA = 0xc2
-PPI_A = 0xc8                    ; 8255A parallel port
-PPI_B = 0xca
-PPI_C = 0xcc
-PPI_CTL = 0xce
+PPI_A = 0xc8                    ; 8255A parallel port; A: printer status, bits 6 and 7 = /HIGH and /LOW of the ZPS
+PPI_B = 0xca                    ; data for the Centronics printer, can be read back
+PPI_C = 0xcc                    ; bit 6 = tone, bit 7 = /NMI-DIS (0 = NMI disabled)
+PPI_CTL = 0xce                  ; write only
 PIT_CNT0 = 0xd0                 ; 8253 timer: 0 = delays, interrupt IR2
 PIT_CNT1 = 0xd2
 PIT_CNT2 = 0xd4                 ; 2 = baud rate
 PIT_CTL = 0xd6
 USART_DATA = 0xd8               ; 8251A serial interface (keyboard or terminal)
 USART_CTL = 0xda
+; Ports of the other cards are used as constants in the code:
+; 0100       KES: 02 = begin of reset, 00 = end of reset or clear interrupt, 01 = start. Write only, a read access
+;            gets no answer (time-out). 0101 is channel 2, not supported by the KES firmware.
+; 0200, 0202 ABS or KGS: status (a write access clears INT and ERR) and data
+
+;------------------------------------------------------------------------------
+; Interrupts of the A7100 (wire-wrap jumpers), vectors 20H to 27H in this ROM
+; IR0 coprocessor 8087 (prepared)     IR4 printer (Centronics port)
+; IR1 BREAK of the serial interface   IR5 KES (bus line /INT5)
+; IR2 timer 0 of the CPU card         IR6 character from the keyboard
+; IR3 ASP (bus line /INT3)            IR7 ABS or KGS (bus line /INT7)
+; NMI: parity error of the ZPS (own line) or of an OPS (bus line /INT0). It is
+; possible only while PC7 of the PPI = 1.
+;------------------------------------------------------------------------------
 
 ;------------------------------------------------------------------------------
 ; Monitor and ACT variables, segment 0000 (DS = SS = 0)
@@ -136,16 +156,18 @@ mon_stack = 0x09d0              ; top of the stack of monitor and ACT
 ;------------------------------------------------------------------------------
 ; Variables of the KES driver, offsets in segment 006F (physical 006F0h ff.)
 ;------------------------------------------------------------------------------
-kes_ccb = 0x0000                ; channel control block; + 1 = busy flag
+kes_ccb = 0x0000                ; channel control block; + 1 = busy flag (FF = busy, 0 = idle)
 kes_cib = 0x0010                ; controller invocation block
-kes_op_status = 0x0011          ; operation status: bit 0 complete, bits 6-7 error
-kes_sem_status = 0x0013         ; status semaphore: bit 0 = status posted
+kes_op_status = 0x0011          ; operation status: bit 0 complete, 1 seek complete, 2 disk changed,
+                                ; 3 floppy disk, 4-5 drive, 6 hard error (else soft error), 7 error
+kes_sem_status = 0x0013         ; status semaphore: the KES sets FF with a new status, the CPU must clear it
 kes_iopb = 0x0020               ; I/O parameter block
-kes_iopb_dev = 0x0028           ; device code
+kes_iopb_dev = 0x0028           ; device code: 0 Winchester, 1 floppy 8 inch, 3 floppy 5.25 inch
 kes_iopb_unit = 0x002a          ; unit; bit 4 = removable
-kes_iopb_func = 0x002b          ; function: 0 initialize, 1 status, 4 read, 0E buffer I/O, 0F diagnostic
-kes_iopb_mod = 0x002c           ; modifier: bit 0 no interrupt, bit 1 no retries, others: selection of the
-                                ; diagnostic
+kes_iopb_func = 0x002b          ; function: 0 initialize, 1 error status, 4 read, 0E transfer KES buffer,
+                                ; 0F diagnostic
+kes_iopb_mod = 0x002c           ; modifier: bit 0 no interrupt at the end, bit 1 no retries, high byte:
+                                ; selection of the diagnostic
 kes_iopb_cyl = 0x002e           ; cylinder
 kes_iopb_head = 0x0030          ; head
 kes_iopb_sect = 0x0031          ; sector
@@ -154,7 +176,8 @@ kes_iopb_count = 0x0036         ; number of bytes
 kes_param = 0x003e              ; drive parameters (8 bytes)
 kes_par_sect = 0x0042           ; sectors per track
 kes_par_bytes = 0x0043          ; bytes per sector
-kes_status_buf = 0x0046         ; status of the controller
+kes_status_buf = 0x0046         ; error status of the controller, 12 bytes: 0-1 hard errors, 2 soft errors, 3-6
+                                ; wanted address, 7-10 actual address or diagnostic results, 11 retries
 kes_no_wait = 0x0052            ; FF = kes_command does not wait
 kes_heads = 0x0053              ; number of heads of the open device
 kes_sector = 0x0054             ; first sector of the device

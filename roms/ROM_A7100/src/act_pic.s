@@ -5,14 +5,14 @@
 ;==============================================================================
 
 act_vectors:
-        .word   isr_npx,ROMSEG          ; interrupt vectors 20H to 27H during the ACT (IR0 to IR7)
+        .word   isr_npx,ROMSEG          ; interrupt vectors 20H to 27H during the ACT; IR0 coprocessor 8087
         .word   isr_break,ROMSEG        ; IR1 USART: BREAK
         .word   isr_timer0,ROMSEG       ; IR2 timer 0
-        .word   isr_break,ROMSEG        ; IR3
-        .word   isr_break,ROMSEG        ; IR4
+        .word   isr_break,ROMSEG        ; IR3 ASP (bus line /INT3), not expected
+        .word   isr_break,ROMSEG        ; IR4 printer (Centronics port), not expected
         .word   isr_kes,ROMSEG          ; IR5 KES (disk controller)
         .word   isr_keyboard,ROMSEG     ; IR6 USART: character received
-        .word   isr_abs,ROMSEG          ; IR7 ABS
+        .word   isr_abs,ROMSEG          ; IR7 ABS or KGS
 
 msg_interrupted:
         .byte   0xff,0x0d,0x0d
@@ -256,7 +256,8 @@ pic_timer_done:
         call    act_print
         cli
         mov     byte ptr [act_int_flag],#0
-        mov     dx,#0x0200              ; is the ABS interrupt active (from the ABS test or the reset)?
+        mov     dx,#0x0200              ; is INT set? The ABS sets it when it has processed a character, here the
+                                        ; ones printed before
         mov     bx,#0x1e61              ; about 0.8 s
 
 pic_abs_wait:
@@ -301,7 +302,7 @@ pic_abs_ready:
         in      al,dx
         test    al,#2
         jne     pic_abs_ready
-        mov     al,#0x2a                ; send "*": the ABS requests an interrupt after it was read
+        mov     al,#0x2a                ; send "*": the ABS sets INT when it has processed the character
         mov     dx,#0x0202
         out     dx,al
         mov     ax,#0x0222              ; about 50 ms
