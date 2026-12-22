@@ -80,6 +80,9 @@ CPU card:
   The PCB has 6 layers according to the manual, so photos show only part of the tracks.
 - Position codes such as `FNCW` are PCB coordinates (base 24, 1.27 mm). This is a good check for misread codes; see
   [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md).
+- The coordinate scale is printed on the board edges, and the code names the upper right pin of the chip. The same file has the
+  coordinates of all wire-wrap pins. The PPI is at `EODS` (read as `EDDS`), PIT and USART at `DLDS` and `CFDS` (from the photos).
+  A German placement plan for describing changes is in the project files: `bestueckung/ZVE-K2771_Bestueckungsplan.pdf`.
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
   which the data sheet does not define. Details in [sim/README.md](../original/sim/README.md).
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and
