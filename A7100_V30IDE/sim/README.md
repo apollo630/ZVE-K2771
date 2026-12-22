@@ -5,7 +5,7 @@ python3 run_inta.py        # about 1 min, needs Icarus Verilog
 ```
 
 Answers one question: which interrupt vector does the CPU read if the ZVE runs with a faster clock? Reason and conclusions are in
-[zve-changes.md](../zve-changes.md#divide-error-possible-pull-up-resistor-not-confirmed).
+[zve-changes.md](../zve-changes.md#divide-error-and-pull-up-resistor-closed).
 
 `run_inta.py` copies the netlist of the original card and the models of [`original/sim`](../../original/sim/README.md) to `build/` and changes in the copy: the CPU clock (50 % duty cycle, any
 frequency), the timing of the CPU outputs, the two inverters of the INTA glitch fix (can be switched on and off), pull-up resistors at AD8 and AD9, and the delays of the 74125 GVEK and of the
