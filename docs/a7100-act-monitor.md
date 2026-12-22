@@ -50,9 +50,9 @@ A dot means that a step passed, `?` in its place that it failed. The line ends w
 
 | Test | Dots |
 |---|---|
-| USART/TIMER | Book: 1 = timer 2 within tolerance, 2 = USART loop-back gives a valid status. **[ROM]** V1.1 prints them the other way round: 1 = USART, 2 = timer 2. So `? .` = USART bad, `. ?` = timer 2 bad. |
-| KEYBOARD (K7637.9 or K7672) | 1 self test passed, 2 no undefined keyboard, 3 USART transmit buffer was free, 4 USART received characters, 5 sensible answers |
-| ABS or KGS/ABG | no error of this kind: 1 internal ABG, 2 ABS/KGS EPROM, 3 internal ABS/KGS, 4 data on the interface, 5 ERR, 6 INT, 7 IBF, 8 OBF |
+| USART/TIMER | Book: 1 = timer 2 within tolerance, 2 = USART loop-back gives a valid status. **[ROM]** V1.1 prints them the other way round: 1 = USART, 2 = timer 2. So `? .` = USART bad, `. ?` = timer 2 bad. The training material of the A7150 (table 6.3.-3) has the order of the ROM. |
+| KEYBOARD (K7637.9 or K7672) | 1 self test passed, 2 no undefined keyboard, 3 USART transmit buffer was free, 4 USART received characters, 5 sensible answers. The dialogue with each keyboard is in [a7100-system.md](a7100-system.md) |
+| ABS or KGS/ABG | no error of this kind: 1 internal ABG, 2 ABS/KGS EPROM, 3 internal ABS/KGS, 4 data on the interface, 5 ERR, 6 INT, 7 IBF, 8 OBF. These are bits 7 to 0 of the error byte that the card sends (KGS manual, p. 23) |
 | PIC | First the mask register is written and read back; a difference ends the test with `?`. 1 interrupt of timer 0 (IR2), 2 INT bit of ABS/KGS (status bit 2, polled), 3 interrupt IR7 after output of `*`, 4 key interrupt IR6. Without a key `?` appears, but the test is still GO. |
 | ROMCHECKSUM | sum over F8000–FFFFF, compared with the word at F800:7FFE |
 | RAM-TEST | pattern and inverse pattern, word by word from address 0; at most 896K (1 × ZPS, 3 × OPS). ZPS: 0–1FFFF without error. OPS: 1 = lower 128K, 2 = upper 128K of the card. An error in 0–0FFF is fatal. |
@@ -95,7 +95,7 @@ monitor. With a negative result the message is `ACT COMPLETE ... NOGO AND EXIT T
 
 | Range | Use |
 |---|---|
-| 00000–003FF | interrupt pointers (all point to monitor routines after the first run) |
+| 00000–003FF | interrupt pointers (all point to monitor routines after the first run). **[ROM]** Only types 00–04 and 20–27 do |
 | 00400–00FFF | data of monitor and ACT; not allowed for other programs |
 | 01000–0103F | wake-up blocks for the KES. **[check]** the book says "64 Kbyte", the range is 64 bytes |
 | 01040–XC7FF | user and system RAM |
