@@ -1,44 +1,72 @@
 # ZVE K2771.10 – KiCad schematic (reconstructed from the scans)
 
-**Status: netlist-style schematic, all pins read, no open items.** The connections come from the scans, were compared
+**Status: complete schematic on 15 pages, all pins read, no open items.** The connections come from the scans, were compared
 pin by pin with an independent reconstruction (see "Second source") and tested in a logic simulation of the whole board
 ([`sim/`](../../../sim/README.md)). They have not been checked by continuity measurement, so the schematic is not verified
-for manufacturing.
+for manufacturing. What is less certain than the rest is listed under
+[Candidates for a continuity check](#candidates-for-a-continuity-check).
 
-## Layout
+To view it, open [K2771.10.pdf](K2771.10.pdf) (text can be searched) or `K2771.10.kicad_pro` in KiCad 7 or newer.
 
-| File | Content |
+## Pages
+
+| Page | File | Content | Original drawing |
+|---|---|---|---|
+| 1 | `K2771.10.kicad_sch` | block diagram, contents, how to read the pages | |
+| 2 | `clock` | clock generator 8284, reset, ready logic | sheet 1 |
+| 3 | `cpu` | 8086, both bus controllers 8288, bus arbiter 8289 | sheet 1 |
+| 4 | `address` | address latches, address drivers | sheet 1 |
+| 5 | `databus` | data bus drivers | sheet 3 |
+| 6 | `control` | enable and direction of the drivers, `/BHEN` | sheet 1 |
+| 7 | `cycle` | wait states, ALE, interrupt cycle, bus lock, NMI | sheet 1 |
+| 8 | `decoder` | decoder for EPROM, ZPS and I/O | sheet 2 |
+| 9 | `eprom` | 4 EPROMs | sheet 2 |
+| 10 | `timer` | bus clock, divider, 8253 | sheet 2 |
+| 11 | `serial` | 8251, current loop (X3) | sheet 2 |
+| 12 | `parallel` | 8255, printer (X5), port C | sheet 2 |
+| 13 | `interrupt` | interrupt inputs, wire-wrap field, 8259 | sheet 3 |
+| 14 | `inta` | interrupt acknowledge, cascade address, bus time-out | sheet 3 |
+| 15 | `connectors` | X1, X2, X4 | sheets 1-3 |
+| 16 | `supply` | constant levels, decoupling, supply pins, unused gates | sheet 3 |
+
+Other files: `zve.kicad_sym` (symbols of the Robotron types, pinout of the TTL or Intel equivalent), `netlist/sheet*.net.txt`
+(the **source** of all connections, one file per sheet of the original drawing), `netlist/open-items.txt` (generated: single-pin nets
+and uncertain pins).
+
+## Changing the schematic
+
+| What | Where |
 |---|---|
-| `K2771.10.kicad_pro` / `.kicad_sch` | project and root sheet with 3 hierarchical sub-sheets |
-| `sheet1.kicad_sch` | sheet 1 – CPU, clock/reset/ready, bus controllers, arbiter, address latches/drivers |
-| `sheet2.kicad_sch` | sheet 2 – EPROMs, PROM decoder, I/O decoder, PIT, USART, PPI/Centronics, bus clock, IFSS |
-| `sheet3.kicad_sch` | sheet 3 – PIC, interrupt matrix, data bus drivers, time-out, power, connectors X1–X5 |
-| `zve.kicad_sym` | symbol library of the Robotron types (pinout = TTL/Intel equivalent) |
-| `K2771.10.pdf` | PDF export for viewing |
-| `netlist/sheet*.net.txt` | **source**: netlists transcribed from the scans (edit these) |
-| `netlist/open-items.txt` | generated: single-pin nets and uncertain pins |
-
-The `.kicad_sch` files are generated from the netlists:
+| connections | `netlist/sheet*.net.txt` |
+| position of a part, label or bus | `tools/pages.py`, one function per page |
+| symbols | `tools/symbols.py` |
 
 ```
-cd schematics/K2771.10/kicad
-python3 ../../../tools/gen_kicad.py
+python3 tools/gen_kicad.py            # all pages and the PDF, about 20 s; gen_kicad.py cpu = only this page
+python3 tools/check_kicad.py          # compares KiCad's netlist export with netlist/*.net.txt
+cd sim && make -B -j4 test            # after a change of the connections
 ```
 
-So make corrections in `netlist/*.net.txt` and regenerate (KiCad 7 or newer).
+The wires are drawn by a small router (`tools/router.py`), so a part can be moved without drawing its wires again. The generator
+**overwrites** the `.kicad_sch` files, so changes made in KiCad get lost with the next run. `check_kicad.py` also works for a schematic
+that was changed by hand: it shows whether the connections are still the same.
 
 ## Conventions
 
-- Every IC is **one package with all pins**; connections use net labels (the original
-  drawing is not redrawn). Gates are not split into units.
-- References: ICs `D1…`, resistor networks `RN1…`; discrete parts and pins keep their designator from
-  the drawing (`R15`, `C601`, `V101`, `X724`). The **Robotron position code** (e.g. `FNCW`) is shown
-  in italics above each symbol (field `Position`), the equivalent type in field `Equivalent`.
-- Net names: signal name from the drawing (e.g. `/SB-AEN`), else `N<no>` = handwritten net number
-  from the scan, else `n_<…>` = local helper net. `+5V` = A, `GND` = B, `+12V` = D.
-- A **red "?"** at a pin = connection read with uncertainty (list in `open-items.txt`).
-- Connectors X1–X5 per the manual, appendix 2; wire-wrap/solder pins X7xx–X9xx are single-pin parts.
-  Jumpers (manual table 7-21) are **not** inserted.
+- Signals run from left to right. A label in a frame continues on other pages; their numbers follow in brackets, then the
+  contact of the connector: `/XACK [15] X1:B10`. A label without a frame is only used on its page.
+- Heavy lines are buses: `{AD}`, `{AB}`, `{DB}`, `{ADR}` = `/ADR0`..., `{DAT}` = `/DAT0`.... The digits are hexadecimal, as in the original
+  (`ABA` = address 10, `AB13` = address 19).
+- Gates are drawn one by one (`D6A`, `D6B`, ...), with the type and below it the **Robotron position code** (e.g. `FNCW`), which
+  is also the position on the board. `?` = not legible. LSI and MSI circuits show the equivalent type below the symbol.
+- References: ICs `D1...`, resistor networks `RN1...`; discrete parts and pins keep the designator of the drawing (`R15`, `C601`, `V101`,
+  `X724`).
+- `H1`, `H2`, `H3` are constant High levels, made by three inverters (page 16).
+- Net names: signal name from the drawing (e.g. `/SB-AEN`), else `N<no>` = handwritten net number from the scan. In the
+  netlists `n_<...>` = local helper net without a name. `+5V` = A, `GND` = B, `+12V` = D in the original.
+- **Dashed orange lines** show the jumpers that the factory sets for the A7100 (manual table 7-21, solder link W103, DIP switch S1). They are drawn
+  only, the pins are not connected in the netlist.
+- Connectors X1-X5 per the manual, appendix 2; wire-wrap and solder pins X7xx-X9xx are single-pin parts.
 
 ## Robotron type codes
 
@@ -97,6 +125,35 @@ The files of the second source are not copied into this repository.
 - Pins missing from the netlists belong to gates that are not drawn (assumed unused), or are not drawn at all
   (8284 pin 15 `/ASYNC`, SN75450 pin 8 substrate).
 
+## Candidates for a continuity check
+
+Nothing has been measured on a board yet. The evidence for the connections is strong in general: 831 of 876 IC inputs are confirmed by the
+simulation (their interruption makes a test fail), X1, X3, X5 and all 124 wire-wrap pins by two manuals, and all pins were compared
+with the second source. The list contains what rests on less, the most useful checks first. Measure with the card removed from the
+machine and without power.
+
+| No. | Page | Expected connection | Why |
+|---|---|---|---|
+| 1 | 2 | D1 pin 16 - V5 - R1; other end of V5 - C601 - **R2**; other end of C601 - D1 pin 17; R1, R2 to GND | R1-R4 are missing in the drawing and come from the second source only. In the usual 8284 circuit R2 is at pin 17, not between crystal and capacitor |
+| 2 | 10 | the same for D36, V6, C602, R3, R4 | as no. 1 |
+| 3 | 10 | W103 pad 3 - D37 pin 3; pad 2 - D32 pins 1 and 2 | pad 3 is not visible in the scan (second source) |
+| 4 | 10 | D36 pin 14 - D53 pin 6 (H1) | first read as GND, corrected after the second source; no effect on the function |
+| 5 | 12 | X917 - D14 pin 5; X918 - D46 pin 17 | first read the other way round; both are joined by a jumper, so a mistake has no effect |
+| 6 | 13 | X801 - D2 pin 4; X809 - X928, and no IC pin there (remove the jumpers X928-X929 and X809-X825 first) | the A7150 material mentions a third input of the interrupt OR gate, see [project notes](../../../docs/project-notes.md), section 9 |
+| 7 | 11 | V102 pin 1 - R14 - +5 V; pin 2 - D40 pins 3 and 12 | designator R14 is cut by a fold |
+| 8 | 11 | V101, V102, V2, V301, V302 and the resistors of the current loop as drawn | checked by hand only, not simulated |
+| 9 | 14 | D56 pin 6 - C4; pin 7 - cathode of V402; C4, anode of V402 and R17 together; R17 to +5 V | timing parts, not simulated |
+| 10 | 9 | pin 26 of D42-D45 - X716 | not used by the EPROM 2764 |
+| 11 | 7, 8 | D12 pin 4 - D4 pin 8; D48 pin 12 - D6 pin 11 | another input of the same gate already gives the right result, so the simulation sees no difference |
+| 12 | 3, 4 | D27 pin 34 - D23 pin 8 | input of a latch with an unused output |
+| 13 | 15 | X4: A12 - D27 pin 31, A09 - pin 24, B10 - pin 25, B09 - pin 23; A04 - D23 pin 15, B03 - D23 pin 14 | signals that only lead to the test connector |
+| 14 | 16 | which inputs are at H1 (D53 pin 6), H2 (D4 pin 12) or H3 (D53 pin 4) | a wrong one of the three has no effect |
+
+The analogue circuits were compared with the usual ones on 2026-12-22, and nothing contradicts them: both current sources (second transistor senses the
+current over R1001 or R1002), optocoupler with Schmitt trigger (R402, R11), Darlington stage V102/V2, protection diodes V301 and V302 against
+reverse current, time-out with diode V402 as in the 74123 data sheet, reset with C3, R15 and V401. With the factory jumpers the loop current
+leaves the card at SD+ and ED+ and returns at SD- and ED-.
+
 ## Remarks and known gaps
 
 - The PROM CWCL (74S571) pin 13 is driven by gate ENBO pin 11, as drawn. The handwritten net number 577 at this pin is
@@ -105,4 +162,5 @@ The files of the second source are not copied into this repository.
 - Handwritten net numbers and notes were added to the scans by hand later; the drawing has priority over them.
 - R14 (LED series resistor of V102): the designator is partly cut by a fold in the scan.
 - Values of discrete parts are not given in the drawing.
+- `H1`-`H3` are drawn as power symbols. The electrical rules check of KiCad may therefore report them as not driven; that is not an error of the board.
 - The analogue part of the current loop interface (optocouplers, SN75450 transistors) was only checked by hand.
