@@ -21,6 +21,7 @@ module cosim;
       #(BIT) if (bp.loop_tx === 1) $fwrite(fo, "T %0d\n", ch);
     end
   end
+  always @(negedge bp.loop_tx) if (bp.dut.RESET === 0) $fwrite(fo, "E %0d\n", $time);       // for keyboards that count edges
   reg [7:0] key; event send;
   always @(send) begin
     bp.loop_rx = 0; #(BIT);
@@ -43,12 +44,14 @@ module cosim;
     #1 if ($value$plusargs("slave=%d", f)) bp.SLAVE_NS = f;
   end
 
-  // power-on state of the memory: random contents and parity bits
+  // Memory at the start: random contents. After power-on (+cold) the parity bits are random, too (ZPS and OPS manuals,
+  // section 7.1); after a reset they fit the contents.
+  wire cold = $test$plusargs("cold") != 0;
   reg [31:0] rnd;
   initial if (!$test$plusargs("clear")) begin
     #1;
-    for (n = 0; n < 1048576; n = n + 1) begin rnd = $random; bp.ram[n] = rnd[7:0]; bp.pm[n] = rnd[8]; end
-    for (n = 0; n < 131072; n = n + 1) begin rnd = $random; bp.zram[n] = rnd[7:0]; bp.zpm[n] = rnd[8]; end
+    for (n = 0; n < 1048576; n = n + 1) begin rnd = $random; bp.ram[n] = rnd[7:0]; bp.pm[n] = rnd[8] & cold; end
+    for (n = 0; n < 131072; n = n + 1) begin rnd = $random; bp.zram[n] = rnd[7:0]; bp.zpm[n] = rnd[8] & cold; end
   end
 
   string dir;

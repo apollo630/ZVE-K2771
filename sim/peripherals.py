@@ -91,28 +91,45 @@ class Terminal:
 
 
 class Keyboard:
-    """Serial keyboard, 9600 Bd. The manual names K7637.9 and K7672 and does not say which one answers how. The ROM knows
-    two kinds: "ansi" answers ESC c with 11 and ESC [ 5 n with ESC [ 0 n; "auto" sends FF 11 by itself after power-on and
-    answers R with FF ESC [ 0 n."""
+    """Serial keyboard, 9600 Bd. The operating manual names the K7637.9x and the flat K7672; the ROM knows two dialogues.
 
-    BYTE = 1_500_000                                       # ns from character to character (one takes 1.04 ms)
+    K7672: answers ESC c (reset) with 11 at the end of its self test and ESC [ 5 n (status request) with ESC [ 0 n. It does not
+    react to 00. Source: training material of the A7150, tables 1.5.5.1.3.-1 and -2.
+
+    K7637.9x: has no serial receiver. It counts the High-Low edges of a command and acts when the count has not changed for
+    1.3 ms (operating manual of the K7637). One edge = command 00 = reset, four edges = 52H = R. The ROM switches the test loop of the
+    USART on and off just before the keyboard test. That interrupts the current loop once, which is one edge, so the keyboard
+    starts again and reports with FF 11. On R it sends FF ESC [ 0 n. These answers are known only from the ROM."""
+
+    BYTE = 1_500_000                                       # ns from character to character (one takes 1.15 ms)
+    SETTLE = 1_300_000                                     # ns, K7637: a command is complete
+    EDGES = {1: b"\xff\x11", 4: b"\xff\x1b[0n", 6: b"\xff\x11"}   # K7637: 00, R, and 55 00 (basic state), the same count as ESC c
 
     def __init__(self, machine, kind, key):
         self.m, self.kind, self.key = machine, kind, key
         self.seen, self.got, self.out, self.next = 0, b"", bytearray(), 0
-        self.started = self.break_sent = False
+        self.break_sent = False
 
-    def run(self):
+    def receive(self):
         b = self.m.b
+        if self.kind == "k7637":
+            if b.edges:
+                self.m.live_until = max(self.m.live_until, b.edges[-1] + 2 * self.SETTLE)
+                if b.time > b.edges[-1] + self.SETTLE:
+                    self.out += self.EDGES.get(len(b.edges), b"")
+                    b.edges.clear()
+            return
         while b.serial[self.seen:]:
             self.got += bytes([b.serial[self.seen]])
             self.seen += 1
-            if self.kind == "ansi" and self.got.endswith(b"\x1bc"):
+            if self.got.endswith(b"\x1bc"):
                 self.out += b"\x11"
-            elif self.kind == "ansi" and self.got.endswith(b"\x1b[5n"):
+            elif self.got.endswith(b"\x1b[5n"):
                 self.out += b"\x1b[0n"
-            elif self.kind == "auto" and self.got.endswith(b"R"):
-                self.out += b"\xff\x1b[0n"
+
+    def run(self):
+        b = self.m.b
+        self.receive()
         if self.key == "break" and not self.break_sent and self.m.beeps and self.m.beeps[-1][2] > 10000 and self.m.ms > self.m.beeps[-1][1] + 100:
             self.break_sent = True                         # "BREAK after TONE": skips the initialisation of the memory
             b.cmd("B", 0, 5000)
@@ -124,10 +141,6 @@ class Keyboard:
 
     def port_written(self, port, v):
         if port == 0xD8:                                   # a character is on its way to the keyboard
-            self.m.live_until = self.m.b.time + 4_000_000
-        elif port == 0xDA and v == 0x17 and self.kind == "auto" and not self.started:
-            self.started = True
-            self.out += b"\xff\x11"
             self.m.live_until = self.m.b.time + 4_000_000
         elif port == 0xC2 and v == 0xBF and self.key not in ("none", "break"):      # the self test waits for the operator
             self.out += self.key.encode()

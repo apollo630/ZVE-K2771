@@ -8,7 +8,7 @@ and as soon as a finding is established. Rules for this file:
 - Give source and date. Mark what is assumed or not yet merged. Correct or remove entries that turn out to be wrong.
 - English only, no personal details.
 
-Last update: 2026-12-22 (state of `main` after PR 4, plus the documents in `docs/`).
+Last update: 2026-12-22 (complete A7100 in the simulation; all documents provided by Jens compared with netlist and simulation).
 
 ## 1. Where to find what
 
@@ -16,6 +16,7 @@ Last update: 2026-12-22 (state of `main` after PR 4, plus the documents in `docs
 |---|---|
 | Manual of the CPU card (`ZVEK2771.pdf`): parts, addresses, interrupts, connectors, jumpers | [ZVEK2771_manual_summary.md](ZVEK2771_manual_summary.md) |
 | A7100 self test ACT, memory layout, monitor interrupts (operating manual p. 99–111) | [a7100-act-monitor.md](a7100-act-monitor.md) |
+| A7100 system bus, interrupt wiring, I/O addresses, slots, connector X1, front panel (operating manual p. 24–37, 67–73, 84) | [a7100-system.md](a7100-system.md) |
 | Scans, title block, sheet structure, Robotron drawing conventions | [scan-analysis.md](../schematics/K2771.10/analysis/scan-analysis.md) |
 | Every chip with position, type and marking | [chip-placement.md](../schematics/K2771.10/analysis/chip-placement.md) |
 | KiCad schematic: conventions, type codes, second source, known gaps | [kicad/README.md](../schematics/K2771.10/kicad/README.md) |
@@ -27,18 +28,23 @@ Kept outside the repository, in the shared project folder:
 | File | Content |
 |---|---|
 | `handbuch/ZVEK2771_OCR_roh.txt` | raw OCR text of `ZVEK2771.pdf` (German) |
-| `handbuch/a7100-betriebsdokumentation-bd1/page099.jpg` … `page111.jpg` | photos of the A7100 operating manual |
-| `KES-K5170.pdf` | document on the disk controller KES, 99 scanned pages, no text layer (provided by Jens 2026-12-22) |
+| `handbuch/a7100-betriebsdokumentation-bd1/pageNNN.jpg` | photos of the A7100 operating manual, p. 24–37, 67–73, 84, 99–111 |
+| `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). ABG and ASP have not been read yet |
+| `handbuch/ocr/{kes,zps,ops,abs,kgs}.txt` | raw OCR text of these manuals (German, many errors; good for finding pages) |
+| `handbuch/edv-aspekte-1987-1/pageNNN.jpg` | photos of edv-aspekte 1/1987 p. 2–38: A7100 hardware (2–17), SCP 1700 (18–24), MUTOS 1700 (25–32), BOS 1810 (33–38). Also at [tiffe.de](https://www.tiffe.de/Robotron/MMS16/Doku/A7100/), files `DSCF0007.JPG` … `DSCF0043.JPG` |
+| `handbuch/tastaturen/` | keyboards: manual and circuit diagram of the K7637, manuals of the K7632/34/35/36, circuit diagram of the K7670/71/72, photos of a K7637.91 and a K7672 |
+| `A7150-Unterrichtsmaterial-Techniker.pdf` | training material for the A7150, 418 pages, no text layer. Hardware chapters and ACT were compared on 2026-12-22; the parts on printers, operating systems and programming were not read |
+| `handbuch/ocr/a7150-training/NNN.txt` | raw OCR text of its hardware chapters, NNN = PDF page |
 
 ## 2. Status
 
 | Goal | Status |
 |---|---|
 | Read the manual | done; summary in `docs/` |
-| KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3); netlist style, not measured on hardware |
-| Simulation of the board | 255 checks pass, 831 of 876 IC connections confirmed, original ROM runs (PR 3) |
+| KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3); netlist style, not measured on hardware. The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
+| Simulation of the board | 273 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
-| Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives) | in work, not merged; see section 7 |
+| Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../sim/README.md) |
 
 ## 3. Decisions by Jens
 
@@ -49,6 +55,8 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-21 | Identify all chips before working on uncertain nets. |
 | 2026-12-22 | The ROMs of the A7150 (ACT 2.1, 2.2, 2.3) and of the K8918 will not be disassembled. |
 | 2026-12-22 | The simulation follows the A7100 operating manual (meaning of the ACT tests, memory layout). |
+| 2026-12-22 | If sources disagree, the operating manual of the A7100 has priority over edv-aspekte 1/1987 (early description, may contain errors). |
+| 2026-12-22 | All documents are checked critically; simulation, schematic and ROM sources are updated where a source proves an error. |
 | 2026-12-22 | Findings are kept permanently in the repository, in this file, and updated with every pull request. |
 
 ## 4. Hardware facts
@@ -67,31 +75,74 @@ CPU card:
 - Jumper X803–X823 connects IRQ0 to the inverted bus line `/INT1`. The manual calls this "IRQ0 = Low", which is true
   as long as nothing drives `/INT1`.
 
-Other cards of the A7100 (from the ROM, other manuals and schematics; not checked on hardware):
+- `/SB-DA-CS` (data drivers to the system bus) depends on DEN of the 8288 GJDI only. The AEN input of the 8288 keeps the write
+  data off the bus until the arbiter owns it. A replacement chip must gate DEN with AEN.
+- `/CLK-T4` on X2 is the free-slot signal for the arbiter on the ZPS (ZPS manual, section 3.3); see [sim/README.md](../sim/README.md).
 
-- **ZPS** (dual-port memory, 00000–1FFFF): control byte at memory address 00400. Bit 0: 0 = odd, 1 = even parity. Bits 1,
-  2, 3 enable `/HIGH` and `/LOW`, `ZPS-INTR`, `/ZPS-NMI`; 0 clears the error flip-flop and holds it. Cleared by `/INIT`.
-  The ROM writes 0F to provoke errors, 00, and 0E for normal operation. Source: A7150 manual on tiffe.de.
-- **OPS** (memory, 256K): parity error register (PER) at I/O 00, 02, 40 or 42. Write: bit 0 = 1 normal, 0 inverted parity;
-  every write clears it. Read: 0F = no error; bit 0 or 1 low = error in the low or high byte; bit 2 low = ADR11 was 1;
-  bit 3 = card present. An error pulls `/INT0` (NMI) until the PER is read or written. Source: OPS K3572 schematic in the
-  repository of the second source.
-- **KES** (disk controller): protocol of the Intel iSBC 215. I/O 0100: 02 = reset, 00 = end reset / clear interrupt,
-  01 = start. Wake-up block at 01000, CCB at 006F0, CIB 10H and IOPB 20H bytes after it. Interrupt `/INT5`.
-- **Keyboard**: the ROM knows two kinds. (a) answers `ESC c` with 11 and `ESC [5n` with `ESC [0n`; (b) sends FF 11 by itself
-  after power-on and answers `R` with FF `ESC [0n`.
+System (details in [a7100-system.md](a7100-system.md)):
+
+- The bus pins of X1 (77 contacts) and all pins of the interrupt wire-wrap field in the operating manual agree with the netlist
+  (checked 2026-12-22). The A7150 training material confirms independently: all 124 wire-wrap pins, X1, X3, X5, the port bits of the PPI
+  and the wiring list of the card. One open point: a third input of the interrupt OR gate, see section 9.
+- Slots: the operating manual (tab. 1.7.-3) allows three set-ups. Graphics: 7 ABG, 6 KGS, 5 KES, 3 ZVE, 2 OPS. Characters: 6 ABS,
+  5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
+  ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
+  into slot 4; the manual has priority.
+- The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
+- **IR6 is wired for the keyboard:** K7637.9x only the receiver interrupt (as in `sim/jumpers_K2771.10.txt`), K7672 receiver OR
+  transmitter interrupt (X830–X817, X840–X833, X801–X814). In the simulation ROM V1.1 does not see the operator's key in the PIC test
+  with the K7672 wiring, because TxRDY holds IR6 High; everything else works. See [sim/README.md](../sim/README.md).
+
+Other cards of the A7100 (from their manuals, confirmed with the ROM in the simulation; not checked on hardware):
+
+- **ZPS** (dual-port memory, 00000–1FFFF): control byte at memory address 00400 (by jumper also 00000), stored in the memory
+  cell, too. Bit 0: 0 = odd, 1 = even parity. Bit 1 enables `/HIGH` and `/LOW` (only together with bit 2), bit 2 `ZPS-INTR`,
+  bit 3 `/ZPS-NMI`; 0 clears the error flip-flop and holds it. Cleared by `/INIT`. A change of the parity needs two writes.
+  The card always reads words, so **every read checks both bytes**. Data 485 ns after `/MEM-RD`, `/LB-ZPS-ACK` 200 ns
+  before: 1 wait state. System bus access 690 ns. Refresh can add 650 ns.
+- **Parity after power-on:** ZPS and OPS contain wrong parity until every cell has been written (manuals, section 7.1). ROM V1.1
+  writes only one byte at the start of each 16K block and reads it back (`ram_probe` in `act_init.s`), with the error latch
+  of the ZPS already enabled. Because the ZPS checks both bytes, it records an error there. The simulation shows
+  `PARITY-TEST . . . . ?` with NOGO after power-on (`cosim.py --cold`) and GO after a reset. The OPS checks bytes one by one and is
+  not affected. Not confirmed on hardware, see section 9.
+- **OPS** (memory, 256K): parity error register (PER) at I/O 00, 02, 40 or 42. Write: odd value = normal, even = inverted
+  parity; every write clears it. Read: 0F = no error; bit 0 or 1 low = error in the low or high byte; bit 2 low = ADR11
+  was 1; bit 3 = 1. An error pulls `/INT0` (NMI) until the PER is read or written; until then the first error is kept.
+  Access below 562 ns, PER 293 ns.
+- **KES** (disk controller): protocol of the Intel iSBC 215A/218. I/O 0100: 02 = reset, 00 = end reset / clear interrupt,
+  01 = start; **reading 0100 ends with a time-out**. Wake-up block at 01000, CCB at 006F0, CIB 10H and IOPB 20H bytes after it. Interrupt `/INT5`.
+  Transfers are **byte cycles only** (8 bit data path). Status byte: 0 done, 1 seek done, 2 disk changed, 3 floppy, 4–5
+  drive, 6 hard error, 7 error. It is written only when the status semaphore is 0; otherwise the KES waits for ever.
+  The function "initialise" already reports a drive without a disk; that leads to `NOT READY` in the ACT.
+- **ABS and KGS** have the same interface: 0200 status (0 OBF, 1 IBF, 2 INT, 7 ERR; writing clears INT and ERR), 0202 data,
+  `/INT7`. Start-up dialogue in the KGS manual p. 22: `/INIT` sets OBF and IBF, both sides read once, then AA → 55,
+  55 → INT and ERR, clear → error byte. Bits 7 to 0 of the error byte are the 8 dots of the ACT line from left to right.
+  The self test of the KGS takes about 9 s; the ACT asks after about 14 s.
+- **Keyboard**: the ROM knows two dialogues. `ESC c` → 11, `ESC [5n` → `ESC [0n` is the **K7672**: its commands are documented in the
+  A7150 training material (table 1.5.5.1.3.-1), and the ACT of the A7150, which accepts no other keyboard (p. 369), has only this path.
+  FF 11 without a request and `R` → FF `ESC [0n` is the **K7637.9x**. This is a conclusion by elimination: the K7637 has no
+  serial receiver but counts the High-Low edges of a command, with `R` as one of its few commands.
+- **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
+  interrupts the loop current once. A K7637 counts this as command 00 = reset and reports again, also after a RESET
+  with the keyboard still supplied. Details in [a7100-system.md](a7100-system.md#keyboards).
+- **Word input from an 8 bit port:** high byte 00 over the system bus, FF from a local port (edv-aspekte p. 13; the simulation agrees).
+- **A7150:** uses other addresses (KES 004A) and another interrupt wiring (IR4 at `INTOR`). Do not use its tables for the A7100.
 
 ## 5. Errors found in documents
 
 | Document | Error |
 |---|---|
-| A7100 operating manual p. 100 | Dots of USART/TIMER are described in the wrong order. ROM V1.1 prints the USART first, then timer 2 (`usart_result` in `act_main.s`). |
+| A7100 operating manual p. 100 | Dots of USART/TIMER are described in the wrong order. ROM V1.1 prints the USART first, then timer 2 (`usart_result` in `act_main.s`). The A7150 material (table 6.3.-3) has the order of the ROM. |
 | A7100 operating manual p. 109, tab. 2.7.-1 | KES wake-up blocks "64 Kbyte": the range 1000–103F is 64 bytes. Boot buffer "6 Kbyte": the range XC800–XFFFF is 14 Kbyte. |
+| A7100 operating manual p. 109, tab. 2.7.-1 | "All interrupt pointers point to monitor routines": only types 00–04 and 20–27 do. The others contain the pattern of the memory test. |
+| A7100 operating manual p. 30, tab. 1.4.5.-1 | IR4 is printed with pin X829, which is IR2. It is X825 (netlist, CPU card manual tab. 7-21). |
+| edv-aspekte 1/1987 p. 14, table 10 | KES at 0080, ABS or KGS at 0100. ROM, card manuals and operating manual: KES 0100, ABS or KGS 0200. |
+| A7100 operating manual p. 70 | Secondary bus 1 is called "P2 + P1"; according to tab. 1.7.-2 and 1.7.-3 it is P7 and P6. |
+| edv-aspekte 1/1987 | Table 5 lists the ZVE as K2772 and calls the AFS a hard disk controller; figure 4, the text and the operating manual say K2771 and floppy disk. Figure 10 labels the terminal cards K7071/K7072; the KGS is the K7070. |
 | K2771.10 drawing | R1–R4 next to the crystals V5 and V6 are missing, but fitted on the boards. |
 | K2771.10 drawing | Handwritten net numbers were added later and are partly wrong. The drawing has priority. |
 | ROM V1.1 | `svc_uservec` returns with a wrong stack for AL > 2. More observations in the [ROM README](../roms/ROM_A7100/src/README.md). |
 | Early analysis of this project (superseded) | X715/X717 swapped, two 8259 on sheet 3 (there is one), T123 taken as a 74123 (it is a 7423). Corrected in the netlists. |
-| `sim/jumpers_K2771.10.txt` | The comment of X726–X727 says "/RDY1 enable". The net is `CSYNC` (pin 1) of the 8284 DLBG = GND, as in manual tab. 7-21. The connection itself is right. |
 
 **Second source.** [Stefan311/MMS16-KiCad-Umsetzung](https://github.com/Stefan311/MMS16-KiCad-Umsetzung) was compared at commit `a8dd3cf`
 (1,555 pins). It has no licence file, so do not copy its files. Four errors on our side were corrected. The differences on
@@ -118,19 +169,14 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 - **Manual:** `ZVEK2771.pdf` has no text layer. OCR with tesseract (German, `--psm 6`); rotated tables fail, so look at
   the page images (`pdftoppm -r 200`).
 - **Simulation:** Icarus Verilog 12 or newer. `make -j4 test` takes about 10 s, `make coverage` 5 to 10 min, the ROM run
-  `cosim.py --progress` 7 to 8 min. `cosim.py` needs the Python package unicorn; use a virtual environment.
+  `cosim.py --progress` 5 to 10 min. `cosim.py` needs the Python package unicorn; use a virtual environment.
 - **ROM sources:** `make` with bin86. as86 cannot produce the ASM86 form of register-to-register instructions, so
   `asm86_regreg.py` patches them. Write `mul al,al`, not `mul al`. as86 without a file name waits for input forever.
 - **Branches:** the project's sessions can push but not delete branches on GitHub.
 
-## 7. Work in progress (not merged, state 2026-12-22)
+## 7. Work in progress
 
-Simulation of the A7100 as in fig. 2.6.-1 of the operating manual, on branch `claude/project-thread-t6aroe`:
-
-- With ZPS and 2 × OPS (640K) the ACT shows GO from USART/TIMER to GENERAL, with the same lines as in the manual.
-- The fatal error signals of section 2.6.5 match: no RAM or cell 401 bad = a beep every 64 ms, no HALT; error in 0–0FFF =
-  HALT/RUN with 18 Hz and beeps; wrong crystal = 3.0 Hz without tone; ABS dead = series of 32 beeps, then about 1 Hz.
-- The KES with four drives, as a second bus master, is still being worked on.
+Nothing at the moment.
 
 ## 8. Dead ends and traps
 
@@ -140,17 +186,31 @@ Simulation of the A7100 as in fig. 2.6.-1 of the operating manual, on branch `cl
 - Automatic tracing of lines in the scans works only in sparse areas; lines are thin and interrupted.
 - `T123` is not a 74123 and `P450` not a TTL gate; see the type codes in the KiCad README.
 - **Unicorn 2.1.4** executes `RETF` wrongly when memory reads are hooked (the new IP is lost). This looked like a crash in
-  the KES reset, but neither board nor KES was at fault. Workaround: `cosim.py` executes `RETF` itself (not merged yet).
+  the KES reset, but neither board nor KES was at fault. Workaround: `cosim.py` executes `RETF` itself.
 - `backplane.v`: decode signals must settle (`#1`) before the slave looks at `hit`, otherwise I/O 0000 times out.
+- An open input of a TTL transceiver reads as High. The 8286/8287 models once passed the open level on, so the upper byte of a word input from
+  a local port kept old values instead of FF.
+- `coverage.py` reads the source files again for every connection. Do not edit `sim/` while it runs, or run it in a copy.
+- The 8288 model once enabled DEN without AEN. All single-master tests passed; only a test with CPU and disk controller at the
+  same time showed the bus fight. Test bus sharing with overlapping accesses.
 - After the HALT status the 8288 needs idle clocks before INTA, otherwise the vector reads as 00.
 - `cosim.py`: do not cut delay loops while the serial line works or timer 0 runs beside them.
+- `cosim.py` leaves out most memory accesses. Writes to the ZPS control byte must always reach the board, otherwise
+  the self test shows a parity error that does not exist. The same line can fail for a real reason, see parity after power-on
+  in section 4.
 
 ## 9. Open questions
 
-1. Which of the two keyboard kinds in the ROM is the K7637.9 and which the K7672?
-2. No continuity check has been made on a real board. Known limits: [sim/README.md](../sim/README.md).
-3. The analogue parts (IFSS current loop, crystals, RC networks) are only idealized in the simulation; values of discrete
+1. Has the K2771.30 or .50 a third input at the interrupt OR gate? The A7150 material (p. 22) says `INTOR` X801 = X817 OR X833 OR X928/X809,
+   the drawing of the K2771.10 shows only X817 and X833 (FNBW 11, 12 → 13, DPBO 3 → 4). Test on a card without jumpers at X809/X928:
+   does X809 lead to an IC, or does X801 follow X809? Without effect in the A7100.
+2. Does a real A7100 with a ZPS show `PARITY-TEST . . . . ?` after power-on, but GO after RESET? The ROM and the ZPS manual
+   suggest it, figure 2.6.-1 of the operating manual shows GO.
+3. Which ROM version did A7100 machines with the keyboard K7672 have? With its interrupt wiring V1.1 misses the key in the PIC test.
+4. No continuity check has been made on a real board. Known limits: [sim/README.md](../sim/README.md).
+5. The analogue parts (IFSS current loop, crystals, RC networks) are only idealized in the simulation; values of discrete
    parts are not in the drawing.
-4. The meaning of some status bits of ABS, KES, OPS and ZPS is concluded from the ROM code only. `KES-K5170.pdf` should
-   answer this for the KES.
-5. The schematic is a netlist-style schematic with labels. A redrawing in the original layout has not been started.
+6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
+   it answers to `R`.
+7. The schematic is a netlist-style schematic with labels. A redrawing in the original layout has not been started.
+8. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.

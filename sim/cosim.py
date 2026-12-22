@@ -55,6 +55,7 @@ class Board:
         self.waits = collections.Counter()        # (part of the machine, wait states) -> bus cycles
         self.zps = "+zps" in plusargs
         self.serial = []                          # characters sent to the keyboard
+        self.edges = []                           # High-Low edges on the same line (time)
         self.tone = []                            # new edges of the TONE signal
         self.tw = 0
 
@@ -71,6 +72,8 @@ class Board:
                 raise EOFError("board simulation ended")
             if f[0] == "T":
                 self.serial.append(int(f[1]))
+            elif f[0] == "E":
+                self.edges.append(int(f[1]))
             elif f[0] == "S":
                 self.tone.append((int(f[2]), f[1]))
             elif f[0] == "V":
@@ -138,6 +141,7 @@ class Machine:
         self.args = args
         self.zps_ctl = 0x400 if args.zps else None         # address of the control byte of the ZPS
         self.ram_top = (0x20000 if args.zps else 0) + args.ops * 0x40000
+        self.stuck = int(STUCK.get(args.fault, "0"), 16)
         self.b = Board(plusargs, folder)
         self.uc = uc = Uc(UC_ARCH_X86, UC_MODE_16)
         uc.mem_map(0, 0x200000)
@@ -189,8 +193,8 @@ class Machine:
             self.b.poke("P", w, int.from_bytes(self.copy(w), "little"))
 
     def on_board(self, w):
-        """Large memory tests: above 16 KB only every 32nd word (scattered) uses the board."""
-        return w < 0x4000 or self.ram_top <= w < self.ROM or ((w >> 1) * 40503 >> 7) % 32 == 0
+        """Large memory tests: above 16 KB only every 32nd word (scattered) and a bad cell use the board."""
+        return w < 0x4000 or self.ram_top <= w < self.ROM or w == self.stuck or ((w >> 1) * 40503 >> 7) % 32 == 0
 
     def refresh(self, a):
         """Code fetch of the word at a (even)."""
@@ -481,7 +485,9 @@ def expected_screen(args):
         lines.append("ZPS <= 128K . GO")
         base = 128
     lines += ["OPS <= %dK . . GO" % (base + 256 * (i + 1)) for i in range(args.ops)]
-    lines += ["PARITY-TEST . . . . . GO"] + ["ZPS . . GO"] * args.zps
+    # The ROM reads the first byte of every 16 KB before the word is written completely. The ZPS checks both bytes.
+    lines += ["PARITY-TEST . . . . ? NOGO <--------" if args.cold and args.zps else "PARITY-TEST . . . . . GO"]
+    lines += ["ZPS . . GO"] * args.zps
     lines += ["OPS PER %s . . GO" % p for p in ("00", "02", "40")[:args.ops]]
     lines += ["GENERAL . . . . . . . . . GO", "STORAGE-DEVICES"]
     if args.kes:
@@ -500,7 +506,7 @@ def compare(args, screen):
             name = want.split(" .")[0].split(" ?")[0].replace(" ", "")
             near = [" ".join(l.split()) for l in screen.split("\n") if l.replace(" ", "").startswith(name)]
             print("  manual: %-50s board: %s" % (want, near[0] if near else "(missing)"))
-    print("screen compared with figure 2.6-1 of the manual: %s" % ("%d lines differ" % bad if bad else "all lines agree"))
+    print("screen compared with the manual (figure 2.6-1): %s" % ("%d lines differ" % bad if bad else "all lines agree"))
 
 
 # Section 2.7.2 of the manual: programming of the peripheral chips after ACT and monitor
@@ -517,6 +523,7 @@ def compare_chips(m):
     print("interrupt types that point to monitor routines: %s" % " ".join("%02X" % i for i in types))
 
 
+STUCK = {"cell-401": "00401", "low-memory": "00800", "ram": "30800"}      # memory cells with a stuck bit
 FAULTS = {
     "no-memory": "no memory card at all (manual 2.6.5, error 1)",
     "cell-401": "memory cell 00401 has a stuck bit (error 1)",
@@ -536,10 +543,13 @@ def main():
     ap.add_argument("--no-zps", dest="zps", action="store_false", help="without dual-port memory, always so with --terminal kgs")
     ap.add_argument("--no-kes", dest="kes", action="store_false", help="without disk controller")
     ap.add_argument("--drives", default="zero,zero,zero,zero", help="F0..F3: zero = diskette with empty sectors, none, or an image file")
-    ap.add_argument("--keyboard", default="ansi", choices=("ansi", "auto"), help="type of the keyboard, see peripherals.py")
+    ap.add_argument("--keyboard", default="k7637", choices=("k7637", "k7672"), help="dialogue of the keyboard, see peripherals.py")
     ap.add_argument("--key", default="C", help="key pressed during the PIC test: a character, none, or break (after the long tone)")
     ap.add_argument("--terminal", default="abs", choices=("abs", "kgs"), help="terminal card: alphanumeric or graphics")
     ap.add_argument("--terminal-error", type=lambda x: int(x, 16), default=0, help="error byte (hex) the terminal card reports")
+    ap.add_argument("--cold", action="store_true", help="after power-on: random parity bits (default: right parity, as after a reset)")
+    ap.add_argument("--k7672-wiring", action="store_true",
+                    help="interrupt wiring for the flat keyboard K7672: receiver OR transmitter at IR6 (manual, table 1.4.5.-1)")
     ap.add_argument("--fault", choices=FAULTS)
     ap.add_argument("--insns", type=int, default=200_000_000)
     ap.add_argument("--seconds", type=float, default=60, help="end of the run in seconds of a real machine")
@@ -565,12 +575,20 @@ def main():
 
 def run(args, folder):
     board = os.path.join(folder, "board.v")
-    subprocess.run([sys.executable, "gen_verilog.py"], stdout=open(board, "w"), stderr=subprocess.DEVNULL, check=True)
+    jumpers = "jumpers_K2771.10.txt"
+    if args.k7672_wiring:
+        wires = open(jumpers).read()
+        assert "X814 X830 " in wires
+        jumpers = os.path.join(folder, "jumpers.txt")
+        open(jumpers, "w").write(wires.replace("X814 X830 ", "X830 X817\nX840 X833\nX801 X814 "))
+    subprocess.run([sys.executable, "gen_verilog.py", jumpers], stdout=open(board, "w"), stderr=subprocess.DEVNULL, check=True)
     subprocess.run("iverilog -g2012 -I . -s cosim -o %s/cosim.vvp config.vh models_ttl.v models_lsi.v cpu_bfm.v %s backplane.v cosim.v"
                    % (folder, board), shell=True, check=True)
-    plusargs = ["+ops=%d" % args.ops] + ["+zps"] * args.zps + ["+kes"] * args.kes
-    plusargs += {"cell-401": ["+stuck=00401"], "low-memory": ["+stuck=00800"], "ram": ["+stuck=30800"],
-                 "crystal": ["+xtal_cpu=41667"]}.get(args.fault, [])
+    plusargs = ["+ops=%d" % args.ops] + ["+zps"] * args.zps + ["+kes"] * args.kes + ["+cold"] * args.cold
+    if args.fault in STUCK:
+        plusargs.append("+stuck=" + STUCK[args.fault])
+    elif args.fault == "crystal":
+        plusargs.append("+xtal_cpu=41667")
     m = Machine(args, plusargs, folder)
     try:
         m.run()

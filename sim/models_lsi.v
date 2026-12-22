@@ -12,12 +12,12 @@ module U282(input p01, input p02, input p03, input p04, input p05, input p06, in
   assign #(20) {p12, p13, p14, p15, p16, p17, p18, p19} = p09 ? 8'bz : q;
 endmodule
 
-// ---------------------------------------------------------------- 8286 / 8287 transceivers (T=1: A->B)
+// ---------------------------------------------------------------- 8286 / 8287 transceivers (T=1: A->B), open inputs read as High
 `define XCVR(NAME, INV) \
 module NAME(inout p01, inout p02, inout p03, inout p04, inout p05, inout p06, inout p07, inout p08, \
             input p09, input p11, inout p12, inout p13, inout p14, inout p15, inout p16, inout p17, inout p18, inout p19); \
-  wire [7:0] a = {p08, p07, p06, p05, p04, p03, p02, p01}; \
-  wire [7:0] b = {p12, p13, p14, p15, p16, p17, p18, p19}; \
+  wire [7:0] a = {`TTL(p08), `TTL(p07), `TTL(p06), `TTL(p05), `TTL(p04), `TTL(p03), `TTL(p02), `TTL(p01)}; \
+  wire [7:0] b = {`TTL(p12), `TTL(p13), `TTL(p14), `TTL(p15), `TTL(p16), `TTL(p17), `TTL(p18), `TTL(p19)}; \
   assign #(20) {p12, p13, p14, p15, p16, p17, p18, p19} = (!p09 && p11) ? INV a : 8'bz; \
   assign #(20) {p08, p07, p06, p05, p04, p03, p02, p01} = (!p09 && !p11) ? INV b : 8'bz; \
 endmodule
@@ -82,7 +82,8 @@ module U288(input p01, input p02, input p03, output p04, output p05, input p06, 
   reg dtr; initial dtr = 1;
   always @(posedge clk) if (t == 1 && rd) dtr <= 0; else if (t == 4 || t == 0) dtr <= 1;
   assign #(25) p04 = dtr;                                                 // DT/R
-  wire den = cen && ((wr && ((t == 1 && clk2) || t == 2 || t == 3 || (t == 4 && !clk2))) ||
+  // CEN and AEN enable DEN, too (data sheet: TCEVNV, TAEVNV): no data on the bus before the arbiter owns it
+  wire den = cen && !aen_n && ((wr && ((t == 1 && clk2) || t == 2 || t == 3 || (t == 4 && !clk2))) ||
                      (rd && ((t == 2 && clk2) || t == 3)));
   assign #(20) p16 = den;                                                 // DEN
   wire early = (t == 2) || (t == 3), late = (t == 3);

@@ -98,7 +98,9 @@ module tests;
       `CPU.idle(6); check(bp.dut.T2 === 0 && bp.T4 === 0 && bp.CLK_T4_n === 1, "wait generator stays at rest in HALT");
       fork
         `CPU.cycle(4, 20'hFFFF0, 1'b0, 0, r);
-        begin : h2 reg a2; a2 = 0; repeat (60) begin #10 a2 = a2 | ~bp.ALES_n; end check(a2 === 1, "/ALES in a bus cycle");
+        begin : h2 reg a2; time t; a2 = 0; t = 0;
+          repeat (60) begin #10 a2 = a2 | ~bp.ALES_n; if (!bp.ALES_n && !bp.ALE_X1) t = t + 10; end
+          check(a2 === 1 && t < 50, "/ALES in a bus cycle, ends with ALE");
           check(bp.S0L_n === 0 && bp.S1L_n === 0, "latched status on X4: code fetch"); end
       join
       `CPU.idle(2);
@@ -147,6 +149,9 @@ module tests;
       check(bp.ior[0] == 8'h42 && bp.ior[3] == 8'h43, "I/O write to 0200 and 0203");
       `CPU.read(1, 20'h00200, 0, r); check(r[7:0] == 8'h42, "I/O read 0200");
       `CPU.read(1, 20'h00203, 0, r); check(r[7:0] == 8'h43, "I/O read 0203");
+      bp.ior[1] = 8'h5A; `CPU.read(1, 20'h00200, 1, r); check(r == 16'h5A42, "I/O word read 0200");
+      force bp.lbhe = 1'b0; `CPU.read(1, 20'h00200, 1, r); release bp.lbhe;
+      check(r == 16'h0042, "word input from an 8 bit card: high byte 00 (pulled up, inverted bus)");
       check(bp.sb_errors == 0, "address and data set-up on the system bus at least 50 ns");
       `CPU.idle(4);
     end
@@ -314,6 +319,7 @@ module tests;
       check(bp.SELECT_INPUT_n === 0, "/SELECT-INPUT Low: port is an output");
       `CPU.read(1, 20'h000C8, 0, r); $display("  port A = %b (PBUSY=0 SELECT=1 /FAULT=1 PE=0 /HIGH=1 /LOW=1)", r[7:0]);
       check(r[3:0] == 4'b0110 && r[7:6] == 2'b11, "printer status on port A");
+      `CPU.read(1, 20'h000C8, 1, r); check(r[15:8] == 8'hff && r[3:0] == 4'b0110, "word input from a local 8 bit port: high byte FF");
       pbusy = 1; sel = 0; fault = 0; pe = 1; #1000;
       `CPU.read(1, 20'h000C8, 0, r); check(r[3:0] == 4'b1001, "printer status inverted");
       pbusy = 0; sel = 1; fault = 1; pe = 0;
@@ -657,6 +663,7 @@ module tests;
   endtask
 
   // ------------------------------------------------------------------ memory cards of the A7100
+  integer k0;
   task t_cards;
     begin
       title("ZPS and OPS with documented timing and parity (manuals of the ZPS K2071 and OPS K3571)");
@@ -686,6 +693,27 @@ module tests;
       check(r[7:0] == 8'h09, "OPS: PER shows high byte and ADR11 = 1, the second error does not change it");
       `CPU.idle(2); check(bp.INT0_n === 1, "OPS: reading the PER releases /INT0");
       `CPU.write(1, 20'h00000, 0, 16'h0001); `CPU.read(1, 20'h00000, 0, r); check(r[7:0] == 8'h0F, "OPS: writing clears the PER");
+      // CPU and KES work at the same time (edv-aspekte 1/1987, sections 4.6 and 4.7; operating manual of the A7100, 1.4.4):
+      // the KES asks for the bus again for every byte, both masters use the ZPS and the OPS
+      n = 0; w = 0; t1 = 0; bp.KESN = 0;
+      fork
+        for (i = 0; i < 40; i = i + 1) begin
+          `CPU.write(0, 20'h20400 + 2 * i, 1, 16'hA500 + i); `CPU.write(0, 20'h01400 + 2 * i, 1, 16'h5A00 + i);
+          k0 = bp.KESN; `CPU.read(0, 20'h20400 + 2 * i, 1, r); if (r !== 16'hA500 + i) n = n + 1; if (bp.KESN - k0 > w) w = bp.KESN - k0;
+          `CPU.read(0, 20'h01400 + 2 * i, 1, r); if (r !== 16'h5A00 + i) n = n + 1;
+        end
+        begin : kes
+          reg [15:0] q; integer k;
+          for (k = 0; k < 40; k = k + 1) begin
+            bp.m2_get; bp.m2_cycle(1, (k[0] ? 20'h20600 : 20'h01600) + k, 0, k + 16'h10, q); bp.m2_free; bp.KESN = bp.KESN + 1;
+            bp.m2_get; bp.m2_cycle(0, (k[0] ? 20'h20600 : 20'h01600) + k, 0, 0, q); bp.m2_free; bp.KESN = bp.KESN + 1;
+            if (q[7:0] !== k + 8'h10) n = n + 100;
+          end
+        end
+      join
+      check(n == 0, "CPU and KES use ZPS and OPS at the same time, all data right");
+      check(w <= 2, "the CPU gets the bus after at most two cycles of the KES");
+      $display("  bus cycles of the KES during one bus cycle of the CPU: at most %0d", w);
       bp.a7100 = 0; bp.zps_on = 0; bp.SLAVE_NS = 250; bp.IO_NS = 250; `CPU.idle(4);
     end
   endtask

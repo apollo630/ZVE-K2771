@@ -61,8 +61,9 @@ module backplane;
   assign INT0_n = (a7100 && per_irq != 0) ? 1'b0 : 1'bz;
   wire [1:0] per_n = {sa[6], sa[1]};
   wire ops_per = a7100 && io && sa[15:7] == 0 && sa[5:2] == 0 && !sa[0] && per_n < n_ops;
-  reg kes_on; initial kes_on = 0;                                       // disk controller KES at I/O address 0100
-  wire hit = io ? (sa[15:8] == 8'h02 || ops_per || (kes_on && sa[15:0] == 16'h0100)) : (a7100 ? ops_mem : (sa[19:18] == 0 && !(sa[17] == 0 && zps_on)));
+  // disk controller KES: write only, reading ends with a time-out (A7100 operating manual, table 1.4.6.-2); 0101 = 2nd channel
+  reg kes_on; initial kes_on = 0;
+  wire hit = io ? (sa[15:8] == 8'h02 || ops_per || (kes_on && !IOWC_n && sa[15:1] == 15'h0080)) : (a7100 ? ops_mem : (sa[19:18] == 0 && !(sa[17] == 0 && zps_on)));
   // stuck data bits for the error scenarios of cosim.v: at stuck_a the bits of stuck_m always read as 1
   reg [19:0] stuck_a; reg [7:0] stuck_m; initial begin stuck_a = 0; stuck_m = 0; end
   function [7:0] mcell(input [19:0] a); mcell = ram[a] | (a == stuck_a ? stuck_m : 8'h00); endfunction
@@ -133,6 +134,7 @@ module backplane;
 
   // ---- second bus master (drives the bus only while it owns it)
   reg m2_own; reg [19:0] m2_a; reg [15:0] m2_d; reg m2_de, m2_bhe; reg [3:0] m2_cmd;  // {iowc, iorc, mwtc, mrdc}
+  integer KESN; initial KESN = 0;                                       // cycles of the second master, counted by tests.v
   initial begin m2_own = 0; m2_a = 0; m2_d = 0; m2_de = 0; m2_bhe = 0; m2_cmd = 0; end
   assign BUSY_n = m2_own ? 1'b0 : 1'bz;
   assign {ADR13_n, ADR12_n, ADR11_n, ADR10_n, ADRF_n, ADRE_n, ADRD_n, ADRC_n, ADRB_n, ADRA_n,

@@ -8,7 +8,7 @@ transcribed from the scans, do what the operating manual describes?**
 cd sim
 make test        # 4 test groups in parallel (make -j4), about 10 s
 make coverage    # opens every connection once and runs the tests, about 5 min on 4 cores
-python3 cosim.py --progress      # self test of the original ROM in a complete A7100, about @MIN@ min (needs: pip install unicorn)
+python3 cosim.py --progress      # self test of the original ROM in a complete A7100, 5 to 10 min (needs: pip install unicorn)
 ```
 
 Needs Icarus Verilog 12 or newer and Python 3.
@@ -35,12 +35,12 @@ types, system bus memory and I/O (word, even byte, odd byte with swap, odd word)
 `/OVERRIDE`, the I/O decoder for 00C0–00DF, PPI and Centronics handshake, PIT, USART at 9600 Bd over the current loop,
 break detection, the DTR/RTS test loop, PIC interrupts, bus-vectored interrupts with a slave PIC at every level, NMI
 and its mask, the bus time-out, the dual-port memory seen by the CPU and by another bus master, ZPS and OPS with the timing
-and parity logic of their manuals, the control inputs of tab. 7-3, HALT and reset during operation. In addition the tests watch all buses for two drivers fighting each other,
+and parity logic of their manuals, word input from 8 bit ports, CPU and disk controller working on both memories at the same time, the control inputs of tab. 7-3, HALT and reset during operation. In addition the tests watch all buses for two drivers fighting each other,
 the 50 ns set-up times on the system bus, and a list of forbidden signal combinations.
 
 ## Results (2026-12-22)
 
-**Functional tests:** 268 checks, 0 failures; no bus fights, no set-up time violations. Some measured values:
+**Functional tests:** 273 checks, 0 failures; no bus fights, no set-up time violations. Some measured values:
 
 | Quantity | Simulation | Manual |
 |---|---|---|
@@ -76,23 +76,54 @@ manual (volume 1): 640 KB of memory, disk controller with four drives, and an op
 |---|---|---|
 | ZPS K2071, 128 KB on X2 | `backplane.v` | manual: access times, early acknowledge, bus arbiter, control byte at 00400, parity check of both bytes, `/HIGH`, `/LOW`, `ZPS-INTR`, `/ZPS-NMI` |
 | 2 × OPS K3571, 256 KB each | `backplane.v` | manual: access times, parity error register (PER) at port 00 and 02, `/INT0` |
-| KES K5170 with 4 drives | `peripherals.py` | manual: command blocks, order of the end messages, status semaphore, byte-wise bus master transfers, `/INT5`; the drives are only present or missing |
+| KES K5170 with 4 drives | `peripherals.py` | manual: write-only port 0100, command blocks, order of the end messages, status semaphore, byte-wise bus master transfers, `/INT5`; the drives are only present or missing |
 | ABS K7071 or KGS K7070 | `peripherals.py` | manuals: status bits, start-up dialogue with AA and 55, error byte, `/INT7`; characters are collected, not displayed |
-| Keyboard, 9600 Bd on the current loop | `peripherals.py` | **only the ROM**: it knows two kinds of keyboards, option `--keyboard` |
+| Keyboard K7637.9x or K7672, 9600 Bd on the current loop | `peripherals.py` | K7672: receives characters, agrees with its command table. K7637.9x: counts the edges on the line, its answers are known only from the ROM, see [a7100-system.md](../docs/a7100-system.md#keyboards). Option `--keyboard` |
 
-Memory contents and parity bits are random at the start, as after power-on. Useful options (`--help` shows all): `--ops N`,
-`--no-zps`, `--terminal kgs`, `--drives zero,none,…`, `--key A|C|T|break|none`, `--fault NAME`, `--trace`.
+The memory contents are random at the start; the parity bits fit them, as after a reset. Useful options (`--help` shows all):
+`--cold` (random parity as after power-on), `--ops N`, `--no-zps`, `--terminal kgs`, `--drives zero,none,…`,
+`--key A|C|T|break|none`, `--keyboard k7637|k7672`, `--k7672-wiring`, `--fault NAME`, `--trace`.
 
 ### Result
 
-@SCREEN@
+```
+A C T  -  A 7100 CONFIDENCE TEST,  V1.1
+ TEST:                                                        STATUS:
 
-All lines agree with figure 2.6-1. @STATS@ The program also compares:
+USART/TIMER     . .                                             GO
+KEYBOARD        . . . . .                                       GO
+ABS or KGS/ABG  . . . . . . . .                                 GO
+PIC             . .*.C.                                         GO
+ROMCHECKSUM     .                                               GO
+RAM-TEST                    TOTAL MEMORY = 640K
+  ZPS <= 128K   .                                               GO
+  OPS <= 384K   . .                                             GO
+  OPS <= 640K   . .                                             GO
+PARITY-TEST     . . . . .                                       GO
+  ZPS           . .                                             GO
+  OPS PER 00    . .                                             GO
+  OPS PER 02    . .                                             GO
+GENERAL         . . . . . . . . .                               GO
+STORAGE-DEVICES
+  KES           . . . . . . .                                   GO
+   :F0:         .                                               GO
+   :F1:         .                                               GO
+   :F2:         .                                               GO
+   :F3:         .                                               GO
+
+A C T  COMPLETE...GO AND EXIT TO MONITOR
+MONITOR  A 7100, V1.1
+.
+```
+
+All lines agree with figure 2.6-1. The run takes 4.9 million instructions, 146,000 bus cycles of the CPU, 11,410 of the disk controller,
+6 interrupts and 3 NMI. Wait states: 1 for EPROM, ZPS and the ports of the board, 2 for ports on the system bus, 4 for the OPS.
+The program also compares:
 
 - **Chips after the self test:** the registers of USART, PPI, PIT and PIC contain the values of section 2.7.2.
 - **Interrupt pointers:** types 00–04 and 20–27 point to monitor routines. The manual (table 2.7-1) says that all do; the
   other pointers still contain the pattern of the memory test.
-- **Duration:** about @DUR@ s on a real machine (estimated, see below); the manual says about 15 s.
+- **Duration:** about 20 s on a real machine (estimated, see below); the manual says about 15 s.
 
 ### What the lines of the self test say about the board
 
@@ -111,8 +142,21 @@ stands for these parts of the ZVE:
 | GENERAL | all PIT counters, the bus time-out for memory and I/O (6.7 to 15 ms accepted), PPI ports A, B, C |
 | KES | the board gives the system bus to another master, which reads and writes the ZPS through the board; `/INT5` (IR5) |
 
-Failures look as the manual says, too: a missing disk gives `. NOT READY`, no key `?` with GO, key `A` ends the test with
-@ABORT@, and an ABG error (`--terminal kgs --terminal-error 80`) a `?` as the first dot of the ABS line.
+Failures look as the manual says, too: a defective memory cell (`--fault ram`) gives `OPS <= 384K  ? .  NOGO`, a missing disk gives `. NOT READY`, no key `?` with GO, key `A` ends the test with
+`A C T  ABORTED...AND EXIT TO MONITOR`, and an ABG error (`--terminal kgs --terminal-error 80`) a `?` as the first dot of the ABS line.
+
+### Two findings about the ROM in this set-up
+
+- **Parity after power-on.** With `--cold` the test reports `PARITY-TEST . . . . ?` and NOGO: a parity error of the ZPS. The ROM
+  writes one byte at the start of every 16 KB block and reads it back before it fills the block (`ram_probe` in
+  `act_init.s`). The ZPS checks both bytes of the word (its manual, section 3.8), and the other one still has the random parity
+  of the power-on state, so the error latch is set. The OPS checks bytes separately and stays without error. After a reset the
+  parity is right and the line is GO. Whether a real A7100 with ZPS behaves like this is not known.
+- **Interrupt wiring for the keyboard K7672** (`--k7672-wiring`, operating manual tab. 1.4.5.-1: receiver OR transmitter interrupt
+  at IR6). ROM V1.1 does not see the key of the operator: `PIC . .*.?.`, still GO, and the computer boots. TxRDY keeps IR6 High
+  while the transmitter is enabled, so a received character makes no edge, and the ROM sets the PIC to edges (ICW1 17H).
+  The KEYBOARD test and the monitor read the USART without interrupts and work. The wiring needs software that switches the
+  transmitter off when it has nothing to send. Which ROM the machines with a K7672 had is not known.
 
 ### Fatal errors (manual, section 2.6.5)
 
@@ -148,6 +192,9 @@ Failures look as the manual says, too: a missing disk gives `. NOT READY`, no ke
 
 ## Findings about the circuit
 
+- **The data drivers wait for the bus because of the 8288.** `/SB-DA-CS` depends only on DEN of the 8288 GJDI, not on `/SB-AEN`. While
+  the CPU waits for the bus with a write cycle, only the AEN input of the 8288 (pin 6) keeps DEN low (data sheet: TAEVNV).
+  Without it the write data would disturb the reads of the disk controller. A replacement for the 8288 must have this function.
 - **`/BHE` is not latched.** Pin 34 of the 8086 goes straight to the driver COBO; the latch AEBW stores it too, but its
   output (pin 12) is open on every drawing and on the board. In T2–T4 pin 34 carries the status bit S7, whose value
   the data sheet does not define. The board therefore only works because the CPU keeps the `/BHE` level there. The CPU
