@@ -104,8 +104,9 @@ of `vectors.s`. Then use `make rom`.
   code, so only the "?" is printed and no text "INT:".
 - `keyb_test` tells two keyboards apart: the K7672 waits for a request, the
   K7637.9x sends FF and 11H first. The first is proven by the documentation of
-  the K7672, the second is concluded. When and why the K7637.9x sends these two
-  characters is open, see `docs/project-notes.md`, section 9.
+  the K7672, the second is concluded. FF and 11H are probably the answer to
+  `usart_test`: its test loop interrupts the current loop once, and the K7637
+  counts this like its reset command 00H.
 
 ## References
 
