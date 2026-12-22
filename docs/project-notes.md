@@ -7,21 +7,28 @@ and as soon as a finding is established. Rules for this file:
 - Link to a detailed document if there is one; do not copy it.
 - Give source and date. Mark what is assumed or not yet merged. Correct or remove entries that turn out to be wrong.
 - English only, no personal details.
+- Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (ACT with 1 MB of RAM on the system bus).
+Last update: 2026-12-22 (repository split into `original/` and `A7100_V30IDE/`).
 
 ## 1. Where to find what
 
+| Folder | Content |
+|---|---|
+| `original/` | the unmodified ZVE K2771 and the A7100 around it: manual, scans, KiCad schematic, simulation, ROMs, tools, photos |
+| `A7100_V30IDE/` | the modified card of Jens with V30, IDE, SRAM board and patched ROM, see [README](../A7100_V30IDE/README.md) |
+| `docs/` | only this file, it covers all parts |
+
 | Subject | Document |
 |---|---|
-| Manual of the CPU card (`ZVEK2771.pdf`): parts, addresses, interrupts, connectors, jumpers | [ZVEK2771_manual_summary.md](ZVEK2771_manual_summary.md) |
-| A7100 self test ACT, memory layout, monitor interrupts (operating manual p. 99–111) | [a7100-act-monitor.md](a7100-act-monitor.md) |
-| A7100 system bus, interrupt wiring, I/O addresses, slots, connector X1, front panel (operating manual p. 24–37, 67–73, 84) | [a7100-system.md](a7100-system.md) |
-| Scans, title block, sheet structure, Robotron drawing conventions | [scan-analysis.md](../schematics/K2771.10/analysis/scan-analysis.md) |
-| Every chip with position, type and marking | [chip-placement.md](../schematics/K2771.10/analysis/chip-placement.md) |
-| KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../schematics/K2771.10/kicad/README.md) |
-| Logic simulation: use, results, limits, circuit findings | [sim/README.md](../sim/README.md), [coverage.txt](../sim/coverage.txt) |
-| Commented as86 sources of the A7100 ROM | [src/README.md](../roms/ROM_A7100/src/README.md) |
+| Manual of the CPU card (`ZVEK2771.pdf`): parts, addresses, interrupts, connectors, jumpers | [ZVEK2771_manual_summary.md](../original/docs/ZVEK2771_manual_summary.md) |
+| A7100 self test ACT, memory layout, monitor interrupts (operating manual p. 99–111) | [a7100-act-monitor.md](../original/docs/a7100-act-monitor.md) |
+| A7100 system bus, interrupt wiring, I/O addresses, slots, connector X1, front panel (operating manual p. 24–37, 67–73, 84) | [a7100-system.md](../original/docs/a7100-system.md) |
+| Scans, title block, sheet structure, Robotron drawing conventions | [scan-analysis.md](../original/schematics/K2771.10/analysis/scan-analysis.md) |
+| Every chip with position, type and marking | [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md) |
+| KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
+| Logic simulation: use, results, limits, circuit findings | [sim/README.md](../original/sim/README.md), [coverage.txt](../original/sim/coverage.txt) |
+| Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
 
 Kept outside the repository, in the shared project folder:
 
@@ -40,11 +47,12 @@ Kept outside the repository, in the shared project folder:
 
 | Goal | Status |
 |---|---|
-| Read the manual | done; summary in `docs/` |
+| Read the manual | done; summary in `original/docs/` |
 | KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3), not measured on hardware. Since 2026-12-22 drawn by function on 15 pages with gate symbols, wires and buses; the connections are the same as before (406 nets, 1531 pins compared). The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
-| Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../sim/README.md) |
+| Schematic of the A7100_V30IDE | waiting for the design data, see [README](../A7100_V30IDE/README.md) |
+| Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
 
@@ -59,6 +67,8 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | All documents are checked critically; simulation, schematic and ROM sources are updated where a source proves an error. |
 | 2026-12-22 | The schematic must be easy to read for people: parts placed by function, wires instead of a label at every pin. |
 | 2026-12-22 | Findings are kept permanently in the repository, in this file, and updated with every pull request. |
+| 2026-12-22 | The original design and the modification A7100_V30IDE are kept in separate folders. The first result for A7100_V30IDE is a schematic; the SRAM board is for information only. |
+| 2026-12-22 | Long term: a third folder for a clean reimplementation, either a new board with SRAM, IDE and CPLD, or the existing board with a Raspberry Pi as CPU replacement (one core emulates the V30 bare-metal, the others run Linux). Not decided, not started. |
 
 ## 4. Hardware facts
 
@@ -67,9 +77,9 @@ CPU card:
 - K2771.10, .30 and .50 have identical hardware. Only the wire-wrap jumpers and the firmware differ (Jens, 2026-12-21).
   The PCB has 6 layers according to the manual, so photos show only part of the tracks.
 - Position codes such as `FNCW` are PCB coordinates (base 24, 1.27 mm). This is a good check for misread codes; see
-  [chip-placement.md](../schematics/K2771.10/analysis/chip-placement.md).
+  [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md).
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
-  which the data sheet does not define. Details in [sim/README.md](../sim/README.md).
+  which the data sheet does not define. Details in [sim/README.md](../original/sim/README.md).
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and
   the second source. The handwritten net number 577 there is wrong. No measurement needed.
 - The NMI is masked by PC7 = `/NMI-DIS` of the PPI, not by a `NMI-MASK` jumper.
@@ -85,9 +95,9 @@ CPU card:
   The write does not reach the system bus.
 - `/SB-DA-CS` (data drivers to the system bus) depends on DEN of the 8288 GJDI only. The AEN input of the 8288 keeps the write
   data off the bus until the arbiter owns it. A replacement chip must gate DEN with AEN.
-- `/CLK-T4` on X2 is the free-slot signal for the arbiter on the ZPS (ZPS manual, section 3.3); see [sim/README.md](../sim/README.md).
+- `/CLK-T4` on X2 is the free-slot signal for the arbiter on the ZPS (ZPS manual, section 3.3); see [sim/README.md](../original/sim/README.md).
 
-System (details in [a7100-system.md](a7100-system.md)):
+System (details in [a7100-system.md](../original/docs/a7100-system.md)):
 
 - The bus pins of X1 (77 contacts) and all pins of the interrupt wire-wrap field in the operating manual agree with the netlist
   (checked 2026-12-22). The A7150 training material confirms independently: all 124 wire-wrap pins, X1, X3, X5, the port bits of the PPI
@@ -99,7 +109,7 @@ System (details in [a7100-system.md](a7100-system.md)):
 - The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
 - **IR6 is wired for the keyboard:** K7637.9x only the receiver interrupt (as in `sim/jumpers_K2771.10.txt`), K7672 receiver OR
   transmitter interrupt (X830–X817, X840–X833, X801–X814). In the simulation ROM V1.1 does not see the operator's key in the PIC test
-  with the K7672 wiring, because TxRDY holds IR6 High; everything else works. See [sim/README.md](../sim/README.md).
+  with the K7672 wiring, because TxRDY holds IR6 High; everything else works. See [sim/README.md](../original/sim/README.md).
 
 Other cards of the A7100 (from their manuals, confirmed with the ROM in the simulation; not checked on hardware):
 
@@ -133,10 +143,10 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   serial receiver but counts the High-Low edges of a command, with `R` as one of its few commands.
 - **ACT and memory size:** the ACT accepts n × 256K, with a ZPS 128K more, at most 896K. With RAM up to FFFFF it finds 992K and aborts in RAM-TEST with
   `Bad RAM (SIZE,FREQUENCY) …`, although all cells are good. Details in
-  [a7100-act-monitor.md](a7100-act-monitor.md#more-ram-than-the-act-allows).
+  [a7100-act-monitor.md](../original/docs/a7100-act-monitor.md#more-ram-than-the-act-allows).
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
   interrupts the loop current once. A K7637 counts this as command 00 = reset and reports again, also after a RESET
-  with the keyboard still supplied. Details in [a7100-system.md](a7100-system.md#keyboards).
+  with the keyboard still supplied. Details in [a7100-system.md](../original/docs/a7100-system.md#keyboards).
 - **Interrupts of the A7100**: IR0 8087, IR1 BREAK, IR2 timer 0, IR3 ASP, IR4 printer, IR5 KES, IR6 keyboard, IR7 ABS/KGS;
   NMI = parity error of ZPS or OPS (operating manual p. 29–33).
 - **Word input from an 8 bit port:** high byte 00 over the system bus, FF from a local port (edv-aspekte p. 13; the simulation agrees).
@@ -156,12 +166,12 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 | edv-aspekte 1/1987 | Table 5 lists the ZVE as K2772 and calls the AFS a hard disk controller; figure 4, the text and the operating manual say K2771 and floppy disk. Figure 10 labels the terminal cards K7071/K7072; the KGS is the K7070. |
 | K2771.10 drawing | R1–R4 next to the crystals V5 and V6 are missing, but fitted on the boards. |
 | K2771.10 drawing | Handwritten net numbers were added later and are partly wrong. The drawing has priority. |
-| ROM V1.1 | `svc_uservec` returns with a wrong stack for AL > 2. More observations in the [ROM README](../roms/ROM_A7100/src/README.md). |
+| ROM V1.1 | `svc_uservec` returns with a wrong stack for AL > 2. More observations in the [ROM README](../original/roms/ROM_A7100/src/README.md). |
 | Early analysis of this project (superseded) | X715/X717 swapped, two 8259 on sheet 3 (there is one), T123 taken as a 74123 (it is a 7423). Corrected in the netlists. |
 
 **Second source.** [Stefan311/MMS16-KiCad-Umsetzung](https://github.com/Stefan311/MMS16-KiCad-Umsetzung) was compared at commit `a8dd3cf`
 (1,555 pins). It has no licence file, so do not copy its files. Four errors on our side were corrected. The differences on
-the other side are listed in the [KiCad README](../schematics/K2771.10/kicad/README.md). A later check of its files added:
+the other side are listed in the [KiCad README](../original/schematics/K2771.10/kicad/README.md). A later check of its files added:
 
 - AHDS (8086): the library symbol has UCC on pin 11 instead of 40 and GND on 29 instead of 1 and 20, so the CPU has no supply
   in the layout.
@@ -192,7 +202,10 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 
 ## 7. Work in progress
 
-Nothing at the moment.
+**A7100_V30IDE** (started 2026-12-22). Known from Jens: the 8086 is replaced by a NEC V30 at 15 MHz, an IDE interface sits on a
+piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched (for the RAM, and because the floppy driver fails at 15 MHz),
+and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. All details are open until the data arrive;
+the list and the open questions are in the [README](../A7100_V30IDE/README.md).
 
 ## 8. Dead ends and traps
 
@@ -228,7 +241,7 @@ Nothing at the moment.
    suggest it, figure 2.6.-1 of the operating manual shows GO.
 3. Which ROM version did A7100 machines with the keyboard K7672 have? With its interrupt wiring V1.1 misses the key in the PIC test.
 4. No continuity check has been made on a real board. What to measure first:
-   [candidates](../schematics/K2771.10/kicad/README.md#candidates-for-a-continuity-check). Most doubtful is the position of R2 and R3 at the crystals.
+   [candidates](../original/schematics/K2771.10/kicad/README.md#candidates-for-a-continuity-check). Most doubtful is the position of R2 and R3 at the crystals.
 5. The analogue parts (IFSS current loop, crystals, RC networks) are only idealized in the simulation; values of discrete
    parts are not in the drawing. Their connections agree with the usual circuits (checked 2026-12-22).
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
