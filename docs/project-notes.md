@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (repository split into `original/` and `A7100_V30IDE/`).
+Last update: 2026-12-22 (A7100_V30IDE: patched ROM, divide error, clock switching).
 
 ## 1. Where to find what
 
@@ -30,6 +30,7 @@ Last update: 2026-12-22 (repository split into `original/` and `A7100_V30IDE/`).
 | KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
 | Logic simulation: use, results, limits, circuit findings | [sim/README.md](../original/sim/README.md), [coverage.txt](../original/sim/coverage.txt) |
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
+| Patched ROM of the A7100_V30IDE: every patch with reason and side effects | [rom/README.md](../A7100_V30IDE/rom/README.md) |
 
 Kept outside the repository, in the shared project folder:
 
@@ -53,7 +54,7 @@ Kept outside the repository, in the shared project folder:
 | KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3), not measured on hardware. Since 2026-12-22 drawn by function on 15 pages with gate symbols, wires and buses; the connections are the same as before (406 nets, 1531 pins compared). The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
-| Schematic of the A7100_V30IDE | waiting for the design data, see [README](../A7100_V30IDE/README.md) |
+| Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -84,6 +85,10 @@ CPU card:
   [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md).
 - The coordinate scale is printed on the board edges, and the code names the upper right pin of the chip. The same file has the
   coordinates of all wire-wrap pins. The PPI is at `EODS` (read as `EDDS`), PIT and USART at `DLDS` and `CFDS` (from the photos).
+- **Race in the interrupt acknowledge:** `/F-INTA-ACK` (ENCO pin 11) has a glitch of 8–12 ns at the start of the second INTA cycle, because `LB-INTA` rises before INTA-FF falls. Found by Jens on hardware
+  at 15 MHz, where it ends the cycle too early; see [zve-changes.md](../A7100_V30IDE/zve-changes.md#inta-glitch-fix-no-4).
+- **No vector on the bus = divide error:** in the second INTA cycle the CPU reads the inverted system bus until `/PIC-DEN` becomes active. If nobody drives it, the CPU reads 00 = type 0. At 15 MHz this can
+  come from the race above or from a cascade address (AD8–ADA) that reaches the latch too late; [analysis](../A7100_V30IDE/zve-changes.md#divide-error-possible-pull-up-resistor-not-confirmed).
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
   which the data sheet does not define. Details in [sim/README.md](../original/sim/README.md).
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and
@@ -112,6 +117,9 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
   5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
   ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
   into slot 4; the manual has priority.
+- The modified machine of Jens: ZVE in slot 3 (third from below), the three OPS cards replaced by the 1 MiB SRAM card (Jens, 2026-12-22).
+  Slot 3 is on no secondary bus, so X2 of the ZVE reaches no other card; see [README](../A7100_V30IDE/README.md#findings).
+- All jumpers of the modified card are in the original state (Jens, 2026-12-22).
 - The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
 - **IR6 is wired for the keyboard:** K7637.9x only the receiver interrupt (as in `sim/jumpers_K2771.10.txt`), K7672 receiver OR
   transmitter interrupt (X830–X817, X840–X833, X801–X814). In the simulation ROM V1.1 does not see the operator's key in the PIC test
@@ -150,6 +158,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **ACT and memory size:** the ACT accepts n × 256K, with a ZPS 128K more, at most 896K. With RAM up to FFFFF it finds 992K and aborts in RAM-TEST with
   `Bad RAM (SIZE,FREQUENCY) …`, although all cells are good. Details in
   [a7100-act-monitor.md](../original/docs/a7100-act-monitor.md#more-ram-than-the-act-allows).
+  Confirmed on hardware: the modified machine of Jens also finds 992K ([photo](../A7100_V30IDE/pics/IMG_20231231_161250_769.jpg)).
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
   interrupts the loop current once. A K7637 counts this as command 00 = reset and reports again, also after a RESET
   with the keyboard still supplied. Details in [a7100-system.md](../original/docs/a7100-system.md#keyboards).
@@ -193,6 +202,9 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
   the `.kicad_sch` files, they are overwritten. Then run `tools/gen_kicad.py` (also writes the PDF), `tools/check_kicad.py` (must report
   0 differences) and `make -B -j4 test` in `sim/`. Look at the changed pages (`pdftoppm -r 110 -png`): the router
   always finds a way, but not always a nice one. Moving a label to the height of its pin usually helps.
+- **Schematic of the A7100_V30IDE:** connections are the netlists of the original plus `A7100_V30IDE/schematic/netlist/zve-changes.txt` and
+  `ide-board.net.txt`, placement in `A7100_V30IDE/tools/v30ide_pages.py`. Run `gen_v30ide.py`, then `check_v30ide.py`. It uses the
+  generator in `original/tools`: after a change there, generate and check both. For the original only the PDF may differ (time stamp).
 - KiCad references must end in a number, therefore ICs are `D1`… and the position code is a field. `kicad-cli` 7 has no ERC;
   the consistency checks in the KiCad README replace it.
 - **Reading sheet 1:** use the K2771.30 scan (`schematics/K2771.30/scan/stitched/ZVE30_1.TIF`). It is almost identical and
@@ -204,14 +216,16 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
   `cosim.py --progress` 5 to 10 min. `cosim.py` needs the Python package unicorn; use a virtual environment.
 - **ROM sources:** `make` with bin86. as86 cannot produce the ASM86 form of register-to-register instructions, so
   `asm86_regreg.py` patches them. Write `mul al,al`, not `mul al`. as86 without a file name waits for input forever.
+- **Patched ROM:** `make` in `A7100_V30IDE/rom` builds it from the as86 sources with `source-changes.patch`. `cosim.py --rom <path>/ZVE-K2771.10-` runs
+  other EPROM images; with 1 MiB: `--no-zps --ops 4 --terminal kgs`.
 - **Branches:** the project's sessions can push but not delete branches on GitHub.
 
 ## 7. Work in progress
 
 **A7100_V30IDE** (started 2026-12-22). Known from Jens: the 8086 is replaced by a NEC V30 at 15 MHz, an IDE interface sits on a
-piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched (for the RAM, and because the floppy driver fails at 15 MHz),
-and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. All details are open until the data arrive;
-the list and the open questions are in the [README](../A7100_V30IDE/README.md).
+piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched for the RAM. The floppy driver of the ROM fails at 15 MHz, so ROM and boot run at 3.6864 MHz and MUTOS switches to 15 MHz,
+and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
+status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
 
 ## 8. Dead ends and traps
 

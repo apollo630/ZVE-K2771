@@ -20,6 +20,7 @@ import sys
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(__file__))
+import page  # noqa: E402
 from page import BUSES, PROJECT, lib_flag, lib_name, lib_symbol, uid, q, fx, CONST  # noqa: E402
 from parts import PARTS  # noqa: E402
 from symbols import unit_list  # noqa: E402
@@ -30,6 +31,7 @@ JUMPERS = os.path.join(os.path.dirname(__file__), "..", "sim", "jumpers_K2771.10
 LOOP_JUMPERS = (("X703", "X704"), ("X706", "X707"), ("X709", "X710"), ("X712", "X713"), ("X701", "X702"))
 NET_NAMES = {"N521": "NMI", "N593": "C-BAUD", "n_X3_SCHIRM": "X3-SHIELD", "n_X3_12": "X3-12",
              "n_X3_16": "X3-16", "n_X3_21": "X3-21", "n_X3_24": "X3-24", "n_STROBE": "STROBE"}  # better names for nets that the drawing does not name
+ROOT = ("ZVE K2771.10 - CPU card of the Robotron A7100", "PCB type 031-0350, drawing no. 1.31.035010.1/104", "Source: schematics/K2771.10/scan")
 SHEETS = [("sheet1", ""), ("sheet2", ""), ("sheet3", "")]  # netlist files = sheets of the original drawing
 
 
@@ -42,6 +44,7 @@ class Part:
         self.unsure = set()  # pins whose connection was read with uncertainty
 
     ref = None  # set in assign_refs()
+    value = None  # shown instead of the type
 
 
 def assign_refs(plist):
@@ -73,11 +76,12 @@ def norm_pin(p, typ):
     return p
 
 
-def read_netlists():
+def read_netlists(files=None):
+    """All parts and their order. A third word in front of the '|' is the value of the part."""
     parts = {}
     order = []
-    for sh, _ in SHEETS:
-        fn = os.path.join(BASE, "netlist", sh + ".net.txt")
+    for fn in files or [os.path.join(BASE, "netlist", s + ".net.txt") for s, _ in SHEETS]:
+        sh = os.path.basename(fn).split(".")[0]
         if not os.path.exists(fn):
             continue
         for ln in open(fn, encoding="utf-8"):
@@ -92,6 +96,7 @@ def read_netlists():
                 key = pos + "_" + typ
             if key not in parts:
                 parts[key] = Part(pos, typ, sh, key)
+                parts[key].value = (head.split() + [None])[2]
                 order.append(key)
             p = parts[key]
             for tok in body.split():
@@ -186,8 +191,8 @@ class Design:
 # ---------------------------------------------------------------- Project files
 def gen_root(d):
     out = ['(kicad_sch (version 20230121) (generator zve_gen)', "(uuid %s)" % uid("root"), '(paper "A3")',
-           '(title_block (title "ZVE K2771.10 - CPU card of the Robotron A7100") (date %s) (rev %s) (company "VEB Robotron-Elektronik Dresden (original), redrawn from the scans")'
-           ' (comment 1 "PCB type 031-0350, drawing no. 1.31.035010.1/104") (comment 2 "Source: schematics/K2771.10/scan"))' % (q(d.date), q(d.rev))]
+           '(title_block (title %s) (date %s) (rev %s) (company %s)'
+           ' (comment 1 %s) (comment 2 %s))' % (q(ROOT[0]), q(d.date), q(d.rev), q(page.COMPANY), q(ROOT[1]), q(ROOT[2]))]
     out.append("(lib_symbols)")
     from pages import overview
     out += overview(d)

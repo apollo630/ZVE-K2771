@@ -1,0 +1,25 @@
+
+
+                                GAL16V8
+
+                          -------\___/-------
+                      AB1 |  1           20 | VCC
+                          |                 |
+                      AB2 |  2           19 | NC
+                          |                 |
+                      AB3 |  3           18 | /DIOW
+                          |                 |
+                      ABC |  4           17 | /DIOR
+                          |                 |
+                      ABD |  5           16 | DA2
+                          |                 |
+                      ABE |  6           15 | DA1
+                          |                 |
+                      ABF |  7           14 | DA0
+                          |                 |
+                    /IORC |  8           13 | /IDEVALID
+                          |                 |
+                   /AIOWC |  9           12 | /LBADROUT
+                          |                 |
+                      GND | 10           11 | /LBADDRIN
+                          -------------------

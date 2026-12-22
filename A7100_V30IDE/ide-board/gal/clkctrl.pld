@@ -1,0 +1,91 @@
+GAL20RA10
+CLKCTRL
+
+/PL SELCLK  CLKSLOW CLKFAST /IDEVALID AB4     AB5    RESET  READYIN  NC       NC GND
+/OE SLOWFF1 SLOWFF2 FASTFF1  FASTFF2  CLKOUT /CS3FX /CS1FX /IDERESET READYOUT NC VCC
+
+; INPUT PINS
+; clock switch inputs
+;    SELCLK   clock select input, 1=slow clock, 0=fast clock
+;    CLKSLOW  slow clock input from oscillator (7.3728 MHz)
+;    CLKFAST  fast clock input from oscillator (up to 32 MHz)
+; inputs for generating /CS3FX and /CS1FX
+;    AB4      address bit 4
+;    AB5      address bit 5
+; other inputs
+;    RESET    reset from clock generator chip
+;    READYIN  ready input from clock generator chip
+;   /IDEVALID valid IDE address
+
+; OUTPUT PINS
+; clock switch output pins
+;    SLOWFF1  not connected externally
+;    SLOWFF2  connected as external feedback via resistor to SELCLK input
+;    FASTFF1  not connected externally
+;    FASTFF2  not connected externally
+;    CLKOUT   clock output to clock generator chip which will again divide
+;             the clock by 2 providing the following CPU clock frequencies:
+;             slow clock = 3.6864 MHz, fast clock up to 16 MHz
+; IDE output pins
+;   /CS3FX    IDE control block select
+;   /CS1FX    IDE command block select
+;   /IDERESET reset output to IDE devices
+; other output pins
+;    READYOUT ready output to CPU
+
+; glitch free clock mux for switching for unrelated clocks, see
+; https://www.eetimes.com/techniques-to-make-clock-switching-glitch-free/
+SLOWFF1.R =  SELCLK * /FASTFF2
+FASTFF1.R = /SELCLK * /SLOWFF2
+SLOWFF2.R =  SLOWFF1 
+FASTFF2.R =  FASTFF1 
+SLOWFF1.CLK =  CLKSLOW 
+SLOWFF2.CLK = /CLKSLOW 
+FASTFF1.CLK =  CLKFAST 
+FASTFF2.CLK = /CLKFAST 
+CLKOUT = SLOWFF2 * CLKSLOW + FASTFF2 * CLKFAST
+; SLOWFF2 is connected as external feedback via resistor to SELCLK input
+; ARST = 1 -> FF output = 0 -> device pin = 1
+SLOWFF2.ARST = RESET
+
+; drive /CS3FX and /CS1FX without inverting
+/CS3FX = AB4
+/CS1FX = AB5
+
+; do not use /RESIN input from the ZVE K2771.10 card directly to drive 
+; /IDERESET since it is too weak, use RESET output from clock generator 
+; chip instead and make it low active
+IDERESET = RESET
+
+; pass READY to the CPU as soon as IDE address is valid to avoid wait states
+READYOUT = READYIN + IDEVALID
+
+DESCRIPTION
+V30 clock control GAL for use in ZVE K2771.10 (Robotron A7100)
+07/27/2023, Jens Markwardt
+
+The ZVE ROM firmware 'ACT' is doing several tests of timer 0 (bus) clock speed
+vs. CPU clock speed. These tests are based on an 8086 running at 4.915 MHz and 
+will fail on a V30 running faster than 3.75 MHz. Therfore we need a slow clock
+mode for passing ACT.
+
+When ACT is done we can switch the V30 CPU to a faster clock of up to 16 MHz.
+Clock rates above 10 MHz are experimental though, since the D71011C clock
+generator chip is rated at 10 MHz maximum clock speed. Also note that higher
+CPU clock speeds do not make much sense when using OPS K3571 due to wait 
+states required by slow memory access (keep in mind that OPS K3571 was designed
+for 4.915 MHz CPU clock). Only I/O access to IDE devices is completed in 
+4 cycles without adding any wait states.
+
+Switching the V30 to the fast clock speed is accomplished using the SELCLK input.
+SELCLK is connected to unused Pin 40 (Port A, Bit 4) of 8255. Port A is input by 
+default. By configuring it as an output port Bit 4 can be used to change clock 
+speed. The latched SLOWFF2 output is connected back to SELCLK via 1.5k resistor 
+so that the value at SELCLK is not floating away when Port A is switched back to 
+an input port. This allows to read out the value of SELCLK by software to 
+determine the current speed the CPU is running at. The 1.5k resistor allows 
+overwriting the value at SELCLK by the 8255 again if needed.
+
+In order to avoid CPU wait states during IDE activity we generate READY on our 
+own as soon as address decoding is done. This allows to complete IDE accesses
+in only 4 CPU cycles.

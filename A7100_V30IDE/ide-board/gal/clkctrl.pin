@@ -1,0 +1,29 @@
+
+
+ Pin # | Name     | Pin Type
+-----------------------------
+   1   | /PL      | Input
+   2   | SELCLK   | Input
+   3   | CLKSLOW  | Input
+   4   | CLKFAST  | Input
+   5   | /IDEVALID| Input
+   6   | AB4      | Input
+   7   | AB5      | Input
+   8   | RESET    | Input
+   9   | READYIN  | Input
+  10   | NC       | Input
+  11   | NC       | Input
+  12   | GND      | GND
+  13   | /OE      | Input
+  14   | SLOWFF1  | Output
+  15   | SLOWFF2  | Output
+  16   | FASTFF1  | Output
+  17   | FASTFF2  | Output
+  18   | CLKOUT   | Output
+  19   | /CS3FX   | Output
+  20   | /CS1FX   | Output
+  21   | /IDERESET| Output
+  22   | READYOUT | Output
+  23   | NC       | NC
+  24   | VCC      | VCC
+
