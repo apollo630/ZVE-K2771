@@ -469,7 +469,9 @@ timer2_bad:
 ; One character 55H is sent and must not cause an error. The MUL instructions
 ; are delays between the accesses.
 ; Command 37H sets RTS, which switches on the test loop of the card: the 55H
-; goes back to the receiver and not to the keyboard.
+; goes back to the receiver and not to the keyboard. Meanwhile the transmitter
+; of the current loop is off, so the keyboard sees one interruption, which ends
+; with the first command of keyb_test.
 ;------------------------------------------------------------------------------
 usart_test:
         mov     al,#0xb6                ; counter 2: baud rate generator, mode 3
@@ -552,9 +554,11 @@ ver_act_usart:
 ;    is chosen in the EPROM. After power-on an invalid character precedes the
 ;    type code. So FF may be the invalid character and 11H the type code; the
 ;    answer ESC [ 0 n is known only from this ROM.
-; What makes the K7637.9x send FF and 11H at this moment is not known. Characters
-; sent earlier are lost, because the USART is reset here and was not initialised
-; before usart_test, about 2 s after the start.
+; FF and 11H are probably the answer of the K7637.9x to the interruption of the
+; current loop by the test loop of usart_test. It counts the edges on the line,
+; and one edge is the same as its command 00H (reset). For the K7672 it is a NUL
+; character, which it ignores. Concluded from the K7637 manual and from the
+; simulation of the card, not documented.
 ;------------------------------------------------------------------------------
 keyb_test:
         nop
