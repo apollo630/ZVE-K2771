@@ -91,6 +91,6 @@ Part mappings marked "?" are assumptions and must be checked against the manual 
 
 ## 6. KiCad capture approach
 
-- Hierarchical schematic with 3 sub-sheets matching sheets 1–3; see `../kicad/README.md`.
+- One netlist per original sheet; the schematic is drawn from them on 15 pages by function, see `../kicad/README.md`.
 - K2771.30 is the second source for illegible parts of sheet 1; the manual (`ZVEK2771.pdf`)
   provides connector pinouts, jumper tables and the part list.

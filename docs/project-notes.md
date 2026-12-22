@@ -8,7 +8,7 @@ and as soon as a finding is established. Rules for this file:
 - Give source and date. Mark what is assumed or not yet merged. Correct or remove entries that turn out to be wrong.
 - English only, no personal details.
 
-Last update: 2026-12-22 (complete A7100 in the simulation; all documents provided by Jens compared with netlist and simulation).
+Last update: 2026-12-22 (schematic redrawn on 15 pages with gates and wires).
 
 ## 1. Where to find what
 
@@ -19,7 +19,7 @@ Last update: 2026-12-22 (complete A7100 in the simulation; all documents provide
 | A7100 system bus, interrupt wiring, I/O addresses, slots, connector X1, front panel (operating manual p. 24–37, 67–73, 84) | [a7100-system.md](a7100-system.md) |
 | Scans, title block, sheet structure, Robotron drawing conventions | [scan-analysis.md](../schematics/K2771.10/analysis/scan-analysis.md) |
 | Every chip with position, type and marking | [chip-placement.md](../schematics/K2771.10/analysis/chip-placement.md) |
-| KiCad schematic: conventions, type codes, second source, known gaps | [kicad/README.md](../schematics/K2771.10/kicad/README.md) |
+| KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../schematics/K2771.10/kicad/README.md) |
 | Logic simulation: use, results, limits, circuit findings | [sim/README.md](../sim/README.md), [coverage.txt](../sim/coverage.txt) |
 | Commented as86 sources of the A7100 ROM | [src/README.md](../roms/ROM_A7100/src/README.md) |
 
@@ -41,7 +41,7 @@ Kept outside the repository, in the shared project folder:
 | Goal | Status |
 |---|---|
 | Read the manual | done; summary in `docs/` |
-| KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3); netlist style, not measured on hardware. The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
+| KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3), not measured on hardware. Since 2026-12-22 drawn by function on 15 pages with gate symbols, wires and buses; the connections are the same as before (406 nets, 1531 pins compared). The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
 | Simulation of the board | 273 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../sim/README.md) |
@@ -57,6 +57,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | The simulation follows the A7100 operating manual (meaning of the ACT tests, memory layout). |
 | 2026-12-22 | If sources disagree, the operating manual of the A7100 has priority over edv-aspekte 1/1987 (early description, may contain errors). |
 | 2026-12-22 | All documents are checked critically; simulation, schematic and ROM sources are updated where a source proves an error. |
+| 2026-12-22 | The schematic must be easy to read for people: parts placed by function, wires instead of a label at every pin. |
 | 2026-12-22 | Findings are kept permanently in the repository, in this file, and updated with every pull request. |
 
 ## 4. Hardware facts
@@ -72,6 +73,8 @@ CPU card:
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and
   the second source. The handwritten net number 577 there is wrong. No measurement needed.
 - The NMI is masked by PC7 = `/NMI-DIS` of the PPI, not by a `NMI-MASK` jumper.
+- Current loop: with the factory jumpers (active on both sides) the current leaves the card at SD+ and ED+ and returns at SD− and ED−.
+  The LED of the receiver has its anode on the ED− side, so ED+ is an output, not an input (conclusion from the netlist).
 - Jumper X803–X823 connects IRQ0 to the inverted bus line `/INT1`. The manual calls this "IRQ0 = Low", which is true
   as long as nothing drives `/INT1`.
 
@@ -161,9 +164,10 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 
 ## 6. Workflows
 
-- **Schematic:** edit only `schematics/K2771.10/kicad/netlist/sheet*.net.txt`, never the `.kicad_sch` files. Then run
-  `tools/gen_kicad.py`, export the PDF again, compare KiCad's exported netlist with the source, and run
-  `make -j4 test` in `sim/`.
+- **Schematic:** connections are in `schematics/K2771.10/kicad/netlist/sheet*.net.txt`, the placement is in `tools/pages.py`. Never edit
+  the `.kicad_sch` files, they are overwritten. Then run `tools/gen_kicad.py` (also writes the PDF), `tools/check_kicad.py` (must report
+  0 differences) and `make -B -j4 test` in `sim/`. Look at the changed pages (`pdftoppm -r 110 -png`): the router
+  always finds a way, but not always a nice one. Moving a label to the height of its pin usually helps.
 - KiCad references must end in a number, therefore ICs are `D1`… and the position code is a field. `kicad-cli` 7 has no ERC;
   the consistency checks in the KiCad README replace it.
 - **Reading sheet 1:** use the K2771.30 scan (`schematics/K2771.30/scan/stitched/ZVE30_1.TIF`). It is almost identical and
@@ -183,6 +187,10 @@ Nothing at the moment.
 
 ## 8. Dead ends and traps
 
+- **KiCad 7 netlist traps** (found while redrawing): a bus alias must not begin with "/", otherwise its members are not joined with the
+  global labels of other pages, hence the aliases `ADR` and `DAT` for `/ADR` and `/DAT`. A power symbol is only global if its pin has the
+  type `power_in`. KiCad's own page references do not know buses; the generator writes the property `Pages` instead.
+- `make test` in `sim/` does nothing if the netlists did not change. After a change in `tools/gen_kicad.py` use `make -B`.
 - **Better scans do not exist.** The scans come from decayed microfiches (Jens). Web search on 2026-12-21: tiffe.de has the
   same files only.
 - The K2771.50 solder side photo helps only near the connectors, because of the inner layers.
@@ -210,10 +218,10 @@ Nothing at the moment.
 2. Does a real A7100 with a ZPS show `PARITY-TEST . . . . ?` after power-on, but GO after RESET? The ROM and the ZPS manual
    suggest it, figure 2.6.-1 of the operating manual shows GO.
 3. Which ROM version did A7100 machines with the keyboard K7672 have? With its interrupt wiring V1.1 misses the key in the PIC test.
-4. No continuity check has been made on a real board. Known limits: [sim/README.md](../sim/README.md).
+4. No continuity check has been made on a real board. What to measure first:
+   [candidates](../schematics/K2771.10/kicad/README.md#candidates-for-a-continuity-check). Most doubtful is the position of R2 and R3 at the crystals.
 5. The analogue parts (IFSS current loop, crystals, RC networks) are only idealized in the simulation; values of discrete
-   parts are not in the drawing.
+   parts are not in the drawing. Their connections agree with the usual circuits (checked 2026-12-22).
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
-7. The schematic is a netlist-style schematic with labels. A redrawing in the original layout has not been started.
-8. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
+7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
