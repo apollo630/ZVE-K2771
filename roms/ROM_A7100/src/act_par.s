@@ -15,12 +15,19 @@ ver_act_par:
 
 ;------------------------------------------------------------------------------
 ; Parity test
-; Register PER of an OPS card (ports 00, 02, 40 or 42, set on the card): write
-; 1 = normal mode, latches cleared; write 0 = a read access causes a parity
-; error. Read: bit 3 = 1 card present, bits 0 and 1 = error latches (0 =
-; error).
-; ZPS: parity mode set by writing to 0:0400 (0F = provoke errors, 0E =
-; normal), error latches at port A of the PPI, bits 6 and 7 (0 = error).
+; Register PER of an OPS card (ports 00, 02, 40 or 42, set on the card): every
+; write access clears it. Write 1 = normal odd parity; write 0 = even parity,
+; so reading a cell written before causes a parity error. Read: bits 0 and 1 =
+; 0: error in the low/high byte, bit 3 is always 1 and shows that a card
+; answers.
+; ZPS: control byte at 0:0400. Bit 0 = even parity, bits 1, 2 and 3 enable
+; /HIGH and /LOW, ZPS-INTR and /ZPS-NMI; 0 in a bit clears the signal. So 0F =
+; provoke errors, 0 = clear, 0E = normal. The byte is also stored in the RAM
+; cell; it is written twice, as the first access still uses the old parity.
+; /HIGH and /LOW are at port A of the PPI, bits 6 and 7 (0 = error in the high
+; or low byte).
+; The segments 2000, 6000 and A000 are in OPS 1, 2 and 3 with a ZPS (cards from
+; 20000, 60000, A0000) and also without (from 00000, 40000, 80000).
 ; Part 1: were there parity errors during the RAM test? Part 2: provoke an
 ; error in each card and find its PER. Part 3: the same with NMI enabled.
 ; During parts 2 and 3 act_bad_banks collects the results: 2 bits per card
@@ -42,7 +49,7 @@ parity_test:
         mov     byte ptr [act_bits],#0
         cmp     byte ptr [act_zps_found],#0xff  ; ZPS found?
         jne     par_per0
-        in      al,#PPI_A               ; error latches
+        in      al,#PPI_A               ; /HIGH and /LOW of the ZPS
         not     al
         test    al,#0xc0
         je      par_per0
@@ -50,7 +57,7 @@ parity_test:
 
 par_per0:
         in      al,#OPS_PER0
-        test    al,#8                   ; card with this address?
+        test    al,#8                   ; card with this address? (bit 3 is always 1)
         je      par_per1
         or      byte ptr [act_per_mask],#1
         not     al                      ; both latches 1 = no error
@@ -130,7 +137,7 @@ par_print:
         mov     es,bx
         mov     bx,#0x0400
         seg     es
-        mov     byte ptr [bx],#0x0f     ; provoke errors
+        mov     byte ptr [bx],#0x0f     ; provoke errors: even parity
         seg     es
         mov     byte ptr [bx],#0x0f
         mov     ax,#0x1000              ; read a word in the ZPS

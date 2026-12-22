@@ -203,7 +203,7 @@ kes_err_print:
 
 kes_err_print_ram:
         call    kes_err_load
-        xchg    ah,al                   ; two bytes, high byte first
+        xchg    ah,al                   ; two bytes, low byte first
         call    kes_err_load
         xchg    ah,al
         or      ax,ax
@@ -273,6 +273,13 @@ kes_err_print_end:
 ; transfer (7 dots, or the error codes). Then all devices of dev_table are
 ; opened. The ACT is NOGO if no device is ready. Without KES only the first
 ; "?" is printed.
+; Error codes (KES manual, section 3.2.3):
+; ROM: bits 0-3 = PROM 1-4 of the KES, 4-5 = PROM 1-2 of the AFS (floppy
+; controller), 6-7 = PROM 1-2 of the AFP (hard disk controller)
+; RAM: address of the first bad byte, bit 15 = more than one
+; CTC: bits 2, 1, 0 = part 1, 2, 3 of the test
+; DMA: bits 7 to 4 = part 1 to 4 of the test, bit 3 = time-out
+; INT, TRF: operation status of the KES or FF = time-out
 ;------------------------------------------------------------------------------
 storage_test:
         push    bp
@@ -308,7 +315,7 @@ sto_no_kes:
         br      sto_nogo                ; no KES: NOGO
 
 sto_rom:
-        mov     ax,#0x100               ; diagnostic part 1, error code at offset 7 of the status
+        mov     ax,#0x100               ; PROM test, error code at offset 7 of the status
         push    ax
         mov     ax,#7
         push    ax
@@ -329,7 +336,7 @@ sto_rom_bad:
         mov     word ptr [act_result_msg],#msg_nogo  ; "NOGO <--------"
 
 sto_ram:
-        mov     ax,#0x0400
+        mov     ax,#0x0400              ; SRAM test, address of the error at offset 9
         push    ax
         mov     ax,#9
         push    ax
@@ -353,7 +360,7 @@ sto_ram_bad:
         mov     word ptr [act_result_msg],#msg_nogo  ; "NOGO <--------"
 
 sto_ctc:
-        mov     ax,#0x0800
+        mov     ax,#0x0800              ; CTC test, error code at offset 8
         push    ax
         mov     ax,#8
         push    ax
@@ -374,7 +381,7 @@ sto_ctc_bad:
         mov     word ptr [act_result_msg],#msg_nogo  ; "NOGO <--------"
 
 sto_dma:
-        mov     ax,#0x1000
+        mov     ax,#0x1000              ; DMA test, error code at offset 8
         push    ax
         mov     ax,#8
         push    ax
@@ -413,7 +420,7 @@ sto_int_wait:
         dec     ax
         jne     sto_int_wait
         cmp     byte ptr [act_int_flag],#0  ; isr_kes sets the flag
-        je      sto_int_bad
+        je      sto_int_bad             ; AL is 0 here, so "INT:" is not printed
         lea     ax,[msg_dot_blank]      ; "."
         push    ax
         call    act_print
@@ -526,7 +533,7 @@ sto_dev_char:
         call    act_print
         pop     si
         seg     cs
-        cmp     word ptr [si],#4        ; units from 4: no seek test
+        cmp     word ptr [si],#4        ; units from 4: no drive test
         push    si
         jb      sto_winchester
         call    dev_ok_set
@@ -548,7 +555,7 @@ sto_dev_failed:
         jmp     sto_dev_next
 
 sto_winchester:
-        callf   kes_drive_test-KORG,KESSEG  ; seek test of the Winchester drive
+        callf   kes_drive_test-KORG,KESSEG  ; check the diagnostic track of the Winchester drive
         or      al,al
         je      sto_dev_bad
         lea     ax,[msg_dot_blank]      ; "."

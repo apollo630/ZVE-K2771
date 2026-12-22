@@ -23,7 +23,9 @@ ver_act_ram:
 ;------------------------------------------------------------------------------
 ; RAM test, second part: which cards are there?
 ; A ZPS card (dual port RAM, 128 KByte) is found by its shorter access time
-; and always starts at 00000. Up to 3 OPS cards with 256 KByte each follow.
+; and always starts at 00000. Up to 3 OPS cards with 256 KByte each follow
+; without a gap (with ZPS from 20000, 60000 and A0000, without from 00000,
+; 40000 and 80000; 896 KByte at most). The A7100 normally has no ZPS.
 ; The size found by act_init must fit to this, otherwise "Bad RAM" and abort.
 ; Then the result of each card is printed.
 ;------------------------------------------------------------------------------
@@ -246,8 +248,9 @@ ops_dot_end:
 
 ;------------------------------------------------------------------------------
 ; Measure the speed of the RAM in both segments during one period of timer 0
-; A ZPS on the local bus is faster than an OPS on the system bus: difference
-; of more than 15 loops = ZPS found.
+; A ZPS on its own connector is faster than an OPS on the system bus:
+; difference of more than 15 loops = ZPS found. Without ZPS both segments are
+; in OPS 1, so the times are equal.
 ;------------------------------------------------------------------------------
 ram_speed:
         push    bp

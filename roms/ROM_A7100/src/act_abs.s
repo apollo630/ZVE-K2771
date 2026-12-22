@@ -10,9 +10,14 @@
 ; runs before the first character is sent to the ABS. Result in AX and
 ; act_abs_bits.
 ; Status bits: 0 OBF (character for the CPU), 1 IBF (character from the CPU
-; not read yet), 2 INT, 7 ERR
-; Result bits: 0 OBF, 1 IBF, 2 INT, 3 ERR, 4 data, 5-7 errors reported by the
-; ABS (own error, EPROM, ABG)
+; not read yet), 2 INT, 7 ERR. INT and ERR are cleared together by writing any
+; value to the status port.
+; Result bits: 0 OBF, 1 IBF, 2 INT, 3 ERR, 4 data, 5 self test of the ABS/KGS
+; (except bits 6 and 7), 6 its EPROM check sum, 7 graphics card ABG. The card
+; checks the same signals from its side; its error byte is ORed to the result.
+; The sequence is described in the KGS manual, section 3.2.2: RESET sets OBF
+; and IBF, both sides make a blind read, CPU sends AA, card answers 55, CPU
+; sends 55, card sets INT and ERR, CPU clears them, card sends the error byte.
 ;------------------------------------------------------------------------------
 abs_test:
         push    bp
@@ -32,7 +37,7 @@ abs_test_start:
         xor     si,si                   ; errors
         mov     dx,bx
         in      al,dx
-        test    al,#1                   ; after RESET the ABS has written a character: OBF = 1
+        test    al,#1                   ; RESET sets OBF = 1
         jne     abs_t1
         or      si,#w_1
 
@@ -47,7 +52,7 @@ abs_t2:
         or      si,#w_8
 
 abs_t3:
-        mov     dx,cx                   ; read it, OBF gets 0
+        mov     dx,cx                   ; blind read, OBF gets 0
         in      al,dx
         mov     ax,#1                   ; 1 ms
         call    delay_ms                ; delay, AX = milliseconds
@@ -58,7 +63,7 @@ abs_t3:
         or      si,#w_1
 
 abs_t4:
-        test    al,#2                   ; IBF = 0
+        test    al,#2                   ; IBF = 0: the ABS has made its blind read, too
         je      abs_t5
         or      si,#w_2
 
@@ -83,7 +88,8 @@ abs_t6:
 
 abs_t7:
         mov     dx,cx
-        in      al,dx                   ; reads the data port once more, status port was probably meant
+        in      al,dx                   ; reads the data port again, the status port was probably meant: with 55
+                                        ; bit 1 is 0, so this check never finds an error
         test    al,#2
         je      abs_t8
         or      si,#w_2
@@ -106,7 +112,7 @@ abs_t9:
         or      si,#w_8
 
 abs_t10:
-        mov     al,#0xff                ; reset of the interrupt
+        mov     al,#0xff                ; clear INT and ERR
         out     dx,al
         mov     ax,#1
         call    delay_ms                ; delay, AX = milliseconds
@@ -117,11 +123,11 @@ abs_t10:
 
 abs_t11:
         xor     ax,ax
-        mov     dx,cx                   ; the ABS returns the result of its own test
+        mov     dx,cx                   ; error byte of the ABS
         in      al,dx
         or      si,ax
         xor     ax,ax
-        mov     dx,bx                   ; reset of the interrupt
+        mov     dx,bx                   ; clear INT and ERR
         out     dx,al
         or      ax,si
         mov     [act_abs_bits],al

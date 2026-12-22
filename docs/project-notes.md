@@ -67,17 +67,27 @@ CPU card:
 - Jumper X803–X823 connects IRQ0 to the inverted bus line `/INT1`. The manual calls this "IRQ0 = Low", which is true
   as long as nothing drives `/INT1`.
 
-Other cards of the A7100 (from the ROM, other manuals and schematics; not checked on hardware):
+Other cards of the A7100 (from the ROM and the manuals of the cards; not checked on hardware):
 
 - **ZPS** (dual-port memory, 00000–1FFFF): control byte at memory address 00400. Bit 0: 0 = odd, 1 = even parity. Bits 1,
   2, 3 enable `/HIGH` and `/LOW`, `ZPS-INTR`, `/ZPS-NMI`; 0 clears the error flip-flop and holds it. Cleared by `/INIT`.
-  The ROM writes 0F to provoke errors, 00, and 0E for normal operation. Source: A7150 manual on tiffe.de.
+  The ROM writes 0F to provoke errors, 00, and 0E for normal operation. Source: ZPS K 2071 manual, 2.2.4 and 3.8.
+  Write it twice when the parity changes. `/HIGH` and `/LOW` appear only while `ZPS-INTR` is enabled, too. The A7100
+  normally has no ZPS (operating manual p. 67–71).
 - **OPS** (memory, 256K): parity error register (PER) at I/O 00, 02, 40 or 42. Write: bit 0 = 1 normal, 0 inverted parity;
   every write clears it. Read: 0F = no error; bit 0 or 1 low = error in the low or high byte; bit 2 low = ADR11 was 1;
-  bit 3 = card present. An error pulls `/INT0` (NMI) until the PER is read or written. Source: OPS K3572 schematic in the
-  repository of the second source.
+  bit 3 is always 1. An error pulls `/INT0` (NMI) until the PER is read or written. Source: OPS K 3571 manual,
+  2.2.4 and 3.7. Address ranges: with ZPS from 20000, 60000, A0000, without from 00000, 40000, 80000.
 - **KES** (disk controller): protocol of the Intel iSBC 215. I/O 0100: 02 = reset, 00 = end reset / clear interrupt,
   01 = start. Wake-up block at 01000, CCB at 006F0, CIB 10H and IOPB 20H bytes after it. Interrupt `/INT5`.
+  Port 0100 is write only; a read access gets no answer. Channel 2 (0101) is not supported by the firmware. Device codes:
+  0 Winchester, 1 floppy 8", 3 floppy 5.25". Source: KES K 5170 manual, 3.1.3 and 3.2 (error status 3.2.3, diagnostic
+  3.2.14).
+- **ABS and KGS**: I/O 0200 status (bit 0 OBF, 1 IBF, 2 INT, 7 ERR; writing clears INT and ERR), 0202 data, interrupt
+  `/INT7`. INT is set when the card has processed a character. The start sequence with the CPU (AA, 55, error byte) is in
+  the KGS K 7070 manual, 3.2.2; `abs_test` in the ROM follows it.
+- **Interrupts of the A7100**: IR0 8087, IR1 BREAK, IR2 timer 0, IR3 ASP, IR4 printer, IR5 KES, IR6 keyboard, IR7 ABS/KGS;
+  NMI = parity error of ZPS or OPS. Source: operating manual p. 29–33.
 - **Keyboard**: the ROM knows two kinds. (a) answers `ESC c` with 11 and `ESC [5n` with `ESC [0n`; (b) sends FF 11 by itself
   after power-on and answers `R` with FF `ESC [0n`.
 
@@ -151,6 +161,4 @@ Simulation of the A7100 as in fig. 2.6.-1 of the operating manual, on branch `cl
 2. No continuity check has been made on a real board. Known limits: [sim/README.md](../sim/README.md).
 3. The analogue parts (IFSS current loop, crystals, RC networks) are only idealized in the simulation; values of discrete
    parts are not in the drawing.
-4. The meaning of some status bits of ABS, KES, OPS and ZPS is concluded from the ROM code only. `KES-K5170.pdf` should
-   answer this for the KES.
-5. The schematic is a netlist-style schematic with labels. A redrawing in the original layout has not been started.
+4. The schematic is a netlist-style schematic with labels. A redrawing in the original layout has not been started.
