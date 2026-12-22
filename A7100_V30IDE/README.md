@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). ROM, SRAM board, driver and boot floppy are still missing.**
+**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. SRAM board, driver and boot floppy are still missing.**
 
 ## Folders
 
@@ -16,7 +16,7 @@ Folders are created when their data arrive.
 | `sram-board/` | KiCad schematic of the A7100_SRAM board, for information | missing |
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
-| `rom/` | patched ROM images and what was changed | missing |
+| [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
 | `mutos-ide-driver/` | IDE driver for MUTOS 1700 | missing |
 | `boot-floppy/` | adapted boot floppy, own as86 code | missing |
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
@@ -30,12 +30,12 @@ Folders are created when their data arrive.
    (`../original/schematics/K2771.10/kicad/netlist/`), so that original and modification cannot drift apart.
 3. Check the list against the piggyback board, the ROM and the photos.
 4. Generate the schematic of the modified card and compare its netlist with the list. (Steps 1–4 done for the ZVE and the piggyback board.)
-5. Disassemble the ROM changes against the commented sources of V1.1.
+5. Disassemble the ROM changes against the commented sources of V1.1. (Done: [rom/README.md](rom/README.md).)
 
 ## Findings
 
 - **1 MiB RAM on real hardware:** the photo `IMG_20231231_161250_769.jpg` shows `TOTAL MEMORY = 992K`, exactly what the simulation predicts for the
-  original ROM. The patched ROM then prints `BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST` and continues.
+  original ROM. The patched ROM then prints `BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST` and continues; the simulation of the patched image shows the same.
 - The same photo shows MUTOS 1700 V1.1 with 880k, `V30 IDE Based E000`, and two flash disks (master: IDE DOM, 125 MiB; slave: CF card, 977 MiB).
 - **PCLK:** the D71011 gives half the CPU clock, so the USART gets 7.5 MHz at its CLK input in fast mode (original 2.4576 MHz). That is more than the
   8251A is specified for (from memory, to be checked with the data sheet). The baud rate comes from the PIT and does not change.
@@ -43,6 +43,7 @@ Folders are created when their data arrive.
 
 - **Race in the interrupt acknowledge** of the original circuit, found by Jens with the ASP at 15 MHz, fixed with two inverters: [zve-changes.md](zve-changes.md#inta-glitch-fix-no-4).
 
+- **Jumpers:** all wire-wrap jumpers of the modified card are in the original state (Jens, 2026-12-22).
 - **Slots** (Jens, 2026-12-22): the ZVE is in slot 3 (third from below). The three OPS cards were removed, the 1 MiB SRAM card replaces them.
   Conclusions from the slot table of the operating manual ([a7100-system.md](../original/docs/a7100-system.md#slots-17)), not measured:
   - Slot 3 is the normal ZVE slot of a machine without a ZPS (set-ups a1 and a2).
@@ -62,4 +63,4 @@ Folders are created when their data arrive.
 4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
 5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
-6. Is the patched ROM based on V1.1, and are its sources available?
+6. Where is the fix for the floppy at 15 MHz? The patched ROM has none, see [rom/README.md](rom/README.md#not-in-this-rom).

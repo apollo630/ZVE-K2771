@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (schematic of the A7100_V30IDE).
+Last update: 2026-12-22 (patched ROM of the A7100_V30IDE).
 
 ## 1. Where to find what
 
@@ -30,6 +30,7 @@ Last update: 2026-12-22 (schematic of the A7100_V30IDE).
 | KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
 | Logic simulation: use, results, limits, circuit findings | [sim/README.md](../original/sim/README.md), [coverage.txt](../original/sim/coverage.txt) |
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
+| Patched ROM of the A7100_V30IDE: every patch with reason and side effects | [rom/README.md](../A7100_V30IDE/rom/README.md) |
 
 Kept outside the repository, in the shared project folder:
 
@@ -116,6 +117,7 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
   into slot 4; the manual has priority.
 - The modified machine of Jens: ZVE in slot 3 (third from below), the three OPS cards replaced by the 1 MiB SRAM card (Jens, 2026-12-22).
   Slot 3 is on no secondary bus, so X2 of the ZVE reaches no other card; see [README](../A7100_V30IDE/README.md#findings).
+- All jumpers of the modified card are in the original state (Jens, 2026-12-22).
 - The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
 - **IR6 is wired for the keyboard:** K7637.9x only the receiver interrupt (as in `sim/jumpers_K2771.10.txt`), K7672 receiver OR
   transmitter interrupt (X830–X817, X840–X833, X801–X814). In the simulation ROM V1.1 does not see the operator's key in the PIC test
@@ -212,12 +214,14 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
   `cosim.py --progress` 5 to 10 min. `cosim.py` needs the Python package unicorn; use a virtual environment.
 - **ROM sources:** `make` with bin86. as86 cannot produce the ASM86 form of register-to-register instructions, so
   `asm86_regreg.py` patches them. Write `mul al,al`, not `mul al`. as86 without a file name waits for input forever.
+- **Patched ROM:** `make` in `A7100_V30IDE/rom` builds it from the as86 sources with `source-changes.patch`. `cosim.py --rom <path>/ZVE-K2771.10-` runs
+  other EPROM images; with 1 MiB: `--no-zps --ops 4 --terminal kgs`.
 - **Branches:** the project's sessions can push but not delete branches on GitHub.
 
 ## 7. Work in progress
 
 **A7100_V30IDE** (started 2026-12-22). Known from Jens: the 8086 is replaced by a NEC V30 at 15 MHz, an IDE interface sits on a
-piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched (for the RAM, and because the floppy driver fails at 15 MHz),
+piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched for the RAM (Jens also named the floppy driver, which fails at 15 MHz, but the image contains no patch for it),
 and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
 status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
 

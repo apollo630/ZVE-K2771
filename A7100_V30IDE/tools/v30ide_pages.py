@@ -72,7 +72,7 @@ def decoder(p):
 
 
 def eprom(p):
-    p.note(74, 200, "Patched ROM: other contents, same circuit. The differences will be described in rom/.")
+    p.note(74, 200, "Patched ROM: other contents, same circuit. The differences are described in A7100_V30IDE/rom/README.md.")
 
 
 def parallel(p):
@@ -241,6 +241,6 @@ o.NOTES = (
     "Reading the pages",
     "Pages 2-16 are the pages of the original K2771.10 with the changes, pages 17-19 are new. Red frames: changed or added parts. Red wires: changed or added connections. List: page 17.",
     "A signal name in a frame continues on other pages: their numbers follow in brackets, then the contact of the connector. Designators with B: parts of the piggyback board.",
-    "Dashed orange lines: jumpers as set in the factory for the A7100, not connected. The jumpers of the modified card have not been compared.",
+    "Dashed orange lines: jumpers as set in the factory for the A7100, the modified card has the same (Jens). They are drawn only, not connected.",
     "The connections come from the netlists of the original, netlist/zve-changes.txt and netlist/ide-board.net.txt; tools/check_v30ide.py compares them with this drawing.",
 )

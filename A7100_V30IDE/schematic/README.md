@@ -41,6 +41,6 @@ This shows that the drawing agrees with the sources. The changes themselves come
 
 ## Limits
 
-- The jumpers (dashed orange) are the factory setting of the A7100. The jumpers of the modified card have not been compared.
+- The jumpers (dashed orange) are the factory setting of the A7100. The modified card has the same setting (Jens, 2026-12-22).
 - The four SMD capacitors added by hand on the piggyback board are only mentioned as text, their values are not known.
-- The contents of the EPROMs differ (patched ROM), the circuit does not.
+- The contents of the EPROMs differ ([patched ROM](../rom/README.md)), the circuit does not.
