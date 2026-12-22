@@ -58,9 +58,34 @@ A dot means that a step passed, `?` in its place that it failed. The line ends w
 | RAM-TEST | pattern and inverse pattern, word by word from address 0; at most 896K (1 × ZPS, 3 × OPS). ZPS: 0–1FFFF without error. OPS: 1 = lower 128K, 2 = upper 128K of the card. An error in 0–0FFF is fatal. |
 | PARITY-TEST | no parity error recorded so far in: the parity error registers (PER) 00, 02, 40, 42 of the OPS cards, and the ZPS (PPI port A bits 6, 7). NMI is masked until here. |
 | – ZPS, OPS PER xx | write with odd, read with even parity: 1 = error is registered, 2 = NMI came and reached the right routine. The assignment of PER address to memory range is free and is found by the test; a PER address used twice is reported. |
-| GENERAL | 1–3 timers 0, 1, 2 exact; 4 time-out when reading memory F0000; 5 time-out when reading I/O FFFF (both must be unused); 6 PPI port A, 7 port B with 55H, 8 port B with AAH, 9 port C |
+| GENERAL | 1–3 timers 0, 1, 2 exact; 4 time-out when reading memory F0000 (**[ROM]** V1.1 reads the first address behind the RAM it has found, `gen_memory` in `act_gen.s`); 5 time-out when reading I/O FFFF (both must be unused); 6 PPI port A, 7 port B with 55H, 8 port B with AAH, 9 port C |
 | KES | 1 RESET, start operation and BUSY cleared (failure ends the KES test), 2 ROM check sum, 3 SRAM, 4 CTC, 5 DMA, 6 interrupt over IR5, 7 data transfer to the SRAM of the KES and back (buffers from 01040, 2008H bytes) |
 | :F0: … :F3: | `.` GO = bootable disk, `?` NOGO = unknown disk or drive error, `.` NOT READY = no disk, door open, drive off or missing |
+
+### More RAM than the ACT allows
+
+The ACT knows at most 896K (1 × ZPS, 3 × OPS). What it does with RAM up to FFFFF, from the ROM sources and confirmed in the simulation
+(`cosim.py --ops 4`, 2026-12-22):
+
+1. The CPU never sees RAM at F8000–FFFFF: the PROM decoder selects the EPROM there and no system bus cycle takes place.
+2. `ram_init` stops at the ROM, so it finds 992K (end F800). The cells are tested and are good.
+3. USART/TIMER to ROMCHECKSUM end with GO. **RAM-TEST fails:** `ram_test` wants a multiple of 128K and a set of ZPS and OPS cards that
+   gives this size. 992K is neither. The screen shows
+
+   ```
+   RAM-TEST                    TOTAL MEMORY = 992K
+
+   Bad RAM (SIZE,FREQUENCY) or bad CPU (FREQUENCY) !
+
+   A C T  ABORTED...AND EXIT TO MONITOR
+   ```
+
+   There is no NOGO. PARITY-TEST, GENERAL and STORAGE-DEVICES do not run and nothing is booted; the monitor works.
+4. GENERAL would fail, too, at dot 4: it would read F8000, where the EPROM answers and no time-out comes (checked in the simulation by
+   setting the end of the RAM to F800 before this step: `GENERAL . . . ? . . . . .  NOGO`).
+
+So a memory card has to give 256K, 512K or 768K without a gap, with a ZPS from 20000 on, without a ZPS from 00000 on. According to the ROM sources it
+also needs a parity error register for every 256K, otherwise PARITY-TEST ends with NOGO (not simulated).
 
 ## Operator control
 

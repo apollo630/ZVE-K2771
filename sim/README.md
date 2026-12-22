@@ -40,7 +40,7 @@ the 50 ns set-up times on the system bus, and a list of forbidden signal combina
 
 ## Results (2026-12-22)
 
-**Functional tests:** 273 checks, 0 failures; no bus fights, no set-up time violations. Some measured values:
+**Functional tests:** 279 checks, 0 failures; no bus fights except the one a test provokes (write to the EPROM area), no set-up time violations. Some measured values:
 
 | Quantity | Simulation | Manual |
 |---|---|---|
@@ -145,7 +145,7 @@ stands for these parts of the ZVE:
 Failures look as the manual says, too: a defective memory cell (`--fault ram`) gives `OPS <= 384K  ? .  NOGO`, a missing disk gives `. NOT READY`, no key `?` with GO, key `A` ends the test with
 `A C T  ABORTED...AND EXIT TO MONITOR`, and an ABG error (`--terminal kgs --terminal-error 80`) a `?` as the first dot of the ABS line.
 
-### Two findings about the ROM in this set-up
+### Findings about the ROM
 
 - **Parity after power-on.** With `--cold` the test reports `PARITY-TEST . . . . ?` and NOGO: a parity error of the ZPS. The ROM
   writes one byte at the start of every 16 KB block and reads it back before it fills the block (`ram_probe` in
@@ -157,6 +157,9 @@ Failures look as the manual says, too: a defective memory cell (`--fault ram`) g
   while the transmitter is enabled, so a received character makes no edge, and the ROM sets the PIC to edges (ICW1 17H).
   The KEYBOARD test and the monitor read the USART without interrupts and work. The wiring needs software that switches the
   transmitter off when it has nothing to send. Which ROM the machines with a K7672 had is not known.
+- **1 MB of RAM on the system bus** (`--ops 4`, with or without `--no-zps`): the ROM finds 992K, because the EPROM hides the RAM from
+  F8000 on. RAM-TEST then ends with `Bad RAM (SIZE,FREQUENCY) or bad CPU (FREQUENCY) !` and the ACT aborts, although no cell is bad. See
+  [a7100-act-monitor.md](../docs/a7100-act-monitor.md#more-ram-than-the-act-allows).
 
 ### Fatal errors (manual, section 2.6.5)
 

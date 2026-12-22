@@ -714,6 +714,18 @@ module tests;
       check(n == 0, "CPU and KES use ZPS and OPS at the same time, all data right");
       check(w <= 2, "the CPU gets the bus after at most two cycles of the KES");
       $display("  bus cycles of the KES during one bus cycle of the CPU: at most %0d", w);
+      // 1 MB of RAM on the system bus: the EPROM hides the topmost 32 KB from the CPU, but not from other bus masters
+      bp.zps_on = 0; bp.n_ops = 4;
+      `CPU.write(0, 20'hF7FFE, 1, 16'h4711); `CPU.read(0, 20'hF7FFE, 1, r); check(r == 16'h4711, "1 MB of RAM: F7FFE is RAM");
+      bp.ram[20'hF8000] = ~rom[0]; bp.ram[20'hF8001] = ~rom[1]; w = bp.sb_cycles;
+      `CPU.read(0, 20'hF8000, 1, r); check(r === {rom[1], rom[0]}, "1 MB of RAM: the CPU reads the EPROM at F8000");
+      check(`CPU.tw == 1, "read with one wait state, no time-out");
+      bp.expected = 1; `CPU.write(0, 20'hF8000, 1, 16'h4711); `CPU.idle(4);
+      check(bp.expected == 0, "a write to F8000: /PCS does not depend on read or write, EPROM and CPU both drive DB");
+      bp.expected = 0;
+      check(bp.sb_cycles == w && bp.ram[20'hF8000] === ~rom[0], "a write to F8000 does not reach the RAM behind the EPROM");
+      bp.m2_get; bp.m2_cycle(0, 20'hF8000, 0, 0, r); bp.m2_free; check(r[7:0] === ~rom[0], "another bus master reads the RAM at F8000");
+      bp.n_ops = 2;
       bp.a7100 = 0; bp.zps_on = 0; bp.SLAVE_NS = 250; bp.IO_NS = 250; `CPU.idle(4);
     end
   endtask

@@ -8,7 +8,7 @@ and as soon as a finding is established. Rules for this file:
 - Give source and date. Mark what is assumed or not yet merged. Correct or remove entries that turn out to be wrong.
 - English only, no personal details.
 
-Last update: 2026-12-22 (schematic redrawn on 15 pages with gates and wires).
+Last update: 2026-12-22 (ACT with 1 MB of RAM on the system bus).
 
 ## 1. Where to find what
 
@@ -42,7 +42,7 @@ Kept outside the repository, in the shared project folder:
 |---|---|
 | Read the manual | done; summary in `docs/` |
 | KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3), not measured on hardware. Since 2026-12-22 drawn by function on 15 pages with gate symbols, wires and buses; the connections are the same as before (406 nets, 1531 pins compared). The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
-| Simulation of the board | 273 checks pass, 831 of 876 IC connections confirmed |
+| Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../sim/README.md) |
 
@@ -78,6 +78,11 @@ CPU card:
 - Jumper X803–X823 connects IRQ0 to the inverted bus line `/INT1`. The manual calls this "IRQ0 = Low", which is true
   as long as nothing drives `/INT1`.
 
+- **EPROM area F8000–FFFFF:** the EPROM hides RAM on the system bus from the CPU, but not from other bus masters (KES, second CPU), which reach
+  the RAM there. `/PROM-LOCK` = Low (X2:A03) switches the EPROM off.
+- **Do not write to F8000–FFFFF:** the EPROM selects `/PCS0`, `/PCS1` do not depend on read or write, and /CE and /OE of the sockets are joined. During a
+  write the EPROM and the CPU drive the local data bus against each other for about 0.8 µs (from the netlist and the simulation, not measured).
+  The write does not reach the system bus.
 - `/SB-DA-CS` (data drivers to the system bus) depends on DEN of the 8288 GJDI only. The AEN input of the 8288 keeps the write
   data off the bus until the arbiter owns it. A replacement chip must gate DEN with AEN.
 - `/CLK-T4` on X2 is the free-slot signal for the arbiter on the ZPS (ZPS manual, section 3.3); see [sim/README.md](../sim/README.md).
@@ -126,6 +131,9 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   A7150 training material (table 1.5.5.1.3.-1), and the ACT of the A7150, which accepts no other keyboard (p. 369), has only this path.
   FF 11 without a request and `R` → FF `ESC [0n` is the **K7637.9x**. This is a conclusion by elimination: the K7637 has no
   serial receiver but counts the High-Low edges of a command, with `R` as one of its few commands.
+- **ACT and memory size:** the ACT accepts n × 256K, with a ZPS 128K more, at most 896K. With RAM up to FFFFF it finds 992K and aborts in RAM-TEST with
+  `Bad RAM (SIZE,FREQUENCY) …`, although all cells are good. Details in
+  [a7100-act-monitor.md](a7100-act-monitor.md#more-ram-than-the-act-allows).
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
   interrupts the loop current once. A K7637 counts this as command 00 = reset and reports again, also after a RESET
   with the keyboard still supplied. Details in [a7100-system.md](a7100-system.md#keyboards).
@@ -139,6 +147,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 | Document | Error |
 |---|---|
 | A7100 operating manual p. 100 | Dots of USART/TIMER are described in the wrong order. ROM V1.1 prints the USART first, then timer 2 (`usart_result` in `act_main.s`). The A7150 material (table 6.3.-3) has the order of the ROM. |
+| A7100 operating manual, GENERAL, dot 4 | "Time-out when reading F0000": ROM V1.1 reads the first address behind the RAM it has found (`gen_memory` in `act_gen.s`). |
 | A7100 operating manual p. 109, tab. 2.7.-1 | KES wake-up blocks "64 Kbyte": the range 1000–103F is 64 bytes. Boot buffer "6 Kbyte": the range XC800–XFFFF is 14 Kbyte. |
 | A7100 operating manual p. 109, tab. 2.7.-1 | "All interrupt pointers point to monitor routines": only types 00–04 and 20–27 do. The others contain the pattern of the memory test. |
 | A7100 operating manual p. 30, tab. 1.4.5.-1 | IR4 is printed with pin X829, which is IR2. It is X825 (netlist, CPU card manual tab. 7-21). |
