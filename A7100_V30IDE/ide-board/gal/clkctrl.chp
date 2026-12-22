@@ -1,0 +1,29 @@
+
+
+                               GAL20RA10
+
+                          -------\___/-------
+                      /PL |  1           24 | VCC
+                          |                 |
+                   SELCLK |  2           23 | NC
+                          |                 |
+                  CLKSLOW |  3           22 | READYOUT
+                          |                 |
+                  CLKFAST |  4           21 | /IDERESET
+                          |                 |
+                /IDEVALID |  5           20 | /CS1FX
+                          |                 |
+                      AB4 |  6           19 | /CS3FX
+                          |                 |
+                      AB5 |  7           18 | CLKOUT
+                          |                 |
+                    RESET |  8           17 | FASTFF2
+                          |                 |
+                  READYIN |  9           16 | FASTFF1
+                          |                 |
+                       NC | 10           15 | SLOWFF2
+                          |                 |
+                       NC | 11           14 | SLOWFF1
+                          |                 |
+                      GND | 12           13 | /OE
+                          -------------------

@@ -1,0 +1,5 @@
+1. Place the 2 GAL sockets a little bit further apart from each other.
+2. Add 100uF SMD capacitors to the back side of the board for the GALs
+   as well as for the NEC clock generator and the i8284 socket connector.
+3. Remove 'CPUCLK x 2' debug connector and wiring since it makes the system 
+   unstable at 30 MHz when test leads are connected.

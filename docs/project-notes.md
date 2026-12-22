@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (repository split into `original/` and `A7100_V30IDE/`).
+Last update: 2026-12-22 (piggyback board of the A7100_V30IDE).
 
 ## 1. Where to find what
 
@@ -51,7 +51,7 @@ Kept outside the repository, in the shared project folder:
 | KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3), not measured on hardware. Since 2026-12-22 drawn by function on 15 pages with gate symbols, wires and buses; the connections are the same as before (406 nets, 1531 pins compared). The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
-| Schematic of the A7100_V30IDE | waiting for the design data, see [README](../A7100_V30IDE/README.md) |
+| Schematic of the A7100_V30IDE | collecting the design data, piggyback board received, see [README](../A7100_V30IDE/README.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -146,6 +146,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **ACT and memory size:** the ACT accepts n × 256K, with a ZPS 128K more, at most 896K. With RAM up to FFFFF it finds 992K and aborts in RAM-TEST with
   `Bad RAM (SIZE,FREQUENCY) …`, although all cells are good. Details in
   [a7100-act-monitor.md](../original/docs/a7100-act-monitor.md#more-ram-than-the-act-allows).
+  Confirmed on hardware: the modified machine of Jens also finds 992K ([photo](../A7100_V30IDE/pics/IMG_20231231_161250_769.jpg)).
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
   interrupts the loop current once. A K7637 counts this as command 00 = reset and reports again, also after a RESET
   with the keyboard still supplied. Details in [a7100-system.md](../original/docs/a7100-system.md#keyboards).
@@ -206,8 +207,8 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 
 **A7100_V30IDE** (started 2026-12-22). Known from Jens: the 8086 is replaced by a NEC V30 at 15 MHz, an IDE interface sits on a
 piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched (for the RAM, and because the floppy driver fails at 15 MHz),
-and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. All details are open until the data arrive;
-the list and the open questions are in the [README](../A7100_V30IDE/README.md).
+and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
+status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
 
 ## 8. Dead ends and traps
 
