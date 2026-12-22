@@ -1,0 +1,104 @@
+# Assembler sources of the A7100 ROM (as86)
+
+Commented sources of the 32 KByte ROM of the CPU card ZVE K2771.10 in the
+A7100: monitor V1.1 with the self test ACT ("A 7100 Confidence Test") and the
+driver for the disk controller KES. Syntax: `as86` from the bin86 package.
+
+The sources were made by disassembling
+[`ZVE-K2771.10.rom`](../ZVE-K2771.10/ZVE-K2771.10.rom). All labels, variable
+names and comments are new; the original sources (Intel ASM86/PLM86) are not
+known. The result of `make` is identical to the original ROM in all 32768
+bytes.
+
+## Build
+
+```sh
+sudo apt install bin86 python3 make
+make          # build, check the check sum, compare with the original ROM
+make rom      # for changed sources: build without comparison, correct the check sum
+make split    # write the images of the four EPROMs to build/
+```
+
+Results are in `build/`: `a7100.rom` and the listing `a7100.lst`.
+
+`make` runs these steps:
+
+1. `as86 -0 -b` translates `a7100.s`, which includes all other files.
+2. `asm86_regreg.py` changes 420 register-to-register instructions from the
+   as86 coding (`89 D8`) to the ASM86 coding (`8B C3`) of the same
+   instruction. as86 has no option for that. Without this step the program is
+   the same, but not the bytes and the check sum.
+3. `rom_sum.py` checks the check sum in the last word of the ROM.
+
+## Files
+
+| File | Offset in F800 | Contents |
+|---|---|---|
+| `a7100.s` | | main file, macros for the unused area |
+| `equ.s` | | segments, ports, variables in the RAM |
+| `mon_cmd.s` | 0000 | command loop, exceptions, single step, load protocol |
+| `mon_boot.s` | 06D0 | saving registers, boot routine, configuration, device table, messages |
+| `mon_parse.s` | 0A58 | line input, expressions, addresses |
+| `mon_comm.s` | 0DC0 | commands C M F I O P G T U V W X S D |
+| `mon_io.s` | 1703 | hardware initialization, console, printer, host computer |
+| `mon_dasm.s` | 1D0E | disassembler (8086 and 8087), service dispatcher |
+| `mon_dev.s` | 2CD0 | search for the boot device |
+| `act_main.s` | 2D99 | ACT: messages, main sequence, output, fatal errors |
+| `act_init.s` | 3684 | ACT: reset entry, timer 2, USART, keyboard, RAM |
+| `act_abs.s` | 3C46 | ACT: terminal card ABS or KGS/ABG |
+| `act_pic.s` | 3D07 | ACT: interrupt controller |
+| `act_rom.s` | 3FD1 | ACT: ROMCHECKSUM and CRCs of the EPROMs |
+| `act_ram.s` | 4197 | ACT: recognition of the memory cards ZPS and OPS |
+| `act_par.s` | 4453 | ACT: parity logic of the memory cards |
+| `act_gen.s` | 4A29 | ACT: timers, time-out logic, parallel port |
+| `act_dev.s` | 4CA0 | ACT: disk controller and drives |
+| `kes.s` | 50D0 | driver for the disk controller KES, own segment FD0D |
+| `vectors.s` | 5617 | unused area, entry points for programs, reset vector |
+| `wide.s` | | constants for instructions with 16-bit operands |
+
+## Memory map
+
+| Physical address | Contents |
+|---|---|
+| 00000 - 003FF | interrupt vectors |
+| 00400, 00401 | parity mode of the ZPS card, early results of the ACT |
+| 00428 - 009CF | variables and stack of monitor and ACT, see `equ.s` |
+| 006F0 ff. | data segment 006F of the KES driver |
+| 01000 ff. | wake-up block of the KES |
+| 01040 - 03047 | buffers of the storage device test |
+| F8000 - FFFFF | ROM: code segments F800 and FD0D |
+
+## Notes on the notation
+
+- `br` is always the near jump with 16-bit distance, `jmp` takes the short
+  form if possible.
+- `seg es` in its own line is the segment override for the next instruction.
+- `w_xxx` symbols are defined in `wide.s` at the very end. as86 does not know
+  their value yet and so takes the 16-bit form, like the original assembler.
+- `label-KORG` is the offset of a label in the segment of the KES driver.
+- `mul al,al` and `shr cl,cl` with CL = 78H are delays.
+- Times in the comments are nominal values for a CPU clock of 4.9 MHz without
+  wait states.
+
+## Changing the ROM
+
+The entry points in `vectors.s` have fixed addresses and the KES driver must
+start at offset 50D0. If a module gets longer or shorter, adapt the fill bytes
+in front of `kes.s` (or `KESSEG` and `KORG`) and the `fill` macros at the start
+of `vectors.s`. Then use `make rom`.
+
+## Observations
+
+- `usart_result` prints the dot for the USART first and the one for timer 2
+  second. The operating manual describes the opposite order.
+- `svc_uservec` (define user commands) returns with a wrong stack if AL is
+  greater than 2: `pop ds` is missing on this path.
+- `par_abort` and `fatal_unused` are never reached.
+- `par_same_address` also reports "same address" if the parity registers of
+  both cards are unknown.
+- The CRCs calculated by `rom_test` are only stored (0:06C0 ff.), the ACT does
+  not compare them. GO or NOGO depends only on the check sum.
+
+Comments describe what the code does. The meaning of status bits on other
+cards (ABS, KES, OPS, ZPS) is concluded from the code, the operating manual
+and the similarity of the KES interface to the Intel iSBC 215.
