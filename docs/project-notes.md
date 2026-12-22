@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (piggyback board of the A7100_V30IDE).
+Last update: 2026-12-22 (schematic of the A7100_V30IDE).
 
 ## 1. Where to find what
 
@@ -53,7 +53,7 @@ Kept outside the repository, in the shared project folder:
 | KiCad schematic of the K2771.10 | complete, no open pins (PR 1, 2, 3), not measured on hardware. Since 2026-12-22 drawn by function on 15 pages with gate symbols, wires and buses; the connections are the same as before (406 nets, 1531 pins compared). The comparison with the operating manual and the A7150 material on 2026-12-22 found no error, so the netlists did not change |
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
-| Schematic of the A7100_V30IDE | collecting the design data, piggyback board received, see [README](../A7100_V30IDE/README.md) |
+| Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -198,6 +198,9 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
   the `.kicad_sch` files, they are overwritten. Then run `tools/gen_kicad.py` (also writes the PDF), `tools/check_kicad.py` (must report
   0 differences) and `make -B -j4 test` in `sim/`. Look at the changed pages (`pdftoppm -r 110 -png`): the router
   always finds a way, but not always a nice one. Moving a label to the height of its pin usually helps.
+- **Schematic of the A7100_V30IDE:** connections are the netlists of the original plus `A7100_V30IDE/schematic/netlist/zve-changes.txt` and
+  `ide-board.net.txt`, placement in `A7100_V30IDE/tools/v30ide_pages.py`. Run `gen_v30ide.py`, then `check_v30ide.py`. It uses the
+  generator in `original/tools`: after a change there, generate and check both. For the original only the PDF may differ (time stamp).
 - KiCad references must end in a number, therefore ICs are `D1`… and the position code is a field. `kicad-cli` 7 has no ERC;
   the consistency checks in the KiCad README replace it.
 - **Reading sheet 1:** use the K2771.30 scan (`schematics/K2771.30/scan/stitched/ZVE30_1.TIF`). It is almost identical and

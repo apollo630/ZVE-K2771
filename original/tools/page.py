@@ -10,7 +10,10 @@ from parts import PARTS
 from router import Router
 from symbols import RNETS, S, unit_list
 
-PROJECT = "K2771.10"
+PROJECT = "K2771.10"  # A7100_V30IDE/tools/gen_v30ide.py replaces these texts for the modified card
+COMPANY = "VEB Robotron-Elektronik Dresden (original), redrawn from the scans"
+CARD = "ZVE K2771.10, PCB type 031-0350, drawing no. 1.31.035010.1/104"
+GRAY = "80 80 80 1"
 NS = uuid.UUID("6f1c2a4e-2771-4a10-9c1d-5a7e00000000")
 W, H = 330, 233                                   # A3 in steps
 CONST = ("+5V", "+12V", "GND", "H1", "H2", "H3")  # drawn as small flags at every pin
@@ -216,8 +219,8 @@ class Page:
             for k in keys:
                 self.onbus[k] = (alias, bx, dy)
 
-    def text(self, x, y, s, size=1.5, bold=False, just="left"):
-        self.texts.append((x, y, s, size, bold, just))
+    def text(self, x, y, s, size=1.5, bold=False, just="left", color=GRAY):
+        self.texts.append((x, y, s, size, bold, just, color))
 
     def frame(self, x0, y0, x1, y1, title=""):
         self.gfx.append(("frame", x0, y0, x1, y1))
@@ -381,12 +384,16 @@ class Page:
         return [(X, Y + y0 - 1.2, name, 1.27, "")]
 
     # ---- output
+    def wire_style(self, net, group):
+        """Hook for a variant of the card: width and colour of the wires of this net."""
+        return "(width 0) (type default)"
+
     def render(self):
         d, r = self.d, self.r
         out = ["(kicad_sch (version 20230121) (generator zve_gen)", "(uuid %s)" % uid("page", self.key), '(paper "A3")',
-               "(title_block (title %s) (date %s) (rev %s) (company \"VEB Robotron-Elektronik Dresden (original), redrawn from the scans\")"
-               " (comment 1 \"ZVE K2771.10, PCB type 031-0350, drawing no. 1.31.035010.1/104\") (comment 2 %s))"
-               % (q(self.title), q(d.date), q(d.rev), q("Original drawing: " + self.orig))]
+               "(title_block (title %s) (date %s) (rev %s) (company %s)"
+               " (comment 1 %s) (comment 2 %s))"
+               % (q(self.title), q(d.date), q(d.rev), q(COMPANY), q(CARD), q("Original drawing: " + self.orig))]
         out.append("(lib_symbols")
         seen = set()
         for pl in self.units:
@@ -400,16 +407,19 @@ class Page:
         for a in sorted({b[0] for b in self.buses}):
             out.append("(bus_alias %s (members %s))" % (q(a), " ".join(q(m) for m in BUSES[a])))
         for g in self.gfx:
-            if g[0] == "frame":
-                _, x0, y0, x1, y1 = g
+            fill = "none"
+            if g[0] in ("frame", "mark"):
+                x0, y0, x1, y1 = g[1:5]
                 pts = ((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))
                 st = "(width 0.15) (type dash) (color 120 120 120 1)"
+                if g[0] == "mark":  # changed or added part: colour of the line, colour of the area
+                    st, fill = "(width 0.35) (type solid) (color %s)" % g[5], "color) (color %s" % g[6]
             else:
                 pts, st = g[1], "(width 0.25) (type dash) (color 200 90 0 1)"
-            out.append("(polyline (pts %s) (stroke %s) (fill (type none)) (uuid %s))"
-                       % (" ".join("(xy %s %s)" % (mm(x), mm(y)) for x, y in pts), st, uid("gfx", self.key, g)))
-        for i, (x, y, s, size, bold, just) in enumerate(self.texts):
-            out.append("(text %s (at %s %s 0) %s (uuid %s))" % (q(s), mm(x), mm(y), fx(size, just, extra=" bold (color 80 80 80 1)" if bold else " (color 80 80 80 1)"),
+            out.append("(polyline (pts %s) (stroke %s) (fill (type %s)) (uuid %s))"
+                       % (" ".join("(xy %s %s)" % (mm(x), mm(y)) for x, y in pts), st, fill, uid("gfx", self.key, g)))
+        for i, (x, y, s, size, bold, just, color) in enumerate(self.texts):
+            out.append("(text %s (at %s %s 0) %s (uuid %s))" % (q(s), mm(x), mm(y), fx(size, just, extra="%s (color %s)" % (" bold" if bold else "", color)),
                                                                 uid("text", self.key, i)))
         # wires
         used = []
@@ -417,8 +427,8 @@ class Page:
             segs, junc = r.segments(k)
             kind = "bus" if net.startswith("{") else "wire"
             for s in sorted(segs):
-                out.append("(%s (pts (xy %s %s) (xy %s %s)) (stroke (width 0) (type default)) (uuid %s))"
-                           % (kind, mm(s[0]), mm(s[1]), mm(s[2]), mm(s[3]), uid("w", self.key, k, s)))
+                out.append("(%s (pts (xy %s %s) (xy %s %s)) (stroke %s) (uuid %s))"
+                           % (kind, mm(s[0]), mm(s[1]), mm(s[2]), mm(s[3]), self.wire_style(net, g), uid("w", self.key, k, s)))
             for x, y in sorted(junc):
                 out.append("(junction (at %s %s) (diameter 0) (color 0 0 0 0) (uuid %s))" % (mm(x), mm(y), uid("j", self.key, x, y)))
             if kind == "wire" and not net.startswith(("n_", "nc ")) and net not in CONST and not (g or "").startswith(("bus", "tag", "flag")) and not any(lb[0] == net and lb[4] == g for lb in self.labels):
@@ -506,11 +516,12 @@ class Page:
         ang = 90 if vert else 0
         out = ["(symbol (lib_id %s) (at %s %s %d)%s (unit %d) (in_bom yes) (on_board yes) (dnp no) (uuid %s)"
                % (q("zve:" + lib_name(p)), mm(pl.x), mm(pl.y), pl.rot, " (mirror y)" if pl.mirror else "", pl.idx, uid("sym", p.key, pl.idx))]
+        value = p.value or p.typ
         shown = {"Reference": fl[0]}
         rest = fl[1:]
         for f in rest:
-            shown["Value" if f[2] == p.typ else "Equivalent" if f[2] == PARTS[p.typ][0] else "Position"] = f
-        for k, v in (("Reference", p.ref), ("Value", p.typ), ("Footprint", ""), ("Datasheet", ""), ("Position", self.poscode(p)), ("Equivalent", PARTS.get(p.typ, ("",))[0])):
+            shown["Value" if f[2] == value else "Equivalent" if f[2] == PARTS[p.typ][0] else "Position"] = f
+        for k, v in (("Reference", p.ref), ("Value", value), ("Footprint", ""), ("Datasheet", ""), ("Position", self.poscode(p)), ("Equivalent", PARTS.get(p.typ, ("",))[0])):
             f = shown.get(k)
             if f:
                 out.append("(property %s %s (at %s %s %d) %s)" % (q(k), q(v), mm(f[0]), mm(f[1]), ang, fx(f[3], self.just(f[4], pl.rot, pl.mirror))))

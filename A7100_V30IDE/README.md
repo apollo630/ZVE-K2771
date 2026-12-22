@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-22): collecting the design data. The first goal is a complete schematic.**
+**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). ROM, SRAM board, driver and boot floppy are still missing.**
 
 ## Folders
 
@@ -19,7 +19,8 @@ Folders are created when their data arrive.
 | `rom/` | patched ROM images and what was changed | missing |
 | `mutos-ide-driver/` | IDE driver for MUTOS 1700 | missing |
 | `boot-floppy/` | adapted boot floppy, own as86 code | missing |
-| `schematic/` | result: complete modified ZVE with the piggyback board, changes against the original marked | not started |
+| [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
+| `tools/` | generator and check of the schematic | present |
 | `pics/` | `ZVE-K2771.10 - IDE.JPG`: the card before the change, with the solder points for the piggyback board. The other photos show the board, the modified card and the machine (reduced to 3000 pixels; the date in `DSC*` is wrong) | present |
 
 ## Plan
@@ -28,7 +29,7 @@ Folders are created when their data arrive.
 2. Write the changes on the ZVE as a machine-readable list relative to the original netlists
    (`../original/schematics/K2771.10/kicad/netlist/`), so that original and modification cannot drift apart.
 3. Check the list against the piggyback board, the ROM and the photos.
-4. Generate the schematic of the modified card and compare its netlist with the list.
+4. Generate the schematic of the modified card and compare its netlist with the list. (Steps 1–4 done for the ZVE and the piggyback board.)
 5. Disassemble the ROM changes against the commented sources of V1.1.
 
 ## Findings
