@@ -114,6 +114,8 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
   5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
   ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
   into slot 4; the manual has priority.
+- The modified machine of Jens: ZVE in slot 3 (third from below), the three OPS cards replaced by the 1 MiB SRAM card (Jens, 2026-12-22).
+  Slot 3 is on no secondary bus, so X2 of the ZVE reaches no other card; see [README](../A7100_V30IDE/README.md#findings).
 - The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
 - **IR6 is wired for the keyboard:** K7637.9x only the receiver interrupt (as in `sim/jumpers_K2771.10.txt`), K7672 receiver OR
   transmitter interrupt (X830–X817, X840–X833, X801–X814). In the simulation ROM V1.1 does not see the operator's key in the PIC test

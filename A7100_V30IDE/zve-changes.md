@@ -45,6 +45,7 @@ because ABS or KGS/ABG would not be reset and the ACT would stop with a fatal er
 - The reset ends by itself: it sets the PPI to input, and the resistor switches the inverter off [C].
 - While port A is an output, it also drives PA0–PA3 (printer status) and PA6, PA7 (`/HIGH`, `/LOW` of the ZPS) against the printer or the ZPS, if one is connected [N]. The same is true when `SELCLK` (PA4)
   is changed. Short, but a new design should use a separate register [C].
+  In the machine of Jens (ZVE in slot 3, no secondary bus) `/HIGH` and `/LOW` reach no other card.
 
 ## IDE LED (no. 7)
 

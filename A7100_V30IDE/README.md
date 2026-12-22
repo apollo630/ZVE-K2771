@@ -42,6 +42,16 @@ Folders are created when their data arrive.
 
 - **Race in the interrupt acknowledge** of the original circuit, found by Jens with the ASP at 15 MHz, fixed with two inverters: [zve-changes.md](zve-changes.md#inta-glitch-fix-no-4).
 
+- **Slots** (Jens, 2026-12-22): the ZVE is in slot 3 (third from below). The three OPS cards were removed, the 1 MiB SRAM card replaces them.
+  Conclusions from the slot table of the operating manual ([a7100-system.md](../original/docs/a7100-system.md#slots-17)), not measured:
+  - Slot 3 is the normal ZVE slot of a machine without a ZPS (set-ups a1 and a2).
+  - Slot 3 is on neither secondary bus. `/HIGH`, `/LOW` and `/PROM-LOCK` on X2 therefore reach no other card, and the SRAM card can reach the ZVE only over the
+    system bus X1.
+  - The priority chain is not affected: the KES (slot 5) and the graphics or character card (slot 6) come before the ZVE, the normal OPS slots
+    (2, 4, 1 or 7) after it.
+  - X1:C11 is listed as "no bus connection" for every slot, so the IDE LED wire has to start at the contact of slot 3. In another slot the LED
+    stays dark, everything else on that contact stays unaffected.
+
 ## Open questions
 
 1. Is a CF card that was inserted during operation in the wrong mode? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
@@ -50,5 +60,5 @@ Folders are created when their data arrive.
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
 4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
-5. Where is the SRAM connected (X1 or X2), and does it replace the ZPS and the OPS?
+5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
 6. Is the patched ROM based on V1.1, and are its sources available?
