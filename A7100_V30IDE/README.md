@@ -16,7 +16,9 @@ Folders are created when their data arrive.
 | `sram-board/` | KiCad schematic of the A7100_SRAM board, for information | missing |
 | `zve-changes/` | list of all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | missing |
 | `rom/` | patched ROM images and what was changed | missing |
-| `schematic/` | result: schematic of the modified card | not started |
+| `mutos-ide-driver/` | IDE driver for MUTOS 1700 | missing |
+| `boot-floppy/` | adapted boot floppy, own as86 code | missing |
+| `schematic/` | result: complete modified ZVE with the piggyback board, changes against the original marked | not started |
 | `pics/` | `ZVE-K2771.10 - IDE.JPG`: photo of a K2771.10 with signal names (`DB0`–`DBF`, `AB1`–`ABF`) written into it. It still shows the 8086 and the original crystals | present |
 
 ## Plan

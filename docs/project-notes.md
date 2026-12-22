@@ -69,6 +69,8 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | Findings are kept permanently in the repository, in this file, and updated with every pull request. |
 | 2026-12-22 | The original design and the modification A7100_V30IDE are kept in separate folders. The first result for A7100_V30IDE is a schematic; the SRAM board is for information only. |
 | 2026-12-22 | Long term: a third folder for a clean reimplementation, either a new board with SRAM, IDE and CPLD, or the existing board with a Raspberry Pi as CPU replacement (one core emulates the V30 bare-metal, the others run Linux). Not decided, not started. |
+| 2026-12-22 | The schematic of the A7100_V30IDE shows the complete modified ZVE including the piggyback board, with the changes against the original clearly marked where possible. |
+| 2026-12-22 | The repository is public. The KiCad data, the patched ROM, the IDE driver for MUTOS and the adapted boot floppy (own as86 code) may be published in it. |
 
 ## 4. Hardware facts
 
