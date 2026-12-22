@@ -157,7 +157,8 @@ Proposals, nothing of this is done:
 
 ## Not in this ROM
 
-- **Floppy at 15 MHz:** Jens named the floppy driver, which fails at 15 MHz, as a second reason for the changed ROM. The KES driver in this image (50D0–5616) is identical to the original, and no code
-  changes the CPU clock. After a reset the machine runs with the slow clock (3.69 MHz), so the ROM can use the floppy. The solution for 15 MHz must be somewhere else, for example in the boot floppy or in MUTOS. **[check]**
+- **Floppy at 15 MHz:** the KES driver in this image (50D0–5616) is identical to the original. The ROM needs no patch, because it never runs at 15 MHz: after power-on the CPU
+  has the slow clock (3.6864 MHz), and the floppy works. MUTOS switches to 15 MHz after its start, and its own floppy driver works at 15 MHz (Jens, 2026-12-22).
+  Details in the [README of the piggyback board](../ide-board/README.md#clock-switching-and-the-reason-for-it).
 - **ROM of the KGS:** `KGS-K7070-152.rom` came with the same data. It is not patched: size, CRC-32 (403F4235) and SHA-1 agree with the image that MAME uses for the KGS K7070. It is filed under
   [`original/roms/ROM_KGS_K7070/`](../../original/roms/ROM_KGS_K7070/KGS-K7070-152.rom).

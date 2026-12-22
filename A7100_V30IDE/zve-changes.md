@@ -54,3 +54,35 @@ because the CPU runs during a disk access. [J]
 
 **X1:C11 is free** (checked 2026-12-22): the operating manual p. 72 lists it as "keine Busverbindung", and the netlist has no connection there. The neighbours are
 C10 = `/INIT` and C12 = +12 V. The contacts of the front panel board cannot be checked, we have no circuit diagram of it.
+
+## Divide error, possible pull-up resistor (not confirmed)
+
+Jens remembers (2026-12-22, not certain): the ACT once stopped with a divide error. The bus was floating at a value that is the vector of the divide error, and a pull-up resistor on one
+of the address lines cured it. The card is in the machine, so he cannot look now.
+
+**Photos:** none of them shows such a resistor. Every resistor on the component side is also on the photo of the unmodified card, except the 1.5 kΩ of the soft reset, which goes to GND.
+The photos do not show the solder side, the area under the piggyback board, the SRAM card or the backplane. The resistor is therefore not in our schematic.
+
+**Why a floating bus gives a divide error [N]:** in the second INTA cycle the CPU reads from the system bus until the PIC switches to the local bus with `/PIC-DEN`. The data lines of the system
+bus are inverted. If nobody drives them they are High, and the CPU reads 00 = interrupt type 0 = divide error. It is not a random value. As long as the vector of
+type 0 points to the monitor, the ROM prints `*Division by 0 attempted*`.
+
+**Two ways to get there.** Both were reproduced on 2026-12-22 with the netlist simulation of the original card ([sim/](sim/README.md); the timing of the V30 is estimated):
+
+| | A: the glitch of no. 4 | B: cascade address too late |
+|---|---|---|
+| What happens | `/F-INTA-ACK` ends the second INTA cycle before the PIC drives its vector | the address of the slave PIC (`CAS0`–`CAS2` → GVEK → AD8–ADA) reaches the address latch AEBO after the end of `ALE`; no slave answers, the time-out ends the cycle after 10 ms |
+| Affects | every interrupt, also in the ACT | only slave PICs on the system bus, so the ASP at IR3. Not the ACT, it uses the PIC alone |
+| Clock | typical delays: vector 00 from 15.6 to 16.7 MHz, correct from 3.7 to 15.4 MHz | typical delays: correct up to 16 MHz. With GVEK, FNCW and the 8288 near the slow end of their data (74125 ≥ 22 ns): vector 00 at 15 MHz |
+| Cure | the two inverters of no. 4: correct up to 17 MHz | **pull-ups on AD8 and AD9**: the ASP has the address 3 = `011`, a pull-up sets the bit that comes too late. If only one of the two lines is late, one resistor is enough |
+
+- The memory "divide error in the ACT" fits A, "pull-up on an address line" fits B. They may have been two problems [C]. The limits in MHz depend on the delays of the single parts, so 15 MHz can be good on one card and bad on another.
+- With the slow clock (3.69 MHz) neither of them can happen. The ACT normally runs with it.
+- Case B is a weak point at 15 MHz even if the machine runs now: 8288, 74LS04 and 74125 together may need 60 ns, `ALE` can end 37 ns after the start of T1 (data sheet limits from memory). A 74F125 for GVEK
+  and a 74F04 for FNCW would be the clean solution [C].
+
+**To check when the card is out of the machine** (power off, card alone):
+
+1. Look at the solder side near GVEK, AEBO and the CPU for an added resistor to +5 V.
+2. Measure the resistance to +5 V at CPU pins 8 (AD8), 7 (AD9) and 6 (ADA), and for comparison at pin 5 (ADB), which has no function in the INTA cycle. A pull-up shows as a clearly lower value on one line.
+3. If nothing is found, do the same for the outputs `CAS0`–`CAS2` (GVEK pins 9, 12, 2) and for `/ADR8`–`/ADRA` (X1:A19, B19, C19).

@@ -25,6 +25,34 @@ Left out of the repository: KiCad backup files, the footprint cache and the zipp
   And an IDE access does not finish in 4 clocks. Probable reason: `/IDEVALID` waits for `/IORC` or `/AIOWC` and passes two GALs, so READY comes too late for the end of T2 at 15 MHz (not simulated).
 - U3 (NE555) stretches the pulses for the IDE LED.
 
+### Clock switching and the reason for it
+
+Sources: Jens (2026-12-22) and his comments in [`clkctrl.pld`](gal/clkctrl.pld); the calculations are ours.
+
+| Phase | Clock | Why |
+|---|---|---|
+| Reset, ACT, monitor, boot from floppy | slow, 3.6864 MHz | the timer tests of the ACT fail above 3.75 MHz; the floppy driver of the ROM fails at 15 MHz |
+| After the start of MUTOS | fast, 15 MHz | MUTOS switches the clock. Its own floppy driver works at 15 MHz |
+
+- **Reset selects the slow clock:** `RESET` presets `SLOWFF2`, and R3 (1.5 kΩ) feeds it back to `SELCLK`, because port A of the 8255 is an input after reset.
+- **Switching:** make port A an output, write bit 4 (0 = fast, 1 = slow), make it an input again. R3 keeps the level, and a program can read bit 4 to find the present clock.
+  The multiplexer for the two unrelated clocks is free of glitches; the source is linked in the file.
+- **Why 3.75 MHz:** the ACT lets a timer (1.2288 MHz) run during 2000H turns of `LOOP` and allows 4E–6E for the high byte, nominal 5E. That is 3.69–4.53 µs per turn. The 8086 needs 4.11 µs at 4.9152 MHz (20.2 clocks).
+  The limit of Jens means that the V30 needs about 13.8 clocks per turn. At 3.6864 MHz this gives about 3.75 µs, high byte 6C: inside the window, but close to its end.
+  An 8086 at 3.6864 MHz would give 28 and fail. So the slow clock fits the V30 only. The clock count of the V30 has not been checked in its manual.
+- **Why the ROM driver fails at 15 MHz (conclusion):** its time-outs are counted loops. `kes_reset` waits 200 turns (about 4.5 ms with the 8086 at 4.9 MHz) for the answer of the KES, `kes_command_to` 50,000 turns
+  (about 1.1 s). At 15 MHz both are at least three times shorter.
+- More than 10 MHz is outside the specification of the D71011C-10 [comment of Jens].
+- With the original memory cards OPS a faster clock would bring little, because of their wait states [comment of Jens].
+
+### Other explanations in the GAL sources
+
+- `/IDEVALID` contains `/IORC` or `/AIOWC`, so the IDE part stays silent in memory and INTA cycles, whatever is on the address lines.
+- `/LBADROUT` moves the IDE range from the system bus to the local bus. Otherwise the system bus drivers would work against the IDE data buffers during a read.
+- Only AB12–AB15 are decoded, to keep it simple. The whole range E000–EFFF belongs to the IDE interface.
+- `/IDERESET` is made from `RESET` of the clock generator, because `/RESIN` of the ZVE is too weak to drive the cable.
+- `/CS1FX` and `/CS3FX` are AB5 and AB4 without a decoder, see the table.
+
 IDE registers, derived from the GAL equations (`/CS1FX` = AB5, `/CS3FX` = AB4, DA0–DA2 = AB1–AB3), only even addresses:
 
 | Address | Block |

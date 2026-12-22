@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. SRAM board, driver and boot floppy are still missing.**
+**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. Driver and boot floppy are still missing.**
 
 ## Folders
 
@@ -13,7 +13,7 @@ Folders are created when their data arrive.
 | Folder | Content | Status |
 |---|---|---|
 | [`ide-board/`](ide-board/README.md) | piggyback board A7100_V30IDE V1.1: KiCad project, production data, GAL sources, connection to the ZVE | present |
-| `sram-board/` | KiCad schematic of the A7100_SRAM board, for information | missing |
+| `sram/` | the A7100_SRAM board, for information | in work, separate pull request |
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
@@ -21,6 +21,7 @@ Folders are created when their data arrive.
 | `boot-floppy/` | adapted boot floppy, own as86 code | missing |
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
 | `tools/` | generator and check of the schematic | present |
+| [`sim/`](sim/README.md) | simulation of the interrupt acknowledge at 15 MHz | present |
 | `pics/` | `ZVE-K2771.10 - IDE.JPG`: the card before the change, with the solder points for the piggyback board. The other photos show the board, the modified card and the machine (reduced to 3000 pixels; the date in `DSC*` is wrong) | present |
 
 ## Plan
@@ -43,6 +44,7 @@ Folders are created when their data arrive.
 
 - **Race in the interrupt acknowledge** of the original circuit, found by Jens with the ASP at 15 MHz, fixed with two inverters: [zve-changes.md](zve-changes.md#inta-glitch-fix-no-4).
 
+- **Clock:** ROM, ACT and boot floppy run at 3.6864 MHz, MUTOS switches to 15 MHz (Jens, 2026-12-22): [reasons](ide-board/README.md#clock-switching-and-the-reason-for-it).
 - **Jumpers:** all wire-wrap jumpers of the modified card are in the original state (Jens, 2026-12-22).
 - **Slots** (Jens, 2026-12-22): the ZVE is in slot 3 (third from below). The three OPS cards were removed, the 1 MiB SRAM card replaces them.
   Conclusions from the slot table of the operating manual ([a7100-system.md](../original/docs/a7100-system.md#slots-17)), not measured:
@@ -63,4 +65,4 @@ Folders are created when their data arrive.
 4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
 5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
-6. Where is the fix for the floppy at 15 MHz? The patched ROM has none, see [rom/README.md](rom/README.md#not-in-this-rom).
+6. Is there a pull-up resistor on an address line? Jens remembers one that cured a divide error. Not on the photos; two possible causes and what to measure: [zve-changes.md](zve-changes.md#divide-error-possible-pull-up-resistor-not-confirmed).
