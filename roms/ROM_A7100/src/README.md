@@ -98,11 +98,14 @@ of `vectors.s`. Then use `make rom`.
   both cards are unknown.
 - The CRCs calculated by `rom_test` are only stored (0:06C0 ff.), the ACT does
   not compare them. GO or NOGO depends only on the check sum.
-
 - `abs_test` reads the data port instead of the status port in front of
   `abs_t8`. The byte is always 55H there, so the check of IBF never fails.
 - If the interrupt of the KES does not come, `storage_test` stores 0 as error
   code, so only the "?" is printed and no text "INT:".
+- `keyb_test` tells two keyboards apart: the K7672 waits for a request, the
+  K7637.9x sends FF and 11H first. The first is proven by the documentation of
+  the K7672, the second is concluded. When and why the K7637.9x sends these two
+  characters is open, see `docs/project-notes.md`, section 9.
 
 ## References
 
@@ -117,3 +120,8 @@ Robotron-Elektronik Dresden, in German):
 | control byte 0:0400 of the ZPS | ZPS K 2071, sections 2.2.4 and 3.8 |
 | control blocks, functions, error codes of the KES | KES K 5170, sections 3.1.3 and 3.2 |
 | status register and start sequence of the ABS and KGS | KGS K 7070, sections 3.1.3 and 3.2.2; ABS K 7071, section 3.2.2.6 |
+| control sequences of the keyboard K7672 | A 7150 teaching material for technicians, sections 1.5.5.1.6 and 1.5.5.1.7 (p. 62-64) and 6.3.2 |
+| commands of the keyboard K7637 | K 7637 operating manual, 3rd edition 1987, sections 2.1 and 2.2.3 |
+
+The I/O addresses of the KES and the ABS in edv-aspekte 1/1987, table 10, differ
+from this ROM and from the operating manual and were not used.

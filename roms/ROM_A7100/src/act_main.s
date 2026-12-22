@@ -462,7 +462,9 @@ usart_dot_end:
         ret
 
 ;------------------------------------------------------------------------------
-; Print the results of the keyboard test: 5 dots
+; Print the results of the keyboard test: 5 dots, "?" means: 1 self test bad, 2
+; type not allowed (no 11H), 3 USART transmitter busy, 4 nothing received, 5
+; undefined answer
 ;------------------------------------------------------------------------------
 keyb_result:
         push    bp

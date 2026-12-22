@@ -37,11 +37,12 @@ USART_CTL = 0xda
 ; 0100       KES: 02 = begin of reset, 00 = end of reset or clear interrupt, 01 = start. Write only, a read access
 ;            gets no answer (time-out). 0101 is channel 2, not supported by the KES firmware.
 ; 0200, 0202 ABS or KGS: status (a write access clears INT and ERR) and data
+; The table in edv-aspekte 1/1987 (KES 0080, ABS 0100) does not fit this ROM. The A7150 has its KES at 004A.
 
 ;------------------------------------------------------------------------------
 ; Interrupts of the A7100 (wire-wrap jumpers), vectors 20H to 27H in this ROM
 ; IR0 coprocessor 8087 (prepared)     IR4 printer (Centronics port)
-; IR1 BREAK of the serial interface   IR5 KES (bus line /INT5)
+; IR1 BREAK key of the keyboard       IR5 KES (bus line /INT5)
 ; IR2 timer 0 of the CPU card         IR6 character from the keyboard
 ; IR3 ASP (bus line /INT3)            IR7 ABS or KGS (bus line /INT7)
 ; NMI: parity error of the ZPS (own line) or of an OPS (bus line /INT0). It is

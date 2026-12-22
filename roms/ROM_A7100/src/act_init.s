@@ -10,7 +10,7 @@
 ; collected in the RAM cell 0:0401.
 ; Bits of 0:0401: 0 USART bad, 1 timer 2 bad, 2 keyboard self test not "0", 3
 ; ready code 11H missing, 4 transmitter not ready, 5 no answer, 6 wrong code,
-; 7 the keyboard has reported itself after power-on
+; 7 the keyboard has sent a character without a request (K7637.9x)
 ;------------------------------------------------------------------------------
 act_reset:
         cli
@@ -97,7 +97,8 @@ cell_zero:
         jmp     fatal_cell
 
 cell_ok:
-        mov     ax,#0x56ce              ; delay of about 2 s: the ABS starts, the keyboard reports itself
+        mov     ax,#0x56ce              ; delay of about 2 s: the cards and the keyboard start. The USART is not
+                                        ; initialised yet and does not receive
         or      ax,ax
         je      start_delay_test
 
@@ -467,6 +468,8 @@ timer2_bad:
 ; Test of the USART
 ; One character 55H is sent and must not cause an error. The MUL instructions
 ; are delays between the accesses.
+; Command 37H sets RTS, which switches on the test loop of the card: the 55H
+; goes back to the receiver and not to the keyboard.
 ;------------------------------------------------------------------------------
 usart_test:
         mov     al,#0xb6                ; counter 2: baud rate generator, mode 3
@@ -495,7 +498,7 @@ usart_sync:
         out     #USART_CTL,al
         mul     al,al
         mul     al,al
-        mov     al,#0x37                ; command: transmitter, DTR, receiver, error reset, RTS
+        mov     al,#0x37                ; command: transmitter, DTR, receiver, error reset, RTS (test loop on)
         out     #USART_CTL,al
         mul     al,al
         mul     al,al
@@ -538,9 +541,20 @@ ver_act_usart:
 
 ;------------------------------------------------------------------------------
 ; Test of the keyboard
-; The keyboard sends FF and 11 after power-on. If it was reported: request
-; with "R", else reset with ESC c, answer 11. Then the self test request ESC
-; [5n must be answered with ESC [0n.
+; Finds out which of two types is connected, by waiting 0.5 s for a character:
+; 1. No character (keyb_restart): K7672. ESC c resets it and starts its self
+;    test, 11H (XON) reports the end of the test. ESC [ 5 n asks for the status,
+;    the answer is ESC [ 0 n = good or ESC [ 3 n = bad. Documented for the
+;    K7672.03; the ROMs of the A7150 know only this way.
+; 2. FF, 11H (keyb_reported): K7637.9x, by elimination. The command "R" (52H) is
+;    then answered with FF and ESC [ 0 n. The K7637 manual describes "R" (it
+;    switches a LED) and that every command is answered with a type code, which
+;    is chosen in the EPROM. After power-on an invalid character precedes the
+;    type code. So FF may be the invalid character and 11H the type code; the
+;    answer ESC [ 0 n is known only from this ROM.
+; What makes the K7637.9x send FF and 11H at this moment is not known. Characters
+; sent earlier are lost, because the USART is reset here and was not initialised
+; before usart_test, about 2 s after the start.
 ;------------------------------------------------------------------------------
 keyb_test:
         nop
@@ -580,16 +594,16 @@ keyb_sync:
         mul     al,al
         in      al,#USART_DATA          ; read the received character
         mul     al,al
-        call    keyb_wait_medium        ; has the keyboard reported itself?
+        call    keyb_wait_medium        ; does the keyboard send without a request?
         or      al,al
         jne     keyb_reported
-        br      keyb_restart            ; no: restart it
+        br      keyb_restart            ; no: K7672
 
 keyb_reported:
         nop
         mov     bx,#0x0401
         seg     es
-        or      byte ptr [bx],#0x80     ; bit 7: it has reported itself
+        or      byte ptr [bx],#0x80     ; bit 7: K7637.9x
         in      al,#USART_DATA          ; read the received character
         cmp     al,#0xff
         je      keyb_second
@@ -622,7 +636,7 @@ keyb_send_r:
         or      byte ptr [bx],#0x10     ; bit 4: transmitter not ready
 
 keyb_cmd_r:
-        mov     al,#0x52                ; "R"
+        mov     al,#0x52                ; "R", a command of the K7637
         out     #USART_DATA,al
         call    keyb_wait_short
         or      al,al
@@ -717,7 +731,7 @@ keyb_restart:
         or      byte ptr [bx],#0x10
 
 keyb_esc:
-        mov     al,#0x1b                ; ESC c: reset
+        mov     al,#0x1b                ; ESC c: reset and self test of the K7672
         out     #USART_DATA,al
         call    keyb_wait_tx
         or      al,al
@@ -754,7 +768,7 @@ keyb_request:
         or      byte ptr [bx],#0x10
 
 keyb_req1:
-        mov     al,#0x1b                ; ESC [ 5 n: self test request
+        mov     al,#0x1b                ; ESC [ 5 n: request of the status
         out     #USART_DATA,al
         call    keyb_wait_tx
         or      al,al
