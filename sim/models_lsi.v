@@ -35,10 +35,11 @@ endmodule
 module U284(input p01, output p02, input p03, input p04, output p05, input p06, input p07, output p08,
             output p10, input p11, output p12, input p13, input p14, input p15, input p16, input p17);
   parameter HALF = 33.908;  // half crystal period in ns
+  real half = HALF;         // cosim.v changes it for the "wrong crystal" scenario
   reg osc, pclk, ready, reset;
   reg [1:0] div;
   initial begin osc = 0; div = 0; pclk = 0; ready = 0; reset = 1; end
-  always #(HALF) osc = ~osc;
+  always #(half) osc = ~osc;
   wire src = p13 ? p14 : osc;               // F/C: 1 = EFI
   always @(posedge src) if (p01 === 1'b1) div <= 0; else div <= (div == 2) ? 0 : div + 1;
   wire clk = (div == 2);                    // 1/3 High, 2/3 Low

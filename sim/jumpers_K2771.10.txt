@@ -1,6 +1,6 @@
 # Factory wiring of the K2771.10 (A7100 system), manual table 7-21, plus solder link and DIP switch.
 # One connection per line: two part pins (<position>.<pin>), wire-wrap pins without a pin number.
-X726 X727        # /RDY1 enable: /AEN1 = GND
+X726 X727        # CSYNC of the clock generator DLBG = GND
 X902 X903        # PIT CLK0 = 1.229 MHz
 X926 X927        # PIT CLK1 = 153.6 kHz
 X904 X905        # PIT CLK2 = 1.229 MHz

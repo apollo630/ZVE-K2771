@@ -656,6 +656,40 @@ module tests;
     end
   endtask
 
+  // ------------------------------------------------------------------ memory cards of the A7100
+  task t_cards;
+    begin
+      title("ZPS and OPS with documented timing and parity (manuals of the ZPS K2071 and OPS K3571)");
+      bp.zps_on = 1; bp.a7100 = 1; bp.n_ops = 2; bp.SLAVE_NS = 510; bp.IO_NS = 240;
+      `CPU.idle(2);
+      `CPU.write(1, 20'h000CE, 0, 16'h0094);                    // PPI: port A input, port C upper half output, as the ROM does it
+      `CPU.write(0, 20'h01000, 1, 16'h1234); check(`CPU.tw == 1, "write to the ZPS with 1 wait state");
+      `CPU.read(0, 20'h01000, 1, r); check(r == 16'h1234, "ZPS: data 485 ns after /MEM-RD arrive in time");
+      check(`CPU.tw == 1, "read from the ZPS with 1 wait state = cycle time 1020 ns");
+      `CPU.write(0, 20'h20000, 1, 16'h5678); `CPU.read(0, 20'h20000, 1, r); check(r == 16'h5678, "OPS with 562 ns access");
+      $display("  OPS read: %0d wait states", `CPU.tw);
+      // ZPS: control byte at 00400
+      `CPU.write(0, 20'h00400, 0, 16'h000F); `CPU.write(0, 20'h00400, 0, 16'h000F);
+      `CPU.read(0, 20'h01000, 0, r); `CPU.idle(2);
+      check(bp.ZPS_INTR === 1 && bp.ZPS_NMI_n === 0, "ZPS: wrong parity raises ZPS-INTR and /ZPS-NMI");
+      `CPU.read(1, 20'h000C8, 0, r); check(r[7:6] == 2'b00, "ZPS: a byte access checks both bytes, /HIGH and /LOW reach the PPI");
+      `CPU.write(0, 20'h00400, 0, 16'h0000); `CPU.write(0, 20'h00400, 0, 16'h0000); `CPU.write(0, 20'h00400, 0, 16'h000E); `CPU.idle(2);
+      `CPU.read(0, 20'h01000, 1, r); `CPU.read(1, 20'h000C8, 0, r);
+      check(r[7:6] == 2'b11 && bp.ZPS_INTR === 0 && bp.ZPS_NMI_n !== 0, "ZPS: cleared by the control byte, normal parity gives no error");
+      // OPS: parity error registers at 00 and 02
+      `CPU.read(1, 20'h00000, 0, r); check(r[7:0] == 8'h0F, "OPS: no error, PER = 0F");
+      `CPU.write(1, 20'h00002, 0, 16'h0000);                    // second card at 60000..9FFFF
+      `CPU.read(0, 20'h20001, 0, r); check(bp.INT0_n === 1, "OPS: only the addressed card changes its parity mode");
+      `CPU.write(1, 20'h00002, 0, 16'h0001); `CPU.write(1, 20'h00000, 0, 16'h0000);
+      `CPU.read(0, 20'h20001, 0, r); check(bp.INT0_n === 0, "OPS: parity error pulls /INT0");
+      `CPU.read(0, 20'h20000, 1, r); `CPU.read(1, 20'h00000, 0, r);
+      check(r[7:0] == 8'h09, "OPS: PER shows high byte and ADR11 = 1, the second error does not change it");
+      `CPU.idle(2); check(bp.INT0_n === 1, "OPS: reading the PER releases /INT0");
+      `CPU.write(1, 20'h00000, 0, 16'h0001); `CPU.read(1, 20'h00000, 0, r); check(r[7:0] == 8'h0F, "OPS: writing clears the PER");
+      bp.a7100 = 0; bp.zps_on = 0; bp.SLAVE_NS = 250; bp.IO_NS = 250; `CPU.idle(4);
+    end
+  endtask
+
   task t_reset2;
     begin
       title("Reset during operation");
@@ -680,7 +714,7 @@ module tests;
     if (part[1]) begin t_eprom; t_sysbus; t_arbiter; end
     if (part[2]) begin t_decode; t_local_io; t_centronics; t_interrupt; t_nmi; t_timer; t_int_matrix; t_bv_interrupt; t_reset2; end
     if (part[3]) begin t_serial; t_zps; t_zps_master; end
-    if (part[4]) t_timeout;
+    if (part[4]) begin t_cards; t_timeout; end
     check(bp.contention == 0, "no bus fights during all tests");
     check(bp.logic_errors == 0, "no forbidden signal combinations during all tests");
     check(bp.sb_errors == 0, "system bus set-up times during all tests");
