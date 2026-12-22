@@ -26,6 +26,7 @@ Last update: 2026-12-22 (piggyback board of the A7100_V30IDE).
 | A7100 system bus, interrupt wiring, I/O addresses, slots, connector X1, front panel (operating manual p. 24–37, 67–73, 84) | [a7100-system.md](../original/docs/a7100-system.md) |
 | Scans, title block, sheet structure, Robotron drawing conventions | [scan-analysis.md](../original/schematics/K2771.10/analysis/scan-analysis.md) |
 | Every chip with position, type and marking | [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md) |
+| **Placement plan** (PDF, 1:1): coordinates and how to use them, both sides with the scale, chips, wire-wrap pins, signal at every chip pin. Use its notation (`GNCW.8`, `X740`, `X2:A03`) to describe changes | [K2771_placement_plan.pdf](../original/docs/K2771_placement_plan.pdf), made by `tools/gen_placement_plan.py`; run it again after a change of the netlists |
 | KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
 | Logic simulation: use, results, limits, circuit findings | [sim/README.md](../original/sim/README.md), [coverage.txt](../original/sim/coverage.txt) |
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
@@ -34,6 +35,7 @@ Kept outside the repository, in the shared project folder:
 
 | File | Content |
 |---|---|
+| `bestueckung/ZVE-K2771_Bestueckungsplan.pdf` | German version of the placement plan |
 | `handbuch/ZVEK2771_OCR_roh.txt` | raw OCR text of `ZVEK2771.pdf` (German) |
 | `handbuch/a7100-betriebsdokumentation-bd1/pageNNN.jpg` | photos of the A7100 operating manual, p. 24–37, 67–73, 84, 99–111 |
 | `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). ABG and ASP have not been read yet |
@@ -80,6 +82,8 @@ CPU card:
   The PCB has 6 layers according to the manual, so photos show only part of the tracks.
 - Position codes such as `FNCW` are PCB coordinates (base 24, 1.27 mm). This is a good check for misread codes; see
   [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md).
+- The coordinate scale is printed on the board edges, and the code names the upper right pin of the chip. The same file has the
+  coordinates of all wire-wrap pins. The PPI is at `EODS` (read as `EDDS`), PIT and USART at `DLDS` and `CFDS` (from the photos).
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
   which the data sheet does not define. Details in [sim/README.md](../original/sim/README.md).
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and
