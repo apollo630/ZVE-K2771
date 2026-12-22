@@ -1,0 +1,10 @@
+A7100 and ACT V1.1 - observations from emulator:
+------------------------------------------------
+
+1. Max. RAM is 896 KiB (3x256+128)
+2. Lowest granularity for memory increase appears to be 16 KiB (not sure is this is emulator specific).
+3. All memory from 912 KiB (768+128+16) to 992 KiB (1024-32) are giving the following error:
+   Bad RAM (SIZE,FREQUENCY) or bad CPU (FREQUENCY)
+4. The same error also shows up with 832 KiB (768+64).
+   Maybe ACT is checking memory card presence based on total memory size.
+   This means that there is no way to avoid parity tests :-(

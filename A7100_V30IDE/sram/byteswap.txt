@@ -1,0 +1,60 @@
+Problem:  8-Bit busmasters (like KES) are always putting their data on D0..D7
+Solution: Redirect upper Byte to lower Byte ("byte swap") in case of Byte access to odd address
+          Implement this for both the ZVE and OPS modules
+------------------------------------------------------------------------------------------------
+
+
+ZVE K2771:
+--------------------------------------------  
+
+8086 memory access:
+-------------------
+
+Word access: 
+- /BHE=0, A0=0
+- even address
+- Bits D0..D15
+
+Lower Byte access: 
+- /BHE=1, A0=0
+- even address
+- Bits D0..D7
+
+Upper Byte access: 
+- /BHE=0, A0=1
+- odd address
+- Bits D8..D15
+
+MMS16 system bus:
+------------------
+
+Word access:
+- /BHEN=0, /ADR0=1
+- even address
+- Bits /DAT0../DATF
+
+Lower Byte access:
+- /BHEN=1, /ADR0=1
+- even address
+- Bits /DAT0../DAT7
+
+Upper Byte access from CPU will be redirected to lower Byte on the system bus:
+- /BHEN=1, /ADR0=0
+- odd address
+- Bits /DAT0../DAT7
+
+ 
+OPS:
+--------------------------------------------
+
+- in case of Byte access to an odd address we need to move /DAT0../DAT7 to the upper Byte Bits 8..15
+
+ADR0    BHEN    Active Buffer      Explanation
+--------------------------------------------------------------------------------------------------------------------------------------
+   0      0     BUFLOW             Byte access at even address, Bits 0..7
+   0      1     BUFLOW + BUFHIGH   Word access at even address, Bits 0..15
+   1      0     BUFSWAP            Byte access at odd address from 8-Bit Busmaster or ZVE K2771, 
+                                   connect /DAT0../DAT7 with upper upper SRAM Byte, Bits 8..15
+   1      1     BUFHIGH            Byte access at odd address, Bits 8..15 (not used by ZVE K2771)
+
+

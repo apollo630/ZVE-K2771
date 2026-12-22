@@ -1,0 +1,25 @@
+
+
+ Pin # | Name     | Pin Type
+-----------------------------
+   1   | /MRDC    | Input
+   2   | /MWTC    | Input
+   3   | /ADR0    | Input
+   4   | /BHEN    | Input
+   5   | NC       | Input
+   6   | NC       | Input
+   7   | NC       | Input
+   8   | NC       | Input
+   9   | NC       | Input
+  10   | GND      | GND
+  11   | /OE      | Input
+  12   | /RAMWRITE| Output
+  13   | /BUFLOW  | Output
+  14   | /BUFHIGH | Output
+  15   | /BUFSWAP | Output
+  16   | /CSRAMLOW| Output
+  17   | /CSRAMHIG| Output
+  18   | ACT      | Output
+  19   | NXACK    | Output
+  20   | VCC      | VCC
+
