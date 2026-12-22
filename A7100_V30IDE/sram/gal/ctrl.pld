@@ -1,0 +1,69 @@
+GAL16V8
+CTRL
+
+/MRDC /MWTC     /ADR0   /BHEN     NC       NC        NC       NC  NC    GND
+/OE   /RAMWRITE /BUFLOW /BUFHIGH /BUFSWAP /CSRAMLOW /CSRAMHIG ACT NXACK VCC
+
+; card is active in case of active memory read or write strobes
+ACT = MRDC + MWTC
+
+; /XACK is a tristate output; written as NXACK here
+; since negative active tristate signals are not allowed 
+NXACK.T = !ACT
+NXACK.E = ACT
+
+; Low Byte buffer output enable for Bits 0..7 
+; active in case of access to an even address (ADR0=0)
+BUFLOW = ACT * /ADR0
+
+; High Byte buffer output enable for Bits 8..15
+; active in case bus high enable is active (BHEN=1)
+BUFHIGH = ACT * BHEN
+
+; Swap buffer output enable
+; maps system bus Bits 0..7 to SRAM bits 8..15
+; active in case of a Byte access to an odd address
+BUFSWAP = ACT * /BHEN * ADR0
+
+; SRAM selects
+CSRAMLOW = BUFLOW
+CSRAMHIG = BUFHIGH + BUFSWAP
+RAMWRITE = MWTC
+
+DESCRIPTION
+
+Control GAL of 1 MiB SRAM card for the Robotron A7100
+10/03/2023, Jens Markwardt
+
+General notes:
+
+This SRAM card is meant to be a simple replacement for 3..4 OPS K3571 DRAM 
+cards the Robotron A7100. It yields a total of 992 KiB of usable memory.
+
+The card does not have the parity features of OPS K3571. Also, there is
+no address decoding at all! The card simply occupies the complete 20 Bit 
+address space of the 8086/V30. Address bits 20..23 from the system bus are
+not decoded either since they are not used in the A7100. There is also no 
+decode required to exclude the 32 KiB system ROM at 0xf8000..0xfffff, 
+since it is decoded inside the ZVE already and belongs to the local 
+address space.
+
+The SRAM card requires a patch to the system ROM in order to pass ACT. This
+is due to its memory size (>896 KiB) and the missing parity capabilities.
+
+GAL specific notes:
+
+/XACK is activated right away as soon as memory read or write strobes are
+getting active.
+
+Like OPS K3571, this card requires Byte-swap capabilities explained below:
+
+ADR0  BHEN  Active Buffer     Explanation
+-------------------------------------------------------------------------------
+  0     0   BUFLOW            Byte access at even address, Bits 0..7
+  0     1   BUFLOW + BUFHIGH  Word access at even address, Bits 0..15
+  1     0   BUFSWAP           Byte access at odd address from 8-Bit busmaster 
+                              or ZVE K2771, connect /DAT0../DAT7 with upper
+                              SRAM Byte, Bits 8..15
+  1     1   BUFHIGH           Byte access at odd address, Bits 8..15 
+                              (not used by ZVE K2771)

@@ -13,7 +13,7 @@ Folders are created when their data arrive.
 | Folder | Content | Status |
 |---|---|---|
 | [`ide-board/`](ide-board/README.md) | piggyback board A7100_V30IDE V1.1: KiCad project, production data, GAL sources, connection to the ZVE | present |
-| `sram/` | the A7100_SRAM board, for information | in work, separate pull request |
+| [`sram/`](sram/README.md) | the A7100_SRAM board, for information; why SCP 1700 and CP/K do not boot with 1 MiB, and how they would | present |
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |

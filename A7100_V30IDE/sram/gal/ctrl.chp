@@ -1,0 +1,25 @@
+
+
+                                GAL16V8
+
+                          -------\___/-------
+                    /MRDC |  1           20 | VCC
+                          |                 |
+                    /MWTC |  2           19 | NXACK
+                          |                 |
+                    /ADR0 |  3           18 | ACT
+                          |                 |
+                    /BHEN |  4           17 | /CSRAMHIG
+                          |                 |
+                       NC |  5           16 | /CSRAMLOW
+                          |                 |
+                       NC |  6           15 | /BUFSWAP
+                          |                 |
+                       NC |  7           14 | /BUFHIGH
+                          |                 |
+                       NC |  8           13 | /BUFLOW
+                          |                 |
+                       NC |  9           12 | /RAMWRITE
+                          |                 |
+                      GND | 10           11 | /OE
+                          -------------------

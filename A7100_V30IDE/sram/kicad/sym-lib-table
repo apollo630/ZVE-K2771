@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name a7100_sram-rescue)(type Legacy)(uri ${KIPRJMOD}/a7100_sram-rescue.lib)(options "")(descr ""))
+)
