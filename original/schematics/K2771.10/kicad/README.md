@@ -139,7 +139,7 @@ machine and without power.
 | 3 | 10 | W103 pad 3 - D37 pin 3; pad 2 - D32 pins 1 and 2 | pad 3 is not visible in the scan (second source) |
 | 4 | 10 | D36 pin 14 - D53 pin 6 (H1) | first read as GND, corrected after the second source; no effect on the function |
 | 5 | 12 | X917 - D14 pin 5; X918 - D46 pin 17 | first read the other way round; both are joined by a jumper, so a mistake has no effect |
-| 6 | 13 | X801 - D2 pin 4; X809 - X928, and no IC pin there (remove the jumpers X928-X929 and X809-X825 first) | the A7150 material mentions a third input of the interrupt OR gate, see [project notes](../../../docs/project-notes.md), section 9 |
+| 6 | 13 | X801 - D2 pin 4; X809 - X928, and no IC pin there (remove the jumpers X928-X929 and X809-X825 first) | the A7150 material mentions a third input of the interrupt OR gate, see [project notes](../../../../docs/project-notes.md), section 9 |
 | 7 | 11 | V102 pin 1 - R14 - +5 V; pin 2 - D40 pins 3 and 12 | designator R14 is cut by a fold |
 | 8 | 11 | V101, V102, V2, V301, V302 and the resistors of the current loop as drawn | checked by hand only, not simulated |
 | 9 | 14 | D56 pin 6 - C4; pin 7 - cathode of V402; C4, anode of V402 and R17 together; R17 to +5 V | timing parts, not simulated |
