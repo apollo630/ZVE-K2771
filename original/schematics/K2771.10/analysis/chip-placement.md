@@ -5,6 +5,8 @@ Sources: board photos `pics/ZVE-K2771.50_front.jpg` (K2771.50, 1988 parts, mostl
 Robotron 1715 service manual cross-reference table. The hardware of .10/.30/.50 is identical;
 only jumper wiring and firmware differ.
 
+The [placement plan](../../../docs/K2771_placement_plan.pdf) shows all of this as drawings.
+
 ## Position code = PCB coordinate
 
 A Robotron position code such as `FNCW` is two coordinates of two letters each:

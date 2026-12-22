@@ -5,11 +5,11 @@ The card as Robotron built it (K2771.10, .30 and .50 have identical hardware), a
 | Path | Content |
 |---|---|
 | `ZVEK2771.pdf` | manual of the card (German scan); [summary](docs/ZVEK2771_manual_summary.md) |
-| `docs/` | also: [A7100 system](docs/a7100-system.md), [self test and monitor](docs/a7100-act-monitor.md) |
+| `docs/` | [placement plan with coordinates](docs/K2771_placement_plan.pdf) (all chips, wire-wrap pins, pin signals); also: [A7100 system](docs/a7100-system.md), [self test and monitor](docs/a7100-act-monitor.md) |
 | `schematics/` | scans and the [KiCad schematic](schematics/K2771.10/kicad/README.md) of the K2771.10 |
 | `sim/` | [logic simulation](sim/README.md) of the card and of a complete A7100 |
 | `roms/` | ROM images; [commented sources](roms/ROM_A7100/src/README.md) of the A7100 ROM |
-| `tools/` | generator and checker of the schematic, stitching of the scans |
+| `tools/` | generator and checker of the schematic, generator of the placement plan, stitching of the scans |
 | `pics/` | photos of the cards |
 
 Paths in the documents of this folder are relative to `original/`.
