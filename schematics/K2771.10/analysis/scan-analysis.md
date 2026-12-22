@@ -62,7 +62,7 @@ Part mappings marked "?" are assumptions and must be checked against the manual 
 - Second **8284** (BTG, bus clock, crystal V6), **K193** ×2 = 74LS193 dividers for the PIT clocks.
 - **P450** ×2 = line driver/receiver, optocouplers **V101, V102**, transistor V2, diodes V301/V302 →
   IFSS current-loop interface (X3: ED±, SD±).
-- **N140** = 7440 (buffer NAND).
+- **N140** = 74S140 (50-ohm line driver NAND) for /BCLK and /CCLK.
 - Bottom: table "BLP-Typ 1) 2) 3) 4)" = assembly variants.
 
 ### Sheet 3 — interrupts, data bus drivers, power, pinout legend

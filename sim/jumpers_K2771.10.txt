@@ -1,0 +1,38 @@
+# Factory wiring of the K2771.10 (A7100 system), manual table 7-21, plus solder link and DIP switch.
+# One connection per line: two part pins (<position>.<pin>), wire-wrap pins without a pin number.
+X726 X727        # /RDY1 enable: /AEN1 = GND
+X902 X903        # PIT CLK0 = 1.229 MHz
+X926 X927        # PIT CLK1 = 153.6 kHz
+X904 X905        # PIT CLK2 = 1.229 MHz
+X836 X837        # board drives /BCLK
+X804 X820        # board drives /CCLK
+X720 X723        # PROM decoder A8 = 0
+X722 X723        # PROM decoder A7 = 0
+X717 X715        # EPROM socket pin 23 = A11 (ABC)
+X716 X719        # EPROM socket pin 26 = +5V
+X734 X735        # /CBRQ
+X738 X739        # ANYRQST = 1
+X808 X824        # /BPRO
+X740 X741        # ALE to X1
+X742 X743        # power fail does not reach the NMI logic
+X816 X832        # no PIC-external interrupt on the NMI logic
+X807 X815        # /INT0 of the system bus = NMI
+X803 X823        # IRQ0 = /INT1
+X843 X848        # IRQ1 = USART break
+X829 X842        # IRQ2 = timer 0
+X810 X826        # IRQ3 = /INT3
+X809 X825        # IRQ4 = Centronics (port B)
+X812 X828        # IRQ5 = /INT5
+X814 X830        # IRQ6 = USART receiver
+X811 X827        # IRQ7 = /INT7
+X928 X929        # PC0 = port B interrupt
+X932 X933        # PC2 = /ACK
+X917 X918        # PC3 = STROBE
+X730 X731        # port B = output
+X930 X931        # PC5 = SET-DC-OFF
+X919 X920        # PC6 = TONE
+X901 X923        # PC7 = /NMI-DIS
+X910 X922        # PIT GATE0 = 1
+X911 X925        # CPU /TEST = 0
+W103.1 W103.2    # solder link: /BCLK, /CCLK = 9.83 MHz
+DJCI.03 DJCI.04  # DIP switch S1: bus clock generator on

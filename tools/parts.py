@@ -109,6 +109,7 @@ PARTS = {
     "Y": ("Crystal", 2, {"1": "1", "2": "2"}, {}),
     "Q": ("Transistor", 3, {"1": "E", "2": "B", "3": "C"}, {}),
     "SW": ("DIP switch", 0, {}, {}),
+    "W3": ("Solder link, 3 pads", 3, {"1": "1", "2": "2", "3": "3"}, {}),
     # Resistor networks: R1xx type 10-pin (common pin 01), R2/R3 type 8-pin (common pin 08)
     "R101": ("Resistor network SIL10", 10, {}, {}),
     "R102": ("Resistor network SIL10", 10, {}, {}),
