@@ -61,7 +61,9 @@ Jens remembers (2026-12-22, not certain): the ACT once stopped with a divide err
 of the address lines cured it. The card is in the machine, so he cannot look now.
 
 **Photos:** none of them shows such a resistor. Every resistor on the component side is also on the photo of the unmodified card, except the 1.5 kΩ of the soft reset, which goes to GND.
-The photos do not show the solder side, the area under the piggyback board, the SRAM card or the backplane. The resistor is therefore not in our schematic.
+The photos do not show the solder side, the area under the piggyback board or the backplane. The SRAM card has no resistors, neither in its schematic nor in its layout. The resistor is therefore not in our schematic.
+A photo in the data of the SRAM card (`DSC02662.JPG`, logic analyser in front of the open machine) shows a loose resistor held by test clips at a yellow wire that comes out of the machine near ZVE and KES.
+It may be the experiment that Jens remembers. The photo shows neither the line nor the supply it is connected to.
 
 **Why a floating bus gives a divide error [N]:** in the second INTA cycle the CPU reads from the system bus until the PIC switches to the local bus with `/PIC-DEN`. The data lines of the system
 bus are inverted. If nobody drives them they are High, and the CPU reads 00 = interrupt type 0 = divide error. It is not a random value. As long as the vector of

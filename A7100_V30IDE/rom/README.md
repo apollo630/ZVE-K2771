@@ -13,7 +13,7 @@ Sources of the statements: **[J]** Jens, **[S]** commented [sources](../../origi
 | `ZVE-K2771.10.rom.patched` | complete image, 32 KByte |
 | `ZVE-K2771.10-259.rom` … `-262.rom` | the same image for the four EPROMs. The contents of all four have changed |
 | `applyIDAdif.py`, `fixChkSum.py`, `splitRom.py`, `patchRom.sh` | tools of Jens: apply an IDA difference file, correct the check sum, split the image. The last line of `patchRom.sh` copies to a folder on his computer |
-| `ZVE-K2771.10_patched.dif` | difference file. The original of Jens was not among the data, this one was made again from the two images |
+| `ZVE-K2771.10_patched.dif` | difference file of IDA Pro, the original of Jens (from the data of the SRAM card) |
 | `source-changes.patch` | the patches as changes of the commented as86 sources |
 | `Makefile` | `make`: builds the image from the sources; `make dif`: builds it with the tools of Jens. Both results are identical to his image (checked 2026-12-22) |
 
