@@ -31,7 +31,9 @@ Conclusions, not measured:
 
 - **Voltage dip** of the +5 V when the card is inserted (its capacitors are charged from the supply of the DOM). The DOM could hang until the next power-on.
 - **Disturbed strobes** while the contacts touch: a false `/DIOW` pulse is a write to the master.
-- **The driver waits for the slave.** With the slave selected and no card, nobody drives the bus. Without a pull-down at DD7 the status can read as BSY for ever. The master answers for a missing
+- **The driver waits for the slave.** Found in the source on 2026-12-22 and the cheapest thing to try: before the driver selects the master, it waits for the status of the device used last. If that was the CF card
+  and it is gone, nobody drives the bus. If DD7 floats High, the master is never selected again, also not with a new card; only a reset helps.
+  This explains the observation without any electrical fault. A change of a few lines avoids it: [driver review, point 1](mutos-ide-driver.md#serious). There is no pull-down at DD7. The master answers for a missing
   slave only if it did not find one at the last reset ([ATA-3](https://www.pjrc.com/docs/specs/disk/ata3r6_9.html)).
 - The diode raises the Low level of the slave `/RESET` by its forward voltage. With a silicon diode it is about 1 V, above the TTL limit of 0.8 V. A Schottky diode would be better.
 
@@ -39,6 +41,7 @@ Conclusions, not measured:
 
 | Test | Meaning |
 |---|---|
+| Change the driver so that it selects the device before it waits, then change the card | master keeps working: the driver was the cause |
 | After the failure, use the soft reset (pulse on `/IDERESET`), power stays on | still broken: supports the wrong mode, or a DOM hanging after a voltage dip |
 | After the failure, pull the CF card out and use the soft reset | master works again: the card was disturbing the bus |
 | Change the card, then switch only the supply of the CF socket off and on | works: proves the wrong mode |
@@ -55,6 +58,6 @@ Without them, change the card only while the driver does not access the master.
 1. Give the CF card its **own IDE channel**: own data buffers, `/CS`, strobes and reset. The master cannot be disturbed then. In a CPLD this costs mainly pins.
 2. Switch the supply of the socket as above. Sequence in the CPLD: detect, wait, supply on, wait, reset off, buffers on.
 3. A register with card present, card changed and power on/off for the driver, if possible with an interrupt. Pull-down at DD7.
-4. Driver: unmount and write back before removal, a time limit for BSY, and IDENTIFY DEVICE after each change.
+4. Driver: invalidate the buffer cache of the card, unmount and write back before removal, a time limit for BSY, and IDENTIFY DEVICE after each change.
 
 With a Raspberry Pi as the CPU the disks are images or USB devices, and the problem does not exist on the bus.

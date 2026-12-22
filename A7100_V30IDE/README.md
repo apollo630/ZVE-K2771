@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. Driver and boot floppy are still missing.**
+**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The boot floppy is still missing.**
 
 ## Folders
 
@@ -17,7 +17,7 @@ Folders are created when their data arrive.
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
-| `mutos-ide-driver/` | IDE driver for MUTOS 1700 | missing |
+| [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
 | `boot-floppy/` | adapted boot floppy, own as86 code | missing |
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
 | `tools/` | generator and check of the schematic | present |
@@ -65,4 +65,4 @@ Folders are created when their data arrive.
 4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
 5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
-6. Is there a pull-up resistor on an address line? Jens remembers one that cured a divide error. Not on the photos; two possible causes and what to measure: [zve-changes.md](zve-changes.md#divide-error-possible-pull-up-resistor-not-confirmed).
+6. Pull-up resistor on an address line: closed on 2026-12-22 (Jens). The result of the simulation is kept in [zve-changes.md](zve-changes.md#divide-error-and-pull-up-resistor-closed).

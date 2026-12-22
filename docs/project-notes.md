@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (why SCP 1700 and CP/K do not boot with 1 MiB; A7100_V30IDE: patched ROM, divide error, clock switching).
+Last update: 2026-12-22 (why SCP 1700 and CP/K do not boot with 1 MiB; A7100_V30IDE: patched ROM, divide error, clock switching, review of the IDE driver).
 
 ## 1. Where to find what
 
@@ -74,7 +74,9 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | The original design and the modification A7100_V30IDE are kept in separate folders. The first result for A7100_V30IDE is a schematic; the SRAM board is for information only. |
 | 2026-12-22 | Long term: a third folder for a clean reimplementation, either a new board with SRAM, IDE and CPLD, or the existing board with a Raspberry Pi as CPU replacement (one core emulates the V30 bare-metal, the others run Linux). Not decided, not started. |
 | 2026-12-22 | The schematic of the A7100_V30IDE shows the complete modified ZVE including the piggyback board, with the changes against the original clearly marked where possible. |
-| 2026-12-22 | The repository is public. The KiCad data, the patched ROM, the IDE driver for MUTOS and the adapted boot floppy (own as86 code) may be published in it. |
+| 2026-12-22 | The repository is public. The KiCad data, the patched ROM and the adapted boot floppy (own as86 code) may be published in it. |
+| 2026-12-22 | **The source of the MUTOS IDE driver does not go into the repository** (replaces the earlier permission). The bugs found in it are documented, not fixed. |
+| 2026-12-22 | The topic "pull-up resistor on an address line" is closed. |
 
 ## 4. Hardware facts
 
@@ -88,8 +90,9 @@ CPU card:
   coordinates of all wire-wrap pins. The PPI is at `EODS` (read as `EDDS`), PIT and USART at `DLDS` and `CFDS` (from the photos).
 - **Race in the interrupt acknowledge:** `/F-INTA-ACK` (ENCO pin 11) has a glitch of 8–12 ns at the start of the second INTA cycle, because `LB-INTA` rises before INTA-FF falls. Found by Jens on hardware
   at 15 MHz, where it ends the cycle too early; see [zve-changes.md](../A7100_V30IDE/zve-changes.md#inta-glitch-fix-no-4).
+- **PPI mode word:** every write of a mode word to CE clears port C, also if the mode stays the same. PC7 = `/NMI-DIS` goes Low, so the parity NMI is off until PC7 is set again.
 - **No vector on the bus = divide error:** in the second INTA cycle the CPU reads the inverted system bus until `/PIC-DEN` becomes active. If nobody drives it, the CPU reads 00 = type 0. At 15 MHz this can
-  come from the race above or from a cascade address (AD8–ADA) that reaches the latch too late; [analysis](../A7100_V30IDE/zve-changes.md#divide-error-possible-pull-up-resistor-not-confirmed).
+  come from the race above or from a cascade address (AD8–ADA) that reaches the latch too late; [analysis](../A7100_V30IDE/zve-changes.md#divide-error-and-pull-up-resistor-closed).
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
   which the data sheet does not define. Details in [sim/README.md](../original/sim/README.md).
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and
@@ -233,6 +236,7 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched for the RAM. The floppy driver of the ROM fails at 15 MHz, so ROM and boot run at 3.6864 MHz and MUTOS switches to 15 MHz,
 and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
 status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
+The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md).
 
 ## 8. Dead ends and traps
 
