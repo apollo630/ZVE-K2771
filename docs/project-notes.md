@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (patched ROM of the A7100_V30IDE).
+Last update: 2026-12-22 (A7100_V30IDE: patched ROM, divide error, clock switching).
 
 ## 1. Where to find what
 
