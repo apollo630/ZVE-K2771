@@ -462,7 +462,9 @@ usart_dot_end:
         ret
 
 ;------------------------------------------------------------------------------
-; Print the results of the keyboard test: 5 dots
+; Print the results of the keyboard test: 5 dots, "?" means: 1 self test bad, 2
+; type not allowed (no 11H), 3 USART transmitter busy, 4 nothing received, 5
+; undefined answer
 ;------------------------------------------------------------------------------
 keyb_result:
         push    bp
@@ -745,7 +747,7 @@ act_putc_wait:
         mov     cl,#0x78                ; delay: shift by 120 bits, about 0.1 ms
         shr     cl,cl                   ; shift by 78H bits: delay
         in      al,dx
-        test    al,#2                   ; IBF = 1: ABS has not read the last character yet
+        test    al,#2                   ; IBF = 1: ABS has not read the last character yet; INT is not used here
         je      act_putc_out
         dec     bx
         jne     act_putc_wait
@@ -766,7 +768,9 @@ act_putc_end:
 
 ;------------------------------------------------------------------------------
 ; Fatal error 2: first 4 KByte of the RAM defective
-; Fast series of beeps. RAM and stack are not reliable, so the timer interrupt
+; Fast series of beeps. HLT switches the status LED at the front to red (Halt),
+; the interrupt back to green (Run), so it flickers.
+; RAM and stack are not reliable, so the timer interrupt
 ; is used as endless loop: each interrupt restarts the routine at
 ; fatal_ram_isr, which removes the 3 stack words of the interrupt.
 ;------------------------------------------------------------------------------
@@ -1012,9 +1016,10 @@ screen_reset:
 
 ;------------------------------------------------------------------------------
 ; Clear the parity error latches of all memory cards
-; The write sequence 0, 0, 0E, 0E to the cell 0:0400 is the reset of the ZPS
-; card (the board itself has no such register), port PER = 1 is the reset for
-; the OPS cards.
+; 0:0400 is the control byte of the ZPS card: 0 clears and disables its error
+; signals, 0E enables them again with normal (odd) parity. Each value is written
+; twice, so that the RAM cell at this address gets the right parity bit, too.
+; Port PER = 1 clears the OPS cards and sets normal parity.
 ;------------------------------------------------------------------------------
 parity_reset:
         push    es
@@ -1039,6 +1044,8 @@ parity_reset:
 
 ;------------------------------------------------------------------------------
 ; Initialize the parallel port and enable NMI
+; PC7 is the signal /NMI-DIS for the parity errors of the ZPS (own line) and of
+; the OPS cards (bus line /INT0).
 ;------------------------------------------------------------------------------
 nmi_enable:
         push    ax

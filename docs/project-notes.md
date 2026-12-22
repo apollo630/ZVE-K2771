@@ -108,12 +108,13 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **OPS** (memory, 256K): parity error register (PER) at I/O 00, 02, 40 or 42. Write: odd value = normal, even = inverted
   parity; every write clears it. Read: 0F = no error; bit 0 or 1 low = error in the low or high byte; bit 2 low = ADR11
   was 1; bit 3 = 1. An error pulls `/INT0` (NMI) until the PER is read or written; until then the first error is kept.
-  Access below 562 ns, PER 293 ns.
+  Access below 562 ns, PER 293 ns. Address ranges: with ZPS from 20000, 60000, A0000, without from 00000, 40000, 80000.
 - **KES** (disk controller): protocol of the Intel iSBC 215A/218. I/O 0100: 02 = reset, 00 = end reset / clear interrupt,
   01 = start; **reading 0100 ends with a time-out**. Wake-up block at 01000, CCB at 006F0, CIB 10H and IOPB 20H bytes after it. Interrupt `/INT5`.
   Transfers are **byte cycles only** (8 bit data path). Status byte: 0 done, 1 seek done, 2 disk changed, 3 floppy, 4–5
   drive, 6 hard error, 7 error. It is written only when the status semaphore is 0; otherwise the KES waits for ever.
-  The function "initialise" already reports a drive without a disk; that leads to `NOT READY` in the ACT.
+  The function "initialise" already reports a drive without a disk; that leads to `NOT READY` in the ACT. Channel 2 (0101) is not
+  supported by the firmware. Device codes: 0 Winchester, 1 floppy 8", 3 floppy 5.25" (KES manual, 3.1.3 and 3.2).
 - **ABS and KGS** have the same interface: 0200 status (0 OBF, 1 IBF, 2 INT, 7 ERR; writing clears INT and ERR), 0202 data,
   `/INT7`. Start-up dialogue in the KGS manual p. 22: `/INIT` sets OBF and IBF, both sides read once, then AA → 55,
   55 → INT and ERR, clear → error byte. Bits 7 to 0 of the error byte are the 8 dots of the ACT line from left to right.
@@ -125,6 +126,8 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
   interrupts the loop current once. A K7637 counts this as command 00 = reset and reports again, also after a RESET
   with the keyboard still supplied. Details in [a7100-system.md](a7100-system.md#keyboards).
+- **Interrupts of the A7100**: IR0 8087, IR1 BREAK, IR2 timer 0, IR3 ASP, IR4 printer, IR5 KES, IR6 keyboard, IR7 ABS/KGS;
+  NMI = parity error of ZPS or OPS (operating manual p. 29–33).
 - **Word input from an 8 bit port:** high byte 00 over the system bus, FF from a local port (edv-aspekte p. 13; the simulation agrees).
 - **A7150:** uses other addresses (KES 004A) and another interrupt wiring (IR4 at `INTOR`). Do not use its tables for the A7100.
 

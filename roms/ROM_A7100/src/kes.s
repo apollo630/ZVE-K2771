@@ -6,17 +6,19 @@
 
 ;------------------------------------------------------------------------------
 ; Constants of the KES driver
-; The KES (disk controller) is programmed like the Intel iSBC 215/218: wake-up
-; port, channel control block (CCB), controller invocation block (CIB) and I/O
-; parameter block (IOPB) in the RAM.
+; The KES K5170 (disk controller) is programmed like the Intel iSBC 215/218:
+; wake-up port, channel control block (CCB), controller invocation block (CIB)
+; and I/O parameter block (IOPB) in the RAM. It works as bus master and transfers
+; bytes. The card AFS K5171 connects floppy disk drives, the AFP K5172 hard
+; disks. All block formats: KES manual, sections 3.1.3 and 3.2.
 ; The driver has its own code segment KESSEG = FD0D; all its constants are
 ; addressed as "label-KORG".
 ;------------------------------------------------------------------------------
 kes_wakeup:
-        .word   0x0100                  ; wake-up port and segment of the wake-up block
+        .word   0x0100                  ; wake-up port of channel 1 and segment of the wake-up block (port * 16)
 
 kes_dev_code:
-        .byte   0                       ; device code of the Winchester drives, + 3 = floppy disk drives
+        .byte   0                       ; device code of the Winchester drives; + 1 = floppy 8 inch, + 3 = 5.25 inch
 
         ; Drive parameters until the label of the disk was read
 kes_wini_param:
@@ -35,22 +37,23 @@ kes_code_seg:
 
         ; Templates for CCB and CIB
 kes_ccb_init:
-        .byte   1,0xff                  ; CCB: channel control word, busy flag
+        .byte   1,0xff                  ; CCB: always 1, busy flag
         .word   0x0014                  ; pointer to the CIB (at + 4)
         .word   0x006f
         .word   0x0000
-        .byte   1,0                     ; second channel
+        .byte   1,0                     ; always 1, 0
         .word   0x000e                  ; pointer to the control pointer
         .word   0x006f
-        .word   0x0004                  ; control pointer
-        .byte   0,0,0,0,0,0,0,0         ; CIB: command, status, semaphores
+        .word   0x0004                  ; control pointer, always 4
+        .byte   0,0,0,0,0,0,0,0         ; CIB: status (+ 1), status semaphore (+ 3), + 4 to 7 always 0
         .word   0x0020                  ; pointer to the IOPB
         .word   0x006f
         .word   0x0000
         .word   0x0000
 
         ; Drive parameters of floppy disks: cylinders (2), fixed heads, removable
-        ; heads, sectors, bytes per sector (2), 0 = FM / 1 = MFM
+        ; heads, sectors, bytes per sector (2), last byte: bit 0 = 1: MFM, bits 1-3 step rate (0 = 12 ms), bits
+        ; 4-7 head load time (0 = 40 ms)
 kes_flop_param:
         .byte   0x4d,0,0,1,0x1a,0x80,0,0  ; 8 inch, 1 head, 26 * 128, FM
         .byte   0x4d,0,0,1,0x1a,0,1,1   ; 8 inch, 1 head, 26 * 256, MFM
@@ -99,6 +102,9 @@ kes_print_end:
 
 ;------------------------------------------------------------------------------
 ; Start the IOPB and wait for the end. ZF = 1: no error
+; The KES sends a status only if the semaphore is 0. It can also report "disk
+; changed" (bit 2) at any time; such a status without bit 0 is skipped here.
+; Modifier bit 0 is not set, so the KES also requests IR5 after each operation.
 ;------------------------------------------------------------------------------
 kes_command:
         push    cx
@@ -208,6 +214,8 @@ kes_track0_end:
 ;------------------------------------------------------------------------------
 ; Reset the controller and give it the addresses of the control blocks. ZF =
 ; 1: it answered
+; After a reset the first start command makes the KES read the wake-up block and
+; keep the pointer to the CCB. It clears the busy flag when it is idle again.
 ;------------------------------------------------------------------------------
 kes_reset:
         seg     cs
@@ -219,7 +227,7 @@ kes_reset:
         seg     cs                      ; wake-up block at 0100:0000 (physical 01000)
         mov     es,[kes_wakeup-KORG]
         seg     es
-        mov     word ptr [0],#1         ; 16-bit bus
+        mov     word ptr [0],#1         ; always 1
         seg     es
         mov     word ptr [0x0002],#0    ; pointer to the CCB
         seg     es
@@ -286,7 +294,7 @@ kes_open_1:
         mov     ah,[kes_wini_heads-KORG]
         cmp     al,#4                   ; units 4-7: removable part of a Winchester drive
         jb      kes_open_wini
-        add     al,#0x0c                ; bit 4 = 1: removable, units 10H to 13H
+        add     al,#0x0c                ; bit 4 = 1: removable medium, units 10H to 13H
         seg     cs                      ; number of removable heads
         mov     ah,[kes_wini_heads+1-KORG]
         cmp     al,#0x14                ; units 8-11: floppy disk
@@ -299,7 +307,7 @@ kes_open_wini:
 kes_open_floppy:
         sub     al,#4                   ; drive 0-3 with bit 4
         mov     ah,#1
-        add     word ptr [kes_iopb_dev],#3  ; other device code
+        add     word ptr [kes_iopb_dev],#3  ; device code 3: floppy disk 5.25 inch
         lea     si,[kes_flop_param-KORG]
 
 kes_open_unit:
@@ -322,7 +330,7 @@ kes_open_try:
         mov     [kes_iopb_buf+2],ds
         call    kes_command             ; execute it
         je      kes_open_label          ; data are read
-        sub     byte ptr [kes_iopb_dev],#2  ; try the other device type
+        sub     byte ptr [kes_iopb_dev],#2  ; device code 1: floppy disk 8 inch
         lea     si,[kes_flop_param-KORG]
         call    kes_set_param           ; set the drive parameters
 
@@ -334,7 +342,7 @@ kes_open_error2:
         mov     [kes_iopb_buf+2],ds
         call    kes_command             ; execute it
         je      kes_open_label
-        add     byte ptr [kes_iopb_dev],#2
+        add     byte ptr [kes_iopb_dev],#2  ; 5.25 inch again
         lea     si,[kes_flop_param-KORG]
         call    kes_set_param           ; set the drive parameters
         jne     kes_open_error2
@@ -485,7 +493,7 @@ kes_read_sector:
         mov     [kes_iopb_buf],bx
         mov     [kes_iopb_buf+2],es
         mov     byte ptr [kes_iopb_func],#4  ; function 4: read
-        mov     cx,#5                   ; attempts
+        mov     cx,#5                   ; attempts; the KES itself repeats a bad read, too
 
 kes_read_try:
         call    kes_command             ; execute it
@@ -504,7 +512,8 @@ kes_read_ok:
         .byte   0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff  ; fill up to the next paragraph
 
 ;------------------------------------------------------------------------------
-; AL = FF: drive not ready (far). Function 1: transfer status
+; AL = FF: drive not ready (far). Function 1: transfer the error status of the
+; last operation
 ;------------------------------------------------------------------------------
 kes_not_ready:
         push    bp
@@ -517,7 +526,7 @@ kes_not_ready:
         mov     [kes_iopb_buf+2],ds
         call    kes_command             ; execute it
         mov     ax,[kes_status_buf]
-        test    ax,#0x4000
+        test    ax,#0x4000              ; hard error byte 1, bit 6: drive not ready or no index pulse
         je      kes_ready
         mov     al,#0xff
         jmp     kes_not_ready_end
@@ -532,8 +541,9 @@ kes_not_ready_end:
         .byte   0xff,0xff,0xff,0xff     ; fill up to the next paragraph
 
 ;------------------------------------------------------------------------------
-; Seek test of a Winchester drive (far). AL = FF: no error. Function 0F:
-; diagnostic
+; Test of a Winchester drive (far). AL = FF: no error. Function 0F
+; (diagnostic) with modifier 0: check the diagnostic track, the last track of
+; head 0
 ;------------------------------------------------------------------------------
 kes_drive_test:
         push    bp
@@ -610,7 +620,8 @@ kes_reset_far:
 
 ;------------------------------------------------------------------------------
 ; Execute a part of the self test of the controller (far)
-; In: on the stack the mask for the modifier (selects the part) and the offset
+; In: on the stack the mask for the modifier (selects the part: 0100 PROM, 0400
+; SRAM, 0800 CTC, 1000 DMA; needs device code 0 and drive 0) and the offset
 ; of the error code in the status buffer, both removed. ZF = 1 and AX = 0: no
 ; error, else AX = error code, FFFF = time-out.
 ;------------------------------------------------------------------------------
@@ -699,11 +710,11 @@ kes_buffer_io:
         seg     cs
         mov     ds,[kes_data_seg-KORG]
         mov     byte ptr [kes_iopb_func],#0x0e  ; function 0E: buffer I/O
-        mov     word ptr [kes_iopb_cyl],#0x2100  ; address of the buffer in the controller
+        mov     word ptr [kes_iopb_cyl],#0x2100  ; address in the SRAM of the KES, data buffer (2100-333F)
         mov     ax,[bp+6]
         mov     [kes_iopb_count],ax
         mov     ax,[bp+8]
-        mov     [kes_iopb_head],al
+        mov     [kes_iopb_head],al      ; direction: FF = to the KES, 0 = from the KES
         mov     ax,[bp+10]
         mov     [kes_iopb_buf],ax
         mov     ax,[bp+12]
