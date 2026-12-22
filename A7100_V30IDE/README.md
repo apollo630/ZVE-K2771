@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The boot floppy is still missing.**
+**Status (2026-12-22): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived.**
 
 ## Folders
 
@@ -18,7 +18,7 @@ Folders are created when their data arrive.
 | [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
-| `boot-floppy/` | adapted boot floppy, own as86 code | missing |
+| [`boot-floppy/`](boot-floppy/README.md) | boot loader that loads the MUTOS kernel from the IDE device, own as86 code, with a test and a review | present |
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
 | `tools/` | generator and check of the schematic | present |
 | [`sim/`](sim/README.md) | simulation of the interrupt acknowledge at 15 MHz | present |
