@@ -140,7 +140,7 @@ class Machine:
     def __init__(self, args, plusargs, folder):
         self.args = args
         self.zps_ctl = 0x400 if args.zps else None         # address of the control byte of the ZPS
-        self.ram_top = (0x20000 if args.zps else 0) + args.ops * 0x40000
+        self.ram_top = min(self.ROM, (0x20000 if args.zps else 0) + args.ops * 0x40000)   # the EPROM hides the RAM behind it
         self.stuck = int(STUCK.get(args.fault, "0"), 16)
         self.b = Board(plusargs, folder)
         self.uc = uc = Uc(UC_ARCH_X86, UC_MODE_16)
@@ -479,6 +479,9 @@ def expected_screen(args):
              "PIC . .*.%s. GO" % key]
     if args.key == "A":
         return lines + ["A C T ABORTED...AND EXIT TO MONITOR"]
+    if kb > 896:                                                   # the EPROM ends the RAM at 992K, which no set of cards can have
+        return lines + ["ROMCHECKSUM . GO", "RAM-TEST TOTAL MEMORY = 992K", "Bad RAM (SIZE,FREQUENCY) or bad CPU (FREQUENCY) !",
+                        "A C T ABORTED...AND EXIT TO MONITOR"]
     lines += ["ROMCHECKSUM . GO", "RAM-TEST TOTAL MEMORY = %dK" % kb]
     base = 0
     if args.zps:
@@ -539,7 +542,8 @@ FAULTS = {
 def main():
     ap = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter,
                                  epilog="faults:\n" + "\n".join("  %-11s %s" % f for f in FAULTS.items()))
-    ap.add_argument("--ops", type=int, default=2, choices=range(4), help="number of 256 KB memory cards on the system bus")
+    ap.add_argument("--ops", type=int, default=2, choices=range(5),
+                    help="number of 256 KB memory cards on the system bus; 4 = RAM up to FFFFF, which the A7100 does not allow")
     ap.add_argument("--no-zps", dest="zps", action="store_false", help="without dual-port memory, always so with --terminal kgs")
     ap.add_argument("--no-kes", dest="kes", action="store_false", help="without disk controller")
     ap.add_argument("--drives", default="zero,zero,zero,zero", help="F0..F3: zero = diskette with empty sectors, none, or an image file")

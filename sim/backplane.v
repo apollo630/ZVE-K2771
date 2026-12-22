@@ -238,6 +238,7 @@ module backplane;
 
   // ---- contention watch: a level fight shows up as X on the buses
   integer contention; initial contention = 0;
+  integer expected; initial expected = 0;                              // number of the next bus fights that a test wants to see
   reg watch; initial watch = 0;
   wire xdb = watch && has_x({4'h0, db});
   wire xad = watch && has_x({4'h0, dut.AHDS.ad});
@@ -251,5 +252,5 @@ module backplane;
   always @(posedge xab) begin t_x = $time; @(negedge xab) if ($time - t_x > 45) report("AB", $time - t_x); end
   always @(posedge xda) begin t_x = $time; @(negedge xda) if ($time - t_x > 45) report("/DAT", $time - t_x); end
   always @(posedge xar) begin t_x = $time; @(negedge xar) if ($time - t_x > 45) report("/ADR", $time - t_x); end
-  task report(input [8*5-1:0] n, input integer dt); begin contention = contention + 1; if (contention < 20) $display("%t bus fight on %0s for %0d ns", $time, n, dt); end endtask
+  task report(input [8*5-1:0] n, input integer dt); begin if (expected > 0) expected = expected - 1; else begin contention = contention + 1; if (contention < 20) $display("%t bus fight on %0s for %0d ns", $time, n, dt); end end endtask
 endmodule
