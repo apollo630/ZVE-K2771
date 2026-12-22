@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (A7100_V30IDE: patched ROM, divide error, clock switching).
+Last update: 2026-12-22 (why SCP 1700 and CP/K do not boot with 1 MiB; A7100_V30IDE: patched ROM, divide error, clock switching).
 
 ## 1. Where to find what
 
@@ -161,6 +161,9 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   [a7100-act-monitor.md](../original/docs/a7100-act-monitor.md#more-ram-than-the-act-allows).
   Confirmed on hardware: the modified machine of Jens also finds 992K ([photo](../A7100_V30IDE/pics/IMG_20231231_161250_769.jpg)).
 - **1 MiB SRAM card of Jens:** answers the complete 1 MiB of the system bus without decoding, has no parity and no PER. Runs MUTOS 1700; SCP 1700 and CP/K do not boot (Jens, 2026-12-22).
+- **SCP 1700 V2.2 and CP/K 86 V2.2 need a gap in the memory:** both test one word every 128K until one is missing, without a limit. With RAM at E0000 the segment wraps round to 0000 and the
+  loop never ends. At most 896K are possible. Found in the code of the boot disks and reproduced in the simulation; patched disks boot there up to `DIR`, not yet tested on the machine. Patch and hardware solution in
+  [sram/README.md](../A7100_V30IDE/sram/README.md#why-do-scp-1700-and-cpk-not-boot).
 - **A bus time-out is invisible to software** in the A7100: X844 is not wired, the access just returns wrong data after about 10 ms. Memory can only be measured by
   writing and reading back, or by the time.
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
@@ -271,5 +274,3 @@ status, findings and open questions are in the [README](../A7100_V30IDE/README.m
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
 7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
-8. Why do SCP 1700 and CP/K not boot with 1 MiB? Guess by Jens: no gap in the memory, so their search for its end finds none. Plausible for searches in steps of 64K or 128K (they wrap round to
-   00000), not proven. Needs images of the boot disks; tests and other explanations in [sram/README.md](../A7100_V30IDE/sram/README.md#why-do-scp-1700-and-cpk-not-boot).

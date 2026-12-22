@@ -2,7 +2,7 @@
 
 Memory card by Jens for the system bus X1. It replaces the OPS K3571 cards in the machine with the [A7100_V30IDE](../README.md).
 Received on 2026-12-22 as `A7100_SRAM_V1.1.zip`. The card is a design of its own and is **filed for information**; it is not part of the generated
-schematic. It runs unchanged under MUTOS 1700. **SCP 1700 and CP/K do not boot with it**, see [below](#why-do-scp-1700-and-cpk-not-boot).
+schematic. It runs unchanged under MUTOS 1700. **SCP 1700 and CP/K do not boot with it**, because they search for the end of the RAM without a limit, see [below](#why-do-scp-1700-and-cpk-not-boot).
 
 | Path | Content |
 |---|---|
@@ -35,54 +35,79 @@ Small difference: C11 and C12 are 47 µF in the schematic, but the silk screen s
 
 ## Why do SCP 1700 and CP/K not boot?
 
-Guess by Jens (untested): the memory is completely fitted, so no memory time-out comes. **Status: plausible, not proven.** The code of SCP and CP/K has not been available
-yet.
+**Solved (2026-12-22): the guess of Jens is right.** Both systems look for the end of the RAM in steps of 128K, without an upper limit. With 1 MiB there is no gap, so the search never ends.
+Examined on images of his disks "SCP 1700 V2.2" and "CP/K 86 V 2.2" (not in the repository, third-party software).
 
-### What is certain
+### The search loop
 
-1. **Software cannot see a time-out directly.** The time-out signal of the ZVE ends on wire-wrap pin X844, which is not connected in the A7100
-   ([a7100-system.md](../../original/docs/a7100-system.md#interrupts-145)). An access to missing memory ends after about 10 ms and simply returns wrong data. A program that measures the memory
-   therefore writes and reads back, or it measures the time.
-2. **The boot routine of the ROM is not the problem.** It puts the first record 6 KByte below the end of the RAM (F6800 with 992K), which is RAM. MUTOS starts over the same routine up to this point.
-   After that the ways differ: for SCP (first byte 1) the monitor loads the system itself (`boot_scp` in `mon_boot.s`).
-3. **992K is a size that no original A7100 has.** The maximum is 896K (E0000), so there has always been a gap between the RAM and the EPROM.
-4. The ROM itself ends its search with an explicit comparison with F800 (`ram_fill_next` in `act_init.s`).
+The SCP disk contains the source of its BIOS. The CP/K disk has exactly the same 21 bytes of machine code.
 
-### Why the guess is plausible
+```
+LL1:    ADD  CX,2000H       ; next 128K, starts with 2000
+        MOV  DS,CX
+        MOV  DX,[BX]        ; save the word (BX = 0)
+        MOV  AX,5555H
+        MOV  [BX],AX
+        CMP  [BX],AX        ; still there?
+        JNE  LL6            ; no: end of the RAM
+        MOV  [BX],DX        ; restore the word
+        JMPS LL1
+```
 
-A search that only tests the start of each block and has no upper limit depends on the gap:
+- With at most 896K the word at E0000 is missing, the bus time-out ends the access and the comparison fails: the search ends with CX = E000.
+- With 1 MiB the word at E0000 is there. The next segment is E000 + 2000 = 0000 (16 bits), which is RAM, and so on for ever. The EPROM at F8000 is never tested, because the steps go from E0000 to 00000.
+- Four OPS cards give the same picture. Neither parity nor the V30 is involved.
+- **SCP has the loop twice:** in the loader on the first tracks and again in `SCP.SYS`. With 1 MiB the last thing on the screen is `SCP-Version 2.2` from the loader.
+  CP/K hangs after the line `Drucker: Centronics`.
+- Behind the loop both systems look up the text for the size in a list from 128 to 896 in steps of 128. So 896K is the most they know.
+- The end of the RAM that the ROM has stored (`act_ram_end`, 0:06E2) is not used. Changing it in the monitor does not help.
 
-| Step | RAM up to E0000 (896K) | RAM up to F8000 (this card, 4 × OPS) |
-|---|---|---|
-| 16K, 32K | ends at E0000 | ends at F8000, the EPROM does not take the test value |
-| 64K, 128K | ends at E0000 | **never meets a missing block**: the next address after F0000 or E0000 wraps round to 00000, which is RAM again |
-| 256K | wraps round, too | wraps round |
+### Check
 
-In the second case the program would search for ever or overwrite the interrupt pointers at 00000. That fits "does not boot", but whether SCP and CP/K search like this is not known.
+In the simulation of the complete A7100 (`original/sim`, original ZVE with 8086, patched ROM, KGS terminal, 1 MiB of RAM), with a few changes that are not in the repository
+(1 MiB, more functions of the disk controller, a long self test routine skipped):
 
-The SCP manuals do not answer it. According to "Steuerprogramm SCPX 1700" the memory is described by a table in the BIOS, and up to 1 MByte is supported. How the BIOS fills the table was
-not found in the part of the text that could be read.
+| Disk | Result |
+|---|---|
+| SCP, unchanged | prints `SCP-Version 2.2`, then the loop tests 2000, 4000 … E000, 0000, 2000 … and does not end (stopped after 3000 tests) |
+| SCP, patched | prints `MEMORY SIZE :896 K BYTES`, asks for the memory disk, `A>`, `DIR` lists the files |
+| CP/K, unchanged | stops after `Drucker: Centronics`, same endless loop |
+| CP/K, patched | prints `Hauptspeicher 896 kByte`, asks for the RAM disk, `A>`, `DIR` lists the files |
 
-### Other explanations that are still open
+Counter-check with 896K (ZPS and three OPS, original ROM, unchanged SCP disk): each of the two loops of SCP ends after 7 tests at E000, and the boot goes on.
 
-- SCP or CP/K reads the **parity error registers**. Without an OPS nothing answers there; the byte then reads as 00 instead of 0F, which looks like an error in both bytes (conclusion from the bus, not measured).
-- The size 992K does not fit a **table or a RAM disk calculation** (SCP: 318K RAM disk from 512K on; CP/K offers one at the start, too).
-- The cause is not the memory at all but the **modified ZVE** (V30, clock).
+The loop alone, old and new, was also run for every size from 128K to 896K and for 992K: both find the same size and leave the RAM intact, only the old one never ends with 992K.
+**Not tested on the real machine.**
 
-### Tests
+### Solutions
 
-1. **Without a soldering iron:** press `C` during the PIC test so that the machine ends in the monitor, insert the SCP disk and enter
+1. **Limit the card to 896K** with the switch described below. No change to any disk, works for every version that uses this loop.
+2. **Patch the disks.** The loop fits into the same 21 bytes with a limit at E0000:
+
+   | | Bytes |
+   |---|---|
+   | old | `81 C1 00 20 8E D9 8B 17 B8 55 55 89 07 39 07 75 04 89 17 EB EB` |
+   | new | `80 C5 20 80 FD E0 74 0D 8E D9 8B 07 F7 17 39 07 F7 17 75 EC 90` |
 
    ```
-   SW 0:6E2=E000
-   B
+   again:  add  ch,20h
+           cmp  ch,0E0h        ; 896K: stop without a test
+           je   end
+           mov  ds,cx
+           mov  ax,[bx]
+           not  word ptr [bx]  ; RAM: the word changes
+           cmp  [bx],ax
+           not  word ptr [bx]  ; restore it, NOT does not change the flags
+           jne  again
+           nop
+   end:
    ```
 
-   This changes the end of the RAM that the ROM has stored (`act_ram_end`) from 992K to 896K. If SCP boots now, it uses this value. If not, nothing is excluded, because SCP may
-   search the memory itself. The first command was tried on the code of both ROMs in an instruction emulator (2026-12-22) and changes the word as intended; the boot was not tried.
-2. **Boot the disks in the [simulation](../../original/sim/README.md)** with 1 MiB and with 896K and look at the code that hangs. Needs images of the boot disks. This is the way to a proof.
-3. **SCP with 4 × OPS** (real or in an emulator): if it fails there, too, the missing parity registers are not the cause. With an original ZVE this also rules out the V30.
-4. **Limit the card to 896K**, see below.
+   Offsets in the examined images: SCP 187C (loader), 2C091 (`SCP.SYS`) and 8887C (another copy of the loader); CP/K 3C6E. Work on a copy of the disk.
+
+Another version of a disk may have other offsets: search for the old 21 bytes.
+
+In both cases SCP and CP/K use 896K, the last 96K stay unused.
 
 ### Proposal: switch between 896K and 1 MiB
 
