@@ -1,0 +1,443 @@
+;==============================================================================
+; clock.s - clock of the CPU: switching, measuring, check at 15 MHz, command K
+;==============================================================================
+
+;------------------------------------------------------------------------------
+; Switch the clock. Keep all registers, change the flags. The mode words for the PPI switch the NMI off; if it was on
+; (command K), it is switched on again.
+;------------------------------------------------------------------------------
+clock_15mhz:
+        push    ax
+        in      al,#PPI_C
+        mov     ah,al
+        to_15mhz
+        jmp     clock_nmi
+
+clock_slow:
+        push    ax
+        in      al,#PPI_C
+        mov     ah,al
+        to_slow
+
+clock_nmi:
+        test    ah,#0x80                ; PC7
+        je      clock_nmi_off
+        call    nmi_enable
+
+clock_nmi_off:
+        pop     ax
+        ret
+
+;------------------------------------------------------------------------------
+; ZF = 1: the CPU runs at 15 MHz, ZF = 0: slow clock
+;------------------------------------------------------------------------------
+clock_test:
+        push    ax
+        in      al,#PPI_A
+        test    al,#PA_SLOW
+        pop     ax
+        ret
+
+;------------------------------------------------------------------------------
+; Measure the clock
+; Out: AX = MHz * 100. [clk_bad] = timers that do not fit to the others, bit n = timer n
+; clock_count measures, clock_eval calculates the result from [clk_ticks].
+; 120,000 clocks * 1.2288 MHz * 100 = 225 * 65536, so MHz * 100 = 225 * 65536 / ticks.
+; The timers 0 and 2 have the same frequency, timer 1 has one eighth of it. If one timer differs from both others,
+; this one is bad.
+;------------------------------------------------------------------------------
+clock_measure:
+        call    clock_count
+
+clock_eval:
+        push    bx
+        push    cx
+        push    dx
+        xor     cx,cx                   ; bit 0, 1, 2: differences between the timers 0-1, 0-2, 1-2
+        mov     ax,[clk_ticks+2]
+        shl     ax,#1
+        shl     ax,#1
+        shl     ax,#1
+        mov     bx,[clk_ticks]
+        mov     dx,#40                  ; timer 1: +/- 4 ticks of its own
+        call    clock_differ
+        jnb     clock_eval_02
+        or      cl,#1
+
+clock_eval_02:
+        push    ax
+        mov     ax,[clk_ticks+4]
+        mov     dx,#6
+        call    clock_differ
+        jnb     clock_eval_12
+        or      cl,#2
+
+clock_eval_12:
+        mov     bx,ax
+        pop     ax
+        mov     dx,#40
+        call    clock_differ
+        jnb     clock_eval_bad
+        or      cl,#4
+
+clock_eval_bad:
+        mov     bx,cx                   ; two differences with the same timer
+        seg     cs
+        mov     al,[bx+clock_verdict]
+        mov     [clk_bad],al
+        mov     bx,[clk_ticks+4]        ; timer 2, or timer 0 if this one is bad
+        test    al,#4
+        je      clock_divide
+        mov     bx,[clk_ticks]
+
+clock_divide:
+        mov     ax,bx                   ; rounded division
+        shr     ax,#1
+        mov     dx,#225
+        cmp     bx,#250                 ; no overflow if the timers are dead
+        ja      clock_quotient
+        xor     ax,ax
+        jmp     clock_eval_end
+
+clock_quotient:
+        div     bx
+
+clock_eval_end:
+        pop     dx
+        pop     cx
+        pop     bx
+        ret
+
+clock_verdict:                          ; differences 0-1, 0-2, 1-2 -> bad timers
+        .byte   0,0,0,1,0,2,4,7
+
+;------------------------------------------------------------------------------
+; CF = 1: AX and BX differ by more than DX
+;------------------------------------------------------------------------------
+clock_differ:
+        push    ax
+        sub     ax,bx
+        jnb     clock_differ_cmp
+        neg     ax
+
+clock_differ_cmp:
+        cmp     dx,ax                   ; CF = 1: difference is greater
+        pop     ax
+        ret
+
+;------------------------------------------------------------------------------
+; Is the clock AX (MHz * 100) right for the present position of the switch? CF = 1: no
+;------------------------------------------------------------------------------
+clock_window:
+        push    bx
+        push    cx
+        mov     bx,#FAST_MIN
+        mov     cx,#FAST_MAX
+        call    clock_test
+        je      clock_window_cmp
+        mov     bx,#SLOW_MIN
+        mov     cx,#SLOW_MAX
+
+clock_window_cmp:
+        cmp     ax,bx
+        jb      clock_window_end
+        cmp     cx,ax
+
+clock_window_end:
+        pop     cx
+        pop     bx
+        ret
+
+;------------------------------------------------------------------------------
+; Code that runs at 15 MHz for the first time, called with a far CALL as a copy in the RAM at fast_ram. If the EPROMs
+; or the RAM are too slow for 15 MHz, the computer must not hang, so this code does not use the EPROMs before they are
+; checked. All jumps and calls are relative and stay inside fast_code to fast_code_end.
+; Out: [fast_bad], [rom_fast], [clk_ticks]. The slow clock is back if there was an error.
+;------------------------------------------------------------------------------
+        .even
+fast_code:
+        xor     bp,bp                   ; errors
+        to_15mhz
+        pause
+        in      al,#PPI_A
+        test    al,#PA_SLOW
+        je      fast_switched
+        or      bp,#1                   ; the clock did not change
+
+fast_switched:
+        call    clock_count
+        mov     cx,#4                   ; EPROMs: 4 times the same sums as with the slow clock?
+
+fast_eprom:
+        push    cx
+        call    rom_sums
+        mov     si,#rom_slow
+        mov     di,#rom_fast
+        mov     cx,#4
+        repe
+        cmpsw
+        pop     cx
+        je      fast_eprom_good
+        or      bp,#2
+
+fast_eprom_good:
+        loop    fast_eprom
+        mov     bx,#0x40                ; RAM: copy 64 pieces of the EPROM with 256 bytes to the end of log_buf, compare
+        xor     dx,dx
+
+fast_memory_next:
+        push    ds
+        mov     ax,#ROMSEG
+        mov     ds,ax
+        mov     si,dx
+        mov     di,#log_end-256
+        mov     cx,#128
+        rep
+        movsw
+        mov     si,dx
+        mov     di,#log_end-256
+        mov     cx,#128
+        repe
+        cmpsw
+        pop     ds
+        je      fast_memory_good
+        or      bp,#4
+
+fast_memory_good:
+        add     dx,#0x0200
+        dec     bx
+        jne     fast_memory_next
+        mov     cx,#0x0100              ; port chips: mask of the PIC and port B of the PPI, 256 values
+
+fast_ports:
+        mov     al,cl
+        out     #PIC_DATA,al
+        pause
+        in      al,#PIC_DATA
+        cmp     al,cl
+        jne     fast_ports_bad
+        not     al
+        out     #PPI_B,al
+        mov     ah,al
+        pause
+        in      al,#PPI_B
+        cmp     al,ah
+        je      fast_ports_next
+
+fast_ports_bad:
+        or      bp,#8
+
+fast_ports_next:
+        loop    fast_ports
+        mov     al,#0xff                ; no interrupts
+        out     #PIC_DATA,al
+        mov     [fast_bad],bp
+        or      bp,bp
+        je      fast_end
+        to_slow
+
+fast_end:
+        retf
+
+;------------------------------------------------------------------------------
+; How long do 120,000 CPU clocks take? Out: [clk_ticks] for all three timers. Changes AX, BX, CX, DX, SI, DI
+; The V30 needs 7 + n clocks to shift a register by n bits. 600 shifts by 255 need 120,000 clocks more than 600
+; shifts by 55; everything else (loop, wait states, time to start and stop the timers) is the same in both runs.
+; Not for the 8086: it needs 4 clocks per bit, and the timers would overflow.
+; Timer 2 is the baud rate generator: usart_init has to follow.
+;------------------------------------------------------------------------------
+clock_count:
+        mov     cl,#55
+        call    clock_run
+        push    bx
+        push    si
+        push    di
+        mov     cl,#255
+        call    clock_run
+        pop     ax
+        sub     di,ax
+        pop     ax
+        sub     si,ax
+        pop     ax
+        sub     bx,ax
+        mov     [clk_ticks],bx
+        mov     [clk_ticks+2],si
+        mov     [clk_ticks+4],di
+        ret
+
+clock_run:                              ; one run. BX, SI, DI = ticks of the timers 0, 1, 2
+        mov     al,#0x30                ; timer 0, 1, 2: mode 0, low and high byte
+        out     #PIT_CTL,al
+        pause
+        mov     al,#0x70
+        out     #PIT_CTL,al
+        pause
+        mov     al,#0xb0
+        out     #PIT_CTL,al
+        pause
+        xor     al,al                   ; from 0 = 65536 downwards
+        out     #PIT_CNT0,al
+        pause
+        out     #PIT_CNT0,al
+        pause
+        out     #PIT_CNT1,al
+        pause
+        out     #PIT_CNT1,al
+        pause
+        out     #PIT_CNT2,al
+        pause
+        out     #PIT_CNT2,al
+        mov     dx,#600
+
+clock_shift:
+        shr     ax,cl
+        dec     dx
+        jne     clock_shift
+        xor     al,al                   ; keep the values of all timers for reading
+        out     #PIT_CTL,al
+        pause
+        mov     al,#0x40
+        out     #PIT_CTL,al
+        pause
+        mov     al,#0x80
+        out     #PIT_CTL,al
+        pause
+        in      al,#PIT_CNT0
+        mov     bl,al
+        pause
+        in      al,#PIT_CNT0
+        mov     bh,al
+        neg     bx
+        pause
+        in      al,#PIT_CNT1
+        mov     dl,al
+        pause
+        in      al,#PIT_CNT1
+        mov     dh,al
+        neg     dx
+        mov     si,dx
+        pause
+        in      al,#PIT_CNT2
+        mov     dl,al
+        pause
+        in      al,#PIT_CNT2
+        mov     dh,al
+        neg     dx
+        mov     di,dx
+        ret
+
+;------------------------------------------------------------------------------
+; Sums of all bytes of the four EPROMs. Out: [rom_fast] = 262 (even addresses from F8000), 260 (odd addresses),
+; 261 (even addresses from FC000), 259 (odd addresses), without the check word at F800:7FFE.
+; Changes AX, BX, CX, DX, SI, DI
+;------------------------------------------------------------------------------
+rom_sums:
+        push    ds
+        mov     ax,#ROMSEG
+        mov     ds,ax
+        xor     si,si
+        mov     di,#rom_fast
+        mov     cx,#0x2000
+        call    rom_half
+        mov     cx,#0x1fff
+        call    rom_half
+        pop     ds
+        ret
+
+rom_half:
+        xor     bx,bx
+        xor     dx,dx
+
+rom_half_word:
+        lodsw
+        add     bl,al
+        adc     bh,#0
+        add     dl,ah
+        adc     dh,#0
+        loop    rom_half_word
+        mov     ax,bx
+        stosw
+        mov     ax,dx
+        stosw
+        ret
+
+fast_code_end:
+IF fast_code_end-fast_code > log_buf-fast_ram
+        FAIL
+ENDIF
+
+;------------------------------------------------------------------------------
+; Monitor command K: show and change the clock
+; K shows it, KS switches to the slow clock, KF to the fast one (15 MHz). Not for an 8086: the measurement counts clocks
+; of the V30, and 15 MHz are too fast.
+;------------------------------------------------------------------------------
+cmd_k:
+        cmp     byte ptr [cpu_v30],#0
+        jne     cmd_k_v30
+        br      err_command
+
+cmd_k_v30:
+        call    skip_blanks             ; DL = first character that is not a blank
+        cmp     dl,#'S
+        jne     cmd_k_fast
+        call    clock_slow
+        jmp     cmd_k_next
+
+cmd_k_fast:
+        cmp     dl,#'F
+        jne     cmd_k_end
+        call    clock_15mhz
+
+cmd_k_next:
+        call    next_char
+
+cmd_k_end:
+        call    at_end                  ; nothing may follow
+        jb      cmd_k_show
+        br      err_syntax
+
+cmd_k_show:
+        pushf
+        cli                             ; the measurement must not be interrupted
+        call    clock_measure
+        call    usart_baud              ; timer 2 was used
+        popf
+        call    new_line
+        call    put_mhz
+        br      new_line
+
+;------------------------------------------------------------------------------
+; Print AX = MHz * 100 with the output of the monitor
+;------------------------------------------------------------------------------
+put_mhz:
+        push    ax
+        push    bx
+        push    cx
+        push    dx
+        xor     dx,dx
+        mov     cx,#100
+        div     cx
+        push    dx
+        call    put_dec
+        mov     al,#'.
+        call    put_char
+        pop     ax
+        aam                             ; AH = tenths, AL = hundredths
+        add     ax,#0x3030
+        push    ax
+        mov     al,ah
+        call    put_char
+        pop     ax
+        call    put_char
+        push    di
+        mov     di,#txt_mhz
+        call    put_text
+        pop     di
+        pop     dx
+        pop     cx
+        pop     bx
+        pop     ax
+        ret
+
+txt_mhz:
+        .asciz  " MHz"

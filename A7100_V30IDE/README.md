@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-23): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. A [new ROM](rom/new-rom-plan.md) is planned; the [measurements](measure-floppy/README.md#results-on-the-machine) for it are done.**
+**Status (2026-12-23): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. The [new ROM](rom/v30ide/README.md) is written and passes all tests in the simulation; the test on the machine is next.**
 
 ## Folders
 
@@ -17,7 +17,8 @@ Folders are created when their data arrive.
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`memory-timing.md`](memory-timing.md) | measured memory accesses at 3.75 and 15 MHz with OPS and SRAM card, where the wait states come from | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why only SanDisk cards can be inserted during operation and why the master gets read errors, tests and proposals | present |
-| [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained; [plan for a new ROM](rom/new-rom-plan.md), with the answer to the question if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | present |
+| [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
+| [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | in the simulation, not yet on the machine |
 | [`measure-floppy/`](measure-floppy/README.md) | floppy that measures the card at both clocks, with the results of the machine; start floppy that boots other floppies at 15 MHz | present |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
 | [`boot-floppy/`](boot-floppy/README.md) | boot loader that loads the MUTOS kernel from the IDE device, own as86 code, with a test and a review | present |
@@ -46,8 +47,8 @@ Folders are created when their data arrive.
 
 - **Race in the interrupt acknowledge** of the original circuit, found by Jens with the ASP at 15 MHz, fixed with two inverters: [zve-changes.md](zve-changes.md#inta-glitch-fix-no-4).
 
-- **Clock:** ROM, ACT and boot floppy run at 3.6864 MHz, MUTOS switches to 15 MHz (Jens, 2026-12-22): [reasons](ide-board/README.md#clock-switching-and-the-reason-for-it). Only the present ROM needs the slow clock:
-  [15 MHz only](rom/new-rom-plan.md#15-mhz-only).
+- **Clock:** ROM, ACT and boot floppy run at 3.6864 MHz, MUTOS switches to 15 MHz (Jens, 2026-12-22): [reasons](ide-board/README.md#clock-switching-and-the-reason-for-it). Only the present ROM needs the slow clock
+  ([15 MHz only](rom/new-rom-plan.md#15-mhz-only)); the [new ROM](rom/v30ide/README.md) switches to 15 MHz itself.
 - **The parts work at 15 MHz** (measured 2026-12-23): no wrong data from PIT, PPI, PIC, USART, EPROMs, SRAM card and both IDE devices. The floppy driver of the ROM fails only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset:
   [results](measure-floppy/README.md#results-on-the-machine).
 - **Memory at 15 MHz:** 3 or 4 wait states with the SRAM card, 10 or 11 with the OPS. Two of them come from the enable delay of the 8288, the rest from the wait generator and the READY logic: [memory-timing.md](memory-timing.md).
@@ -66,15 +67,16 @@ Folders are created when their data arrive.
 ## Open questions
 
 1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Why do Cisco and no-name CF cards never work, also not from power-on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
-2. Can SCP 1700 and MUTOS start at 15 MHz on the machine? They do in the simulation. Test: [start floppy](measure-floppy/README.md#start-floppy-for-15-mhz).
-3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
+2. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
-4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
+3. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
-5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
+4. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
 
 Solved:
 
+- **SCP 1700 and MUTOS start at 15 MHz** (2026-12-23, Jens, with the [start floppy](measure-floppy/README.md#start-floppy-for-15-mhz)). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
+  So the new ROM boots at 15 MHz.
 - **EPROM and ports of the board at 15 MHz** (2026-12-23): one wait state as at the slow clock, by [simulation](sim/README.md#eprom-and-ports-of-the-board-run_localpy) and by the measured time of a loop in the EPROM. So the EPROMs should have 100 ns, and
   the strobes for PPI, PIT, PIC and USART are only 200 ns (read) and 133 ns (write) long, less than the data sheets ask for (8259A: 235 and 290 ns). The ROM chips are AT28C64B-12PC with 120 ns (Jens, "I think"). In the machine all of
   them work without errors.

@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Tests of the new ROM in the fast simulation (A7100_V30IDE/sim/emu.c), with test programs on generated floppies and IDE devices.
+
+Usage: test_rom.py [ROM image] [words]     words: only the cases with one of these words in their names; -v shows the screens
+       test_rom.py [ROM image] --random N [seed]     N normal starts with random clocks, delays of all devices, cards and keys
+Needs a C compiler and as86. All cases together take about 20 s, 400 random starts about 60 s.
+
+A case has a name, options of the simulation and lines of the screen. The lines have to appear in this order; several blanks count as one,
+and a part of a line is enough. "!" in front: this text must not appear at all."""
+import concurrent.futures
+import os
+import random
+import re
+import subprocess
+import sys
+
+import images
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BUILD = os.path.join(HERE, "..", "build", "test")
+SIM = os.path.join(HERE, "..", "..", "..", "sim")
+ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
+
+START = ["ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+         "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
+SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "SRAM <= 992K . . . . . . . . GO"]
+SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
+GOOD = START + SRAM + SCREEN + ["PIC . . *. ?. GO", "ROMCHECKSUM . GO", "GENERAL . . . - . . . . . GO", "STORAGE-DEVICES", "KES . . . . . . . GO"]
+NO_FLOPPY = [":F%d: . NOT READY" % n for n in range(4)]
+IDE = ["IDE . . GO", ":I0: . KINGSTON-SIM MASTER 128MB, 1 MB GO", ":I1: . CF CARD-SIM SLAVE 512MB, 488 MB GO"]
+BOOT = ["A C T SUCCESSFUL...NOW BOOTING SYSTEM"]
+WAIT = ["NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 3"]
+KERNEL = "TEST KERNEL, STACK 009D:006C, TEXT GOOD, DATA GOOD, LOW MEMORY GOOD"
+MONITOR = ["MONITOR A 7100, V1.1"]
+NOGO = ["A C T COMPLETE...NOGO AND EXIT TO MONITOR"] + MONITOR
+AT = "--on 'MONITOR  A' "                           # keys that are typed as soon as the monitor is there
+SLOW = "AT 3.69 MHz "
+FAST_ONLY = "15 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
+DEVICES = "--hd0 {ide} --hd1 none "
+
+CASES = [
+    # Normal start
+    ("no floppy, kernel on I0", "--hd0 {ide}", GOOD + NO_FLOPPY + IDE + BOOT + ["BOOTING FROM :I0: /mutos ... OK", KERNEL, "!NOGO"]),
+    ("kernel in a partition of I1, i-node 2100", "--hd1 {part}", BOOT + ["BOOTING FROM :I0: /mutos ... NO FILE SYSTEM", "BOOTING FROM :I1: /mutos ... OK", KERNEL]),
+    ("only device I0", "--hd0 {ide} --hd1 none", [":I0: . KINGSTON", ":I1: . NOT READY", KERNEL, "!NOGO"]),
+    ("only device I1", "--hd0 none --hd1 {ide}", [":I0: . NOT READY", ":I1: . CF CARD", "BOOTING FROM :I1: /mutos ... OK", KERNEL, "!NOGO", "!FROM :I0:"]),
+    ("floppy in F0", "--fd0 {floppy}", GOOD + [":F0: . TESTFLOPPY GO"] + BOOT + ["BOOTING FROM :F0:", "TEST FLOPPY :FD0: UNIT 0008 BLOCK SIZE 0100 PARAMETER () BLOCKS GOOD"]),
+    ("floppy in F3", "--fd3 {floppy}", [":F2: . NOT READY", ":F3: . TESTFLOPPY GO"] + BOOT + ["BOOTING FROM :F3:", "TEST FLOPPY :FD3: UNIT 000B BLOCK SIZE 0100 PARAMETER () BLOCKS GOOD"]),
+    ("program file of SCP or CP/K in F1", "--fd1 {program}", [":F1: . SCP OR CP/K GO"] + BOOT + ["BOOTING FROM :F1:", "TEST PROGRAM AT 0200 SUM GOOD"]),
+    ("floppy without label, then IDE", "--fd0 {empty} --hd0 {ide}", [":F0: . NO BOOT LABEL GO"] + BOOT + [KERNEL, "!FROM :F0:"]),
+    ("the first floppy with a label counts", "--fd0 {empty} --fd1 {program} --fd2 {floppy}", BOOT + ["BOOTING FROM :F1:", "SUM GOOD", "!FROM :F2:"]),
+    # Keys
+    ("key in the countdown", "--hd0 {ide} --on 'MONITOR: 3' ' '", BOOT + WAIT + MONITOR + ["!TEST KERNEL"]),
+    ("BREAK in the countdown", "--hd0 {ide} --on 'MONITOR: 3' '!'", BOOT + WAIT + MONITOR + ["!TEST KERNEL"]),
+    ("key A", "--keys A", ["PIC . . *. A. GO", "A C T ABORTED...AND EXIT TO MONITOR"] + MONITOR + ["!STORAGE"]),
+    ("key C", "--fd0 {floppy} --keys c", ["PIC . . *. C. GO", ":F0: . TESTFLOPPY GO", "A C T COMPLETE...GO AND EXIT TO MONITOR"] + MONITOR + ["!TEST FLOPPY"]),
+    ("key T, floppy", "--fd0 {floppy} --keys T", ["PIC . . *. T. GO", 'NOW BOOTING A SYSTEM called "TEST"', "PARAMETER (test) BLOCKS GOOD"]),
+    ("key T, IDE", "--hd0 {ide} --keys T", ['NOW BOOTING A SYSTEM called "TEST"', "BOOTING FROM :I0: /test ... OK", KERNEL]),
+    ("blank repeats the PIC test", "--keys ' ~~~A'", ["PIC . . *. . GO", "PIC . . *. ?. GO", "PIC . . *. A. GO", "A C T ABORTED"]),
+    ("BREAK after the tone", "--break 3.5", START + ["ABS or KGS/ABG . . . . . . . . GO", "PIC . . *. GO", "A C T ABORTED"] + MONITOR + ["!RAM-TEST"]),
+    ("BREAK in the PIC test", "--keys '!' --on '*Break*' 'G_'", ["<** INTERRUPTED **>", "*Break* at F800:"] + MONITOR),
+    # Commands of the monitor
+    ("B", "--hd0 {ide} --keys C " + AT + "B_", ["BOOTING FROM :I0: /mutos ... OK", KERNEL, "!NO BOOT FLOPPY"]),
+    ("B name", "--hd0 {ide} --keys C " + AT + "'B test_'", ["BOOTING FROM :I0: /test ... OK", KERNEL]),
+    ("B /NAME", "--hd0 {ide} --keys C " + AT + "'B/TEST;K_'", ["BOOTING FROM :I0: /test ... OK", KERNEL]),
+    ("B, name with 14 characters", "--hd0 {ide} --keys C " + AT + "Bkernel.2026-12_", ["BOOTING FROM :I0: /kernel.2026-12 ... OK", KERNEL]),
+    ("B :I1:name", "--hd0 {ide} --hd1 {part} --keys C " + AT + "'B :i1:mutos_'", ["BOOTING FROM :I1: /mutos ... OK", KERNEL, "!FROM :I0:"]),
+    ("B :I1: without this device", "--hd0 {ide} --hd1 none --keys C " + AT + "B:I1:_", [".B:I1:", ":I1: NOT READY", "!FROM :I0:"]),
+    ("B with a floppy", "--fd3 {floppy} --hd0 {ide} --keys C " + AT + "'B root_'", ["BOOTING FROM :F3:", "PARAMETER (ROOT) BLOCKS GOOD"]),
+    ("B :F1:", "--fd0 {floppy} --fd1 {program} --keys C " + AT + "B:F1:_", ["BOOTING FROM :F1:", "SUM GOOD", "!FROM :F0:"]),
+    ("B :F2:name", "--fd2 {floppy} --keys C " + AT + "'B :F2:abc_'", ["BOOTING FROM :F2:", "PARAMETER (ABC) BLOCKS GOOD"]),
+    ("B :F0: without a floppy", "--hd0 {ide} --keys C " + AT + "B:F0:_", [":F0: NOT READY", "!FROM :I0:"]),
+    ("B :X0:", "--hd0 {ide} --keys C " + AT + "B:X0:_", ["UNKNOWN DEVICE", "!FROM"]),
+    ("K", "--keys A " + AT + "K_~ks_~K_~KF_~KX_~K_", ["15.00 MHz", ".ks", "3.69 MHz", ".K", "3.69 MHz", ".KF", "15.00 MHz", ".KX", "Syntax Error", ".K", "15.00 MHz"]),
+    ("boot with the slow clock", "--fd0 {floppy} --hd0 {ide} --keys A " + AT + "KS_~B:I0:_", ["3.69 MHz", "BOOTING FROM :I0: /mutos ... OK", KERNEL]),
+    # Errors of the IDE loader
+    ("file not found", DEVICES + "--keys C " + AT + "Bxyz_", ["BOOTING FROM :I0: /xyz ... FILE NOT FOUND"]),
+    ("file is not a kernel", DEVICES + "--keys C " + AT + "Breadme_", ["BOOTING FROM :I0: /readme ... FILE IS NOT A KERNEL"]),
+    ("short kernel file", DEVICES + "--keys C " + AT + "Bshort_", ["BOOTING FROM :I0: /short ... READ ERROR"]),
+    ("directory entry of an empty file", DEVICES + "--keys C " + AT + "Bempty_", ["BOOTING FROM :I0: /empty ... NO FILE SYSTEM"]),
+    ("first sector unreadable", DEVICES + "--ide-bad 0", ["BOOTING FROM :I0: /mutos ... READ ERROR"] + MONITOR),
+    ("sector of the kernel unreadable", DEVICES + "--ide-bad 100", ["BOOTING FROM :I0: /mutos ... READ ERROR"] + MONITOR),
+    ("no device at all", "--hd0 none --hd1 none " + AT + "B_", [":I0: . NOT READY", ":I1: . NOT READY", "NO DEVICE IS READY NOGO"] + NOGO + ["NO DEVICE READY"]),
+    ("slow devices", "--hd0 {ide} --ide-ready0 2500 --ide-ready1 6000", [":I1: . CF CARD", KERNEL, "!NOGO"]),
+    ("device I1 never ready", "--hd0 {ide} --ide-ready1 1e6 --idle 12", ["IDE . ? NOGO", SLOW + ". ? NOGO", ":I0: . KINGSTON", ":I1: . NOT READY"] + NOGO),
+    ("no IDE interface", "--no-ide", ["IDE ? NOGO"] + NOGO + ["!:I0:"]),
+    # CPU, clock, EPROMs
+    ("8086", "--8086 --fd0 {floppy} " + AT + "B_~", ["CPU ? INTEL 8086, A V30 IS NEEDED NOGO", "A C T ABORTED"] + MONITOR + ["BLOCKS GOOD", "!RAM-TEST", "!SWITCHED"]),
+    ("8086, no IDE and no command K", "--8086 --hd0 {ide} " + AT + "B:I0:_~K_", MONITOR + ["NO DEVICE READY", "Bad Command"]),
+    ("oscillator with 12 MHz", "--fast 12 --fd0 {floppy}", ["CPU 12.00 MHz . . . . . CLOCK SWITCHED GO", "BLOCKS GOOD", "!NOGO"]),
+    ("original clock generator, 4.9152 MHz", "--slow 4.9152 --fd0 {floppy}", ["CPU 4.92 MHz . . . . NEC V30 GO", "BLOCKS GOOD", "!NOGO"]),
+    ("clock does not change", "--fast 3.6864", ["CPU 15.00 MHz . ? . . . MEASURED 3.69 MHz NOGO"] + NOGO),
+    ("EPROMs too slow", "--rom-slow 1000 --hd0 {ide}", ["CPU 15.00 MHz . . ? ? . STAYING AT 3.69 MHz NOGO", "ROMCHECKSUM . GO"] + NOGO),
+    ("EPROM 262 defective", "--rom {bad262}", ["CPU 3.69 MHz . . . ? NEC V30 NOGO", "ROMCHECKSUM ? EPROM 262 NOGO"] + NOGO),
+    ("EPROM 260 defective", "--rom {bad260}", ["ROMCHECKSUM ? EPROM 260 NOGO"] + NOGO),
+    ("EPROM 261 defective", "--rom {bad261}", ["ROMCHECKSUM ? EPROM 261 NOGO"] + NOGO),
+    ("EPROM 259 defective", "--rom {bad259}", ["ROMCHECKSUM ? EPROM 259 NOGO"] + NOGO),
+    # RAM
+    ("RAM error", "--ram-fault 0x23456 --idle 12", ["SRAM <= 992K . ? . . . . . . NOGO", "FIRST ERROR AT 2000:3456: A55A WRITTEN, A55B READ", SLOW, "NOGO"] + NOGO),
+    ("RAM error in the last block", "--ram-fault 0xF7FFF --idle 12", ["SRAM <= 992K . . . . . . . ? NOGO", "FIRST ERROR AT F400:3FFE"] + NOGO),
+    ("RAM too slow for 15 MHz", "--ram-fault 0x81000 --fast-only --idle 12", ["SRAM <= 992K . . . . ? . . . NOGO", SLOW, "SRAM <= 992K . . . . . . . . GO", FAST_ONLY] + NOGO),
+    ("RAM error at 00400", "--ram-fault 0x400 --log-tone --seconds 20", ["(tone: ", "!HALT", "!ACT -"]),
+    ("RAM error at 00123", "--ram-fault 0x123 --log-tone --seconds 20", ["(tone: 3", "(HALT: 3", "!ACT -"]),
+    ("address line A5 defective", "--ram-line 5 --log-tone --seconds 20", ["(HALT: 3", "!ACT -"]),
+    ("address line A17 defective", "--ram-line 17 --log-tone --seconds 20", ["(HALT: 3", "!ACT -"]),
+    # OPS cards
+    ("1 OPS", "--ops 1 --hd0 {ide}", ["TOTAL MEMORY = 256K", "OPS <= 256K . . GO", "PARITY-TEST . . . . GO", "OPS PER 00 . . GO", "GENERAL . . . . . . . . . GO", KERNEL, "!NOGO", "!SRAM"]),
+    ("3 OPS", "--ops 3 --fd3 {floppy}", ["TOTAL MEMORY = 768K", "OPS <= 256K . . GO", "OPS <= 512K . . GO", "OPS <= 768K . . GO", "PARITY-TEST . . . . GO", "OPS PER 00 . . GO",
+                                         "OPS PER 02 . . GO", "OPS PER 40 . . GO", "BLOCKS GOOD", "!NOGO"]),
+    ("2 OPS, other PER addresses", "--ops 2 --per 3,1", ["OPS PER 42 . . GO", "OPS PER 02 . . GO", "!NOGO"]),
+    ("2 OPS with the same PER address", "--ops 2 --per 1,1", ["TWO OPS CARDS HAVE THE SAME PER ADDRESS NOGO"] + NOGO),
+    ("OPS without parity errors", "--ops 3 --bad-parity 2", ["OPS PER 00 . . GO", "OPS PER ?? ? ? NOGO", "OPS PER 40 . . GO"] + NOGO),
+    ("longest text before the screen works", "--ops 3 --per 1,1,1 --ram-fault 0x70000 --keyboard none --idle 12",
+     ["KEYBOARD ? ? . ? ? NOGO", SLOW + "? ? . ? ? NOGO", "RAM-TEST", "FIRST ERROR", SLOW + "TOTAL", "FIRST ERROR", "PARITY-TEST"] + 2 * (3 * ["OPS PER 02 . . GO"] + ["TWO OPS CARDS"]) + SCREEN + NOGO),
+    ("OPS with a RAM error", "--ops 2 --ram-fault 0x70000 --idle 12", ["OPS <= 256K . . GO", "OPS <= 512K . ? NOGO", "FIRST ERROR AT 7000:0000"] + NOGO),
+    # Keyboards
+    ("keyboard K7672", "--keyboard k7672 --keys C", ["KEYBOARD . . . . . GO", "PIC . . *. C. GO", "!NOGO"]),
+    ("keyboard K7672 with its interrupt wiring", "--keyboard k7672 --k7672-wiring --keys C", ["KEYBOARD . . . . . GO", "PIC . . *. C. GO", "!NOGO"]),
+    ("keyboard reports an error", "--keyboard k7672-bad", ["KEYBOARD ? . . . . NOGO"] + NOGO),
+    ("no keyboard", "--keyboard none", ["KEYBOARD ? ? . ? ? NOGO"] + NOGO),
+    # Other chips and cards
+    ("timer 0 defective", "--pit-dead 0", ["CPU 3.69 MHz . . ? . NEC V30 NOGO", "PIC ? . *. ?. NOGO"] + NOGO),
+    ("timer 1 defective", "--pit-dead 1 --log-tone --seconds 20", ["(HALT:", "!tone", "!ACT -"]),
+    ("timer 2 defective", "--pit-dead 2 --log-tone --seconds 20", ["(HALT:", "!tone", "!ACT -"]),
+    ("no terminal card", "--no-kgs --log-tone --seconds 50", ["(tone: 32 beeps", "(HALT:", "!ACT -"]),
+    ("terminal card with a long self test", "--kgs-start 18000 --hd0 {ide}", SCREEN + [KERNEL, "!NOGO"]),
+    ("no interrupts of the terminal card", "--irq-dead 7", ["PIC . . *? ?. NOGO"] + NOGO),
+    ("no KES", "--no-kes", ["KES ? NOGO", ":I0: . KINGSTON"] + NOGO + ["!:F0:"]),
+    ("KES without interrupt", "--irq-dead 5", ["KES . . . . . ? . NOGO", "INT FF"] + NOGO),
+    ("KES hangs", "--kes-op 1e6", ["KES . ? - - - - - NOGO", SLOW + ". ? - - - - - NOGO", "ROM FF", ":I0: . KINGSTON"] + NOGO + ["!:F0:"]),
+    ("KES starts slowly", "--kes-start 900 --fd3 {floppy}", ["KES . . . . . . . GO", "BLOCKS GOOD"]),
+    ("KES needs 1.3 ms after the reset", "--kes-start 0.8 --kes-first 0.5 --fd3 {floppy}", ["KES . . . . . . . GO", "BLOCKS GOOD"]),
+    ("floppy with bad cylinders", "--fd-bad 3,10 --fd3 {floppy}", ["BOOTING FROM :F3:", "*Bad Read operation*", "*Break* at F800:"]),
+]
+
+
+def random_cases(number, seed):
+    """Normal starts. None of the delays may lead to an error, so this finds races between the ROM and the devices."""
+    rnd = random.Random(seed)
+
+    def ms(low, high):                              # all orders of magnitude have the same probability
+        return "%.4g" % 10 ** rnd.uniform(low, high)
+
+    for number in range(number):
+        busy = ms(-3, 0)
+        request = float(rnd.choice([ms(-3, 0), rnd.uniform(0.2, 0.7)]))     # the second range hits the start of the interrupt test
+        options = ["--slow", "%.4f" % rnd.choice([3.6864, 3.6864, 4.9152, rnd.uniform(3.4, 5.3)]), "--fast", "%.4f" % rnd.choice([15, 15, 15, 12, rnd.uniform(8, 16.3)]),
+                   "--kes-start", ms(-2, 2.5), "--kes-first", ms(-2, 1.5), "--kes-busy", busy, "--kes-int", "%.4f" % (float(busy) + request), "--kes-op", ms(-1, 2),
+                   "--kes-poll", ms(-2, 1), "--kes-sector", ms(-1, 1), "--ide-ready0", ms(-1, 3), "--ide-ready1", ms(-1, 3), "--kgs-start", "%.0f" % rnd.uniform(500, 19000)]
+        options += rnd.choice([["--keyboard", "k7637"], ["--keyboard", "k7672"], ["--keyboard", "k7672", "--k7672-wiring"]])
+        if rnd.random() < 0.3:
+            options.append("--busy-ff")
+        cards = rnd.choice([0, 0, 0, 1, 2, 3])
+        if cards:
+            options += ["--ops", str(cards), "--per", ",".join(map(str, rnd.sample(range(4), 3)))]
+        device, end = rnd.choice([("hd0", KERNEL), ("hd1", KERNEL), ("fd", "BLOCKS GOOD"), ("fd", "SUM GOOD")])
+        if device == "fd":
+            options += ["--fd%d" % rnd.randrange(4), "{floppy}" if end == "BLOCKS GOOD" else "{program}"]
+        else:
+            options += ["--" + device, "{ide}"]
+        if rnd.random() < 0.2:
+            options += ["--hd0" if device == "hd1" else "--hd1", "none"]
+        key = rnd.choice(["", "", "T", "?", "c"])
+        if key:
+            options += ["--keys", key]
+        yield "random %d: %s" % (number, " ".join(options)), " ".join(options + ["--seconds", "200", "--idle", "10"]), [MONITOR[0] if key == "c" else end, "!NOGO"]
+
+
+def make_images():
+    os.makedirs(BUILD, exist_ok=True)
+    kernel = images.kernel(BUILD)
+    small = images.kernel(BUILD, 20000, 9000)
+    files = {"readme": b"Test\n" * 50, "mutos": kernel, "test": small, "kernel.2026-12": small, "short": kernel[:70000], "empty": b""}
+    result = {"ide": images.file_system(files), "part": images.partition(images.file_system({"mutos": kernel}, first_node=2100)),
+              "floppy": images.floppy(BUILD), "program": images.program_floppy(BUILD), "empty": bytes(images.FLOPPY)}
+    for chip, at in (("262", 0x3000), ("260", 0x3001), ("261", 0x7000), ("259", 0x7001)):
+        data = bytearray(open(ROM, "rb").read())
+        data[at] ^= 0x40                            # in an unused part
+        result["bad" + chip] = bytes(data)
+    paths = {}
+    for name, data in result.items():
+        paths[name] = os.path.join(BUILD, name + ".img")
+        open(paths[name], "wb").write(data)
+    return paths
+
+
+def run(case, emu, paths):
+    """Returns the text of the errors (empty: good) and the lines of the screen."""
+    _, options, lines = case
+    args = [a[1:-1] if a[0] == "'" else a for a in re.findall(r"'[^']*'|\S+", options.format(**paths))]
+    if "--rom" not in args:
+        args += ["--rom", ROM]
+    if "--idle" not in args:
+        args += ["--idle", "8"]
+    if "--seconds" not in args:
+        args += ["--seconds", "90"]
+    out = subprocess.run([emu] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="latin-1").stdout
+    out = out.split("--- stopped at")[0]
+    screen = [re.sub(" +", " ", re.sub(r"^ *[\d.]+ s \| ?", "", line)).strip() for line in out.splitlines()]
+    errors, at = [], 0
+    for text in lines:
+        if text[0] == "!":
+            errors += ["unexpected: " + line for line in screen if text[1:] in line]
+            continue
+        found = [n for n in range(at, len(screen)) if text in screen[n]]
+        if found:
+            at = found[0] + 1
+        else:
+            errors.append("missing: " + text)
+    errors += [line for line in screen if line.startswith("!!!")]
+    return errors, screen
+
+
+def main():
+    global ROM
+    args = sys.argv[1:]
+    verbose = "-v" in args
+    args = [a for a in args if a != "-v"]
+    if args and os.path.exists(args[0]):
+        ROM = args.pop(0)
+    if "--random" in args:
+        at = args.index("--random")
+        cases = list(random_cases(int(args[at + 1]), args[at + 2] if len(args) > at + 2 else "1"))
+    else:
+        cases = [c for c in CASES if not args or any(a.lower() in c[0].lower() for a in args)]
+    emu = os.path.join(BUILD, "emu")
+    paths = make_images()
+    subprocess.run(["cc", "-O2", "-o", emu, os.path.join(SIM, "emu.c")], check=True)
+    bad = 0
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+        for case, (errors, screen) in zip(cases, pool.map(lambda c: run(c, emu, paths), cases)):
+            if errors or not case[0].startswith("random"):
+                print("%-4s %s" % ("BAD" if errors else "ok", case[0]))
+            bad += bool(errors)
+            for line in errors + (["screen:"] + screen if errors or verbose else []):
+                print("       " + line)
+    print("%d cases, %d bad" % (len(cases), bad))
+    return bad != 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -37,10 +37,14 @@ Results are in `build/`: `a7100.rom` and the listing `a7100.lst`.
 | `a7100.s` | | main file, macros for the unused area |
 | `equ.s` | | segments, ports, variables in the RAM |
 | `mon_cmd.s` | 0000 | command loop, exceptions, single step, load protocol |
-| `mon_boot.s` | 06D0 | saving registers, boot routine, configuration, device table, messages |
+| `mon_regs.s` | 06D0 | saving and restoring the registers of the user program |
+| `mon_boot.s` | 0780 | command B, boot routine, device table |
+| `mon_conf.s` | 08C0 | configuration of the hardware, messages |
 | `mon_parse.s` | 0A58 | line input, expressions, addresses |
 | `mon_comm.s` | 0DC0 | commands C M F I O P G T U V W X S D |
-| `mon_io.s` | 1703 | hardware initialization, console, printer, host computer |
+| `mon_init.s` | 1703 | hardware initialization |
+| `mon_delay.s` | 1952 | delay in milliseconds |
+| `mon_io.s` | 1970 | console, printer, host computer |
 | `mon_dasm.s` | 1D0E | disassembler (8086 and 8087), service dispatcher |
 | `mon_dev.s` | 2CD0 | search for the boot device |
 | `act_main.s` | 2D99 | ACT: messages, main sequence, output, fatal errors |
@@ -79,6 +83,10 @@ Results are in `build/`: `a7100.rom` and the listing `a7100.lst`.
 - `mul al,al` and `shr cl,cl` with CL = 78H are delays.
 - Times in the comments are nominal values for a CPU clock of 4.9 MHz without
   wait states.
+
+The monitor files are also used by the new ROM of the modified card,
+[`A7100_V30IDE/rom/v30ide`](../../../../A7100_V30IDE/rom/v30ide/README.md).
+It has its own versions of `mon_boot.s` and `mon_delay.s`.
 
 ## Changing the ROM
 

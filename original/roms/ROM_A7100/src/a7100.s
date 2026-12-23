@@ -55,9 +55,13 @@
         mend
         include equ.s
         include mon_cmd.s
+        include mon_regs.s
         include mon_boot.s
+        include mon_conf.s
         include mon_parse.s
         include mon_comm.s
+        include mon_init.s
+        include mon_delay.s
         include mon_io.s
         include mon_dasm.s
         include mon_dev.s

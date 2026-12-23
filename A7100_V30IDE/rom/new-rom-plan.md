@@ -1,6 +1,6 @@
 # New ROM for the A7100_V30IDE: investigation, decisions and plan
 
-Requested by Jens on 2026-12-23. **State: measuring floppy and simulation are done, the ROM itself is not started.** This page holds the findings and decisions behind it.
+Requested by Jens on 2026-12-23. **State: the ROM is written and passes all tests in the simulation. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
 Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/README.md), **[K]** KES manual, **[H]** measured on the machine of Jens with the [measuring floppy](../measure-floppy/README.md#results-on-the-machine),
 **[M]** MUTOS 1700: kernel on the boot floppy of Jens and its KES driver (examined, not in the repository), **[R]** simulation, mostly [`emu.c`](../sim/README.md#fast-simulation-emuc), **[C]** calculation or conclusion.
 
@@ -25,8 +25,8 @@ Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/READM
 | ROM chips | AT28C64B-12PC, "I think" (120 ns) |
 | ACT shows the CPU clock and the IDE devices | yes |
 | Output | the ACT always prints what it is doing, also when it switches the clock. The title shows a date |
-| Clocks in the ACT | 1. short basic test with the slow clock (CPU, check sum, some RAM, timers), 2. switch, complete ACT once at 15 MHz, 3. a test that fails is repeated with the slow clock, to see if the clock or the part is the reason, 4. back to the slow clock for booting |
-| Later question | could the machine run at 15 MHz only? Result: [yes](#15-mhz-only). It would change steps 1 and 4. **Not decided yet** |
+| Clocks in the ACT | 1. short basic test with the slow clock (CPU, check sum, some RAM, timers), 2. switch, complete ACT once at 15 MHz, 3. a test that fails is repeated with the slow clock, to see if the clock or the part is the reason, 4. ~~back to the slow clock for booting~~, replaced by the next line |
+| Booting | **at 15 MHz**, decided after the question if the machine could [run at 15 MHz only](#15-mhz-only) and after SCP and MUTOS had started at 15 MHz on the machine |
 
 ## Findings
 
@@ -119,21 +119,21 @@ and AT28HC256-70 (70 ns) were only found in SOIC and PLCC housings, the DIP vers
 
 - **Without a floppy the ACT never boots automatically** [S] [R]: if no drive is ready, `storage_test` ends with NOGO, and the ACT exits to the monitor. A bootable IDE device must count as a ready device.
 - **"No bootable floppy" is not recognised today** [S]: the ROM takes the first ready drive and calls whatever is in its first sector. A data floppy can crash the computer.
-  Proposal for the automatic boot: a floppy counts as bootable only if its label is plausible, otherwise the ROM goes on to the next drive. The flags are at 0BH if the first byte is 01 (SCP, CP/K), else at 18AH: bit 0 = 1,
+  Automatic boot of the new ROM: a floppy counts as bootable only if its label is plausible, otherwise the ROM goes on to the next drive. The flags are at 0BH if the first byte is 01 (SCP, CP/K), else at 18AH: bit 0 = 1,
   bits 4–7 = 0, and the block size 12H bytes behind them is 128 or 256. The four known boot disks (SCP 1700, CP/K, MUTOS, IDE boot floppy) pass, a disk filled with E5 or 00 does not. `B :F3:` with a device name starts
   everything, as today.
 - An SCP disk with a boot sector but without a system still stops the start with the message of its loader. The ROM cannot see this.
-- The loader changes variables inside its code, so it cannot run in the EPROM. Simplest way: the ROM copies it to the place where the floppy version runs, the highest 6 KByte of the RAM.
-- The [known bugs](../boot-floppy/README.md#review-2026-12-22) of the loader have to be corrected first, above all the i-node limit of 2016 and the missing wait for BSY = 0: a bug in an EPROM is harder to replace than one on a floppy.
+- The loader of the floppy changes variables inside its code, so it cannot run in the EPROM. The ROM therefore got an own one (`loader.s`), which uses the RAM only for variables and buffers.
+- It does not have the [known bugs](../boot-floppy/README.md#review-2026-12-22) of the floppy version, above all the i-node limit of 2016 and the missing wait for BSY = 0: a bug in an EPROM is harder to replace than one on a floppy.
 - Alternative for later: the ROM only reads a small loader from the sectors behind the MBR. Then a new file system or kernel format needs no new EPROM, but somebody has to install the loader on every disk.
-- The kernel should be started with the slow clock, as today; MUTOS switches itself.
+- The kernel starts at 15 MHz, see the [decisions](#answers-and-decisions-of-jens-2026-12-23).
 - Without the IDE board every access to E010 ff. ends with the bus time-out (10 ms), so the detection must give up after a few accesses.
 
 ### V30 test
 
 - The test (`MUL` leaves the zero flag alone on NEC) needs no RAM. It has to come before the test of timer 2: an 8086 at 3.69 MHz is outside its window and would end with fatal error 3 (beeps) without any message.
 - A message is only possible after the start of the terminal card (KGS: about 9 s). All bits of the result cell 0:0401 are in use, so the test is simply repeated then. Everything up to there must be 8086 code.
-- Proposal: beep at once, message as soon as the screen works, then the monitor, no boot.
+- The new ROM gives a long tone at once and a message as soon as the screen works, then it goes to the monitor without booting.
 - The simulation runs an 8086 and would stop there. It needs a switch that imitates the flags of the V30.
 
 ### 15 MHz only
@@ -151,7 +151,7 @@ Question of Jens (2026-12-23): can the machine run at 15 MHz only, above all wit
 | IDE boot loader | works [R] |
 | MUTOS 1700 | runs at 15 MHz on the machine every day. The kernel also starts at 15 MHz, with the first reset of the KES [R] |
 
-The start of SCP and MUTOS at 15 MHz can be tried on the machine with the present ROM: [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz). Result: open.
+**Confirmed on the machine (Jens, 2026-12-23):** SCP and MUTOS both start at 15 MHz with the present ROM and a [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
 
 The 20 constants, as an experiment with the patched ROM (addresses in segment F800):
 
@@ -210,6 +210,8 @@ One clock is the better design: no second oscillator, no switch, no port bit wit
 
 #### Recommendation
 
+Accepted by Jens on 2026-12-23 for the new ROM (point 2).
+
 1. **New board: one clock, 15 MHz.**
 2. **Present card: the new ROM switches to 15 MHz at once and stays there, also for booting.** The slow clock is no longer needed, but it stays as a safety net, because it is there anyway:
    - Before the switch a small program in the RAM reads the ROM chips and some RAM at 15 MHz (about 0.1 s). If it finds an error, the machine stays at the slow clock and says so, instead of crashing with a dark screen.
@@ -227,5 +229,13 @@ One clock is the better design: no second oscillator, no switch, no port bit wit
 
 1. [Measuring floppy](../measure-floppy/README.md). Done, the cause of the floppy problem is proven.
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
-3. New ROM in own source files in this folder, built from the commented sources. The present patched ROM stays as it is. Parts that do not change (monitor, disassembler) are compared byte for byte with the original.
-4. Test in the simulation with SRAM card, with OPS, without floppy, with a data floppy, with defective RAM; then on the machine.
+3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The present patched ROM stays as it is. `make` compares the monitor byte for byte with the original.
+4. Tests in the simulation: 81 cases, among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
+5. Test on the machine: [steps](v30ide/README.md#first-test-on-the-machine). **Open.**
+
+## Differences from the plan
+
+- The way back to the slow clock for the timer tests is not needed: the clock is measured against all three timers at once, so one of them can be recognised as bad at every clock.
+- The check at 15 MHz also covers the ports of PIC and PPI and reads the EPROMs four times (0.2 s).
+- The ZPS and the Winchester disks of the original ROM are not supported any more. The machine has neither, and with a graphics terminal there is no slot for a ZPS.
+- `B` with a name of a floppy starts everything, as planned; the automatic start and `B` alone only take floppies with a plausible label.
