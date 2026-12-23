@@ -63,7 +63,8 @@ Folders are created when their data arrive.
 
 1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Why do Cisco and no-name CF cards never work, also not from power-on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
 2. EPROM and on-board I/O at 15 MHz: the [simulation](sim/README.md#eprom-and-ports-of-the-board-run_localpy) gives one wait state as at the slow clock. So the EPROMs need 100 ns or less, and the strobes for PPI, PIT, PIC and USART are only 200 ns (read) and
-   133 ns (write) long, less than the data sheets ask for (8259A: 235 and 290 ns). Not measured. Which EPROMs are fitted?
+   133 ns (write) long, less than the data sheets ask for (8259A: 235 and 290 ns). Not measured.
+   The photos suggest AT28C64B-15PU with 150 ns as ROM chips (see [new-rom-plan.md](rom/new-rom-plan.md#eproms-at-15-mhz)). To be confirmed by Jens.
 3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
 4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus

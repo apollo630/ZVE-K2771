@@ -123,6 +123,7 @@ CPU card:
   The write does not reach the system bus.
 - **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 is at X716 (jumper to X719 = +5 V). So a 27C128, 27C256 or 27C512 fits, too, with the data in its highest 16 KByte, and X716 selects one of two versions (netlist).
   At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy), not measured).
+  The A7100_V30IDE most probably has AT28C64B-15PU (EEPROM, 150 ns, read from the photos), so at 15 MHz they work only because they are faster than their data sheet.
 - `/SB-DA-CS` (data drivers to the system bus) depends on DEN of the 8288 GJDI only. The AEN input of the 8288 keeps the write
   data off the bus until the arbiter owns it. A replacement chip must gate DEN with AEN.
 - `/CLK-T4` on X2 is the free-slot signal for the arbiter on the ZPS (ZPS manual, section 3.3); see [sim/README.md](../original/sim/README.md).

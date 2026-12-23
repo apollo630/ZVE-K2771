@@ -39,6 +39,7 @@ Three places in `kes.s` depend on the clock [S], times [C]:
   fig. 3.12, 3.13]. The manual gives no time for this. If 0.8 ms are not enough, all drives count as not ready.
 - Second suspect: the ROM gives the next command after the semaphore, perhaps before BUSY is 0. The KES stores a start command in a flip-flop [K 3.5.3], so this should do no harm, but it is not clean.
 - Third suspect: the reset pulse. It is long enough by calculation, but with little reserve.
+- Fourth suspect: the ROM chips, see [EPROMs at 15 MHz](#eproms-at-15-mhz). Less probable, because the monitor works at 15 MHz.
 - `kes_command` has no time-out at all. If the KES does not answer, the ROM hangs.
 - **Not proven.** The command `B` without a device name at 15 MHz tells the two apart: a hang points to `kes_command`, the message `No device ready` to `kes_reset`. `B :F3:` does not help, because with a device name the ROM repeats the search
   without end as long as the drive is not ready (`find_device` in `mon_dev.s`).
@@ -80,14 +81,20 @@ kHz), with a limit in case the timer is dead. The timer test gets a second windo
 
 ### EPROMs at 15 MHz
 
-One wait state, too. The EPROMs must have an access time of **100 ns or less** at 15 MHz [R]; 135 ns at 12 MHz, 165 ns at 10 MHz, 375 ns at 4.9 MHz (the manual allows 390 ns, so the model is slightly strict). `/CE` and `/OE`
-are joined and come from the address decoder, so the time from `/CE` decides. The present EPROMs of Jens work at 15 MHz in the monitor. New ones must not be slower.
+The simulation gives one wait state for the EPROMs at every clock, too. So the longest access time is [R]:
 
-The sockets also take larger EPROMs. Pins 1 and 27 of all four are at +5 V, pin 26 is at the wire-wrap pin X716, which is connected to X719 (+5 V) (netlist). This allows (data sheets, 2026-12-23):
+| CPU clock | 3.69 MHz | 4.9 MHz | 10 MHz | 12 MHz | 15 MHz |
+|---|---|---|---|---|---|
+| Slowest EPROM | 510 ns | 375 ns | 165 ns | 135 ns | **100 ns** |
 
-- **Two ROM versions in one set of EPROMs:** pin 26 of a 27C128, 27C256 or 27C512 is A13. X716 at +5 V selects one version, X716 at GND the other. So the present ROM can stay in the machine as a fallback for the new one. The
-  two versions belong into the highest 16 KByte of each chip, because the higher address pins are at +5 V.
-- **No UV light:** the W27C512-45 is a 27C512 with 45 ns that the programmer erases electrically. This is useful as long as the ROM changes often.
+- `/CE` and `/OE` are joined and come from the address decoder, so the time from `/CE` decides. The manual allows 390 ns at 4.9 MHz, so the model is slightly strict.
+- **The fitted chips are most probably too slow for 15 MHz.** Beside the labels the [photos](../pics/IMG_20240728_114432_119.jpg) show `A…4`, the lower edge of `15PU`, and `1909`: this fits AT28C64B-15PU, an EEPROM of 8 KByte with 150 ns. The monitor
+  works with them at 15 MHz, because a chip is usually faster than its data sheet, but nothing guarantees this for every chip and temperature. This is another suspect for the floppy driver, which runs completely from the EPROM.
+- The ROM can avoid it: code for 15 MHz runs from a copy in the RAM. Faster chips are the simpler way.
+
+The sockets also take larger chips. Pins 1 and 27 of all four are at +5 V, pin 26 is at the wire-wrap pin X716, which is connected to X719 (+5 V) (netlist). So 27C128, 27C256 and 27C512 fit, too, with the data in their highest 16 KByte, because the
+higher address pins are at +5 V. Pin 26 is A13 there: X716 at +5 V selects one half of these 16 KByte, X716 at GND the other. **So two ROM versions fit into one set**, and the present ROM can stay in the machine as a fallback for the new one.
+Suitable types (data sheets, 2026-12-23): W27C512-45 (45 ns, erased electrically by the programmer), AT27C256R-45 or -70 (can be written once).
 
 ### SRAM card
 
@@ -125,8 +132,8 @@ The two reasons for it, the timer windows of the ACT and the floppy driver of th
 
 For keeping it:
 
-- **The card runs outside the data sheets at 15 MHz:** D71011C-10 (10 MHz), 8288 (100 ns = 10 MHz), strobes of the port chips, READY of the SRAM card before its data. A start with a safe clock shows which part fails, a start
-  at 15 MHz would only show a dark screen.
+- **The card runs outside the data sheets at 15 MHz:** D71011C-10 (10 MHz), 8288 (100 ns = 10 MHz), strobes of the port chips, ROM chips, READY of the SRAM card before its data. Only the CPU is made for it (D70116HCZ-16).
+  A start with a safe clock shows which part fails, a start at 15 MHz would only show a dark screen.
 - SCP 1700 and CP/K were made for 4.9 MHz. The KES driver of SCP 2.2 works with interrupts and has no counted delays, so it could run at 15 MHz, but nobody has tried.
 - MUTOS switches by itself, and back at a restart. It exists and costs nothing.
 
@@ -147,8 +154,8 @@ Against it:
 | **15 MHz** | 7 or 8 | **466 or 533 ns** |
 | 16 MHz | 7 or 8 | 438 or 501 ns |
 
-With the present wait logic 12 MHz is as fast as 15 MHz for memory accesses; only the work inside the CPU is faster at 15 MHz. 10 MHz loses a little more, but keeps the D71011 and the 8288 inside their specifications. A test
-is simple: another oscillator on the piggyback board (24 or 20 MHz instead of 30 MHz).
+With the present wait logic 12 MHz is as fast as 15 MHz for memory accesses; only the work inside the CPU is faster at 15 MHz. 10 MHz loses a little more, but keeps the D71011, the 8288 and ROM chips with 150 ns inside their
+specifications. A test is simple: another oscillator X2 on the piggyback board (24 or 20 MHz instead of 30 MHz).
 
 **Recommendation:** keep the switch, but change its role: slow is the safe start, the fallback and the clock for old programs, no longer a need of the ROM. On a new board it should have its own latch instead of port A of the
 PPI. If only one clock is wanted some day, then rather 10 to 12 MHz than 15 MHz, as long as memory accesses need wait states.
