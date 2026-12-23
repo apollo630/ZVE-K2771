@@ -68,4 +68,8 @@ Folders are created when their data arrive.
 4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
 5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
-6. Pull-up resistor on an address line: closed on 2026-12-22 (Jens). The result of the simulation is kept in [zve-changes.md](zve-changes.md#divide-error-and-pull-up-resistor-closed).
+
+Solved:
+
+- **Divide error caused by a floating bus** (2026-12-23, Jens): an earlier version of the IDE decoder answered interrupt acknowledge cycles. The present decoder does not. The resistor in Jens' memory was a pull-down
+  at AD14 and is not needed any more: [zve-changes.md](zve-changes.md#divide-error-solved).

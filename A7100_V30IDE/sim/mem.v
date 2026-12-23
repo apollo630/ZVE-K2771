@@ -6,6 +6,7 @@ module tests;
   integer XD = 466;                      // response time of the memory card, /MRDC to /XACK, in ns
   integer we = 0;                        // 0 = read, 1 = write
   integer fix = 1;                       // two inverters of the INTA glitch fix, not used here
+  integer ide = 0; reg [15:0] dd = 0;    // IDE part of the piggyback board, not used here
   initial begin
     if ($value$plusargs("P=%f", P)); if ($value$plusargs("xack=%d", XD)); if ($value$plusargs("we=%d", we));
   end

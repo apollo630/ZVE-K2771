@@ -67,7 +67,8 @@ Source: `Clock_Speed_Switch.txt` of Jens (2026-12-23), values seen on the machin
 
 ### Other explanations in the GAL sources
 
-- `/IDEVALID` contains `/IORC` or `/AIOWC`, so the IDE part stays silent in memory and INTA cycles, whatever is on the address lines.
+- `/IDEVALID` contains `/IORC` or `/AIOWC`, so the IDE part stays silent in memory and INTA cycles, whatever is on the address lines. An earlier version of the board used `/ADV-IO-ADR` instead and answered some
+  INTA cycles, which gave a [divide error](../zve-changes.md#divide-error-solved) (Jens, 2026-12-23).
 - `/LBADROUT` moves the IDE range from the system bus to the local bus. Otherwise the system bus drivers would work against the IDE data buffers during a read.
 - Only AB12–AB15 are decoded, to keep it simple. The whole range E000–EFFF belongs to the IDE interface.
 - `/IDERESET` is made from `RESET` of the clock generator, because `/RESIN` of the ZVE is too weak to drive the cable.
