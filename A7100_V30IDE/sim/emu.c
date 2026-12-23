@@ -1,10 +1,11 @@
 /* emu.c - fast simulation of an A7100 with the modified CPU card A7100_V30IDE
 
-   Runs a ROM image and programs from floppy images in about the speed of the real machine or faster. The gates of the board
-   are not simulated here (that is original/sim), only what a program sees: registers of the chips, times, interrupts.
+   Runs a ROM image and programs from floppy images in a fraction of the real time. The gates of the board are not simulated
+   here (that is original/sim), only what a program sees: registers of the chips, times, interrupts.
 
    CPU: NEC V30 or Intel 8086, one instruction after the other, with clock counts, prefetch queue and wait states.
-   V30 clocks: data sheet of the uPD70116, words at even addresses. 8086: rough values, LOOP as the timer test of the ACT expects it.
+   V30 clocks: data sheet of the uPD70116, words at even addresses; jumps adjusted to measurements on the machine, see jump().
+   8086: rough values, LOOP as the timer test of the ACT expects it.
    Wait states: results of run_mem.py and run_local.py (this folder).
    Other parts: PPI with the clock switch of the piggyback board, PIT, PIC, USART with keyboard K7637, terminal card KGS,
    disk controller KES with floppy images, IDE interface with two devices, SRAM card with 992 KByte.
@@ -33,12 +34,13 @@ static struct {
     double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
     double kes_pulse;                   /* shortest reset pulse in ns */
     double ide_ready[2], kgs_start;
-    int rom_waits, rom_slow, ram_slow;  /* faults: every n-th read of the EPROM or RAM at the fast clock is wrong */
+    int rom_waits, ram_waits;           /* wait states, ram_waits < 0: as on the card, depending on the clock */
+    int rom_slow, ram_slow;             /* faults: every n-th read of the EPROM or RAM at the fast clock is wrong */
     const char *keys, *dump;
 } opt = {                               /* kes_start, kes_first, kes_busy, ide_ready: as measured on the machine of Jens, 2026-12-23 */
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
-    .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.016, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
-    .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .keys = "",
+    .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
+    .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -102,8 +104,10 @@ static int waits(u32 a)
 {
     if (a >= ram_top)
         return opt.rom_waits;
+    if (opt.ram_waits >= 0)
+        return opt.ram_waits;
     double f = fast ? opt.fast : opt.slow;
-    return f < 5 ? 1 : f < 12.5 ? 2 : 3 + (toggle++ & 1);
+    return f < 5 ? 1 : f < 12.5 ? 2 : f < 14 ? 3 : 3 + (toggle++ & 1);
 }
 
 static void fetch(i64 at)
@@ -1186,6 +1190,7 @@ static void usage(void)
          "  --kes-forget           start commands that come while the KES is busy are lost\n"
          "  --ide-ready0 --ide-ready1 MS   time from the end of the IDE reset to BSY = 0\n"
          "  --kgs-start MS         self test of the terminal card\n"
+         "  --ram-waits N          wait states of the RAM (default: as measured and simulated for the clock)\n"
          "  --rom-slow --ram-slow N   fault: every N-th read at the fast clock gives wrong data\n"
          "  --log-kes, --log-io N (from second N - 1 on), --quiet\n"
          "  --dump FILE            write the memory (1 MiB) at the end");
@@ -1216,6 +1221,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--idle")) { opt.idle_stop = atoi(v); i++; }
         else if (!strcmp(a, "--rom-slow")) { opt.rom_slow = atoi(v); i++; }
         else if (!strcmp(a, "--ram-slow")) { opt.ram_slow = atoi(v); i++; }
+        else if (!strcmp(a, "--ram-waits")) { opt.ram_waits = atoi(v); i++; }
         else if (!strcmp(a, "--log-io")) { opt.io_log = atoi(v); i++; }
         else if (!strcmp(a, "--dump")) { opt.dump = v; i++; }
         else if (!strcmp(a, "--no-ide")) opt.ide = 0;

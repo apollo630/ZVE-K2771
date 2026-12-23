@@ -50,4 +50,18 @@ Without rounding to the clock, the SRAM card itself needs almost nothing. The ZV
   `/MRDC` at the earliest, so this works today only because of the wait states that follow. A faster way for READY would use up this reserve.
 - D71011C-10: 10 MHz, see [ide-board](ide-board/README.md#clock-switching-and-the-reason-for-it).
 
-Not measured: writes (the simulation gives the same 7 or 8 clocks), EPROM and on-board I/O at 15 MHz.
+Not measured with the logic analyser: writes (the simulation gives the same 7 or 8 clocks), EPROM and on-board I/O at 15 MHz.
+
+## Check with a program (2026-12-23)
+
+The [measuring floppy](measure-floppy/README.md#results-on-the-machine) timed 2000H turns of `LOOP` on the machine:
+
+| Place | 3.69 MHz | 15 MHz | What it says |
+|---|---|---|---|
+| SRAM card, even address | 16.0 clocks per turn | 21.0 | fits 1 wait state at the slow clock and 3.5 on average at 15 MHz, so "7 or 8 clocks" come about equally often [C] |
+| EPROM, odd address | about 20 clocks per turn | the same | the EPROM has the same number of wait states at both clocks |
+
+Copying and comparing 64 KByte in the SRAM card at 15 MHz gave no error, neither with words nor with single bytes.
+
+What the wait states cost, simulated with [`emu.c`](sim/README.md#fast-simulation-emuc) for BASIC under SCP 1700: at 15 MHz programs would run 1.6 times faster without wait states.
+The present 15 MHz are only 3 to 4 % faster than 12 MHz would be, see [15 MHz only](rom/new-rom-plan.md#15-mhz-only).

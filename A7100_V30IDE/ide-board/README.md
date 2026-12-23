@@ -31,17 +31,18 @@ Sources: Jens (2026-12-22) and his comments in [`clkctrl.pld`](gal/clkctrl.pld);
 
 | Phase | Clock | Why |
 |---|---|---|
-| Reset, ACT, monitor, boot from floppy | slow, 3.6864 MHz | the timer tests of the ACT fail above 3.75 MHz; the floppy driver of the ROM fails at 15 MHz |
+| Reset, ACT, monitor, boot from floppy | slow, 3.6864 MHz | the ACT fails above 3.75 MHz; the floppy driver of the ROM fails at 15 MHz. Both are faults of the ROM, a [new ROM](../rom/new-rom-plan.md#15-mhz-only) would not need the slow clock |
 | After the start of MUTOS | fast, 15 MHz | MUTOS switches the clock. Its own floppy driver works at 15 MHz |
 
 - **Reset selects the slow clock:** `RESET` presets `SLOWFF2`, and R3 (1.5 kΩ) feeds it back to `SELCLK`, because port A of the 8255 is an input after reset.
 - **Switching:** make port A an output, write bit 4 (0 = fast, 1 = slow), make it an input again. R3 keeps the level, and a program can read bit 4 to find the present clock.
   The multiplexer for the two unrelated clocks is free of glitches; the source is linked in the file.
-- **Why 3.75 MHz:** the ACT lets a timer (1.2288 MHz) run during 2000H turns of `LOOP` and allows 4E–6E for the high byte, nominal 5E. That is 3.69–4.53 µs per turn. The 8086 needs 4.11 µs at 4.9152 MHz (20.2 clocks).
-  The limit of Jens means that the V30 needs about 13.8 clocks per turn. At 3.6864 MHz this gives about 3.75 µs, high byte 6C: inside the window, but close to its end.
-  An 8086 at 3.6864 MHz would give 28 and fail. So the slow clock fits the V30 only. The clock count of the V30 has not been checked in its manual.
-- **Why the ROM driver fails at 15 MHz (conclusion):** its time-outs are counted loops. `kes_reset` waits 200 turns (about 4.5 ms with the 8086 at 4.9 MHz) for the answer of the KES, `kes_command_to` 50,000 turns
-  (about 1.1 s). At 15 MHz both are at least three times shorter.
+- **Why 3.75 MHz** (simulated 2026-12-23 with [`emu.c`](../sim/README.md#fast-simulation-emuc), which uses measured times of the V30): the first test of the **PIC** waits for a timer interrupt after 0.42 ms, with a delay of 10 shifts by 120. The V30
+  shifts almost four times faster than the 8086, so the delay is over too early if the clock is higher than 3.76 MHz. This agrees with the limit that Jens found by trying. At 3.6864 MHz the reserve is only 2 %.
+- The timer tests of the ACT are not the reason. They let a timer (1.2288 MHz) run during 2000H turns of `LOOP` and allow 4E–6E for the high byte. The V30 needs 16.0 clocks per turn (measured in the RAM on 2026-12-23; one wait state as in the EPROM),
+  which gives 55 at 3.6864 MHz and stays inside the window up to 4.3 MHz. At 15 MHz it gives D6, and the ROM stops with fatal error 3.
+- **Why the ROM driver fails at 15 MHz** ([measured](../measure-floppy/README.md#results-on-the-machine) on 2026-12-23): after a reset the KES needs 1.10 ms, but `kes_reset` waits only 200 turns of a loop, 1.08 ms at 15 MHz. Everything else in the
+  driver works at 15 MHz.
 - More than 10 MHz is outside the specification of the D71011C-10 [comment of Jens].
 - With the original memory cards OPS a faster clock would bring little, because of their wait states [comment of Jens].
 
@@ -62,7 +63,9 @@ Source: `Clock_Speed_Switch.txt` of Jens (2026-12-23), values seen on the machin
 - The low digit is `F` only without a printer: bits 0–3 are its status lines.
 - **Write only 0 or 10 to C8.** Bit 5 (20) starts the soft reset.
 - The mode words also clear port C. In the monitor this changes nothing with the original jumpers: parity NMI is off there anyway, and the printer direction is fixed by a jumper, not by PC4.
-- After switching, do not use `B`: the floppy driver of the ROM fails at 15 MHz.
+- After switching, `B` answers `No device ready` (Jens, 2026-12-23), because the floppy driver of the ROM fails at 15 MHz. The [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz) boots a system at 15 MHz.
+- It also works from BASIC under SCP 1700 (Jens, 2026-12-23): `OUT 206,132` and `OUT 206,148` for 15 MHz; `OUT 206,132:OUT 200,16:OUT 206,148` for the slow clock. `PRINT INP(200)` shows 207 (fast) or 223 (slow).
+  `FOR I=1 TO 20000:NEXT` takes 20 s with the slow clock and 6 s at 15 MHz. Reading and writing floppies works in SCP at 15 MHz.
 - The feedback resistor R3 has 1.5 kΩ as in the schematic. The 1.3 kΩ in the text are wrong (Jens, 2026-12-23).
 
 ### Other explanations in the GAL sources
