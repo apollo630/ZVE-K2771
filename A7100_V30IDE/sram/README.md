@@ -77,7 +77,11 @@ In the simulation of the complete A7100 (`original/sim`, original ZVE with 8086,
 Counter-check with 896K (ZPS and three OPS, original ROM, unchanged SCP disk): each of the two loops of SCP ends after 7 tests at E000, and the boot goes on.
 
 The loop alone, old and new, was also run for every size from 128K to 896K and for 992K: both find the same size and leave the RAM intact, only the old one never ends with 992K.
-**Not tested on the real machine.**
+
+**On the real machine** (Jens, 2026-12-23, V30 at the slow clock, 1 MiB, images on a Gotek): the unchanged SCP disk hangs after `SCP-Version 2.2`, as in the simulation. The patched one leaves the
+loop, but then stops with `The File SCP.SYS Not Found On This Disk` and `*Break* at 0600:00F7`. **Open:** the image itself is intact (directory checked, boots in the simulation). The simulation shows
+exactly this message when cylinder 2, head 0 (the directory) is read without an error but is empty. The loader reads it to 0600:19ED with 8 sectors per command; before that it only reads single sectors.
+CP/K could not be tested, the Gotek rejects both images (error 31).
 
 ### Solutions
 
