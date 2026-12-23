@@ -66,15 +66,16 @@ Folders are created when their data arrive.
 ## Open questions
 
 1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Why do Cisco and no-name CF cards never work, also not from power-on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
-2. Can SCP 1700 and MUTOS start at 15 MHz on the machine? They do in the simulation. Test: [start floppy](measure-floppy/README.md#start-floppy-for-15-mhz).
-3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
+2. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
-4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
+3. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
-5. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
+4. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
 
 Solved:
 
+- **SCP 1700 and MUTOS start at 15 MHz** (2026-12-23, Jens, with the [start floppy](measure-floppy/README.md#start-floppy-for-15-mhz)). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
+  So the new ROM boots at 15 MHz.
 - **EPROM and ports of the board at 15 MHz** (2026-12-23): one wait state as at the slow clock, by [simulation](sim/README.md#eprom-and-ports-of-the-board-run_localpy) and by the measured time of a loop in the EPROM. So the EPROMs should have 100 ns, and
   the strobes for PPI, PIT, PIC and USART are only 200 ns (read) and 133 ns (write) long, less than the data sheets ask for (8259A: 235 and 290 ns). The ROM chips are AT28C64B-12PC with 120 ns (Jens, "I think"). In the machine all of
   them work without errors.

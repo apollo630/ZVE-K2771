@@ -86,7 +86,8 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-23 | Goal for the future: memory accesses without wait states at 15 MHz. For now only the present state is recorded, no solution. |
 | 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. The chip is not used, a Siemens SAB 8288 is fitted. |
 | 2026-12-23 | The source of the KES driver of MUTOS 1700 was provided for reading only: no copy and no quotes in the repository, only a description in words. |
-| 2026-12-23 | New ROM for the A7100_V30IDE: first a measuring floppy, then the simulation, then the ROM. The ACT always prints what it is doing, also when it switches the clock; the title shows a date; the CPU clock and the IDE devices are shown. Agreed order of the clocks in the ACT and the open question "15 MHz only": [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#answers-and-decisions-of-jens-2026-12-23). |
+| 2026-12-23 | New ROM for the A7100_V30IDE: first a measuring floppy, then the simulation, then the ROM. The ACT always prints what it is doing, also when it switches the clock; the title shows a date; the CPU clock and the IDE devices are shown. Order of the clocks in the ACT: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#answers-and-decisions-of-jens-2026-12-23). |
+| 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
 ## 4. Hardware facts
 
@@ -274,11 +275,11 @@ status, findings and open questions are in the [README](../A7100_V30IDE/README.m
 The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
 (seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
-**New ROM** (requested by Jens on 2026-12-23, the ROM itself is not started): wishes, decisions, findings and plan are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
+**New ROM** (requested by Jens on 2026-12-23, in work): wishes, decisions, findings and plan are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
-- **15 MHz only** (question of Jens): possible, only the present ROM needs the slow clock. Recommendation: one clock on a new board; on the present card the new ROM switches at once and keeps the slow clock as a safety net. Not decided yet.
-- Sent to Jens on 2026-12-23: a [start floppy](../A7100_V30IDE/measure-floppy/README.md#start-floppy-for-15-mhz) that boots SCP or MUTOS at 15 MHz with the present ROM. Result open.
+- **15 MHz only** (question of Jens): possible, only the present ROM needs the slow clock. Recommendation: one clock on a new board; on the present card the new ROM switches at once and keeps the slow clock as a safety net. Accepted by Jens for the new ROM.
+- **SCP 1700 and MUTOS start at 15 MHz on the machine** (Jens, 2026-12-23), with the present ROM and a [start floppy](../A7100_V30IDE/measure-floppy/README.md#start-floppy-for-15-mhz). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
 - Other findings: the ACT does not boot automatically without a floppy; with the present wait logic 15 MHz is only 3 to 4 % faster than 12 MHz.
 
 MUTOS kernels, dumps and kernel sources from the deliveries are Robotron software and stay out of the repository.
@@ -324,4 +325,3 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
 7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
-8. Do SCP 1700 and MUTOS start at 15 MHz on the machine of Jens? They do in the simulation. Test with the start floppy, see section 7.

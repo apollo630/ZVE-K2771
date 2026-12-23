@@ -1,6 +1,6 @@
 # New ROM for the A7100_V30IDE: investigation, decisions and plan
 
-Requested by Jens on 2026-12-23. **State: measuring floppy and simulation are done, the ROM itself is not started.** This page holds the findings and decisions behind it.
+Requested by Jens on 2026-12-23. **State: measuring floppy and simulation are done, the ROM is in work.** This page holds the findings and decisions behind it.
 Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/README.md), **[K]** KES manual, **[H]** measured on the machine of Jens with the [measuring floppy](../measure-floppy/README.md#results-on-the-machine),
 **[M]** MUTOS 1700: kernel on the boot floppy of Jens and its KES driver (examined, not in the repository), **[R]** simulation, mostly [`emu.c`](../sim/README.md#fast-simulation-emuc), **[C]** calculation or conclusion.
 
@@ -25,8 +25,8 @@ Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/READM
 | ROM chips | AT28C64B-12PC, "I think" (120 ns) |
 | ACT shows the CPU clock and the IDE devices | yes |
 | Output | the ACT always prints what it is doing, also when it switches the clock. The title shows a date |
-| Clocks in the ACT | 1. short basic test with the slow clock (CPU, check sum, some RAM, timers), 2. switch, complete ACT once at 15 MHz, 3. a test that fails is repeated with the slow clock, to see if the clock or the part is the reason, 4. back to the slow clock for booting |
-| Later question | could the machine run at 15 MHz only? Result: [yes](#15-mhz-only). It would change steps 1 and 4. **Not decided yet** |
+| Clocks in the ACT | 1. short basic test with the slow clock (CPU, check sum, some RAM, timers), 2. switch, complete ACT once at 15 MHz, 3. a test that fails is repeated with the slow clock, to see if the clock or the part is the reason, 4. ~~back to the slow clock for booting~~, replaced by the next line |
+| Booting | **at 15 MHz**, decided after the question if the machine could [run at 15 MHz only](#15-mhz-only) and after SCP and MUTOS had started at 15 MHz on the machine |
 
 ## Findings
 
@@ -151,7 +151,7 @@ Question of Jens (2026-12-23): can the machine run at 15 MHz only, above all wit
 | IDE boot loader | works [R] |
 | MUTOS 1700 | runs at 15 MHz on the machine every day. The kernel also starts at 15 MHz, with the first reset of the KES [R] |
 
-The start of SCP and MUTOS at 15 MHz can be tried on the machine with the present ROM: [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz). Result: open.
+**Confirmed on the machine (Jens, 2026-12-23):** SCP and MUTOS both start at 15 MHz with the present ROM and a [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
 
 The 20 constants, as an experiment with the patched ROM (addresses in segment F800):
 
@@ -209,6 +209,8 @@ One clock is the better design: no second oscillator, no switch, no port bit wit
 - If a Raspberry Pi replaces the CPU, its speed is a setting of the program. A slow mode for old programs costs nothing there.
 
 #### Recommendation
+
+Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 
 1. **New board: one clock, 15 MHz.**
 2. **Present card: the new ROM switches to 15 MHz at once and stays there, also for booting.** The slow clock is no longer needed, but it stays as a safety net, because it is there anyway:
