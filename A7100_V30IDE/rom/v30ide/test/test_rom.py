@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "..", "build", "test")
 SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
+OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
 
 START = ["ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
@@ -37,6 +38,9 @@ AT = "--on 'MONITOR  A' "                           # keys that are typed as soo
 SLOW = "AT 3.69 MHz "
 FAST_ONLY = "15 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
 DEVICES = "--hd0 {ide} --hd1 none "
+
+RAM_COPY = ["LOADING ................ OK", "V1.1 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
+            "ABS or KGS/ABG - - - - - - - - GO", "PIC . . *. ?. GO", "ROMCHECKSUM . GO", "KES . . . . . . . GO"]
 
 CASES = [
     # Normal start
@@ -130,6 +134,12 @@ CASES = [
     ("KES hangs", "--kes-op 1e6", ["KES . ? - - - - - NOGO", SLOW + ". ? - - - - - NOGO", "ROM FF", ":I0: . KINGSTON"] + NOGO + ["!:F0:"]),
     ("KES starts slowly", "--kes-start 900 --fd3 {floppy}", ["KES . . . . . . . GO", "BLOCKS GOOD"]),
     ("KES needs 1.3 ms after the reset", "--kes-start 0.8 --kes-first 0.5 --fd3 {floppy}", ["KES . . . . . . . GO", "BLOCKS GOOD"]),
+    # Floppy that runs the ROM in the RAM, started by the patched ROM
+    ("RAM floppy, then IDE", "--rom {old} --fd3 {ram} --hd0 {ide} --idle 30", RAM_COPY + IDE + BOOT + [KERNEL, "!NOGO", "!NO DEVICE"]),
+    ("RAM floppy, then another floppy", "--rom {old} --fd3 {ram} --change {floppy} --on STARTING '~~~^' --idle 30", RAM_COPY + BOOT + ["BOOTING FROM :F3:", "PARAMETER () BLOCKS GOOD", "!NOGO"]),
+    ("RAM floppy, fitted EPROMs too slow", "--rom {old} --fd3 {ram} --rom-slow 1000 --idle 30", ["V30IDE FROM RAM", "CPU 15.00 MHz . . ? ? . STAYING AT 3.69 MHz NOGO"] + NOGO),
+    ("RAM floppy, damaged", "--rom {old} --fd3 {badram}", ["LOADING", "THE FLOPPY IS DAMAGED", "!STARTING"]),
+    ("RAM floppy with OPS", "--ops 3 --fd3 {ram} --keys C " + AT + "B:F3:_", ["NO RAM AT F0000", "!LOADING"]),
     ("floppy with bad cylinders", "--fd-bad 3,10 --fd3 {floppy}", ["BOOTING FROM :F3:", "*Bad Read operation*", "*Break* at F800:"]),
 ]
 
@@ -177,7 +187,9 @@ def make_images():
         data = bytearray(open(ROM, "rb").read())
         data[at] ^= 0x40                            # in an unused part
         result["bad" + chip] = bytes(data)
-    paths = {}
+    result["ram"] = open(os.path.join(HERE, "..", "build", "v30ide-ram.img"), "rb").read()
+    result["badram"] = result["ram"][:20000] + bytes([result["ram"][20000] ^ 1]) + result["ram"][20001:]
+    paths = {"old": OLD_ROM}
     for name, data in result.items():
         paths[name] = os.path.join(BUILD, name + ".img")
         open(paths[name], "wb").write(data)

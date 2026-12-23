@@ -63,7 +63,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
-| New ROM for the A7100_V30IDE | written, 81 cases and 3200 starts with random delays pass in the simulation. **Not yet tested on the machine**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine) |
+| New ROM for the A7100_V30IDE | written, 86 cases and 3200 starts with random delays pass in the simulation. **Not yet tested on the machine**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -89,6 +89,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. The chip is not used, a Siemens SAB 8288 is fitted. |
 | 2026-12-23 | The source of the KES driver of MUTOS 1700 was provided for reading only: no copy and no quotes in the repository, only a description in words. |
 | 2026-12-23 | New ROM for the A7100_V30IDE: first a measuring floppy, then the simulation, then the ROM. The ACT always prints what it is doing, also when it switches the clock; the title shows a date; the CPU clock and the IDE devices are shown. Order of the clocks in the ACT: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#answers-and-decisions-of-jens-2026-12-23). |
+| 2026-12-23 | The EPROMs shall be changed only once (the piggyback board has to come off for it). So a new ROM is first tested from a floppy in the RAM. |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
 ## 4. Hardware facts
@@ -284,7 +285,7 @@ The IDE driver has three serious bugs around the change of the CF card, see the 
 (seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
-- The ROM is written and runs in the simulation. Next: test on the machine by Jens.
+- The ROM is written and runs in the simulation. Next: test on the machine by Jens, first with a [floppy that runs it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram), because every change of the EPROMs stresses the board.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
 - **15 MHz only** (question of Jens): possible, only the present ROM needs the slow clock. Recommendation: one clock on a new board; on the present card the new ROM switches at once and keeps the slow clock as a safety net. Accepted by Jens for the new ROM.
@@ -309,6 +310,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 - `backplane.v`: decode signals must settle (`#1`) before the slave looks at `hit`, otherwise I/O 0000 times out.
 - An open input of a TTL transceiver reads as High. The 8286/8287 models once passed the open level on, so the upper byte of a word input from
   a local port kept old values instead of FF.
+- **as86, `end` is no label:** it gives "junk after operands" for the first line of the file.
 - **as86, more:** `jmp`, `j` and conditional jumps are short ("address out of bounds" if the target is too far), `br` and `bne` … are long. `include` takes the path from the working directory, without quotes. `INSW` is only known for the 80186, write `.byte 0x6d`.
 - **as86:** `reti` is a far return (CB), the return from an interrupt is `iret`. `ident` is the name of an instruction and cannot be a label. `j *+2` does not work. `rep` and segment prefixes are lines of their own before the instruction.
 - `coverage.py` reads the source files again for every connection. Do not edit `sim/` while it runs, or run it in a copy.

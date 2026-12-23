@@ -195,6 +195,7 @@ For programs:
 | `kes.s` | 5289 | driver for the KES |
 | `boot.s`, `loader.s` | | boot routine; loader for the MUTOS kernel |
 | `vectors.s` | 7FB6–7FFF | entry points, RESET, check word |
+| `ram-floppy/` | | test floppy: loader, changes for the RAM, script |
 | `rom_image.py` | | comparison with the original monitor, sums, images of the EPROMs |
 
 8.8 KByte are free (5D44–7FB5).
@@ -205,6 +206,7 @@ For programs:
 sudo apt install bin86 python3 make gcc
 make            # build/v30ide.rom and the images of the four EPROMs
 make test       # about 2 minutes
+make floppy     # build/v30ide-ram.img, the test floppy
 ```
 
 For a new version change the date in `title.s`. The last two words of the EPROM pairs are set by `rom_image.py`: the sum of every EPROM ends with 00, so the ACT can name a bad one, and the check word is calculated like in the original ROM.
@@ -213,14 +215,41 @@ For a new version change the date in `title.s`. The last two words of the EPROM 
 
 All of them run in the [fast simulation](../../sim/README.md#fast-simulation-emuc) with own test programs: a floppy that prints the parameters it gets from the ROM and compares 16 blocks from all parts of the disk, a program file as from SCP, a kernel that checks its text and data.
 
-- [`test/test_rom.py`](test/test_rom.py): 81 cases. Boot devices and commands, keys, 8086, other oscillators, defective EPROMs, RAM cells, address lines, timers and interrupts, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
-  hanging, bad floppies and IDE sectors. As a control: the patched ROM fails in 74 of 80 cases.
+- [`test/test_rom.py`](test/test_rom.py): 86 cases. Boot devices and commands, keys, 8086, other oscillators, defective EPROMs, RAM cells, address lines, timers and interrupts, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
+  hanging, bad floppies and IDE sectors, and the [test floppy](#test-floppy-the-rom-in-the-ram) started by the patched ROM. As a control: the patched ROM fails in 74 of the first 80 cases.
 - `test/test_rom.py --random 400 [seed]`: normal starts with random clocks and delays of all devices over several orders of magnitude. 3200 starts without an error. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
 - By hand, with software that is not in the repository: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
 
 Not tested: real delays of KGS, KES and Gotek beyond the [measurements](../../measure-floppy/README.md#results-on-the-machine), OPS cards at 15 MHz, a real 8086.
 
+### Test floppy: the ROM in the RAM
+
+Changing the EPROMs stresses the board, so the ROM can first run from a floppy (wish of Jens, 2026-12-23). `make floppy` builds `build/v30ide-ram.img` for a Gotek; the source is in [`ram-floppy/`](ram-floppy/load.s). It needs the SRAM card.
+
+The ROM that is fitted now boots the floppy, automatically or with `B :F3:`. The loader reads the copy of the new ROM, checks its sum, copies it to F0000–F7FFF and jumps to its RESET entry. The self test starts from there with the slow clock.
+The floppy does not count as a boot disk for the new ROM, so afterwards the machine boots from IDE, or from another floppy that is selected in the Gotek in the meantime. RESET leads back to the fitted ROM.
+
+**The copy is the real ROM:** the same code at the same offsets. `make_floppy.py` compares both and allows only these differences:
+
+| Difference | Effect |
+|---|---|
+| 38 segment numbers in far jumps, calls and the address of the read routine | runs at F000 instead of F800 |
+| end of the RAM F0000 instead of F8000 | `960K` instead of `992K` |
+| title | `V1.1 V30IDE FROM RAM` |
+| test of the terminal card | eight `-`, because its dialogue is only possible after RESET |
+| the sums of the EPROMs are read at F8000, as in the real ROM | `ROMCHECKSUM` and the check at 15 MHz test the EPROMs that are fitted now |
+
+**What this test cannot show:**
+
+- the start directly after power-on or RESET: first instructions from the EPROM, keyboard, KES and IDE devices just switched on, waiting 9 s for the terminal card, its dialogue
+- the new ROM executed from EPROMs at 15 MHz. Code in the SRAM card runs slower (3 or 4 wait states instead of 1), so all steps follow each other a little later. The fitted EPROMs are only read. If other chips are used later, they are not tested at all
+- a wrongly programmed or wrongly inserted EPROM
+- F0000–F7FFF in the RAM test
+- programs that call the monitor or the KES driver at their fixed addresses reach the fitted ROM, for example the MUTOS boot block and the IDE boot floppy
+
 ### First test on the machine
+
+First with the [test floppy](#test-floppy-the-rom-in-the-ram), steps 2 to 5. Then with the EPROMs:
 
 1. Read back the four EPROMs after programming. Start cold without a floppy, look at the title and the two lines `CPU`.
 2. Compare the names and sizes in `:I0:` and `:I1:`, let MUTOS start from IDE. Start again and press a key in the countdown.

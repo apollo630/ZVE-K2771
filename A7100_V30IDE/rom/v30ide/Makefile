@@ -2,6 +2,7 @@
 #
 #   make            build build/v30ide.rom and the images of the four EPROMs, check the monitor against the original ROM
 #   make test       run it in the simulation: all cases of test/test_rom.py and 400 starts with random delays (2 minutes)
+#   make floppy     build/v30ide-ram.img: boot floppy that runs the ROM in the RAM, see ram-floppy/
 #   make clean
 #
 # Needs as86 (Debian/Ubuntu package bin86) and python3, make test also a C compiler.
@@ -19,11 +20,14 @@ $(ROM): $(wildcard *.s) $(wildcard $(ORIGINAL)/src/*.s) rom_image.py $(ORIGINAL)
 	$(PYTHON) $(ORIGINAL)/src/asm86_regreg.py build/v30ide.bin build/v30ide.lst build/v30ide.tmp
 	$(PYTHON) rom_image.py build/v30ide.tmp build/v30ide.sym $(ORIGINAL)/ZVE-K2771.10/ZVE-K2771.10.rom $@
 
-test: $(ROM)
+floppy: $(ROM)
+	$(PYTHON) ram-floppy/make_floppy.py
+
+test: floppy
 	$(PYTHON) test/test_rom.py
 	$(PYTHON) test/test_rom.py --random 400
 
 clean:
 	rm -rf build
 
-.PHONY: all test clean
+.PHONY: all floppy test clean
