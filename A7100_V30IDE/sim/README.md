@@ -5,7 +5,7 @@ python3 run_inta.py        # interrupt acknowledge, about 2 min, needs Icarus Ve
 python3 run_mem.py         # memory accesses over the system bus, about 25 s
 python3 run_local.py       # EPROM and ports of the board, about 25 s
 
-cc -O2 -o build/emu emu.c  # the complete computer without its gates: runs ROM, floppies and operating systems, see the end of this page
+cc -O2 -o build/emu emu.c  # the complete computer without its gates: runs ROM, floppies and operating systems, see fast simulation
 python3 test_cpu.py        # compares the CPU of emu.c with Unicorn, about 25 s, needs pip install unicorn
 ```
 
@@ -99,21 +99,27 @@ mkdir -p build && cc -O2 -o build/emu emu.c
 ./build/emu --rom ../rom/ZVE-K2771.10.rom.patched --fd3 ../measure-floppy/measure.img  # floppy in F3
 ./build/emu --rom ROM --fd3 SCP.IMG --keys '~~~~_~~DIR_'                               # types keys: _ = RETURN, ~ = wait 2 s
 ./build/emu --rom ROM --slow 15 ...                                                    # 15 MHz from the first instruction on
+./build/emu --rom ../rom/v30ide/build/v30ide.rom --hd0 DISK --on 'MONITOR  A' 'B_'     # types B as soon as this text is on the screen
 ```
 
-It prints every line of the screen with the time in the simulated machine, and the last screen at the end. `./build/emu` without options lists all of them: clocks, IDE images, times and faults of the KES, wrong data from EPROM or RAM,
-logs of the KES commands and of the ports.
+It prints every line of the screen with the time in the simulated machine, and the last screen at the end. `./build/emu` without options lists all of them: clocks, images, keys, delays of KES, IDE devices and terminal card, logs of the KES
+commands, ports and tones.
+
+**Other set-ups:** `--ops N` with `--per` (OPS cards instead of the SRAM card), `--keyboard`, `--k7672-wiring`, `--8086`, `--no-ide`, `--no-kes`, `--no-kgs`.
+
+**Faults** for tests of the ACT: RAM cell or address line (`--ram-fault`, `--ram-line`), wrong data at the fast clock (`--rom-slow`, `--ram-slow`, `--fast-only`), OPS without parity errors (`--bad-parity`), dead timer or interrupt line
+(`--pit-dead`, `--irq-dead`), unreadable cylinders and sectors (`--fd-bad`, `--ide-bad`). The [tests of the new ROM](../rom/v30ide/README.md#tests) use all of them.
 
 | Part | Model |
 |---|---|
 | CPU | V30 or 8086, instruction by instruction. V30: clock counts of the data sheet, prefetch queue, wait states. 8086: rough clock counts |
 | wait states | EPROM and ports 1; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 or 4 in turn at 15 MHz ([above](#memory-accesses-run_mempy)) |
 | clock switch | bit 4 of port A of the PPI, as on the piggyback board. The time goes on correctly when the clock changes |
-| PIT, PIC, PPI, USART | what ACT, monitor and operating systems use; keyboard K7637 with its self test |
+| PIT, PIC, PPI, USART | what ACT, monitor and operating systems use, NMI, tone; keyboards K7637.9x and K7672, or none; BREAK |
 | terminal card KGS | text with the usual control sequences, answers to the status and identification requests, self test of 9 s. No graphics |
 | KES | wake-up block, CCB, CIB, IOPB, reset, interrupt; functions 00, 01, 03–06, 08, 0E, 0F; four 5.25 inch drives with images in the formats of SCP/MUTOS (653312 bytes) and CP/K (816128 bytes). **Reads and seeks are much faster than on a real drive or Gotek** |
 | IDE | two devices with IDENTIFY and READ SECTORS, times after a reset, images as in the real machine |
-| RAM | 992 KByte as with the SRAM card. No OPS, no ZPS, no parity |
+| RAM | 992 KByte as with the SRAM card, or 1 to 3 cards OPS with parity and PER. No ZPS |
 
 **Comparison with the machine of Jens (2026-12-23):**
 
@@ -129,7 +135,7 @@ The first two lines were used to adjust the model, the others are a check. The r
 16 clocks per turn at an even address with one wait state, 20 at an odd one, and 21 in the SRAM card at 15 MHz.
 
 **What runs** (patched ROM, slow clock; with `--slow 15` and a [changed ROM](../rom/new-rom-plan.md#15-mhz-only), also completely at 15 MHz): ACT, monitor, SCP 1700 V2.2 (`DIR`, `PIP` with writing, BASIC), CP/K 86 V2.2,
-the IDE boot loader and the MUTOS 1700 kernel until it starts its first program (no root file system for tests). The disk images are third-party software and not in the repository.
+the IDE boot loader and the MUTOS 1700 kernel until it starts its first program (no root file system for tests). The [new ROM](../rom/v30ide/README.md) starts all of them, too. The disk images are third-party software and not in the repository.
 
 `test_cpu.py` runs random instructions in `emu.c` and in Unicorn and compares registers, flags and memory: 0 differences in 2 × 30,000 instructions. Known differences between the 8086 and later CPUs are left out, clock counts cannot be compared.
 

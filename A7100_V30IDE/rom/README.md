@@ -1,5 +1,7 @@
 # Patched ROM of the A7100_V30IDE
 
+**There is a [new ROM](v30ide/README.md) with 15 MHz, IDE boot and a test for the SRAM card.** This page describes the present one, which stays as a fallback.
+
 ROM V1.1 of the ZVE K2771.10 with patches by Jens, received on 2026-12-22. The patches let the self test (ACT) pass and the computer boot with the
 1 MiB SRAM card. Everything else (monitor, disassembler, boot routine, KES driver) is byte for byte the original.
 
@@ -154,7 +156,7 @@ Proposals, nothing of this is done:
 2. Bad banks: print `act_bad_banks` in patch 3 and set NOGO if it is not 0.
 3. `ram_bank7`: note the error and end the test instead of starting the bank again.
 
-A completely new ROM is under discussion, see [new-rom-plan.md](new-rom-plan.md).
+All three are solved in the [new ROM](v30ide/README.md) (2026-12-23), which replaces this one as soon as it is tested on the machine.
 
 ## Not in this ROM
 

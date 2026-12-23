@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-23 (measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; the machine could run at 15 MHz only; plan for a new V30IDE ROM; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -32,7 +32,8 @@ Last update: 2026-12-23 (measuring floppy: cause of the floppy problem at 15 MHz
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
 | Memory timing at 15 MHz: measurements of Jens, origin of the wait states | [memory-timing.md](../A7100_V30IDE/memory-timing.md) |
 | Patched ROM of the A7100_V30IDE: every patch with reason and side effects | [rom/README.md](../A7100_V30IDE/rom/README.md) |
-| New ROM for the A7100_V30IDE (planned): decisions, why the floppy driver fails at 15 MHz, tests that depend on the clock, booting from IDE, **can the machine run at 15 MHz only** | [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md) |
+| **New ROM for the A7100_V30IDE:** use, meaning of the screen, commands, differences from the original, structure, tests | [v30ide/README.md](../A7100_V30IDE/rom/v30ide/README.md) |
+| Findings and decisions behind it: why the floppy driver fails at 15 MHz, tests that depend on the clock, booting from IDE, **can the machine run at 15 MHz only** | [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md) |
 | Measurements on the machine at both clocks: KES, port chips, EPROMs, RAM, IDE devices; start floppy that boots systems at 15 MHz | [measure-floppy/README.md](../A7100_V30IDE/measure-floppy/README.md) |
 | Fast simulation of the modified machine (V30, clock switch, IDE, KES): runs ROM, SCP 1700, CP/K and the start of MUTOS in less than a second | [sim/README.md](../A7100_V30IDE/sim/README.md#fast-simulation-emuc) |
 | 1 MiB SRAM card: design data, function, **why SCP 1700 and CP/K do not boot** | [sram/README.md](../A7100_V30IDE/sram/README.md) |
@@ -62,6 +63,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
+| New ROM for the A7100_V30IDE | written, 81 cases and 3200 starts with random delays pass in the simulation. **Not yet tested on the machine**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -104,7 +106,12 @@ CPU card:
 - **`/AENC` of the system bus controller GJDI** is not the signal of the arbiter. It is `/SB-AEN` OR the inverted first stage of the wait generator FLBO, and goes High in every CPU cycle (`ALE` resets the wait generator). So every
   system bus access waits for the enable delay TAELCV of the 8288 (measured 152 ns), also while the ZVE keeps the bus. See [memory-timing.md](../A7100_V30IDE/memory-timing.md).
 - **OPS K3571, measured by Jens (2026-12-23):** 466 and 490 ns from `/MRDC` to `/XACK`; the manual says at most 562 ns, which the simulation uses. With the measured values the simulation gives 3 instead of 4 wait states at 4.9152 MHz.
-- **PPI mode word:** every write of a mode word to CE clears port C, also if the mode stays the same. PC7 = `/NMI-DIS` goes Low, so the parity NMI is off until PC7 is set again.
+- **PPI mode word:** every write of a mode word to CE clears port C, also if the mode stays the same. PC7 = `/NMI-DIS` goes Low, so the parity NMI is off until PC7 is set again. The clock switch of the A7100_V30IDE needs mode words, so a
+  program that uses the NMI has to set PC7 again after it.
+- **PIC, first command word (17H to C0):** it clears the mask register, so all interrupts are enabled until the new mask is written. Initialise the PIC only with interrupts disabled, otherwise a request in these microseconds gets a wrong vector
+  (found in the simulation: the KES requests IR5 only after `BUSY` = 0, so its interrupt can come when the program already goes on).
+- **IDE with one device:** the master also answers accesses to the registers of a missing slave, status and stored values look right. Only the command IDENTIFY shows if the slave is there.
+- **Printer port:** writing port B does not send a character. /STROBE is PC3 and is set by software (`mon_io.s`), so tests may write any value to port B.
 - **No vector on the bus = divide error:** in the second INTA cycle the CPU reads the inverted system bus until `/PIC-DEN` becomes active. If nobody drives it, the CPU reads 00 = type 0. On the
   A7100_V30IDE this came from an earlier IDE decoder (Jens, 2026-12-23), see the next point. At 15 MHz it can also come from the race above or from a cascade address (AD8–ADA) that reaches the latch too late;
   [analysis](../A7100_V30IDE/zve-changes.md#divide-error-solved).
@@ -263,6 +270,7 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
   other EPROM images; with 1 MiB: `--no-zps --ops 4 --terminal kgs`.
 - **Fast simulation:** `cc -O2 -o build/emu emu.c` in `A7100_V30IDE/sim`, then `./build/emu` for the options. Use it for programs and operating systems on the modified machine, `original/sim` for the hardware. `--slow 15` runs the whole machine at 15 MHz,
   `--log-kes` and `--log-io` show what a program does.
+- **New ROM:** `make` and `make test` in `A7100_V30IDE/rom/v30ide` (bin86, python3, gcc). After a change of the source run both. A new feature gets a case in `test/test_rom.py`; the option `-v` shows the screens, words select cases.
 - **Floppy programs:** `A7100_V30IDE/measure-floppy/build.sh` shows how to make a bootable image for the Gotek: own code from byte 0 on, volume label at 180H, 653312 bytes. The first byte must not be 01.
 - **Branches:** the project's sessions can push but not delete branches on GitHub.
 
@@ -275,7 +283,8 @@ status, findings and open questions are in the [README](../A7100_V30IDE/README.m
 The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
 (seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
-**New ROM** (requested by Jens on 2026-12-23, in work): wishes, decisions, findings and plan are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
+**New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
+- The ROM is written and runs in the simulation. Next: test on the machine by Jens.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
 - **15 MHz only** (question of Jens): possible, only the present ROM needs the slow clock. Recommendation: one clock on a new board; on the present card the new ROM switches at once and keeps the slow clock as a safety net. Accepted by Jens for the new ROM.
@@ -300,6 +309,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 - `backplane.v`: decode signals must settle (`#1`) before the slave looks at `hit`, otherwise I/O 0000 times out.
 - An open input of a TTL transceiver reads as High. The 8286/8287 models once passed the open level on, so the upper byte of a word input from
   a local port kept old values instead of FF.
+- **as86, more:** `jmp`, `j` and conditional jumps are short ("address out of bounds" if the target is too far), `br` and `bne` … are long. `include` takes the path from the working directory, without quotes. `INSW` is only known for the 80186, write `.byte 0x6d`.
 - **as86:** `reti` is a far return (CB), the return from an interrupt is `iret`. `ident` is the name of an instruction and cannot be a label. `j *+2` does not work. `rep` and segment prefixes are lines of their own before the instruction.
 - `coverage.py` reads the source files again for every connection. Do not edit `sim/` while it runs, or run it in a copy.
 - The 8288 model once enabled DEN without AEN. All single-master tests passed; only a test with CPU and disk controller at the
@@ -317,7 +327,8 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    does X809 lead to an IC, or does X801 follow X809? Without effect in the A7100.
 2. Does a real A7100 with a ZPS show `PARITY-TEST . . . . ?` after power-on, but GO after RESET? The ROM and the ZPS manual
    suggest it, figure 2.6.-1 of the operating manual shows GO.
-3. Which ROM version did A7100 machines with the keyboard K7672 have? With its interrupt wiring V1.1 misses the key in the PIC test.
+3. Which ROM version did A7100 machines with the keyboard K7672 have? With its interrupt wiring V1.1 misses the key in the PIC test. (The new ROM of the A7100_V30IDE switches the transmitter off while it waits, command 16H; then TxRDY stays Low
+   and the key arrives.)
 4. No continuity check has been made on a real board. What to measure first:
    [candidates](../original/schematics/K2771.10/kicad/README.md#candidates-for-a-continuity-check). Most doubtful is the position of R2 and R3 at the crystals.
 5. The analogue parts (IFSS current loop, crystals, RC networks) are only idealized in the simulation; values of discrete
