@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-23 (patched SCP 1700 boots on the real machine with 1 MiB; A7100_V30IDE: measured memory timing at 15 MHz, clock switching from the monitor, CF reset, cause of the divide error).
+Last update: 2026-12-23 (investigation for a new V30IDE ROM, EPROMs at 15 MHz; patched SCP 1700 boots on the real machine with 1 MiB; A7100_V30IDE: measured memory timing at 15 MHz, clock switching from the monitor, CF reset, cause of the divide error).
 
 ## 1. Where to find what
 
@@ -83,6 +83,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | The topic "pull-up resistor on an address line" is closed. Solved on 2026-12-23: it was a pull-down at AD14 against a fault of an earlier IDE decoder. |
 | 2026-12-23 | Goal for the future: memory accesses without wait states at 15 MHz. For now only the present state is recorded, no solution. |
 | 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. The chip is not used, a Siemens SAB 8288 is fitted. |
+| 2026-12-23 | The source of the KES driver of MUTOS 1700 was provided for reading only: no copy and no quotes in the repository, only a description in words. |
 
 ## 4. Hardware facts
 
@@ -120,6 +121,8 @@ CPU card:
 - **Do not write to F8000–FFFFF:** the EPROM selects `/PCS0`, `/PCS1` do not depend on read or write, and /CE and /OE of the sockets are joined. During a
   write the EPROM and the CPU drive the local data bus against each other for about 0.8 µs (from the netlist and the simulation, not measured).
   The write does not reach the system bus.
+- **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 is at X716 (jumper to X719 = +5 V). So a 27C128, 27C256 or 27C512 fits, too, with the data in its highest 16 KByte, and X716 selects one of two versions (netlist).
+  At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy), not measured).
 - `/SB-DA-CS` (data drivers to the system bus) depends on DEN of the 8288 GJDI only. The AEN input of the 8288 keeps the write
   data off the bus until the arbiter owns it. A replacement chip must gate DEN with AEN.
 - `/CLK-T4` on X2 is the free-slot signal for the arbiter on the ZPS (ZPS manual, section 3.3); see [sim/README.md](../original/sim/README.md).
@@ -161,6 +164,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   01 = start; **reading 0100 ends with a time-out**. Wake-up block at 01000, CCB at 006F0, CIB 10H and IOPB 20H bytes after it. Interrupt `/INT5`.
   Transfers are **byte cycles only** (8 bit data path). Status byte: 0 done, 1 seek done, 2 disk changed, 3 floppy, 4–5
   drive, 6 hard error, 7 error. It is written only when the status semaphore is 0; otherwise the KES waits for ever.
+  After a reset it initialises itself, checks its EPROMs and asks all drives before it looks at a start command (KES manual, fig. 3.12 and 3.13, no time given).
   The function "initialise" already reports a drive without a disk; that leads to `NOT READY` in the ACT. Channel 2 (0101) is not
   supported by the firmware. Device codes: 0 Winchester, 1 floppy 8", 3 floppy 5.25" (KES manual, 3.1.3 and 3.2).
 - **ABS and KGS** have the same interface: 0200 status (0 OBF, 1 IBF, 2 INT, 7 ERR; writing clears INT and ERR), 0202 data,
@@ -255,8 +259,9 @@ status, findings and open questions are in the [README](../A7100_V30IDE/README.m
 The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
 (seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
-**New ROM** (requested by Jens on 2026-12-23, under discussion, nothing implemented): wishes, findings and proposals are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). Main findings, from the sources and not measured:
-the ROM waits only about 0.8 ms for the KES after a reset at 15 MHz, MUTOS about 80 ms; the ACT does not boot automatically without a floppy; the first PIC dot has hardly any time reserve with the V30 even at the slow clock.
+**New ROM** (requested by Jens on 2026-12-23, under discussion, nothing implemented): wishes, findings and proposals are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). Main findings, from the sources and the simulation, not measured:
+the ROM waits only about 0.8 ms for the KES after a reset at 15 MHz, MUTOS about 80 ms and then tries again; the ACT does not boot automatically without a floppy; the first PIC dot has hardly any time reserve with the V30 even at the slow clock;
+with the present wait logic a read from the SRAM card takes 500 ns at 12 MHz and 466 or 533 ns at 15 MHz. Proposal: keep the clock switch as a safe start and fallback.
 MUTOS kernels, dumps and kernel sources from the deliveries are Robotron software and stay out of the repository.
 
 ## 8. Dead ends and traps
