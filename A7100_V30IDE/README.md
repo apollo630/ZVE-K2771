@@ -16,7 +16,7 @@ Folders are created when their data arrive.
 | [`sram/`](sram/README.md) | the A7100_SRAM board, for information; why SCP 1700 and CP/K do not boot with 1 MiB, and how they would | present |
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`memory-timing.md`](memory-timing.md) | measured memory accesses at 3.75 and 15 MHz with OPS and SRAM card, where the wait states come from | present |
-| [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
+| [`cf-hotplug.md`](cf-hotplug.md) | why only SanDisk cards can be inserted during operation and why the master gets read errors, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
 | [`boot-floppy/`](boot-floppy/README.md) | boot loader that loads the MUTOS kernel from the IDE device, own as86 code, with a test and a review | present |
@@ -61,7 +61,7 @@ Folders are created when their data arrive.
 
 ## Open questions
 
-1. Is a CF card that was inserted during operation in the wrong mode? With which card did the master fail, and was the green LED on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
+1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Do the cards that are not from SanDisk work if they are present before power-on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
 2. How many wait states do EPROM and on-board I/O need at 15 MHz? (Memory on the system bus is measured, see [memory-timing.md](memory-timing.md).) A clock takes 67 ns instead of 203 ns, and the only wait state comes from the same generator.
 3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.

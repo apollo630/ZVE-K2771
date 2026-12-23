@@ -63,7 +63,7 @@ Source: `Clock_Speed_Switch.txt` of Jens (2026-12-23), values seen on the machin
 - **Write only 0 or 10 to C8.** Bit 5 (20) starts the soft reset.
 - The mode words also clear port C. In the monitor this changes nothing with the original jumpers: parity NMI is off there anyway, and the printer direction is fixed by a jumper, not by PC4.
 - After switching, do not use `B`: the floppy driver of the ROM fails at 15 MHz.
-- The text says 1.3 kΩ for the feedback resistor. Schematic, GAL source and netlist say 1.5 kΩ (R3) **[to be confirmed by Jens]**.
+- The feedback resistor R3 has 1.5 kΩ as in the schematic. The 1.3 kΩ in the text are wrong (Jens, 2026-12-23).
 
 ### Other explanations in the GAL sources
 

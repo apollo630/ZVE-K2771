@@ -40,11 +40,12 @@ Without rounding to the clock, the SRAM card itself needs almost nothing. The ZV
 4. **"LATCH"** is drawn at the rising edge of CLK in the last wait state. At this edge the CPU samples `READY`. The data are taken half a clock later, at the falling edge that starts T4 (8086 data sheet, TDVCL).
 5. The first print was made at **3.75 MHz**, not at the 3.6864 MHz of the present slow clock: the grid gives 267 ns per clock. The difference does not change the result.
    With 466–490 ns the OPS is close to the limit at both clocks: 490 ns would give 7 clocks [S].
-6. The notes give TAELCV as 115–200 ns, which is the value of the bipolar 8288. The measured 152–154 ns are in the middle. The UM82C88 (data sheet read, not in the repository) allows 110–250 ns, so it can be slower.
+6. The notes give TAELCV as 115–200 ns, which is the value of the bipolar 8288. The measured 152–154 ns are in the middle. A Siemens SAB 8288 is fitted (Jens, 2026-12-23).
+   A CMOS type like the UM82C88 would not be a safe improvement: its data sheet allows 110–250 ns.
 
 ## Outside the data sheets at 15 MHz
 
-- **8288:** the shortest clock period is 125 ns for the UM82C88 (8 MHz) and 100 ns for the bipolar 8288 (from memory). The card runs with 67 ns. The photos of 2024-07-28 show a Siemens SAB 8288-AP at GJDI.
+- **8288:** the shortest clock period of the bipolar type is 100 ns (from memory; UM82C88: 125 ns). The card runs with 67 ns.
 - **SRAM data:** the card sends `/XACK` 10 ns after the command, long before its data are ready (chip select from the GAL, 55 ns RAM, data buffer, then two transceivers on the ZVE: about 100–140 ns [C]). The CPU takes the data 150 ns after
   `/MRDC` at the earliest, so this works today only because of the wait states that follow. A faster way for READY would use up this reserve.
 - D71011C-10: 10 MHz, see [ide-board](ide-board/README.md#clock-switching-and-the-reason-for-it).

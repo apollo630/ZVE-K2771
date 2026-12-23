@@ -79,7 +79,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | **The source of the MUTOS IDE driver does not go into the repository** (replaces the earlier permission). The bugs found in it are documented, not fixed. |
 | 2026-12-22 | The topic "pull-up resistor on an address line" is closed. Solved on 2026-12-23: it was a pull-down at AD14 against a fault of an earlier IDE decoder. |
 | 2026-12-23 | Goal for the future: memory accesses without wait states at 15 MHz. For now only the present state is recorded, no solution. |
-| 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. |
+| 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. The chip is not used, a Siemens SAB 8288 is fitted. |
 
 ## 4. Hardware facts
 
@@ -245,7 +245,8 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched for the RAM. The floppy driver of the ROM fails at 15 MHz, so ROM and boot run at 3.6864 MHz and MUTOS switches to 15 MHz,
 and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
 status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
-The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md).
+The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
+(seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 MUTOS kernels, dumps and kernel sources from the deliveries are Robotron software and stay out of the repository.
 
