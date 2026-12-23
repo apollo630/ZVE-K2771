@@ -95,11 +95,13 @@ act_tab:
         mov     cl,al
         cmp     byte ptr [act_out_on],#0
         jne     act_tab_blank
+        mov     [act_column],cl
+        cmp     word ptr [log_ptr],#log_end-2
+        ja      act_tab_end
         mov     al,#9                   ; in the buffer: 09 and the column
         call    log_char
         mov     al,cl
         call    log_char
-        mov     [act_column],cl
         jmp     act_tab_end
 
 act_tab_blank:
@@ -116,7 +118,8 @@ act_tab_end:
         ret
 
 ;------------------------------------------------------------------------------
-; Buffer for the time without a screen. If it is full, the rest is lost
+; Buffer for the time without a screen: characters, 09 and a column, 01 and the address of a text. So the longest
+; possible output (3 OPS, all tests bad and repeated) fits. If it is full, the rest is lost.
 ;------------------------------------------------------------------------------
 log_char:
         push    bx
@@ -140,17 +143,32 @@ log_show_next:
         cmp     si,[log_ptr]
         jnb     log_show_end
         lodsb
+        cmp     al,#1
+        je      log_show_text
         cmp     al,#9
-        jne     log_show_char
+        je      log_show_tab
+        call    act_putc
+        jmp     log_show_next
+
+log_show_tab:
         lodsb
         call    act_tab
         jmp     log_show_next
 
-log_show_char:
-        call    act_putc
+log_show_text:
+        lodsw
+        push    si
+        mov     si,ax
+        call    act_text
+        pop     si
         jmp     log_show_next
 
 log_show_end:
+        cmp     byte ptr [act_column],#1  ; the buffer was full
+        je      log_show_ret
+        call    act_newline
+
+log_show_ret:
         pop     ax
         ret
 
@@ -173,6 +191,8 @@ act_print:
 ;------------------------------------------------------------------------------
 act_text:
         push    ax
+        cmp     byte ptr [act_out_on],#0
+        je      act_text_log
 
 act_text_next:
         seg     cs
@@ -181,6 +201,27 @@ act_text_next:
         je      act_text_end
         call    act_putc
         jmp     act_text_next
+
+act_text_log:                           ; in the buffer: 01 and the address of the text
+        cmp     word ptr [log_ptr],#log_end-3
+        ja      act_text_count
+        mov     al,#1
+        call    log_char
+        mov     ax,si
+        call    log_char
+        mov     al,ah
+        call    log_char
+
+act_text_count:                         ; go to its end and count the columns
+        seg     cs
+        lodsb
+        or      al,al
+        je      act_text_end
+        inc     byte ptr [act_column]
+        cmp     al,#0x0d
+        jne     act_text_count
+        mov     byte ptr [act_column],#1
+        jmp     act_text_count
 
 act_text_end:
         pop     ax

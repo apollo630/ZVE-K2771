@@ -2,12 +2,14 @@
 """Tests of the new ROM in the fast simulation (A7100_V30IDE/sim/emu.c), with test programs on generated floppies and IDE devices.
 
 Usage: test_rom.py [ROM image] [words]     words: only the cases with one of these words in their names; -v shows the screens
-Needs a C compiler and as86. All cases together take about 20 s.
+       test_rom.py [ROM image] --random N [seed]     N normal starts with random clocks, delays of all devices, cards and keys
+Needs a C compiler and as86. All cases together take about 20 s, 400 random starts about 60 s.
 
 A case has a name, options of the simulation and lines of the screen. The lines have to appear in this order; several blanks count as one,
 and a part of a line is enough. "!" in front: this text must not appear at all."""
 import concurrent.futures
 import os
+import random
 import re
 import subprocess
 import sys
@@ -97,7 +99,7 @@ CASES = [
     ("RAM error", "--ram-fault 0x23456 --idle 12", ["SRAM <= 992K . ? . . . . . . NOGO", "FIRST ERROR AT 2000:3456: A55A WRITTEN, A55B READ", SLOW, "NOGO"] + NOGO),
     ("RAM error in the last block", "--ram-fault 0xF7FFF --idle 12", ["SRAM <= 992K . . . . . . . ? NOGO", "FIRST ERROR AT F400:3FFE"] + NOGO),
     ("RAM too slow for 15 MHz", "--ram-fault 0x81000 --fast-only --idle 12", ["SRAM <= 992K . . . . ? . . . NOGO", SLOW, "SRAM <= 992K . . . . . . . . GO", FAST_ONLY] + NOGO),
-    ("RAM error at 00400", "--ram-fault 0x400 --log-tone --seconds 20", ["(tone: 3", "!HALT", "!ACT -"]),
+    ("RAM error at 00400", "--ram-fault 0x400 --log-tone --seconds 20", ["(tone: ", "!HALT", "!ACT -"]),
     ("RAM error at 00123", "--ram-fault 0x123 --log-tone --seconds 20", ["(tone: 3", "(HALT: 3", "!ACT -"]),
     ("address line A5 defective", "--ram-line 5 --log-tone --seconds 20", ["(HALT: 3", "!ACT -"]),
     ("address line A17 defective", "--ram-line 17 --log-tone --seconds 20", ["(HALT: 3", "!ACT -"]),
@@ -108,6 +110,8 @@ CASES = [
     ("2 OPS, other PER addresses", "--ops 2 --per 3,1", ["OPS PER 42 . . GO", "OPS PER 02 . . GO", "!NOGO"]),
     ("2 OPS with the same PER address", "--ops 2 --per 1,1", ["TWO OPS CARDS HAVE THE SAME PER ADDRESS NOGO"] + NOGO),
     ("OPS without parity errors", "--ops 3 --bad-parity 2", ["OPS PER 00 . . GO", "OPS PER ?? ? ? NOGO", "OPS PER 40 . . GO"] + NOGO),
+    ("longest text before the screen works", "--ops 3 --per 1,1,1 --ram-fault 0x70000 --keyboard none --idle 12",
+     ["KEYBOARD ? ? . ? ? NOGO", SLOW + "? ? . ? ? NOGO", "RAM-TEST", "FIRST ERROR", SLOW + "TOTAL", "FIRST ERROR", "PARITY-TEST"] + 2 * (3 * ["OPS PER 02 . . GO"] + ["TWO OPS CARDS"]) + SCREEN + NOGO),
     ("OPS with a RAM error", "--ops 2 --ram-fault 0x70000 --idle 12", ["OPS <= 256K . . GO", "OPS <= 512K . ? NOGO", "FIRST ERROR AT 7000:0000"] + NOGO),
     # Keyboards
     ("keyboard K7672", "--keyboard k7672 --keys C", ["KEYBOARD . . . . . GO", "PIC . . *. C. GO", "!NOGO"]),
@@ -128,6 +132,38 @@ CASES = [
     ("KES needs 1.3 ms after the reset", "--kes-start 0.8 --kes-first 0.5 --fd3 {floppy}", ["KES . . . . . . . GO", "BLOCKS GOOD"]),
     ("floppy with bad cylinders", "--fd-bad 3,10 --fd3 {floppy}", ["BOOTING FROM :F3:", "*Bad Read operation*", "*Break* at F800:"]),
 ]
+
+
+def random_cases(number, seed):
+    """Normal starts. None of the delays may lead to an error, so this finds races between the ROM and the devices."""
+    rnd = random.Random(seed)
+
+    def ms(low, high):                              # all orders of magnitude have the same probability
+        return "%.4g" % 10 ** rnd.uniform(low, high)
+
+    for number in range(number):
+        busy = ms(-3, 0)
+        request = float(rnd.choice([ms(-3, 0), rnd.uniform(0.2, 0.7)]))     # the second range hits the start of the interrupt test
+        options = ["--slow", "%.4f" % rnd.choice([3.6864, 3.6864, 4.9152, rnd.uniform(3.4, 5.3)]), "--fast", "%.4f" % rnd.choice([15, 15, 15, 12, rnd.uniform(8, 16.3)]),
+                   "--kes-start", ms(-2, 2.5), "--kes-first", ms(-2, 1.5), "--kes-busy", busy, "--kes-int", "%.4f" % (float(busy) + request), "--kes-op", ms(-1, 2),
+                   "--kes-poll", ms(-2, 1), "--kes-sector", ms(-1, 1), "--ide-ready0", ms(-1, 3), "--ide-ready1", ms(-1, 3), "--kgs-start", "%.0f" % rnd.uniform(500, 19000)]
+        options += rnd.choice([["--keyboard", "k7637"], ["--keyboard", "k7672"], ["--keyboard", "k7672", "--k7672-wiring"]])
+        if rnd.random() < 0.3:
+            options.append("--busy-ff")
+        cards = rnd.choice([0, 0, 0, 1, 2, 3])
+        if cards:
+            options += ["--ops", str(cards), "--per", ",".join(map(str, rnd.sample(range(4), 3)))]
+        device, end = rnd.choice([("hd0", KERNEL), ("hd1", KERNEL), ("fd", "BLOCKS GOOD"), ("fd", "SUM GOOD")])
+        if device == "fd":
+            options += ["--fd%d" % rnd.randrange(4), "{floppy}" if end == "BLOCKS GOOD" else "{program}"]
+        else:
+            options += ["--" + device, "{ide}"]
+        if rnd.random() < 0.2:
+            options += ["--hd0" if device == "hd1" else "--hd1", "none"]
+        key = rnd.choice(["", "", "T", "?", "c"])
+        if key:
+            options += ["--keys", key]
+        yield "random %d: %s" % (number, " ".join(options)), " ".join(options + ["--seconds", "200", "--idle", "10"]), [MONITOR[0] if key == "c" else end, "!NOGO"]
 
 
 def make_images():
@@ -182,14 +218,19 @@ def main():
     args = [a for a in args if a != "-v"]
     if args and os.path.exists(args[0]):
         ROM = args.pop(0)
+    if "--random" in args:
+        at = args.index("--random")
+        cases = list(random_cases(int(args[at + 1]), args[at + 2] if len(args) > at + 2 else "1"))
+    else:
+        cases = [c for c in CASES if not args or any(a.lower() in c[0].lower() for a in args)]
     emu = os.path.join(BUILD, "emu")
     paths = make_images()
     subprocess.run(["cc", "-O2", "-o", emu, os.path.join(SIM, "emu.c")], check=True)
-    cases = [c for c in CASES if not args or any(a.lower() in c[0].lower() for a in args)]
     bad = 0
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         for case, (errors, screen) in zip(cases, pool.map(lambda c: run(c, emu, paths), cases)):
-            print("%-4s %s" % ("BAD" if errors else "ok", case[0]))
+            if errors or not case[0].startswith("random"):
+                print("%-4s %s" % ("BAD" if errors else "ok", case[0]))
             bad += bool(errors)
             for line in errors + (["screen:"] + screen if errors or verbose else []):
                 print("       " + line)

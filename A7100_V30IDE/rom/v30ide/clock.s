@@ -3,17 +3,28 @@
 ;==============================================================================
 
 ;------------------------------------------------------------------------------
-; Switch the clock. Keep all registers, change the flags
+; Switch the clock. Keep all registers, change the flags. The mode words for the PPI switch the NMI off; if it was on
+; (command K), it is switched on again.
 ;------------------------------------------------------------------------------
 clock_15mhz:
         push    ax
+        in      al,#PPI_C
+        mov     ah,al
         to_15mhz
-        pop     ax
-        ret
+        jmp     clock_nmi
 
 clock_slow:
         push    ax
+        in      al,#PPI_C
+        mov     ah,al
         to_slow
+
+clock_nmi:
+        test    ah,#0x80                ; PC7
+        je      clock_nmi_off
+        call    nmi_enable
+
+clock_nmi_off:
         pop     ax
         ret
 
@@ -155,16 +166,22 @@ fast_code:
 
 fast_switched:
         call    clock_count
-        call    rom_sums                ; EPROMs: same sums as with the slow clock?
+        mov     cx,#4                   ; EPROMs: 4 times the same sums as with the slow clock?
+
+fast_eprom:
+        push    cx
+        call    rom_sums
         mov     si,#rom_slow
         mov     di,#rom_fast
         mov     cx,#4
         repe
         cmpsw
-        je      fast_memory
+        pop     cx
+        je      fast_eprom_good
         or      bp,#2
 
-fast_memory:
+fast_eprom_good:
+        loop    fast_eprom
         mov     bx,#0x40                ; RAM: copy 64 pieces of the EPROM with 256 bytes to the end of log_buf, compare
         xor     dx,dx
 

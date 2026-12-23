@@ -8,7 +8,8 @@
 MASK_BREAK = 0xfd               ; only BREAK enabled
 
 ;------------------------------------------------------------------------------
-; Initialize the PIC, all interrupts masked. Changes AL
+; Initialize the PIC, all interrupts masked. Changes AL. Interrupts must be disabled: ICW1 clears the mask, so until
+; the last instruction a request would be taken with a wrong vector.
 ;------------------------------------------------------------------------------
 pic_init:
         mov     al,#0x17                ; ICW1: single, edge triggered, ICW4 follows
@@ -28,6 +29,7 @@ pic_init:
 ; Enable only the interrupts of the mask AL (0 = enabled). Requests from the past are forgotten
 ;------------------------------------------------------------------------------
 pic_enable:
+        cli
         push    ax
         call    pic_init
         mov     byte ptr [act_int_flag],#0

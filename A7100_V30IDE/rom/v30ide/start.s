@@ -339,21 +339,22 @@ test_fast_clock:
         shr     dx,#1
         call    act_dot
         call    to_info
+        call    clock_test
+        jne     test_fast_slow
         popf
-        jnb     test_fast_good
+        jb      test_fast_measured
+        call    act_print
+        .asciz  "CLOCK SWITCHED"
+        ret
+
+test_fast_measured:
         call    act_print
         .asciz  "MEASURED "
         mov     ax,[clk_fast]
         br      act_mhz
 
-test_fast_good:
-        call    clock_test
-        jne     test_fast_slow
-        call    act_print
-        .asciz  "CLOCK SWITCHED"
-        ret
-
 test_fast_slow:
+        popf
         call    act_print
         .asciz  "STAYING AT "
         mov     ax,[clk_slow]
