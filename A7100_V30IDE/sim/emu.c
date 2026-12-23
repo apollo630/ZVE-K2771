@@ -30,14 +30,15 @@ static struct {
     int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget;
     double slow, fast;                  /* clocks in MHz */
     double seconds;                     /* limit */
-    double kes_start, kes_busy, kes_int, kes_op, kes_sector, kes_poll;      /* ms, see usage() */
+    double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
     double kes_pulse;                   /* shortest reset pulse in ns */
     double ide_ready[2], kgs_start;
     int rom_waits, rom_slow, ram_slow;  /* faults: every n-th read of the EPROM or RAM at the fast clock is wrong */
     const char *keys, *dump;
-} opt = {
-    .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120, .kes_start = 1.9, .kes_busy = 0.030, .kes_int = 0.045,
-    .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800, .ide_ready = { 1.5, 350 }, .kgs_start = 9000, .rom_waits = 1, .keys = "",
+} opt = {                               /* kes_start, kes_first, kes_busy, ide_ready: as measured on the machine of Jens, 2026-12-23 */
+    .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
+    .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.016, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
+    .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -93,6 +94,7 @@ static u16 ide_data(int write, u16 v);
 
 static i64 q[6], room, busfree;         /* prefetch queue: time when each byte arrived */
 static int qh, qn, mc;                  /* mc: data cycles of this instruction, as in the clock tables */
+static i64 opcode;                      /* time when the CPU took the first byte of the instruction */
 static u16 qip;
 static unsigned toggle, reads_rom, reads_ram;
 
@@ -313,10 +315,20 @@ static void interrupt(int n)
 #define N(nec, intel) (n = opt.v30 ? (nec) : (intel))
 #define MEM(rv, mv) (mod == 3 ? (rv) : (mv))
 
-static void jump(u16 to, int clocks)    /* clocks with the fetch at the new address, as in the data sheet */
+/* A jump that is taken. clocks: with the fetch at the new address (4), as in the data sheet.
+   Measured with LOOP on the card (measure-floppy): a prefetch that has begun is finished, and then the fetch at the new address needs
+   six clocks to begin. So LOOP takes 16 clocks per turn with one wait state, and 21 with three or four. */
+static void jump(u16 to, int clocks)
 {
+    if (opt.v30) {
+        if (clk <= opcode)
+            clk = opcode + 1;
+        prefetch();
+        clk += clocks > 4 * mc + 10 ? clocks - 4 * mc - 10 : 0;
+        clk = (busfree > clk ? busfree : clk) + 6;
+    } else
+        clk += clocks - 4 * mc - 4;
     ip = to;
-    clk += clocks - 4 * mc - 4;
     flush();
 }
 
@@ -372,6 +384,7 @@ static void step(void)
     shadow = 0;
 again:
     op = code();
+    opcode = clk;
     w = op & 1;
     if (op < 0x40 && (op & 7) < 6) {                                    /* arithmetic */
         int f = op >> 3;
@@ -507,7 +520,7 @@ again:
     case 0xD8: case 0xD9: case 0xDA: case 0xDB: case 0xDC: case 0xDD: case 0xDE: case 0xDF:
         modrm(); if (mod != 3) rd16(eseg, eoff); N(MEM(2, 11), MEM(2, 14)); break;      /* no 8087 */
     case 0xE0: case 0xE1: case 0xE2: a = (int8_t)code(); W(CX)--;
-        if (W(CX) && (op == 0xE2 || zf == (op == 0xE1))) { jump(ip + a, opt.v30 ? (op == 0xE2 ? 13 : 14) : 19); return; }
+        if (W(CX) && (op == 0xE2 || zf == (op == 0xE1))) { jump(ip + a, opt.v30 ? 14 : 19); return; }
         N(5, 5); break;
     case 0xE3: a = (int8_t)code(); if (!W(CX)) { jump(ip + a, opt.v30 ? 13 : 18); return; } N(5, 6); break;
     case 0xE4: case 0xE5: a = code(); goto input;
@@ -714,13 +727,14 @@ static void kb_run(void)
 }
 
 /* ------------------------------------------------------------------ terminal card KGS (same start dialogue as the ABS) */
-static struct { int step, in, ibf, obf, irq, err, last; i64 due; } kgs = { 0, -1, 1, 1, 0, 0, 0xFF, 0 };
+static struct { int step, in, ibf, obf, irq, err, last; i64 due, next; const char *answer; } kgs = { .in = -1, .ibf = 1, .obf = 1, .last = 0xFF, .answer = "" };
 static char line[256], page[25][81];
 static int col, row, esc;
 
 static void screen(int c)
 {
     if (esc) {                                                          /* control sequences are skipped */
+        if (esc == 2 && c == 'c') { kgs.answer = "\33[?2;1c"; kgs.next = now() + 2 * MS; }    /* identification, last digit assumed */
         if (esc == 2 ? c >= '@' : c != '[') esc = 0; else esc = 2;
         return;
     }
@@ -737,6 +751,10 @@ static void kgs_int(int on, int err) { kgs.irq = on; kgs.err = err; irq(7, on); 
 
 static void kgs_run(void)
 {
+    if (*kgs.answer) {
+        if (!kgs.obf && now() >= kgs.next) { kgs.last = *kgs.answer++; kgs.obf = 1; kgs_int(1, 0); kgs.next = now() + 1 * MS; }
+        event_at(kgs.next > now() ? kgs.next : now() + 100 * US);
+    }
     if (!kgs.due || now() < kgs.due) { if (kgs.due) event_at(kgs.due); return; }
     kgs.due = 0;
     kgs.ibf = 0;
@@ -772,12 +790,12 @@ static u8 kgs_in(int data)
 }
 
 /* ------------------------------------------------------------------ KES K5170 with 5.25" drives (KES manual, section 3) */
-static struct { u8 *d; long n; } fd[4];
+static struct floppy { u8 *d; long n; } fd[4], fd_change;
 static struct {
-    int phase, ca, ready, reset, ok, first;     /* phase: 0 idle, 1 start-up, 2 command runs, 3 BUSY, 4 interrupt */
+    int phase, ca, ready, reset, ok, first;     /* phase: 0 idle, 1 start-up, 2 command runs, 3 BUSY, 4 interrupt, 5 drives, 6 first start */
     i64 due, reset_at;
     u32 ccb, cib;
-    u8 status, mod, err[12], sram[0x10000], par[4][8];
+    u8 status, mod, err[12], sram[0x10000], par[4][8], pos[4][2];
     int lost;
 } kes = { .reset = 1 };
 
@@ -785,19 +803,24 @@ static u16 m16(u32 a) { return mem[a & 0xFFFFF] | mem[(a + 1) & 0xFFFFF] << 8; }
 static u32 far_ptr(u32 a) { return m16(a) + (m16(a + 2) << 4); }
 static void kes_at(double ms) { kes.due = now() + (i64)(ms * MS); event_at(kes.due); }
 
-static int kes_read(u32 iopb, int unit, u32 buf, u32 count)     /* returns the error word (hard errors) */
+static int kes_move(u32 iopb, int unit, u32 buf, u32 count, int write)  /* sectors; returns the error word (hard errors) */
 {
     int cyl = m16(iopb + 14), head = mem[iopb + 16], sec = mem[iopb + 17];
     u8 *p = kes.par[unit];
     int per = p[4], size = p[5] | p[6] << 8, mfm = p[7] & 1;
     if (!fd[unit].d) return 0x4000;
     if (!per) return 0x4000;                                            /* not initialised */
+    int track = (fd[unit].n - 2048) / 159, sector = track == 4096 ? 256 : 1024;     /* bytes, except for track 0, side 0 */
+    if (!cyl && kes.mod & 0x80) { size = head ? 256 : 128; mfm = head; }            /* modifier bit 7: fixed format of cylinder 0 */
     while (count) {
-        int t0 = !cyl && !head;                                         /* track 0, side 0: 16 * 128 FM, others 16 * 256 MFM */
-        if (size != (t0 ? 128 : 256) || mfm == t0 || sec < 1 || sec > 16 || head > 1 || cyl > 79) return 0x1000;
-        long at = t0 ? (sec - 1) * 128 : 2048 + ((cyl * 2 + head - 1) * 16 + sec - 1) * 256L;
-        for (int i = 0; i < size && count; i++, count--, buf++)
-            if ((buf & 0xFFFFF) < ram_top) mem[buf & 0xFFFFF] = at + i < fd[unit].n ? fd[unit].d[at + i] : 0;
+        int t0 = !cyl && !head;                                         /* track 0, side 0: 16 * 128 FM, others MFM */
+        if (size != (t0 ? 128 : sector) || mfm == t0 || sec < 1 || sec > (t0 ? 16 : track / sector) || head > 1 || cyl > 79) return 0x1000;
+        long at = (t0 ? 0 : 2048 + (cyl * 2 + head - 1L) * track) + (sec - 1) * size;
+        for (int i = 0; i < size && count; i++, count--, buf++) {
+            u32 a = buf & 0xFFFFF;
+            if (at + i >= fd[unit].n) continue;
+            if (write) fd[unit].d[at + i] = mem[a]; else if (a < ram_top) mem[a] = fd[unit].d[at + i];
+        }
         if (++sec > per) { sec = 1; if (++head >= p[3]) { head = 0; cyl++; } }
     }
     return 0;
@@ -823,10 +846,25 @@ static void kes_command(void)
         ms += 5;
         break;
     case 0x01: for (int i = 0; i < 12; i++) mem[(buf + i) & 0xFFFFF] = kes.err[i]; done = 12; break;
-    case 0x04:
-        error = dev != 3 ? 0x4000 : kes_read(iopb, u, buf, count);
+    case 0x03:                                                          /* sector ID at the present position */
+        if (!fd[u].d) error = 0x4000;
+        else if (!kes.pos[u][0] && !(kes.mod & 0x80) == !kes.pos[u][1]) error = 0x1000;
+        else {
+            u8 id[5] = { kes.pos[u][0], 0, 1, kes.pos[u][1], !kes.pos[u][0] && !kes.pos[u][1] ? 0 : fd[u].n == 653312 ? 0x10 : 0x30 };
+            for (int i = 0; i < 5; i++) mem[(buf + i) & 0xFFFFF] = id[i];
+            done = 5;
+        }
+        break;
+    case 0x04: case 0x06:
+        error = dev != 3 ? 0x4000 : kes_move(iopb, u, buf, count, func == 6);
         done = error ? 0 : count;
         ms += opt.kes_sector * (count / 128 + 1);
+        break;
+    case 0x05: break;                                                   /* read without a transfer */
+    case 0x08:                                                          /* seek */
+        kes.pos[u][0] = m16(iopb + 14);
+        kes.pos[u][1] = mem[iopb + 16];
+        if (!fd[u].d) error = 0x4000;
         break;
     case 0x0E:
         for (u32 i = 0; i < count; i++) {
@@ -840,7 +878,7 @@ static void kes_command(void)
     }
     if (func != 1) { memset(kes.err, 0, 12); kes.err[0] = error; kes.err[1] = error >> 8; }
     for (int i = 0; i < 4; i++) mem[iopb + 4 + i] = done >> 8 * i;
-    kes.status = 1 | (dev ? 8 : 0) | u << 4 | (error ? 0xC0 : 0);
+    kes.status = (func == 8 ? 3 : 1) | (dev ? 8 : 0) | u << 4 | (error ? 0xC0 : 0);
     kes.phase = 2;
     kes_at(ms);
 }
@@ -851,11 +889,9 @@ static void kes_run(void)
         kes.ca = 0;
         if (kes.first) {                                                /* first start after a reset: only the block addresses */
             kes.first = 0;
-            kes.ccb = m16(0x1000) == 1 ? far_ptr(0x1002) : 0;
-            if (kes.ccb) mem[kes.ccb + 1] = 0;
-            kes.phase = 4;
             kes.mod = 0;
-            kes_at(0.02);
+            kes.phase = 6;
+            kes_at(opt.kes_first);
         } else if (kes.ccb) kes_command();
     }
     if (!kes.phase || now() < kes.due) { if (kes.phase) event_at(kes.due); return; }
@@ -871,6 +907,12 @@ static void kes_run(void)
     case 3: mem[kes.ccb + 1] = 0; kes.phase = 4; kes_at(opt.kes_int - opt.kes_busy); return;
     case 4: if (!(kes.mod & 1)) { irq(5, 0); irq(5, 1); } kes.phase = 5; kes_at(opt.kes_poll); return;     /* asks the drives */
     case 5: kes.phase = 0; break;
+    case 6:
+        kes.ccb = m16(0x1000) == 1 ? far_ptr(0x1002) : 0;
+        if (kes.ccb) mem[kes.ccb + 1] = 0;
+        kes.phase = 4;
+        kes_at(0.02);
+        return;
     }
     if (kes.ca) kes_run();
 }
@@ -1058,9 +1100,11 @@ static void events(void)
     kgs_run();
     kes_run();
     if (keys && *keys && kgs.step == 5 && !kb.n && now() - last_output > 400 * MS && now() - kb.next > 400 * MS) {
-        u8 c = *keys++;                                                 /* types when the screen is quiet; _ = RETURN, ~ = wait */
+        u8 c = *keys++;                                                 /* types when the screen is quiet; _ = RETURN, ~ = wait, ^ = other floppy */
         if (c == '_') c = 13;
-        if (c == '~') last_output = now() + 2000 * MS; else kb_send(&c, 1, 10 * MS);
+        if (c == '^') { fd[3] = fd_change; printf("%8.3f s | (other floppy in F3)\n", now() / 1e12); }
+        else if (c == '~') last_output = now() + 2000 * MS;
+        else kb_send(&c, 1, 10 * MS);
     }
     if (keys && *keys) event_at(now() + 50 * MS);
 }
@@ -1123,15 +1167,18 @@ static void load(const char *name, u8 **d, long *n)
 static void usage(void)
 {
     puts("usage: emu --rom IMAGE [options]\n"
-         "  --fd0 .. --fd3 FILE    floppy image (653312 bytes, track 0 side 0 = 16 * 128 FM, others 16 * 256 MFM)\n"
+         "  --fd0 .. --fd3 FILE    floppy image: track 0 side 0 = 16 * 128 FM, the other 159 tracks MFM with equal lengths\n"
+         "                         (653312 bytes: 16 * 256, SCP and MUTOS; 816128 bytes: 5120 per track, CP/K)\n"
          "  --hd0 --hd1 FILE|none  IDE device: image, or not fitted; default: a device without data\n"
          "  --no-ide               no piggyback IDE interface: accesses end with the bus time-out\n"
-         "  --keys TEXT            keys typed when the screen is quiet; _ = RETURN, ~ = wait 2 s\n"
+         "  --keys TEXT            keys typed when the screen is quiet; _ = RETURN, ~ = wait 2 s, ^ = change the floppy in F3\n"
+         "  --change FILE|none     the other floppy for F3, or an empty drive\n"
          "  --8086                 Intel 8086 instead of the V30 (flags of MUL, rough clock counts)\n"
          "  --slow --fast MHZ      CPU clocks\n"
          "  --seconds N            end of the run\n"
          "  --idle N               stop N s after the last output (default 12, 0 = off)\n"
          "  --kes-start MS         time of the KES from the end of the reset until it accepts a command\n"
+         "  --kes-first MS         time of the first command after a reset, in which the KES reads the wake-up block\n"
          "  --kes-busy MS          time from the status semaphore to BUSY = 0; --kes-int MS: to the interrupt\n"
          "  --kes-op --kes-sector --kes-poll MS   time of a command, per 128 bytes, and of the drive check behind it\n"
          "  --kes-pulse NS         shortest reset pulse that the KES accepts\n"
@@ -1153,7 +1200,8 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : "";
         struct { const char *name; double *to; } num[] = {
-            { "--slow", &opt.slow }, { "--fast", &opt.fast }, { "--seconds", &opt.seconds }, { "--kes-start", &opt.kes_start }, { "--kes-busy", &opt.kes_busy },
+            { "--slow", &opt.slow }, { "--fast", &opt.fast }, { "--seconds", &opt.seconds }, { "--kes-start", &opt.kes_start }, { "--kes-first", &opt.kes_first },
+            { "--kes-busy", &opt.kes_busy },
             { "--kes-int", &opt.kes_int }, { "--kes-op", &opt.kes_op }, { "--kes-sector", &opt.kes_sector }, { "--kes-poll", &opt.kes_poll }, { "--kes-pulse", &opt.kes_pulse },
             { "--ide-ready0", &opt.ide_ready[0] }, { "--ide-ready1", &opt.ide_ready[1] }, { "--kgs-start", &opt.kgs_start } };
         unsigned k;
@@ -1163,6 +1211,7 @@ int main(int argc, char **argv)
         if (!strcmp(a, "--rom")) { load(v, &rom, &n); i++; }
         else if (!strncmp(a, "--fd", 4) && a[4] >= '0' && a[4] < '4') { load(v, &fd[a[4] - '0'].d, &fd[a[4] - '0'].n); i++; }
         else if (!strncmp(a, "--hd", 4) && (a[4] == '0' || a[4] == '1')) { if (!strcmp(v, "none")) hd[a[4] - '0'].fitted = 0; else load(v, &hd[a[4] - '0'].d, &hd[a[4] - '0'].n); i++; }
+        else if (!strcmp(a, "--change")) { if (strcmp(v, "none")) load(v, &fd_change.d, &fd_change.n); i++; }
         else if (!strcmp(a, "--keys")) { keys = v; i++; }
         else if (!strcmp(a, "--idle")) { opt.idle_stop = atoi(v); i++; }
         else if (!strcmp(a, "--rom-slow")) { opt.rom_slow = atoi(v); i++; }
