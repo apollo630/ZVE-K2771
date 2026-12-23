@@ -133,7 +133,7 @@ CPU card:
 - **Do not write to F8000–FFFFF:** the EPROM selects `/PCS0`, `/PCS1` do not depend on read or write, and /CE and /OE of the sockets are joined. During a
   write the EPROM and the CPU drive the local data bus against each other for about 0.8 µs (from the netlist and the simulation, not measured).
   The write does not reach the system bus.
-- **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 is at X716 (jumper to X719 = +5 V). So a 27C128, 27C256 or 27C512 fits, too, with the data in its highest 16 KByte, and X716 selects one of two versions (netlist).
+- **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 only leads to the wire-wrap pin X716 (netlist). **X716 is not wired** (corrected 2026-12-23): it is not in table 7-21, and bare on `original/pics/ZVE-K2771.10_ROM_section.JPG`, where only X715-X717 is wired. An 8 KByte chip does not use pin 26, but in a 27C128, 27C256 or 27C512 it is A13 and would be open. These need a wire X716-X719 (+5 V). **X718 directly beside X716 is +12 V** and destroys modern chips. Pin positions: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#eproms-at-15-mhz).
   At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy); the number of wait states agrees with a loop timed on the machine).
   The A7100_V30IDE has AT28C64B-12PC (EEPROM, 120 ns; Jens, "I think"; an earlier reading of the photos as 150 ns was wrong). At 15 MHz they work without errors (measured 2026-12-23), but outside their data sheet.
 - **V30, measured on 2026-12-23:** `LOOP` takes 16 clocks per turn at an even address with one wait state, about 20 at an odd one, 21 in the SRAM card at 15 MHz. A jump first finishes the prefetch that has begun, then the fetch at the new address
@@ -242,7 +242,7 @@ the other side are listed in the [KiCad README](../original/schematics/K2771.10/
 - AHDS (8086): the library symbol has UCC on pin 11 instead of 40 and GND on 29 instead of 1 and 20, so the CPU has no supply
   in the layout.
 - FLBO (74LS175): the sheet still uses an old symbol; the one in the library is already right.
-- The wire-wrap pins X719, X724 and X725 are missing. X719 is needed in the A7100 (EPROM pin 26 = +5 V).
+- The wire-wrap pins X719, X724 and X725 are missing. X719 (+5 V) is only needed for 2 or 4 KByte EPROMs (table 7-10), not in the A7100 wiring (corrected 2026-12-23, table 7-21).
 - Pin `X912a1` is really X902. C201 belongs to +12 V, not +5 V.
 
 A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the author was written on 2026-12-22. Jens sends it himself.
@@ -338,3 +338,5 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
 7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
+8. To correct: `original/sim/jumpers_K2771.10.txt` still has X716-X719, so the generated schematic and the placement plan show it as a factory jumper. It is not in table 7-21
+   (found 2026-12-23). Without effect on the simulation, because a 2764 does not use pin 26. Remove the line, then generate both again and run `make test`.
