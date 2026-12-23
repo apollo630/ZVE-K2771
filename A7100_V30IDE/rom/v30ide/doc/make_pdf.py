@@ -32,7 +32,7 @@ pre code { background: none; padding: 0; white-space: pre }
 table { border-collapse: collapse; width: 100%; margin: 0 0 3.5mm }
 th, td { border: 0.2mm solid #bbb; padding: 1mm 1.6mm; text-align: left; vertical-align: top }
 th { background: #e9edf2 } tr { break-inside: avoid } thead { display: table-header-group }
-img { width: 98mm; display: block; margin: 2mm 0 3mm }
+img { width: 84mm; display: block; margin: 2mm 0 3mm }
 .toc { border: 0.2mm solid #ccc; padding: 2mm 4mm; columns: 2; margin: 3mm 0 } .toc ul { list-style: none; padding-left: 4mm; margin: 0 } .toc > ul { padding: 0 }
 """
 
