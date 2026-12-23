@@ -174,8 +174,11 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   Confirmed on hardware: the modified machine of Jens also finds 992K ([photo](../A7100_V30IDE/pics/IMG_20231231_161250_769.jpg)).
 - **1 MiB SRAM card of Jens:** answers the complete 1 MiB of the system bus without decoding, has no parity and no PER. Runs MUTOS 1700; SCP 1700 and CP/K do not boot (Jens, 2026-12-22).
 - **SCP 1700 V2.2 and CP/K 86 V2.2 need a gap in the memory:** both test one word every 128K until one is missing, without a limit. With RAM at E0000 the segment wraps round to 0000 and the
-  loop never ends. At most 896K are possible. Found in the code of the boot disks and reproduced in the simulation; patched disks boot there up to `DIR`, not yet tested on the machine. Patch and hardware solution in
+  loop never ends. At most 896K are possible. Found in the code of the boot disks and reproduced in the simulation; patched disks boot there up to `DIR`, on the real machine the patched SCP passes the search
+  (2026-12-23). Patch and hardware solution in
   [sram/README.md](../A7100_V30IDE/sram/README.md#why-do-scp-1700-and-cpk-not-boot).
+- **SCP 1700 V2.2 boots only from F0 and F1:** its BIOS treats F2 and F3 as single-sided drives, so from there it looks for the directory in the wrong place (`SCP.SYS Not Found`). The Gotek of Jens
+  is F3. Details and patch in [sram/README.md](../A7100_V30IDE/sram/README.md#scp-1700-v22-boots-only-from-f0-and-f1).
 - **A bus time-out is invisible to software** in the A7100: X844 is not wired, the access just returns wrong data after about 10 ms. Memory can only be measured by
   writing and reading back, or by the time.
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so

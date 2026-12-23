@@ -77,7 +77,20 @@ In the simulation of the complete A7100 (`original/sim`, original ZVE with 8086,
 Counter-check with 896K (ZPS and three OPS, original ROM, unchanged SCP disk): each of the two loops of SCP ends after 7 tests at E000, and the boot goes on.
 
 The loop alone, old and new, was also run for every size from 128K to 896K and for 992K: both find the same size and leave the RAM intact, only the old one never ends with 992K.
-**Not tested on the real machine.**
+
+**On the real machine** (Jens, 2026-12-23, V30 at the slow clock, 1 MiB, images on a Gotek as drive F3): the unchanged SCP disk hangs after `SCP-Version 2.2`, as in the simulation. The patched one
+leaves the loop, but then stops with `The File SCP.SYS Not Found On This Disk` and `*Break* at 0600:00F7`. The reason is the drive number, see the next section.
+CP/K could not be tested, the Gotek rejects both images (error 31).
+
+### SCP 1700 V2.2 boots only from F0 and F1
+
+The BIOS of this disk has a fixed format for every drive (disk parameter blocks, 26 bytes per drive): F0 and F1 are 5.25" double-sided with 2 reserved tracks, F2 and F3 single-sided with 3 reserved
+tracks. The ROM boots from the first drive that is ready, and the loader goes on with this drive. From F3 it looks for the directory on cylinder 3, head 0 instead of cylinder 2, head 0.
+Proof: the monitor dump of the real machine shows drive 3, track 3 at 0600:197E and in the buffer 0600:19ED the text that is on cylinder 3, head 0 of the image.
+
+- Set the drive to F0 or F1, or
+- give F3 the block of F1. It is there three times: 181C (loader), 2BB64 (`SCP.SYS`), 8881C (another copy of the loader); copy the 26 bytes from 17E8, 2BB30, 887E8.
+  F3 then no longer reads single-sided disks. In the simulation this disk boots from F3 up to `D>`, and `DIR` lists the files; without the change it gives the same message as the real machine. Not yet tested on the real machine.
 
 ### Solutions
 
