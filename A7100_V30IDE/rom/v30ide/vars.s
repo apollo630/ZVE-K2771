@@ -64,16 +64,32 @@ ram_ofs = 0x0a7e
 ram_wrote = 0x0a80
 ram_read = 0x0a82
 ram_banks = 0x0a84              ; bit n = 1: error in the bank n (128 KByte)
-dev_ready = 0x0a85              ; 1 = at least one device is ready
-kes_codes = 0x0a86              ; error codes of the self test of the KES, 6 words
-ide_state = 0x0a92              ; bit 0, 1: device 0, 1 ready; bit 7: interface present
-ide_unit = 0x0a93               ; device of the running command, 0 or 1
-boot_auto = 0x0a94              ; 1 = automatic start by the ACT
-boot_dev = 0x0a95               ; number of the device in dev_table, FF = automatic choice
-boot_name = 0x0a96              ; name of the file, 14 characters in lower case, unused ones are 0
-ops_per = 0x0aa5                ; parity test: number of the PER of the cards 1 to 3, FF = unknown
+dev_ready = 0x0a85              ; bits 0 to 3: floppy drive ready, 4 and 5: IDE device ready
+dev_boot = 0x0a86               ; bits 0 to 3: disk with a boot label
+kes_part = 0x0a87               ; number of the next error code * 2
+kes_codes = 0x0a88              ; error codes of the self test of the KES, 6 words
+ide_state = 0x0a94              ; bit 0, 1: IDE device 0, 1 present
+ide_unit = 0x0a95               ; IDE device of the running command, 0 or 1
+boot_auto = 0x0a96              ; 1 = automatic start by the ACT
+boot_name = 0x0a98              ; name of the kernel, 14 characters in lower case, unused ones are 0
+ops_per = 0x0aa6                ; parity test: number of the PER of the cards 1 to 3, FF = unknown
+
+boot_param = 0x0aaa             ; far pointer to the parameter of the boot command
 
 fast_ram = 0x0ab0               ; clock.s: copy of fast_code, which checks EPROMs and RAM at 15 MHz
 log_buf = 0x0c50                ; text of the ACT until the terminal card is ready
 log_end = 0x0f00
 act_stack = 0x1000              ; top of the stack of the ACT, down to 0F00
+
+; Boot loader for the IDE devices, at the place of fast_ram
+ldr_base = 0x0ab0               ; first sector of the file system, 32 bits
+ldr_inode = 0x0ab4              ; mode (type of the file), size (high word first) and block numbers from the i-node
+ldr_size = 0x0ab6
+ldr_addr = 0x0aba               ; 13 numbers with 3 bytes: 10 blocks of the file, 1 block with more numbers
+ldr_blocks = 0x0ae2             ; number of blocks of the file
+ldr_next = 0x0ae4               ; next block
+ldr_left = 0x0ae6               ; bytes in the buffer that have not been used yet
+ldr_indirect = 0x0ae8           ; 1 = the block with more numbers has been read
+ldr_skip = 0x0ae9               ; 1 = do not copy
+ldr_entry = 0x0aea              ; directory entry or header of the kernel, 16 bytes
+ldr_start = 0x0afa              ; far pointer to the start of the kernel

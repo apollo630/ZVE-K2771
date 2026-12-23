@@ -47,6 +47,7 @@
         include pic.s
         include general.s
         include storage.s
+        include ide.s
 
 ;------------------------------------------------------------------------------
 ; 5289-7FB7: disk drivers and boot routines. The entry points of the KES driver are at the addresses of the original
@@ -54,6 +55,7 @@
 ;------------------------------------------------------------------------------
         include kes.s
         include boot.s
+        include loader.s
 
 ;------------------------------------------------------------------------------
 ; 7FB8-7FFF: entry points, start after RESET, check word

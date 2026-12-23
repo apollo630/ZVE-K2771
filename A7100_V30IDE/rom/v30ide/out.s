@@ -60,6 +60,15 @@ act_putc_log:
         call    log_char
         jmp     act_putc_end
 
+act_putc_safe:                          ; print AL only if it is a printable character
+        cmp     al,#0x20
+        jb      act_putc_skip
+        cmp     al,#0x7f
+        jb      act_putc
+
+act_putc_skip:
+        ret
+
 ;------------------------------------------------------------------------------
 ; New line
 ;------------------------------------------------------------------------------
