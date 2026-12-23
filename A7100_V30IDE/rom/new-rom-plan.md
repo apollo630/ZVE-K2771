@@ -7,7 +7,7 @@ Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/READM
 ## Wishes of Jens
 
 1. Well documented source.
-2. Title `ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION` without a line break.
+2. Title `ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION` without a line break. (Changed on 2026-12-23 after the first run on the machine: `A C T` with blanks as in the original, new version number V2.0.)
 3. Test for a V30 at the beginning, with the code of the [boot floppy](../boot-floppy/README.md); error and abort on an 8086.
 4. Find out why the floppy driver of the ROM fails at 15 MHz; make it independent of the clock.
 5. All tests should pass with the slow and with the fast clock.
@@ -109,6 +109,9 @@ The simulation gives one wait state for the EPROMs at every clock, too. So the l
 - The names X715 to X719 are not printed on the board. Seen from the component side as on the photo, the upper row (CC) is X719, X717, X715 from left to right, the lower row (CE) X718, X716. Measure before connecting anything: X719 = +5 V, X718 = +12 V, X716 = pin 26 of the sockets.
 
 With a wire from X716 to X719 (+5 V) a larger chip works with the data in its highest 8 KByte. With X716 at GND the 8 KByte below are used, so two ROM versions would fit into one set. There is no GND pin in this group. This is a change of the board, not a jumper setting, and it has not been tried.
+
+Without a wire, a larger chip can only work if the same 8 KByte are programmed into all its parts (eight times in a 27C512), because then the level of A13 does not matter. The open input is still not clean: if it changes during a read, the access time starts again, which can be too
+long at 15 MHz. In all cases four chips are needed, one for each socket, because every EPROM holds one byte of the 16 bit words of one half of the ROM. The simple way is to stay with chips of 8 KByte.
 Suitable types (2026-12-23): AT27C256R-45PU or -70PU (45 or 70 ns, can be written once, still made), W27C512-45 (45 ns, erased electrically by the programmer, only from old stock). The fast EEPROMs AT28HC64B-70
 and AT28HC256-70 (70 ns) were only found in SOIC and PLCC housings, the DIP version AT28HC64B-70PC is obsolete.
 
@@ -236,8 +239,8 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 1. [Measuring floppy](../measure-floppy/README.md). Done, the cause of the floppy problem is proven.
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
 3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The present patched ROM stays as it is. `make` compares the monitor byte for byte with the original.
-4. Tests in the simulation: 81 cases, among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
-5. Test on the machine: [steps](v30ide/README.md#first-test-on-the-machine). **Open.**
+4. Tests in the simulation: 86 cases, among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
+5. Test on the machine: from the test floppy in the RAM done on 2026-12-23, [all tests GO](v30ide/doc/ACT.md#8-first-run-on-the-machine). **Open:** the [test with the EPROMs](v30ide/README.md#first-test-on-the-machine).
 
 ## Differences from the plan
 

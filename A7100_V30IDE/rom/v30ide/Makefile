@@ -3,6 +3,7 @@
 #   make            build build/v30ide.rom and the images of the four EPROMs, check the monitor against the original ROM
 #   make test       run it in the simulation: all cases of test/test_rom.py and 400 starts with random delays (2 minutes)
 #   make floppy     build/v30ide-ram.img: boot floppy that runs the ROM in the RAM, see ram-floppy/
+#   make doc        doc/ACT.pdf from doc/ACT.md; needs the Python package markdown and Chromium
 #   make clean
 #
 # Needs as86 (Debian/Ubuntu package bin86) and python3, make test also a C compiler.
@@ -23,6 +24,9 @@ $(ROM): $(wildcard *.s) $(wildcard $(ORIGINAL)/src/*.s) rom_image.py $(ORIGINAL)
 floppy: $(ROM)
 	$(PYTHON) ram-floppy/make_floppy.py
 
+doc:
+	$(PYTHON) doc/make_pdf.py
+
 test: floppy
 	$(PYTHON) test/test_rom.py
 	$(PYTHON) test/test_rom.py --random 400
@@ -30,4 +34,4 @@ test: floppy
 clean:
 	rm -rf build
 
-.PHONY: all floppy test clean
+.PHONY: all floppy doc test clean

@@ -65,7 +65,7 @@ def compare(image, symbols, rom, rom_symbols):
     begin, end = rom_symbols["rom_free_end"], symbols["rom_free_end"]
     if any(rom[begin:end]):
         sys.exit("the place for ram_screen.s is not empty")
-    title = range(rom_symbols["txt_title"], rom_symbols["txt_title"] + 60)
+    title = range(rom_symbols["txt_title"], rom.index(0, rom_symbols["txt_title"]))
     segments, others = 0, []
     at = 0
     while at < SIZE:

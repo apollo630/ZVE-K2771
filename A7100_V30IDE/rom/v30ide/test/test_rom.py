@@ -22,9 +22,9 @@ SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
 OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
 
-START = ["ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+START = ["A C T - A7100 CONFIDENCE TEST, V2.0 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
-SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "SRAM <= 992K . . . . . . . . GO"]
+SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "RAM <= 992K . . . . . . . . GO"]
 SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
 GOOD = START + SRAM + SCREEN + ["PIC . . *. ?. GO", "ROMCHECKSUM . GO", "GENERAL . . . - . . . . . GO", "STORAGE-DEVICES", "KES . . . . . . . GO"]
 NO_FLOPPY = [":F%d: . NOT READY" % n for n in range(4)]
@@ -39,7 +39,7 @@ SLOW = "AT 3.69 MHz "
 FAST_ONLY = "15 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
 DEVICES = "--hd0 {ide} --hd1 none "
 
-RAM_COPY = ["LOADING ................ OK", "V1.1 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
+RAM_COPY = ["LOADING ................ OK", "V2.0 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
             "ABS or KGS/ABG - - - - - - - - GO", "PIC . . *. ?. GO", "ROMCHECKSUM . GO", "KES . . . . . . . GO"]
 
 CASES = [
@@ -100,15 +100,15 @@ CASES = [
     ("EPROM 261 defective", "--rom {bad261}", ["ROMCHECKSUM ? EPROM 261 NOGO"] + NOGO),
     ("EPROM 259 defective", "--rom {bad259}", ["ROMCHECKSUM ? EPROM 259 NOGO"] + NOGO),
     # RAM
-    ("RAM error", "--ram-fault 0x23456 --idle 12", ["SRAM <= 992K . ? . . . . . . NOGO", "FIRST ERROR AT 2000:3456: A55A WRITTEN, A55B READ", SLOW, "NOGO"] + NOGO),
-    ("RAM error in the last block", "--ram-fault 0xF7FFF --idle 12", ["SRAM <= 992K . . . . . . . ? NOGO", "FIRST ERROR AT F400:3FFE"] + NOGO),
-    ("RAM too slow for 15 MHz", "--ram-fault 0x81000 --fast-only --idle 12", ["SRAM <= 992K . . . . ? . . . NOGO", SLOW, "SRAM <= 992K . . . . . . . . GO", FAST_ONLY] + NOGO),
-    ("RAM error at 00400", "--ram-fault 0x400 --log-tone --seconds 20", ["(tone: ", "!HALT", "!ACT -"]),
-    ("RAM error at 00123", "--ram-fault 0x123 --log-tone --seconds 20", ["(tone: 3", "(HALT: 3", "!ACT -"]),
-    ("address line A5 defective", "--ram-line 5 --log-tone --seconds 20", ["(HALT: 3", "!ACT -"]),
-    ("address line A17 defective", "--ram-line 17 --log-tone --seconds 20", ["(HALT: 3", "!ACT -"]),
+    ("RAM error", "--ram-fault 0x23456 --idle 12", ["RAM <= 992K . ? . . . . . . NOGO", "FIRST ERROR AT 2000:3456: A55A WRITTEN, A55B READ", SLOW, "NOGO"] + NOGO),
+    ("RAM error in the last block", "--ram-fault 0xF7FFF --idle 12", ["RAM <= 992K . . . . . . . ? NOGO", "FIRST ERROR AT F400:3FFE"] + NOGO),
+    ("RAM too slow for 15 MHz", "--ram-fault 0x81000 --fast-only --idle 12", ["RAM <= 992K . . . . ? . . . NOGO", SLOW, "RAM <= 992K . . . . . . . . GO", FAST_ONLY] + NOGO),
+    ("RAM error at 00400", "--ram-fault 0x400 --log-tone --seconds 20", ["(tone: ", "!HALT", "!A C T -"]),
+    ("RAM error at 00123", "--ram-fault 0x123 --log-tone --seconds 20", ["(tone: 3", "(HALT: 3", "!A C T -"]),
+    ("address line A5 defective", "--ram-line 5 --log-tone --seconds 20", ["(HALT: 3", "!A C T -"]),
+    ("address line A17 defective", "--ram-line 17 --log-tone --seconds 20", ["(HALT: 3", "!A C T -"]),
     # OPS cards
-    ("1 OPS", "--ops 1 --hd0 {ide}", ["TOTAL MEMORY = 256K", "OPS <= 256K . . GO", "PARITY-TEST . . . . GO", "OPS PER 00 . . GO", "GENERAL . . . . . . . . . GO", KERNEL, "!NOGO", "!SRAM"]),
+    ("1 OPS", "--ops 1 --hd0 {ide}", ["TOTAL MEMORY = 256K", "OPS <= 256K . . GO", "PARITY-TEST . . . . GO", "OPS PER 00 . . GO", "GENERAL . . . . . . . . . GO", KERNEL, "!NOGO", "!RAM <="]),
     ("3 OPS", "--ops 3 --fd3 {floppy}", ["TOTAL MEMORY = 768K", "OPS <= 256K . . GO", "OPS <= 512K . . GO", "OPS <= 768K . . GO", "PARITY-TEST . . . . GO", "OPS PER 00 . . GO",
                                          "OPS PER 02 . . GO", "OPS PER 40 . . GO", "BLOCKS GOOD", "!NOGO"]),
     ("2 OPS, other PER addresses", "--ops 2 --per 3,1", ["OPS PER 42 . . GO", "OPS PER 02 . . GO", "!NOGO"]),
@@ -124,9 +124,9 @@ CASES = [
     ("no keyboard", "--keyboard none", ["KEYBOARD ? ? . ? ? NOGO"] + NOGO),
     # Other chips and cards
     ("timer 0 defective", "--pit-dead 0", ["CPU 3.69 MHz . . ? . NEC V30 NOGO", "PIC ? . *. ?. NOGO"] + NOGO),
-    ("timer 1 defective", "--pit-dead 1 --log-tone --seconds 20", ["(HALT:", "!tone", "!ACT -"]),
-    ("timer 2 defective", "--pit-dead 2 --log-tone --seconds 20", ["(HALT:", "!tone", "!ACT -"]),
-    ("no terminal card", "--no-kgs --log-tone --seconds 50", ["(tone: 32 beeps", "(HALT:", "!ACT -"]),
+    ("timer 1 defective", "--pit-dead 1 --log-tone --seconds 20", ["(HALT:", "!tone", "!A C T -"]),
+    ("timer 2 defective", "--pit-dead 2 --log-tone --seconds 20", ["(HALT:", "!tone", "!A C T -"]),
+    ("no terminal card", "--no-kgs --log-tone --seconds 50", ["(tone: 32 beeps", "(HALT:", "!A C T -"]),
     ("terminal card with a long self test", "--kgs-start 18000 --hd0 {ide}", SCREEN + [KERNEL, "!NOGO"]),
     ("no interrupts of the terminal card", "--irq-dead 7", ["PIC . . *? ?. NOGO"] + NOGO),
     ("no KES", "--no-kes", ["KES ? NOGO", ":I0: . KINGSTON"] + NOGO + ["!:F0:"]),
