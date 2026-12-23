@@ -2,7 +2,7 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-23): complete, passes all [tests in the simulation](#tests). On the machine it has run from the [test floppy](#test-floppy-the-rom-in-the-ram), all tests GO, SCP and MUTOS start from F3** ([photo and results](doc/ACT.md#8-first-run-on-the-machine)). Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine).
+**State (2026-12-23): complete, passes all [tests in the simulation](#tests). On the machine it has run from the [test floppy](#test-floppy-the-rom-in-the-ram), all tests GO, also with V2.0, SCP and MUTOS start from F3** ([photo and results](doc/ACT.md#8-first-run-on-the-machine)). Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine).
 
 **Every step of the self test, every sign and message: [doc/ACT.md](doc/ACT.md)**, also as [PDF](doc/ACT.pdf).
 

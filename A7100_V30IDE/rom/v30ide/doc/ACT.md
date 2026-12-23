@@ -570,18 +570,19 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 
 ## 8. First run on the machine
 
-2026-12-23, machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy. It was the version before V2.0, which only differs in the title and in the word `SRAM` instead of `RAM`.
+2026-12-23, machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy, first the version before V2.0, which only differs in the title and in the word `SRAM` instead of `RAM`, then V2.0. The photo shows V2.0.
 
-![Screen of the A7100 after the ACT, all lines GO, booting from F3](../../../pics/act-from-ram-2026-12-23.jpg)
+![Screen of the A7100 after the ACT V2.0, all lines GO, booting from F3](../../../pics/act-from-ram-2026-12-23.jpg)
 
-| Test | Result |
-|---|---|
-| ACT, several starts | all lines GO. 3.69 and 15.00 MHz measured, 960K tested, KES with all 7 steps |
-| signs `-` | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
-| IDE devices | `PQI IDE DiskOnModule, 125 MB` and `SanDisk SDCFH-128, 122 MB` |
-| test floppy still in F3 | `NO BOOT LABEL`, not started again |
-| key in the countdown before IDE | monitor |
-| SCP 1700 in F3 | `SCP OR CP/K`, starts, asks for the memory disk |
-| MUTOS in F3 | `mutosbdisk`, starts, finds KES, console, printer and ASP |
+| Test | Version | Result |
+|---|---|---|
+| ACT, several starts | both | all lines GO. 3.69 and 15.00 MHz measured, 960K tested, KES with all 7 steps |
+| Signs `-` | both | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
+| IDE devices | both | `PQI IDE DiskOnModule, 125 MB` and `SanDisk SDCFH-128, 122 MB` |
+| MUTOS disk in F3 | V2.0 | `mutosbdisk`, `BOOTING FROM :F3:` |
+| Test floppy still in F3 | before | `NO BOOT LABEL`, not started again |
+| Key in the countdown before IDE | before | monitor |
+| SCP 1700 in F3 | before | `SCP OR CP/K`, starts, asks for the memory disk |
+| MUTOS in F3 | before | `mutosbdisk`, starts, finds KES, console, printer and ASP |
 
 Not seen on the photos: the start from IDE, the commands `K`, `KS` and `KF`, a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.
