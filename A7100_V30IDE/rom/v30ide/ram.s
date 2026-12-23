@@ -133,8 +133,9 @@ txt_parity:
 
 ;------------------------------------------------------------------------------
 ; RAM-TEST
-; SRAM card: one line, one dot for every 128 KByte (the last one is for 96 KByte). OPS: one line for each card with
-; one dot for each half. A part that does not exist is an error.
+; No PER answers: "RAM", one line, one dot for every 128 KByte (the last one is for 96 KByte). This is a card without
+; parity such as the SRAM card; the ROM cannot see which one. OPS: one line for each card with one dot for each half.
+; A part that does not exist is an error.
 ;------------------------------------------------------------------------------
 test_ram:
         call    to_info
@@ -148,7 +149,7 @@ test_ram:
         cmp     byte ptr [ops_ports],#0
         jne     test_ram_ops
         call    act_print
-        .asciz  "  SRAM <= "
+        .asciz  "  RAM <= "
         mov     ax,[act_ram_end]
         call    ram_print_size
         call    to_dots

@@ -7,7 +7,7 @@ Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/READM
 ## Wishes of Jens
 
 1. Well documented source.
-2. Title `ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION` without a line break.
+2. Title `ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION` without a line break. (Changed on 2026-12-23 after the first run on the machine: `A C T` with blanks as in the original, new version number V2.0.)
 3. Test for a V30 at the beginning, with the code of the [boot floppy](../boot-floppy/README.md); error and abort on an 8086.
 4. Find out why the floppy driver of the ROM fails at 15 MHz; make it independent of the clock.
 5. All tests should pass with the slow and with the fast clock.
@@ -101,8 +101,17 @@ The simulation gives one wait state for the EPROMs at every clock, too. So the l
   this for every chip and temperature.
 - The ROM can check it at every start, see the [recommendation](#recommendation). Faster chips are the simpler way.
 
-The sockets also take larger chips. Pins 1 and 27 of all four are at +5 V, pin 26 is at the wire-wrap pin X716, which is connected to X719 (+5 V) (netlist). So 27C128, 27C256 and 27C512 fit, too, with the data in their highest 16 KByte, because the
-higher address pins are at +5 V. Pin 26 is A13 there: X716 at +5 V selects one half of these 16 KByte, X716 at GND the other. **So two ROM versions fit into one set**, and the present ROM can stay in the machine as a fallback for the new one.
+**Larger chips (27C128, 27C256, 27C512) need an additional wire on the board, an AT28C64B or 27C64 does not.** Pins 1 and 27 of all four sockets are at +5 V, pin 26 only leads to the wire-wrap pin X716 (netlist). In a chip of 8 KByte pin 26 has no function. In the larger ones it is A13:
+
+- **X716 is not connected in the factory wiring.** Table 7-21 of the manual (page 81) does not list it, and on the [photo of the ROM section](../../original/pics/ZVE-K2771.10_ROM_section.JPG) only X715 and X717 are joined by a wire, X716, X718 and X719 are bare. That is another
+  card; the photos of the V30IDE card do not show this place clearly. Without a wire A13 is open, and a larger chip gives random data.
+- **X718, directly beside X716, carries +12 V.** A wire on the wrong pin destroys modern chips. Table 7-10 (page 76) even prescribes X716-X718 for the K573RF4; never do this with an EPROM or EEPROM for 5 V.
+- The names X715 to X719 are not printed on the board. Seen from the component side as on the photo, the upper row (CC) is X719, X717, X715 from left to right, the lower row (CE) X718, X716. Measure before connecting anything: X719 = +5 V, X718 = +12 V, X716 = pin 26 of the sockets.
+
+With a wire from X716 to X719 (+5 V) a larger chip works with the data in its highest 8 KByte. With X716 at GND the 8 KByte below are used, so two ROM versions would fit into one set. There is no GND pin in this group. This is a change of the board, not a jumper setting, and it has not been tried.
+
+Without a wire, a larger chip can only work if the same 8 KByte are programmed into all its parts (eight times in a 27C512), because then the level of A13 does not matter. The open input is still not clean: if it changes during a read, the access time starts again, which can be too
+long at 15 MHz. In all cases four chips are needed, one for each socket, because every EPROM holds one byte of the 16 bit words of one half of the ROM. The simple way is to stay with chips of 8 KByte.
 Suitable types (2026-12-23): AT27C256R-45PU or -70PU (45 or 70 ns, can be written once, still made), W27C512-45 (45 ns, erased electrically by the programmer, only from old stock). The fast EEPROMs AT28HC64B-70
 and AT28HC256-70 (70 ns) were only found in SOIC and PLCC housings, the DIP version AT28HC64B-70PC is obsolete.
 
@@ -221,7 +230,7 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 
 ## Further ideas
 
-- Two ROM versions in one EPROM set, see [above](#eproms-at-15-mhz).
+- Two ROM versions in one EPROM set: only with an additional wire on the board, beside a pin with +12 V, see [above](#eproms-at-15-mhz).
 - The ACT shows the measured CPU clock and the IDE devices with name and size (accepted). The monitor line shows the date of the ROM, so that the versions can be told apart.
 - A monitor command for the clock instead of the [three steps by hand](../ide-board/README.md#switching-by-hand-from-the-monitor).
 
@@ -230,8 +239,8 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 1. [Measuring floppy](../measure-floppy/README.md). Done, the cause of the floppy problem is proven.
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
 3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The present patched ROM stays as it is. `make` compares the monitor byte for byte with the original.
-4. Tests in the simulation: 81 cases, among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
-5. Test on the machine: [steps](v30ide/README.md#first-test-on-the-machine). **Open.**
+4. Tests in the simulation: 86 cases, among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
+5. Test on the machine: from the test floppy in the RAM done on 2026-12-23, [all tests GO](v30ide/doc/ACT.md#8-first-run-on-the-machine). **Open:** the [test with the EPROMs](v30ide/README.md#first-test-on-the-machine).
 
 ## Differences from the plan
 

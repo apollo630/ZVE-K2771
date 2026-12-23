@@ -61,7 +61,7 @@ the 50 ns set-up times on the system bus, and a list of forbidden signal combina
 | AHDS.23 `/TEST`, .24/.25 `QS1`/`QS0`, .31 `RQ/GT0` | only used by `WAIT`, the 8087 or a debugger |
 | AEBW.08 | stores `/BHE` in the latch, but the output is open (see below) |
 | ENBW.04 | `/LBC-MCE` only makes `/INTA-CYCLE` start one state earlier than `/LBC-INTA` |
-| EPROM pin 26 (4 sockets) | no function in a 2764; +5 V according to the manual |
+| EPROM pin 26 (4 sockets) | no function in a 2764; the model has X716-X719 (+5 V), the real card leaves X716 open (table 7-21, photo) |
 | DPBW.12 | `/SB-MODE-C`: always High for the local I/O addresses, which never use the system bus |
 | EDDS.15 | PC1 only leads to the unused wire-wrap pin X909 |
 | GLBO.06/.07 | RC network of the time-out |

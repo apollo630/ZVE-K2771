@@ -63,7 +63,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
-| New ROM for the A7100_V30IDE | written, 81 cases and 3200 starts with random delays pass in the simulation. **Not yet tested on the machine**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine) |
+| New ROM for the A7100_V30IDE | written, 86 cases and 3200 starts with random delays pass in the simulation. Ran on the machine from the test floppy on 2026-12-23: all tests GO, also with V2.0, SCP and MUTOS start from F3. **Not yet tested in the EPROMs**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). Version V2.0; all details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -89,6 +89,8 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. The chip is not used, a Siemens SAB 8288 is fitted. |
 | 2026-12-23 | The source of the KES driver of MUTOS 1700 was provided for reading only: no copy and no quotes in the repository, only a description in words. |
 | 2026-12-23 | New ROM for the A7100_V30IDE: first a measuring floppy, then the simulation, then the ROM. The ACT always prints what it is doing, also when it switches the clock; the title shows a date; the CPU clock and the IDE devices are shown. Order of the clocks in the ACT: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#answers-and-decisions-of-jens-2026-12-23). |
+| 2026-12-23 | The EPROMs shall be changed only once (the piggyback board has to come off for it). So a new ROM is first tested from a floppy in the RAM. |
+| 2026-12-23 | The title of the new ROM begins with `A C T` as in the original. Version V2.0 (V1.1 is the original; the unchanged monitor still prints V1.1). Memory without parity is called `RAM`, because the ROM cannot see that it is SRAM. The complete ACT is documented as Markdown and PDF; both are updated with every new version. |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
 ## 4. Hardware facts
@@ -132,7 +134,7 @@ CPU card:
 - **Do not write to F8000–FFFFF:** the EPROM selects `/PCS0`, `/PCS1` do not depend on read or write, and /CE and /OE of the sockets are joined. During a
   write the EPROM and the CPU drive the local data bus against each other for about 0.8 µs (from the netlist and the simulation, not measured).
   The write does not reach the system bus.
-- **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 is at X716 (jumper to X719 = +5 V). So a 27C128, 27C256 or 27C512 fits, too, with the data in its highest 16 KByte, and X716 selects one of two versions (netlist).
+- **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 only leads to the wire-wrap pin X716 (netlist). **X716 is not wired** (corrected 2026-12-23): it is not in table 7-21, and bare on `original/pics/ZVE-K2771.10_ROM_section.JPG`, where only X715-X717 is wired. An 8 KByte chip does not use pin 26, but in a 27C128, 27C256 or 27C512 it is A13 and would be open. These need a wire X716-X719 (+5 V). **X718 directly beside X716 is +12 V** and destroys modern chips. Pin positions: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#eproms-at-15-mhz).
   At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy); the number of wait states agrees with a loop timed on the machine).
   The A7100_V30IDE has AT28C64B-12PC (EEPROM, 120 ns; Jens, "I think"; an earlier reading of the photos as 150 ns was wrong). At 15 MHz they work without errors (measured 2026-12-23), but outside their data sheet.
 - **V30, measured on 2026-12-23:** `LOOP` takes 16 clocks per turn at an even address with one wait state, about 20 at an odd one, 21 in the SRAM card at 15 MHz. A jump first finishes the prefetch that has begun, then the fetch at the new address
@@ -241,7 +243,7 @@ the other side are listed in the [KiCad README](../original/schematics/K2771.10/
 - AHDS (8086): the library symbol has UCC on pin 11 instead of 40 and GND on 29 instead of 1 and 20, so the CPU has no supply
   in the layout.
 - FLBO (74LS175): the sheet still uses an old symbol; the one in the library is already right.
-- The wire-wrap pins X719, X724 and X725 are missing. X719 is needed in the A7100 (EPROM pin 26 = +5 V).
+- The wire-wrap pins X719, X724 and X725 are missing. X719 (+5 V) is only needed for 2 or 4 KByte EPROMs (table 7-10), not in the A7100 wiring (corrected 2026-12-23, table 7-21).
 - Pin `X912a1` is really X902. C201 belongs to +12 V, not +5 V.
 
 A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the author was written on 2026-12-22. Jens sends it himself.
@@ -284,7 +286,7 @@ The IDE driver has three serious bugs around the change of the CF card, see the 
 (seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
-- The ROM is written and runs in the simulation. Next: test on the machine by Jens.
+- The ROM is written and runs in the simulation. Next: test on the machine by Jens, first with a [floppy that runs it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram), because every change of the EPROMs stresses the board.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
 - **15 MHz only** (question of Jens): possible, only the present ROM needs the slow clock. Recommendation: one clock on a new board; on the present card the new ROM switches at once and keeps the slow clock as a safety net. Accepted by Jens for the new ROM.
@@ -309,6 +311,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 - `backplane.v`: decode signals must settle (`#1`) before the slave looks at `hit`, otherwise I/O 0000 times out.
 - An open input of a TTL transceiver reads as High. The 8286/8287 models once passed the open level on, so the upper byte of a word input from
   a local port kept old values instead of FF.
+- **as86, `end` is no label:** it gives "junk after operands" for the first line of the file.
 - **as86, more:** `jmp`, `j` and conditional jumps are short ("address out of bounds" if the target is too far), `br` and `bne` … are long. `include` takes the path from the working directory, without quotes. `INSW` is only known for the 80186, write `.byte 0x6d`.
 - **as86:** `reti` is a far return (CB), the return from an interrupt is `iret`. `ident` is the name of an instruction and cannot be a label. `j *+2` does not work. `rep` and segment prefixes are lines of their own before the instruction.
 - `coverage.py` reads the source files again for every connection. Do not edit `sim/` while it runs, or run it in a copy.
@@ -336,3 +339,5 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
 7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
+8. To correct: `original/sim/jumpers_K2771.10.txt` still has X716-X719, so the generated schematic and the placement plan show it as a factory jumper. It is not in table 7-21
+   (found 2026-12-23). Without effect on the simulation, because a 2764 does not use pin 26. Remove the line, then generate both again and run `make test`.
