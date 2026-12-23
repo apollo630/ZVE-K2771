@@ -40,7 +40,8 @@ Three places in `kes.s` depend on the clock [S], times [C]:
 - Second suspect: the ROM gives the next command after the semaphore, perhaps before BUSY is 0. The KES stores a start command in a flip-flop [K 3.5.3], so this should do no harm, but it is not clean.
 - Third suspect: the reset pulse. It is long enough by calculation, but with little reserve.
 - `kes_command` has no time-out at all. If the KES does not answer, the ROM hangs.
-- **Not proven.** A hang at 15 MHz would point to `kes_command`, the message `No device ready` to `kes_reset`.
+- **Not proven.** The command `B` without a device name at 15 MHz tells the two apart: a hang points to `kes_command`, the message `No device ready` to `kes_reset`. `B :F3:` does not help, because with a device name the ROM repeats the search
+  without end as long as the drive is not ready (`find_device` in `mon_dev.s`).
 
 **Comparison with MUTOS** [M], which reads floppies at 15 MHz without problems:
 
@@ -72,7 +73,7 @@ After a hardware reset the clock is always slow. The ACT meets 15 MHz only if th
 The V30 does `SHR` by 120 in 127 clocks, the 8086 in 488. So the delays made with it are too short even at the slow clock: the 7 s for the operator's key are only about 3 s.
 
 Not every failure at 15 MHz would be an error of the program. The [simulation](../sim/README.md#eprom-and-ports-of-the-board-run_localpy) gives one wait state for the ports of the board at every clock, so the strobes get very
-short at 15 MHz: `/RD` 200 ns, `/WR` 133 ns. This is less than the chips are specified for (about 250 to 400 ns, from memory). They work in Jens' machine, but without a guarantee.
+short at 15 MHz: `/RD` 200 ns, `/WR` 133 ns. The data sheets ask for more: 8259A 235 and 290 ns, 82C55A-5 300 ns for both; 8253 and 8251A are similar (from memory). The chips work in Jens' machine, but without a guarantee.
 
 **Proposal:** complete ACT at the slow clock, then a short second pass at 15 MHz (clock measurement, RAM, KES, IDE) with its own line, then back to the slow clock. One delay and time-out routine based on counter 1 (153.6
 kHz), with a limit in case the timer is dead. The timer test gets a second window for 15 MHz; the window needs a measurement. The ROM reads the present clock at PA4.
