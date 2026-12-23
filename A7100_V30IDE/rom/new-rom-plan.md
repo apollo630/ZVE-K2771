@@ -41,7 +41,7 @@ Three places in `kes.s` depend on the clock [S], times [C]:
 - Third suspect: the reset pulse. It is long enough by calculation, but with little reserve.
 - Fourth suspect: the ROM chips, see [EPROMs at 15 MHz](#eproms-at-15-mhz). Less probable, because the monitor works at 15 MHz.
 - `kes_command` has no time-out at all. If the KES does not answer, the ROM hangs.
-- **Not proven.** The command `B` without a device name at 15 MHz tells the two apart: a hang points to `kes_command`, the message `No device ready` to `kes_reset`. `B :F3:` does not help, because with a device name the ROM repeats the search
+- **Not proven.** The command `B` without a device name at 15 MHz narrows it down: a hang points to `kes_command`, the message `No device ready` to `kes_reset`. `B :F3:` does not help, because with a device name the ROM repeats the search
   without end as long as the drive is not ready (`find_device` in `mon_dev.s`).
 
 **Comparison with MUTOS** [M], which reads floppies at 15 MHz without problems:
