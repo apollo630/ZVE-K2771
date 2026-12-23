@@ -22,9 +22,10 @@ buffer cache of MUTOS (`bio.c`), so 2 and 3 depend on the assumption that it doe
 ### Serious
 
 1. **After the CF card is pulled out, the master can be blocked until the next reset.** `hdrw` and `smplCmd` wait for BSY = 0 *before* they select the device. If the CF card was used last, this status comes from a
-   device that is gone: nobody drives the bus. If DD7 floats High, the wait ends with a time-out and the select command for the master is never sent, for every further access.
-   A new card does not help: after power-on it has device 0 selected, so neither device answers. This fits the observation that only a reset helps, see [cf-hotplug.md](cf-hotplug.md).
-   *Proposal:* call `swtchDev()` first, then wait, and set `currUnit = -1` after a time-out. The model then reaches the master and the new card. A pull-down at DD7 helps, too.
+   device that is gone: nobody drives the bus. If DD7 (BSY) or DD3 (DRQ) floats High, the wait ends with a time-out and the select command for the master is never sent, for every further access.
+   A new card does not help: after power-on it has device 0 selected, so neither device answers. This fits the read errors of the master that Jens saw after changing a working SanDisk card, see [cf-hotplug.md](cf-hotplug.md#problem-2-read-errors-of-the-master).
+   It happens only if the CF card was used last. `hdclose` flushes the cache of the card, so this is the normal case after an unmount.
+   *Proposal:* call `swtchDev()` first, then wait, and set `currUnit = -1` after a time-out. The model then reaches the master and the new card. Pull-downs at DD7 **and** DD3 help, too.
 2. **Opening the CF card can lose data of a mounted card.** `hdopen` clears the partition table before it reads the MBR. If `bread` needs a buffer and takes one with delayed data for this card, the write
    finds a partition of size 0 and fails with ENXIO. Nobody sees the error. One open of `/dev/cf…` while the card is mounted is enough.
    *Proposal:* read the MBR first and fill the table afterwards, without a sleep in between; leave the table alone while a partition of the card is open.

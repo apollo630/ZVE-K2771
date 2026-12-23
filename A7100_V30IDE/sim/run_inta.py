@@ -35,6 +35,17 @@ def prepare():
     edit("build/board.v", [(".p11(F_INTA_ACK_n), .p12(LB_INTA)", ".p11(F_INTA_ACK_n), .p12(LB_INTA_DEL)"),
                            ("\nendmodule", "\n  wire lb_n, lb_d, LB_INTA_DEL;\n  assign #(10) lb_n = ~LB_INTA;\n  assign #(10) lb_d = ~lb_n;\n"
                             "  assign LB_INTA_DEL = tests.fix ? lb_d : LB_INTA;\nendmodule")])
+    # IDE decoder, READY and /LB-ADR of the piggyback board, earlier and present version (../zve-changes.md, divide error)
+    edit("build/board.v", [(".p08(LB_ADR_n), .p09(LB_ZPS_REQ_n)", ".p08(LBADDRIN_n), .p09(LB_ZPS_REQ_n)"),
+                           (".p21(RESET), .p22(READY)", ".p21(RESET), .p22(READY_IDE)"),
+                           (".p11(IO_WT_n), .p12(), .p13(IO_RD_n)", ".p11(IO_WT_n), .p12(AIOWC_n), .p13(IO_RD_n)"),
+                           ("\nendmodule", "\n  wire LBADDRIN_n, READY_IDE, IDEVALID, AIOWC_n;\n"
+                            "  wire io = tests.ide == 1 ? ~ADV_IO_ADR_n : tests.ide == 2 ? ~IO_RD_n | ~AIOWC_n : 1'b0;\n"
+                            "  assign #(20) IDEVALID = (io & ABF & ABE & ABD & ~ABC) === 1'b1;\n"
+                            "  assign #(20) READY_IDE = READY | IDEVALID;\n"
+                            "  assign LB_ADR_n = LBADDRIN_n & ~IDEVALID;\n"
+                            "  assign #(15) {DBF, DBE, DBD, DBC, DBB, DBA, DB9, DB8} = IDEVALID ? tests.dd[15:8] : 8'bz;\n"
+                            "  assign (supply0, supply1) #(15) {DB7, DB6, DB5, DB4, DB3, DB2, DB1, DB0} = IDEVALID ? tests.dd[7:0] : 8'bz;\nendmodule")])
     # CPU clock with 50 % duty cycle; delays that decide about the cascade address
     edit("models_lsi.v", [("  wire clk = (div == 2);", "  reg c50 = 0; always #(tests.P/2.0) c50 = ~c50;\n"
                            "  wire clk = HALF > 40 ? (div == 2) : c50;"),
@@ -64,8 +75,8 @@ def build(name, en_125=12, mce_on=15, ale_off=15):
 def run(vvp, mhz, **arg):
     opts = ["+P=%.2f" % (1000.0 / mhz)] + ["+%s=%s" % a for a in arg.items()]
     r = subprocess.run(["vvp", "-n", vvp] + opts, cwd=BUILD, capture_output=True, text=True, check=True)
-    line = [x for x in r.stdout.splitlines() if x.startswith(("vector", "no end"))][-1]
-    print("  %5.2f MHz  %-24s %s" % (mhz, " ".join("%s=%s" % a for a in arg.items()), line))
+    line = [x for x in r.stdout.splitlines() if x.startswith(("vector", "no end", "IDE read"))]
+    print("  %5.2f MHz  %-36s %s" % (mhz, " ".join("%s=%s" % a for a in arg.items()), "; ".join(line)))
 
 
 def main():
@@ -84,6 +95,12 @@ def main():
         for pull in ("00", "01", "10", "11"):
             run(slow, 15, fix=1, casc=1, pullup=pull)
         run(slow, 4.9152, fix=1, casc=1)
+    print("C: PIC alone, AD12-AD15 float at E in some INTA cycles, idle IDE data lines at dd. Correct vector: 23")
+    for mhz in (3.6864, 15):
+        for e, dd in (("00", "0000"), ("01", "0000"), ("01", "FFFF"), ("10", "0000"), ("10", "FFFF"), ("11", "0000")):
+            run(typ, mhz, fix=1, ide=1, e=e, dd=dd)
+        run(typ, mhz, fix=1, ide=1, e="11", dd="0000", ad14low=1)
+        run(typ, mhz, fix=1, ide=2, e="11", dd="0000")
 
 
 if __name__ == "__main__":

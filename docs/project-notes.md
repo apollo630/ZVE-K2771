@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-22 (why SCP 1700 and CP/K do not boot with 1 MiB; A7100_V30IDE: patched ROM, divide error, clock switching, review of the IDE driver, boot floppy).
+Last update: 2026-12-23 (A7100_V30IDE: measured memory timing at 15 MHz, clock switching from the monitor, CF reset, cause of the divide error).
 
 ## 1. Where to find what
 
@@ -30,6 +30,7 @@ Last update: 2026-12-22 (why SCP 1700 and CP/K do not boot with 1 MiB; A7100_V30
 | KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
 | Logic simulation: use, results, limits, circuit findings | [sim/README.md](../original/sim/README.md), [coverage.txt](../original/sim/coverage.txt) |
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
+| Memory timing at 15 MHz: measurements of Jens, origin of the wait states | [memory-timing.md](../A7100_V30IDE/memory-timing.md) |
 | Patched ROM of the A7100_V30IDE: every patch with reason and side effects | [rom/README.md](../A7100_V30IDE/rom/README.md) |
 | 1 MiB SRAM card: design data, function, **why SCP 1700 and CP/K do not boot** | [sram/README.md](../A7100_V30IDE/sram/README.md) |
 
@@ -76,7 +77,9 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | The schematic of the A7100_V30IDE shows the complete modified ZVE including the piggyback board, with the changes against the original clearly marked where possible. |
 | 2026-12-22 | The repository is public. The KiCad data, the patched ROM and the adapted boot floppy (own as86 code) may be published in it. |
 | 2026-12-22 | **The source of the MUTOS IDE driver does not go into the repository** (replaces the earlier permission). The bugs found in it are documented, not fixed. |
-| 2026-12-22 | The topic "pull-up resistor on an address line" is closed. |
+| 2026-12-22 | The topic "pull-up resistor on an address line" is closed. Solved on 2026-12-23: it was a pull-down at AD14 against a fault of an earlier IDE decoder. |
+| 2026-12-23 | Goal for the future: memory accesses without wait states at 15 MHz. For now only the present state is recorded, no solution. |
+| 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. The chip is not used, a Siemens SAB 8288 is fitted. |
 
 ## 4. Hardware facts
 
@@ -90,9 +93,15 @@ CPU card:
   coordinates of all wire-wrap pins. The PPI is at `EODS` (read as `EDDS`), PIT and USART at `DLDS` and `CFDS` (from the photos).
 - **Race in the interrupt acknowledge:** `/F-INTA-ACK` (ENCO pin 11) has a glitch of 8–12 ns at the start of the second INTA cycle, because `LB-INTA` rises before INTA-FF falls. Found by Jens on hardware
   at 15 MHz, where it ends the cycle too early; see [zve-changes.md](../A7100_V30IDE/zve-changes.md#inta-glitch-fix-no-4).
+- **`/AENC` of the system bus controller GJDI** is not the signal of the arbiter. It is `/SB-AEN` OR the inverted first stage of the wait generator FLBO, and goes High in every CPU cycle (`ALE` resets the wait generator). So every
+  system bus access waits for the enable delay TAELCV of the 8288 (measured 152 ns), also while the ZVE keeps the bus. See [memory-timing.md](../A7100_V30IDE/memory-timing.md).
+- **OPS K3571, measured by Jens (2026-12-23):** 466 and 490 ns from `/MRDC` to `/XACK`; the manual says at most 562 ns, which the simulation uses. With the measured values the simulation gives 3 instead of 4 wait states at 4.9152 MHz.
 - **PPI mode word:** every write of a mode word to CE clears port C, also if the mode stays the same. PC7 = `/NMI-DIS` goes Low, so the parity NMI is off until PC7 is set again.
-- **No vector on the bus = divide error:** in the second INTA cycle the CPU reads the inverted system bus until `/PIC-DEN` becomes active. If nobody drives it, the CPU reads 00 = type 0. At 15 MHz this can
-  come from the race above or from a cascade address (AD8–ADA) that reaches the latch too late; [analysis](../A7100_V30IDE/zve-changes.md#divide-error-and-pull-up-resistor-closed).
+- **No vector on the bus = divide error:** in the second INTA cycle the CPU reads the inverted system bus until `/PIC-DEN` becomes active. If nobody drives it, the CPU reads 00 = type 0. On the
+  A7100_V30IDE this came from an earlier IDE decoder (Jens, 2026-12-23), see the next point. At 15 MHz it can also come from the race above or from a cascade address (AD8–ADA) that reaches the latch too late;
+  [analysis](../A7100_V30IDE/zve-changes.md#divide-error-solved).
+- **`/ADV-IO-ADR` is not an I/O address strobe:** it is the stored status `/S2` and also Low in interrupt acknowledge cycles, while the address lines float. An I/O decoder that uses it has to exclude these cycles, like DPBW does
+  with `/INTA-CYCLE`.
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
   which the data sheet does not define. Details in [sim/README.md](../original/sim/README.md).
 - PROM CWCL (74S571) pin 13 is connected to ENBO (74LS00) pin 11, as drawn. Confirmed by the photos of the K2771.50 and
@@ -236,7 +245,8 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched for the RAM. The floppy driver of the ROM fails at 15 MHz, so ROM and boot run at 3.6864 MHz and MUTOS switches to 15 MHz,
 and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
 status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
-The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md).
+The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
+(seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 MUTOS kernels, dumps and kernel sources from the deliveries are Robotron software and stay out of the repository.
 
