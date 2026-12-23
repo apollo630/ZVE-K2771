@@ -15,13 +15,14 @@ Folders are created when their data arrive.
 | [`ide-board/`](ide-board/README.md) | piggyback board A7100_V30IDE V1.1: KiCad project, production data, GAL sources, connection to the ZVE | present |
 | [`sram/`](sram/README.md) | the A7100_SRAM board, for information; why SCP 1700 and CP/K do not boot with 1 MiB, and how they would | present |
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
+| [`memory-timing.md`](memory-timing.md) | measured memory accesses at 3.75 and 15 MHz with OPS and SRAM card, where the wait states come from | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why changing the CF card disturbs the master, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
 | [`boot-floppy/`](boot-floppy/README.md) | boot loader that loads the MUTOS kernel from the IDE device, own as86 code, with a test and a review | present |
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
 | `tools/` | generator and check of the schematic | present |
-| [`sim/`](sim/README.md) | simulation of the interrupt acknowledge at 15 MHz | present |
+| [`sim/`](sim/README.md) | simulation of the interrupt acknowledge and of memory accesses at 15 MHz | present |
 | `pics/` | `ZVE-K2771.10 - IDE.JPG`: the card before the change, with the solder points for the piggyback board. The other photos show the board, the modified card and the machine (reduced to 3000 pixels; the date in `DSC*` is wrong) | present |
 
 ## Plan
@@ -45,6 +46,8 @@ Folders are created when their data arrive.
 - **Race in the interrupt acknowledge** of the original circuit, found by Jens with the ASP at 15 MHz, fixed with two inverters: [zve-changes.md](zve-changes.md#inta-glitch-fix-no-4).
 
 - **Clock:** ROM, ACT and boot floppy run at 3.6864 MHz, MUTOS switches to 15 MHz (Jens, 2026-12-22): [reasons](ide-board/README.md#clock-switching-and-the-reason-for-it).
+- **Memory at 15 MHz:** 3 or 4 wait states with the SRAM card, 10 or 11 with the OPS. Two of them come from the enable delay of the 8288, the rest from the wait generator and the READY logic: [memory-timing.md](memory-timing.md).
+  Goal of Jens for a future version: no wait states at all.
 - **Jumpers:** all wire-wrap jumpers of the modified card are in the original state (Jens, 2026-12-22).
 - **Slots** (Jens, 2026-12-22): the ZVE is in slot 3 (third from below). The three OPS cards were removed, the 1 MiB SRAM card replaces them.
   Conclusions from the slot table of the operating manual ([a7100-system.md](../original/docs/a7100-system.md#slots-17)), not measured:
@@ -58,8 +61,8 @@ Folders are created when their data arrive.
 
 ## Open questions
 
-1. Is a CF card that was inserted during operation in the wrong mode? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
-2. How many wait states do EPROM and on-board I/O need at 15 MHz? A clock takes 67 ns instead of 203 ns, and the only wait state comes from the same generator.
+1. Is a CF card that was inserted during operation in the wrong mode? With which card did the master fail, and was the green LED on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
+2. How many wait states do EPROM and on-board I/O need at 15 MHz? (Memory on the system bus is measured, see [memory-timing.md](memory-timing.md).) A clock takes 67 ns instead of 203 ns, and the only wait state comes from the same generator.
 3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
 4. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus

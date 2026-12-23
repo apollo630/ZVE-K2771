@@ -47,7 +47,7 @@ the 50 ns set-up times on the system bus, and a list of forbidden signal combina
 | CPU clock, PCLK, `/BCLK` | 4.915, 2.458, 9.83 MHz | same |
 | EPROM access | 1 wait state, data 301 ns before the CPU samples it with 390 ns EPROMs | 1 wait state |
 | ZPS access of the CPU (data after 485 ns) | 1 wait state, cycle 1017 ns | 1 wait state, 1020 ns (ZPS manual) |
-| System bus access, 300 ns memory; OPS (562 ns) | 2 wait states; 4 wait states | depends on the memory |
+| System bus access, 300 ns memory; OPS (562 ns) | 2 wait states; 4 wait states (3 with the measured 466–490 ns, see [memory-timing.md](../../A7100_V30IDE/memory-timing.md)) | depends on the memory |
 | USART | 9600 Bd, 104.2 µs per bit | 9600 Bd |
 | Bus time-out | 10 ms (RC value set in the model) | 10 ms |
 

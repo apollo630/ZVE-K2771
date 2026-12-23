@@ -5,10 +5,30 @@ trouble, too, and only a power-on reset helps.
 
 ## Present circuit
 
-[Sketch](pics/sketch-cf-slave-reset.jpg) of the CF adapter: `/RESET` of the slave is separated from `/RESET` of the master by a diode. A transistor holds the slave in reset while no card is
-inserted (`/CD2` open), and releases it when the card connects `/CD2` to GND.
+[Sketch](pics/sketch-cf-slave-reset.jpg) of the CF adapter, explained by Jens in `CF_Reset_Action.txt` (written 2022-12-27, received 2026-12-23). His observation: a CF card only works after insertion if `/RESET` is active at that time.
 
-## Most probable cause: the new card starts in the wrong mode
+| | No card | Card inserted |
+|---|---|---|
+| Detect contact | open | connected to GND through the card |
+| Transistor (NPN) | on: base current through the yellow LED and 4.7 kΩ | off |
+| `/RESET` of the slave | Low | High through 10 kΩ |
+| `/RESET` of the master | not affected, the diode blocks | not affected |
+| Reset from the A7100 | | passes the diode and also resets the slave |
+
+LEDs on the adapter: **red** = the adapter has power, **yellow** = card inserted (very dim without a card), **green** = the card is active, so it was reset correctly after insertion.
+
+| Card | After insertion |
+|---|---|
+| SanDisk Extreme III, 1 GB | works, green LED on |
+| Medion, 32 MB | is not reset correctly. Works only if it is inserted very quickly or before power-on |
+
+**Compared with the sketch and the CF specification:**
+
+- The polarity of transistor and diode is right, the reset works as described. In the text of Jens an "open" transistor conducts and a "closed" one blocks (German usage), the table above avoids the words.
+- The text says that the card connects `/CD1` and `/CD2` to GND. The sketch uses only `/CD2` (pin 25). `/CD1` (pin 26) is at the other end of the connector, so a tilted card can end the reset before all contacts are closed [conclusion].
+- There is no delay: the reset ends at the moment when the detect contact closes. Between supply and detect contact the card travels 1.5 mm. That is 15–150 ms at 10–100 mm/s, a few ms at a fast push (estimated).
+
+## Possible cause: the new card starts in the wrong mode
 
 Documented:
 
@@ -26,6 +46,15 @@ Conclusions, not measured:
 2. The adapter keeps `-OE` at GND, and `-CE1` is `/CS1FX`, which goes Low for **every** access to a command register, also for the master. So the card drives the data bus
    all the time, also while the host writes to the master. The master receives wrong commands. Wrong data on the master cannot be excluded.
 3. A pulse on `/RESET` cannot repair this. Only switching the supply can. This fits the observation "only POR helps".
+
+**New on 2026-12-23, from the notes about the two cards:**
+
+- *For it:* the Medion card behaves as the rule predicts. Inserted slowly, it has power long before `-OE` is grounded. Inserted quickly or before power-on, it finds `-OE` Low in time.
+- *Against point 2:* in memory mode `RESET` is active High. The adapter holds this pin Low during insertion (no reset) and High afterwards, so a card in memory mode stays in **permanent reset**. The green LED stays off.
+  Whether such a card still drives the bus is not documented. If not, it cannot disturb the master.
+- *The SanDisk card* reports with the green LED that it runs. If the master fails with this card, too, the wrong mode is not the cause, and the [driver](#other-possible-causes) becomes the first suspect.
+
+**Open question for Jens: with which card did the master fail, and was the green LED on?**
 
 ## Other possible causes
 

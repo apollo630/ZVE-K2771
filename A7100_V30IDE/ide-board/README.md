@@ -45,6 +45,26 @@ Sources: Jens (2026-12-22) and his comments in [`clkctrl.pld`](gal/clkctrl.pld);
 - More than 10 MHz is outside the specification of the D71011C-10 [comment of Jens].
 - With the original memory cards OPS a faster clock would bring little, because of their wait states [comment of Jens].
 
+### Switching by hand from the monitor
+
+Source: `Clock_Speed_Switch.txt` of Jens (2026-12-23), values seen on the machine. Compared with the GAL source, the netlist and the ROM. `I` and `O` are the monitor commands for input and output.
+
+| Command | Result | Meaning |
+|---|---|---|
+| `I C8` | `DF` | bit 4 = 1: slow. Bit 5 = 0 because of the 1.5 kΩ of the [soft reset](../zve-changes.md#soft-reset-no-5) |
+| `O CE,84` | | port A becomes an output. **The CPU runs at 15 MHz from here on**, because the 8255 clears its outputs with every mode word, so bit 4 = 0 |
+| `I C8` | `00` | confirms it: all outputs are 0 |
+| `O C8,0` or `O C8,10` | | 0 = fast, 10 = slow |
+| `O CE,94` | | port A is an input again, R3 keeps the level |
+| `I C8` | `CF` | bit 4 = 0: fast |
+
+- The text calls the step `O C8,0` the switch to 15 MHz. It is harmless, but not needed: `O CE,84` and `O CE,94` alone are enough. To go back to the slow clock, all three steps are needed.
+- The low digit is `F` only without a printer: bits 0–3 are its status lines.
+- **Write only 0 or 10 to C8.** Bit 5 (20) starts the soft reset.
+- The mode words also clear port C. In the monitor this changes nothing with the original jumpers: parity NMI is off there anyway, and the printer direction is fixed by a jumper, not by PC4.
+- After switching, do not use `B`: the floppy driver of the ROM fails at 15 MHz.
+- The text says 1.3 kΩ for the feedback resistor. Schematic, GAL source and netlist say 1.5 kΩ (R3) **[to be confirmed by Jens]**.
+
 ### Other explanations in the GAL sources
 
 - `/IDEVALID` contains `/IORC` or `/AIOWC`, so the IDE part stays silent in memory and INTA cycles, whatever is on the address lines.

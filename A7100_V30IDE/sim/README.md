@@ -1,8 +1,11 @@
-# Simulation of the interrupt acknowledge at 15 MHz
+# Simulations of the ZVE at 15 MHz
 
 ```
-python3 run_inta.py        # about 1 min, needs Icarus Verilog
+python3 run_inta.py        # interrupt acknowledge, about 1 min, needs Icarus Verilog
+python3 run_mem.py         # memory accesses over the system bus, a few seconds
 ```
+
+## Interrupt acknowledge (`run_inta.py`)
 
 Answers one question: which interrupt vector does the CPU read if the ZVE runs with a faster clock? Reason and conclusions are in
 [zve-changes.md](../zve-changes.md#divide-error-and-pull-up-resistor-closed).
@@ -23,3 +26,20 @@ signals `MCE` and `ALE` of the 8288. `inta.v` sets up the PIC like the ROM and r
 
 Limits: digital models with fixed delays. The timing of the V30 is estimated. That it leaves AD0–AD15 open during the acknowledge and inserts three idle clocks between the two cycles is from the
 NEC V20/V30 user's manual (October 1986). The clock limits show the mechanism, they are not the limits of a real card. The rest of the piggyback board is not included.
+
+## Memory accesses (`run_mem.py`)
+
+How many clocks does a memory access over the system bus take? Results and explanation: [memory-timing.md](../memory-timing.md).
+
+Uses the same changed copy of the models. Three delays are set to the values that Jens measured (2026-12-23): enable delay of the 8288 (152 ns), response of the memory cards (OPS 466 and 490 ns, SRAM 10 ns), and the path from CLK over the
+wait generator to `/AENC` (30 ns, measured 28 ns). `mem.v` runs four accesses one after the other and prints the times of the last one.
+
+| CPU clock | Card | Wait generator starts with T2 | One clock later |
+|---|---|---|---|
+| 3.75 MHz | OPS 466 / 490 ns | 6 / 7 clocks | – |
+| 4.9152 MHz | OPS 466 and 490 ns | 7 clocks | – |
+| 15 MHz | OPS 466 and 490 ns | 14 clocks | 15 clocks |
+| 15 MHz | SRAM, read and write | 7 clocks | 8 clocks |
+| 15 MHz | SRAM, 8288 without enable delay | 5 clocks | 6 clocks |
+
+"One clock later" is forced with a late end of `ALE`. The model does not check the recovery time of the 74LS175, so it cannot say how often this happens.
