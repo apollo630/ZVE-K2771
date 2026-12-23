@@ -32,6 +32,7 @@ Last update: 2026-12-23 (A7100_V30IDE: measured memory timing at 15 MHz, clock s
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
 | Memory timing at 15 MHz: measurements of Jens, origin of the wait states | [memory-timing.md](../A7100_V30IDE/memory-timing.md) |
 | Patched ROM of the A7100_V30IDE: every patch with reason and side effects | [rom/README.md](../A7100_V30IDE/rom/README.md) |
+| New ROM for the A7100_V30IDE (under discussion): why the floppy driver fails at 15 MHz, tests that depend on the clock, booting from IDE | [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md) |
 | 1 MiB SRAM card: design data, function, **why SCP 1700 and CP/K do not boot** | [sram/README.md](../A7100_V30IDE/sram/README.md) |
 
 Kept outside the repository, in the shared project folder:
@@ -251,6 +252,8 @@ status, findings and open questions are in the [README](../A7100_V30IDE/README.m
 The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
 (seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
+**New ROM** (requested by Jens on 2026-12-23, under discussion, nothing implemented): wishes, findings and proposals are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). Main findings, from the sources and not measured:
+the ROM waits only about 0.8 ms for the KES after a reset at 15 MHz, MUTOS about 80 ms; the ACT does not boot automatically without a floppy; the first PIC dot has hardly any time reserve with the V30 even at the slow clock.
 MUTOS kernels, dumps and kernel sources from the deliveries are Robotron software and stay out of the repository.
 
 ## 8. Dead ends and traps
