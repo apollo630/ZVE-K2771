@@ -61,7 +61,7 @@ Folders are created when their data arrive.
 
 ## Open questions
 
-1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Do the cards that are not from SanDisk work if they are present before power-on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
+1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Why do Cisco and no-name CF cards never work, also not from power-on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
 2. How many wait states do EPROM and on-board I/O need at 15 MHz? (Memory on the system bus is measured, see [memory-timing.md](memory-timing.md).) A clock takes 67 ns instead of 203 ns, and the only wait state comes from the same generator.
 3. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.

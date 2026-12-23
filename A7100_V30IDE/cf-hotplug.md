@@ -2,8 +2,8 @@
 
 The IDE bus has an IDE DOM as master and a CF card as slave. Two separate problems (Jens, 2026-12-22 and 2026-12-23):
 
-1. **Only SanDisk cards work** when they are inserted during operation.
-   Most probable reason: other cards stay in the [wrong mode](#problem-1-only-sandisk-cards-work).
+1. **Only SanDisk cards work** when they are inserted during operation. The Medion card most probably stays in the [wrong mode](#problem-1-only-sandisk-cards-work).
+   Cisco and no-name cards never work, also not from power-on; the reason is not known.
 2. **The master gets read errors under MUTOS after the CF card was changed**, and only a reset helps. Seen with a SanDisk card that works.
    Most probable reason: a [bug in the driver](#problem-2-read-errors-of-the-master). It can be tested without changing anything.
 
@@ -26,7 +26,7 @@ LEDs on the adapter: **red** = the adapter has power, **yellow** = card inserted
 | SanDisk Extreme III, 1 GB | works, green LED on. The master was not tested with it |
 | SanDisk 128 MB, older and slow | works. **The read errors of the master were seen with this card** |
 | Medion, 32 MB | not reset correctly. Works only if it is inserted very quickly or before power-on |
-| Cisco Systems, 32 MB, and no-name cards from China | do not work at all. Not known: if they work when they are present before power-on |
+| Cisco Systems, 32 MB, and no-name cards from China | do not work, also not when they are present before power-on: they never work in IDE mode on this machine |
 
 **Compared with the sketch and the CF specification:**
 
@@ -52,12 +52,18 @@ Conclusions, not measured:
 1. When a card is inserted, it has power before `-OE` touches GND, sees `-OE` as open and starts in memory mode.
 2. The adapter holds `RESET` Low during insertion and lets it go High afterwards. For a card in memory mode this is the *start* of a reset.
 3. A card with the option above now looks at `-OE` again, finds it Low and changes to True IDE mode. There a High level means "no reset", and the card runs. The SanDisk cards behave like this, although their manual does not mention it.
-4. A card without the option stays in memory mode and in permanent reset: green LED off, no function. This fits the other cards.
-   The Medion card fits, too: inserted quickly or before power-on, it finds `-OE` Low in time.
+4. A card without the option stays in memory mode and in permanent reset: green LED off, no function. This fits the **Medion card**: inserted slowly it fails, inserted quickly or before power-on it finds `-OE` Low in time and works.
 
-So the other makers do not have to violate the specification. They only lack an option that this circuit needs. **Switching the supply of the socket** works with every card, see the [proposal](#proposal-for-the-present-adapter).
+So the Medion card does not have to violate the specification. It only lacks an option that this circuit needs. Switching the supply of the socket would help here, see the [proposal](#proposal-for-the-present-adapter).
 
-If the Cisco and no-name cards also fail when they are present before power-on, they have another problem. The driver, for example, accepts only cards that report LBA.
+**The Cisco and no-name cards have another problem.** They never work in IDE mode on this machine (Jens, 2026-12-23), so neither the moment of insertion nor a switched supply matters. The cause is not known. Candidates, none tested:
+
+- The card does not support True IDE mode properly, or does not work as slave beside this DOM.
+- The driver accepts only cards that report LBA.
+- The strobes are too short at 15 MHz: 2 clocks = 133 ns plus wait states. For data, PIO mode 0 needs 165 ns and mode 2 needs 100 ns ([ATA-3](https://www.pjrc.com/docs/specs/disk/ata3r6_10.html), table 21),
+  but for the registers modes 0–2 need 290 ns (from memory). There is no IORDY that could stretch an access.
+
+The boot messages of MUTOS narrow it down: the driver identifies both devices *before* it switches to 15 MHz, see [Tests](#tests).
 
 ## Problem 2: read errors of the master
 
@@ -82,7 +88,7 @@ Other causes, less probable now:
 - **Voltage dip** of the +5 V when the card is inserted (its capacitors are charged from the supply of the DOM). The DOM could hang until the next power-on.
 - **Disturbed strobes** while the contacts touch: a false `/DIOW` pulse is a write to the master.
 - **A card in the wrong mode drives the bus.** `-OE` is at GND, and `-CE1` = `/CS1FX` goes Low for every access to a command register, also for the master. In memory mode the card then drives D0–D7 (SanDisk manual,
-  table 3-15), unless its permanent reset prevents it. Possible only with the cards that do not work.
+  table 3-15), unless its permanent reset prevents it. Possible only with cards that stay in this mode.
 - The diode raises the Low level of the slave `/RESET` by its forward voltage. With a silicon diode it is about 1 V, above the TTL limit of 0.8 V. A Schottky diode would be better. This affects only the reset from the A7100.
 
 **Not solved by any of this:** old data in the buffer cache after a change of the card, also when the *same* card comes back with new data from the PC ([review, point 3](mutos-ide-driver.md#serious)).
@@ -95,8 +101,8 @@ Other causes, less probable now:
 | Look at the error message. The driver reports error code 1 for a time-out, and the status with 2 in the low byte for an error from the device | 1, after a noticeable delay: fits the driver. Another code: the DOM itself reports an error |
 | After the failure, use the soft reset (pulse on `/IDERESET`), power stays on | works again: fits the driver. Still broken: the DOM hangs, for example after a voltage dip |
 | Change the driver so that it selects the device before it waits, then change the card | master keeps working: the driver was the cause |
-| Use a Cisco or no-name card, present before power-on | works: the wrong mode is its only problem |
-| Insert such a card during operation, then switch only the supply of the CF socket off and on | works: proves the wrong mode |
+| Cisco or no-name card present before power-on: what does MUTOS print after `Slave:` at the start? | name and size of the card: it works at 3.69 MHz, so 15 MHz is too fast for it. `not found`: not the clock, but the card itself, its role as slave, or no LBA |
+| Insert the Medion card slowly during operation, then switch only the supply of the CF socket off and on | works: proves the wrong mode |
 | Oscilloscope on +5 V at the DOM while a card is inserted | dip below 4.5 V: supports the voltage dip |
 
 ## Proposal for the present adapter
