@@ -34,7 +34,11 @@ storage_ide:
         mov     si,#txt_ide
         mov     bx,#test_ide
         call    run_test
-        jb      storage_ready
+        jnb     storage_ide_lines
+        cmp     byte ptr [ide_state],#0 ; one device can be good although the other one does not become ready
+        je      storage_ready
+
+storage_ide_lines:
         mov     al,#DEV_FLOPPIES
         call    ide_line
         inc     ax
@@ -61,8 +65,9 @@ txt_ide:
 ;------------------------------------------------------------------------------
 ; Test KES
 ; Dots: 1 it answers after a reset, 2 ROM, 3 RAM, 4 CTC, 5 DMA, 6 interrupt, 7 transfer of 4 KByte to the KES and back
-; Out: [kes_codes] = error codes of the parts 2 to 7, 0 = good. ROM, RAM, CTC, DMA: see KES manual, section 3.2.3; the
-; others are the operation status of the KES. FF = no answer or no code.
+; If it does not answer in time, the test ends, and the other dots are "-".
+; Out: [kes_codes] = error codes of the parts 2 to 7, 0 = good, FFFF = no answer. ROM, RAM, CTC, DMA: see KES manual,
+; section 3.2.3; the others are the operation status of the KES. FF = no code, no interrupt or wrong data.
 ;------------------------------------------------------------------------------
 test_kes:
         push    ds
@@ -96,9 +101,22 @@ test_kes_next:
         call    kes_near
         call    test_kes_result
         pop     cx
+        je      test_kes_dead
         loop    test_kes_next
+        jmp     test_kes_ir5
+
+test_kes_dead:                          ; the other parts would only wait
+        cmp     byte ptr [kes_part],#12
+        je      test_kes_end
+        add     byte ptr [kes_part],#2
+        call    act_skip
+        jmp     test_kes_dead
+
+test_kes_end:
+        ret
 
         ; Interrupt at the end of a command
+test_kes_ir5:
         mov     dx,#KES_PORT            ; clear the request of the last command
         xor     al,al
         out     dx,al
@@ -106,6 +124,7 @@ test_kes_next:
         call    pic_enable
         mov     si,#kes_error_status
         call    kes_near
+        cbw                             ; time is over: FFFF
         jne     test_kes_interrupt
         mov     ax,#20
         call    pic_wait
@@ -114,10 +133,13 @@ test_kes_next:
         mov     al,#0xff
 
 test_kes_interrupt:
-        call    test_kes_result
+        push    ax
         mov     al,#MASK_BREAK
         out     #PIC_DATA,al
         sti
+        pop     ax
+        call    test_kes_result
+        je      test_kes_dead
 
         ; Transfer
         mov     ax,#TEST_SEGMENT
@@ -134,11 +156,13 @@ test_kes_fill:
         mov     al,#0xff
         mov     si,#kes_transfer
         call    kes_near
-        jne     test_kes_transfer
+        cbw
+        jne     test_kes_result
         xor     di,di                   ; from the KES to another place
         xor     al,al
         call    kes_near
-        jne     test_kes_transfer
+        cbw
+        jne     test_kes_result
         push    ds
         push    es
         pop     ds
@@ -152,9 +176,7 @@ test_kes_fill:
         je      test_kes_result
         mov     al,#0xff
 
-test_kes_transfer:
-
-test_kes_result:                        ; AX = error code of the next part, 0 = good
+test_kes_result:                        ; AX = error code of the next part, 0 = good. Out: ZF = 1: no answer
         push    bx
         mov     bl,[kes_part]
         mov     bh,#0
@@ -163,7 +185,9 @@ test_kes_result:                        ; AX = error code of the next part, 0 = 
         pop     bx
         cmp     ax,#1
         cmc                             ; CF = 1 if not 0
-        br      act_dot
+        call    act_dot
+        cmp     ax,#0xffff
+        ret
 
 test_kes_parts:                         ; modifier for function 0F, place of the error code
         .word   0x0100,7                ; PROM
@@ -181,12 +205,20 @@ kes_print_next:
         mov     ax,[bx+kes_codes]
         or      ax,ax
         je      kes_print_skip
-        mov     si,bx
-        shl     si,#1
-        add     si,#kes_part_names
         call    act_print
         .asciz  "    "
-        call    act_text
+        push    ax
+        mov     si,bx
+        shl     si,#1
+        mov     cx,#4
+
+kes_print_name:
+        seg     cs
+        mov     al,[si+kes_part_names]
+        inc     si
+        call    act_putc
+        loop    kes_print_name
+        pop     ax
         cmp     bx,#2
         jne     kes_print_byte
         xchg    al,ah

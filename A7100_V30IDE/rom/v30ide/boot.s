@@ -116,10 +116,12 @@ boot_param_ready:
         cmp     al,#DEV_FLOPPIES
         jb      boot_one_floppy
         call    boot_find_ide
-        mov     cl,al
+        mov     bl,al
+        lea     cx,[bx-DEV_FLOPPIES]
         mov     al,#1
         shl     al,cl
         and     [ide_state],al          ; only this device
+        je      boot_not_ready
         br      boot_ide
 
 boot_one_floppy:

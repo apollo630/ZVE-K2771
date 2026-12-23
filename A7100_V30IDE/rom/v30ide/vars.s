@@ -58,7 +58,7 @@ test_bad = 0x0a77               ; 1 = error in this test of the ACT
 act_abort = 0x0a78              ; 1 = go to the monitor behind the PIC test (BREAK at the start, 8086)
 keyb_pulse = 0x0a79             ; 1 = the test loop of the USART test was the reset pulse for the keyboard
 ops_ports = 0x0a7a              ; bit n = 1: a card with the PER n (ports 00, 02, 40, 42)
-pic_loop = 0x0a7b               ; 1 = the PIC test is repeated until DEL
+pic_loop = 0x0a7b               ; 1 = the PIC test is repeated until a key is pressed
 ram_seg = 0x0a7c                ; first RAM error: segment, offset, pattern written, value read; segment FFFF = none
 ram_ofs = 0x0a7e
 ram_wrote = 0x0a80

@@ -330,6 +330,7 @@ test_fast:
         cmc
 
 test_fast_clock:
+        pushf
         call    act_dot
         shr     dx,#1
         call    act_dot
@@ -338,6 +339,14 @@ test_fast_clock:
         shr     dx,#1
         call    act_dot
         call    to_info
+        popf
+        jnb     test_fast_good
+        call    act_print
+        .asciz  "MEASURED "
+        mov     ax,[clk_fast]
+        br      act_mhz
+
+test_fast_good:
         call    clock_test
         jne     test_fast_slow
         call    act_print

@@ -7,8 +7,9 @@
    V30 clocks: data sheet of the uPD70116, words at even addresses; jumps adjusted to measurements on the machine, see jump().
    8086: rough values, LOOP as the timer test of the ACT expects it.
    Wait states: results of run_mem.py and run_local.py (this folder).
-   Other parts: PPI with the clock switch of the piggyback board, PIT, PIC, USART with keyboard K7637, terminal card KGS,
-   disk controller KES with floppy images, IDE interface with two devices, SRAM card with 992 KByte.
+   Other parts: PPI with the clock switch of the piggyback board, PIT, PIC, USART with keyboard K7637 or K7672, terminal card
+   KGS, disk controller KES with floppy images, IDE interface with two devices, SRAM card with 992 KByte or memory cards OPS
+   with parity. Cards can be missing or have faults.
 
    Times are counted in picoseconds, because the clock of the CPU changes while the timers go on.
    Usage: see usage() at the end. Build: cc -O2 -o build/emu emu.c */
@@ -36,11 +37,20 @@ static struct {
     double ide_ready[2], kgs_start;
     int rom_waits, ram_waits;           /* wait states, ram_waits < 0: as on the card, depending on the clock */
     int rom_slow, ram_slow;             /* faults: every n-th read of the EPROM or RAM at the fast clock is wrong */
+    int ops, per[4];                    /* number of OPS cards, 0 = SRAM card; PER of each card: 0 to 3 = port 00, 02, 40, 42 */
+    int bad_parity;                     /* fault: this OPS (from 1 on) does not report parity errors */
+    long ram_fault, ide_bad;            /* faults: bit 0 of this RAM address is always 1; this sector cannot be read */
+    int ram_line, fast_only;            /* fault: address line of the RAM that is always 0; both RAM faults only with the fast clock */
+    int kes, kgs, pit_dead, irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
+    int fd_bad, fd_bad_cyl;             /* fault: this drive cannot read from this cylinder on */
+    i64 break_at;                       /* time when the BREAK key is pressed */
+    int tone_log;
     const char *keys, *dump;
 } opt = {                               /* kes_start, kes_first, kes_busy, ide_ready: as measured on the machine of Jens, 2026-12-23 */
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
     .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
-    .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1, .keys = "",
+    .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1,
+    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .irq_dead = -1, .fd_bad = -1, .break_at = NEVER, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -107,6 +117,8 @@ static int waits(u32 a)
     if (opt.ram_waits >= 0)
         return opt.ram_waits;
     double f = fast ? opt.fast : opt.slow;
+    if (opt.ops)                        /* 466 to 490 ns */
+        return f < 5 ? 3 : 10;
     return f < 5 ? 1 : f < 12.5 ? 2 : f < 14 ? 3 : 3 + (toggle++ & 1);
 }
 
@@ -120,6 +132,82 @@ static void fetch(i64 at)
 }
 
 static void prefetch(void) { while (qn <= 4 && busfree < clk && room < clk) fetch(room); }
+
+/* OPS cards. A cell keeps the parity mode with which it was written; reading it in the other mode sets the parity error
+   register (PER) of the card and requests an NMI until the PER is read or written (manual of the OPS K3571, sections 2.2.4, 3.7) */
+static struct { u8 inv[4], err[4], irq[4]; } ops;
+static u8 parity[0x100000];
+static int nmi, nmi_level, nmi_off = 1; /* request stored in the CPU, level of its input, PC7 = 0 */
+static int plain = 1;                   /* SRAM card without faults */
+
+static void nmi_line(void)
+{
+    int level = !nmi_off && (ops.irq[0] | ops.irq[1] | ops.irq[2] | ops.irq[3]);
+    if (level && !nmi_level)
+        nmi = 1;
+    nmi_level = level;
+}
+
+static u32 ram_cell(u32 a)              /* address that the RAM sees */
+{
+    return opt.ram_line && (fast || !opt.fast_only) ? a & ~(1u << opt.ram_line) : a;
+}
+
+static int ram_there(u32 a) { return !opt.ops || a < (u32)opt.ops << 18; }
+
+static void ram_parity(u32 a, int word) /* one bus cycle */
+{
+    if (!opt.ops)
+        return;
+    int c = a >> 18, wrong = parity[a] != ops.inv[c];
+    if (a & 1)
+        wrong <<= 1;
+    else if (word && parity[a | 1] != ops.inv[c])
+        wrong |= 2;
+    if (wrong && !ops.irq[c] && c + 1 != opt.bad_parity) {
+        ops.err[c] = (a >> 17 & 1) << 2 | wrong;
+        ops.irq[c] = 1;
+        nmi_line();
+    }
+}
+
+static u16 ram_read(u32 a, int word)    /* one bus cycle, address below ram_top */
+{
+    a = ram_cell(a);
+    if (!ram_there(a)) {
+        skip_to(now() + 10 * MS);       /* bus time-out */
+        return 0xFFFF;
+    }
+    ram_parity(a, word);
+    u16 v = mem[a] | (word ? mem[a | 1] << 8 : 0);
+    if (opt.ram_fault >= 0 && (fast || !opt.fast_only)) {
+        if (a == (u32)opt.ram_fault) v |= 1;
+        if (word && (a | 1) == (u32)opt.ram_fault) v |= 0x100;
+    }
+    return v;
+}
+
+static void ram_write(u32 a, u16 v, int word)
+{
+    a = ram_cell(a);
+    if (!ram_there(a)) {
+        skip_to(now() + 10 * MS);
+        return;
+    }
+    mem[a] = v;
+    if (word) mem[a | 1] = v >> 8;
+    if (opt.ops) {
+        parity[a] = ops.inv[a >> 18];
+        if (word) parity[a | 1] = ops.inv[a >> 18];
+    }
+}
+
+static void dma_write(u32 a, u8 v)      /* the KES writes bytes */
+{
+    a &= 0xFFFFF;
+    if (a < ram_top && ram_there(a))
+        ram_write(a, v, 0);
+}
 
 static u8 bad(u32 a, u8 v)              /* fault: wrong data at the fast clock */
 {
@@ -160,7 +248,7 @@ static u8 rd8(u16 seg, u16 off)
     u32 a = ((seg << 4) + off) & 0xFFFFF;
     cycle(waits(a));
     mc++;
-    return bad(a, mem[a]);
+    return bad(a, plain || a >= ram_top ? mem[a] : ram_read(a, 0));
 }
 
 static u16 rd16(u16 seg, u16 off)
@@ -170,6 +258,11 @@ static u16 rd16(u16 seg, u16 off)
     if (a & 1)
         cycle(waits(b));
     mc++;
+    if (!plain && a < ram_top) {
+        u16 v = ram_read(a, !(a & 1));
+        if (a & 1) v = (v & 0xFF) | (b < ram_top ? ram_read(b, 0) : mem[b]) << 8;
+        return bad(a, v) | (v & 0xFF00);
+    }
     return bad(a, mem[a]) | mem[b] << 8;
 }
 
@@ -178,8 +271,9 @@ static void wr8(u16 seg, u16 off, u8 v)
     u32 a = ((seg << 4) + off) & 0xFFFFF;
     cycle(waits(a));
     mc++;
-    if (a < ram_top)
-        mem[a] = v;
+    if (a >= ram_top)
+        return;
+    if (plain) mem[a] = v; else ram_write(a, v, 0);
 }
 
 static void wr16(u16 seg, u16 off, u16 v)
@@ -189,10 +283,9 @@ static void wr16(u16 seg, u16 off, u16 v)
     if (a & 1)
         cycle(waits(b));
     mc++;
-    if (a < ram_top)
-        mem[a] = v;
-    if (b < ram_top)
-        mem[b] = v >> 8;
+    if (!plain && !(a & 1) && a < ram_top) { ram_write(a, v, 1); return; }
+    if (a < ram_top) { if (plain) mem[a] = v; else ram_write(a, v, 0); }
+    if (b < ram_top) { if (plain) mem[b] = v >> 8; else ram_write(b, v >> 8, 0); }
 }
 
 static void push(u16 v) { W(SP) -= 2; wr16(s[SS], W(SP), v); }
@@ -313,6 +406,22 @@ static void interrupt(int n)
     s[CS] = rd16(0, n * 4 + 2);
     clk += 26;
     flush();
+}
+
+/* ------------------------------------------------------------------ tone and the LEDs RUN and HALT, for errors without a screen */
+static struct { int beeps, halts; i64 first, last, halt_first; } led;
+
+static void tone_end(void)              /* a series of beeps is over */
+{
+    if (opt.tone_log && led.beeps) printf("%8.3f s | (tone: %d beeps until %.3f s)\n", led.first / 1e12, led.beeps, led.last / 1e12);
+    led.beeps = 0;
+}
+
+static void tone(void)
+{
+    if (led.beeps && now() - led.last > 500 * MS) tone_end();
+    if (!led.beeps++) led.first = now();
+    led.last = now();
 }
 
 /* ------------------------------------------------------------------ instructions */
@@ -541,7 +650,7 @@ again:
     case 0xEB: a = (int8_t)code(); jump(ip + a, opt.v30 ? 12 : 15); return;
     case 0xF0: goto again;
     case 0xF2: case 0xF3: rep = op; clk += 2; goto again;
-    case 0xF4: halted = 1; N(2, 2); break;
+    case 0xF4: halted = 1; if (!led.halts++) led.halt_first = now(); N(2, 2); break;
     case 0xF5: cf ^= 1; N(2, 2); break;
     case 0xF6: case 0xF7: modrm();
         switch (reg) {
@@ -589,6 +698,7 @@ static struct { u8 irr, isr, imr, lines, icw2, icw4, read_isr; int init; } pic;
 static void irq(int n, int level)
 {
     u8 m = 1 << n;
+    if (n == opt.irq_dead) return;
     if (level && !(pic.lines & m)) pic.irr |= m;                        /* edge triggered */
     if (!level) pic.irr &= ~m;
     pic.lines = level ? pic.lines | m : pic.lines & ~m;
@@ -618,7 +728,7 @@ static struct { u8 mode, rw, latched, ff, wff; u16 init, latch; i64 start; } pit
 static const double pit_ps[3] = { 1e6 / 1.2288, 1e6 / 0.1536, 1e6 / 1.2288 };
 static i64 pit_due = NEVER;
 
-static i64 ticks(int c) { return (i64)(now() / pit_ps[c]); }
+static i64 ticks(int c) { return c == opt.pit_dead ? 0 : (i64)(now() / pit_ps[c]); }
 static u16 pit_value(int c) { return pit[c].start < 0 ? pit[c].init : (u16)(pit[c].init - (ticks(c) - pit[c].start)); }
 
 static void pit_out(int c, u8 v)
@@ -635,10 +745,10 @@ static void pit_out(int c, u8 v)
         if (!pit[c].wff) { pit[c].init = (pit[c].init & 0xFF00) | v; pit[c].wff = 1; if (!pit[c].mode) pit[c].start = -1; return; }
         pit[c].init = (pit[c].init & 0xFF) | v << 8; pit[c].wff = 0;
     } else pit[c].init = pit[c].rw == 1 ? v : v << 8;
-    pit[c].start = ticks(c) + 1;
+    pit[c].start = c == opt.pit_dead ? 0 : ticks(c) + 1;
     if (!c) {
         if (!pit[c].mode) irq(2, 0);
-        pit_due = (i64)((pit[c].start + (pit[c].init ? pit[c].init : 65536)) * pit_ps[0]);
+        pit_due = opt.pit_dead ? (i64)((pit[c].start + (pit[c].init ? pit[c].init : 65536)) * pit_ps[0]) : NEVER;
         event_at(pit_due);
     }
 }
@@ -664,16 +774,26 @@ static void port_a(void)                /* port A as output drives the clock swi
     set_clock(!(ppi.a & 0x10));
 }
 
+static void port_c(int old)             /* PC5: SET-DC-OFF, PC6: tone, PC7: NMI on */
+{
+    if (ppi.c & ~old & 0x20) stop("computer switched off (PC5 = 1)");
+    if (ppi.c & ~old & 0x40) tone();
+    nmi_off = !(ppi.c & 0x80);
+    nmi_line();
+}
+
 static void ppi_out(int p, u8 v)
 {
+    int old = ppi.c;
     switch (p) {
     case 0: ppi.a = v; port_a(); break;
     case 1: ppi.b = v; break;
-    case 2: ppi.c = v; break;
+    case 2: ppi.c = v; port_c(old); break;
     default:
         if (v & 0x80) { ppi.mode = v; ppi.a = ppi.b = ppi.c = 0; port_a(); }
         else if (v & 1) ppi.c |= 1 << (v >> 1 & 7);
         else ppi.c &= ~(1 << (v >> 1 & 7));
+        port_c(old);
     }
 }
 
@@ -687,11 +807,22 @@ static u8 ppi_in(int p)
     }
 }
 
-/* ------------------------------------------------------------------ USART 8251A and keyboard K7637 */
-static struct { u8 cmd, data, rdy; int phase; i64 tx_end; } us;
-static struct { u8 c[256]; int n; i64 next; } kb;
+/* ------------------------------------------------------------------ USART 8251A and keyboard */
+enum { K7637, K7672, K7672_BAD, NO_KEYBOARD };
+static struct { u8 cmd, data, rdy, brk; int phase; i64 tx_end; } us;
+static struct { u8 c[256], got[4]; int n; i64 next, brk_end; } kb = { .brk_end = NEVER };
 static const char *keys;
+static struct { const char *text, *keys; int seen; } on[64];            /* --on: keys that are typed after a text has appeared */
+static int on_n, on_i;
 static i64 last_output;                 /* time of the last character on the screen */
+
+/* IR6. Wiring for the K7637.9x: only RxRDY; for the K7672: RxRDY or TxRDY, which is High as long as the transmitter is on */
+static void usart_irq(int edge)
+{
+    int tx = opt.tx_irq && us.cmd & 1;
+    if (edge && !tx) irq(6, 0);
+    irq(6, us.rdy || tx);
+}
 
 static void kb_send(const u8 *p, int n, i64 delay)
 {
@@ -700,30 +831,54 @@ static void kb_send(const u8 *p, int n, i64 delay)
     event_at(kb.next);
 }
 
+/* K7637.9x: counts the edges on its line. The end of the test loop is one edge = command 00 = reset; it answers FF 11.
+   K7672: has a receiver, ESC c starts its self test, ESC [5n asks for the status. See original/docs/a7100-system.md */
+static void kb_command(u8 v)
+{
+    if (opt.keyboard == K7637 && v == 0x52) kb_send((const u8 *)"\xff\x1b[0n", 5, 3 * MS);
+    if (opt.keyboard != K7672 && opt.keyboard != K7672_BAD) return;
+    memmove(kb.got, kb.got + 1, 3);
+    kb.got[3] = v;
+    if (kb.got[2] == 0x1B && v == 'c') kb_send((const u8 *)"\x11", 1, 300 * MS);
+    if (!memcmp(kb.got, "\x1b[5n", 4)) kb_send((const u8 *)(opt.keyboard == K7672 ? "\x1b[0n" : "\x1b[3n"), 4, 3 * MS);
+}
+
+static void break_key(int on)           /* the line stays Low: a character 00, then BRKDET = IR1 */
+{
+    us.brk = on && us.cmd & 4;
+    if (us.brk) { us.data = 0; us.rdy = 1; usart_irq(1); }
+    irq(1, us.brk);
+}
+
 static void usart_out(int ctl, u8 v)
 {
     if (!ctl) {
         if (us.cmd & 0x20) { us.data = v; us.rdy = 0; }                 /* test loop, character not used */
-        else if (v == 0x52) kb_send((const u8 *)"\xff\x1b[0n", 5, 3 * MS);
+        else kb_command(v);
         us.tx_end = now() + 1146 * US;
         return;
     }
     if (us.phase == 0) { us.phase = 1; return; }                        /* mode */
-    if (v & 0x40) { us.phase = 0; us.rdy = 0; irq(6, 0); return; }
-    if (us.cmd & 0x20 && !(v & 0x20)) kb_send((const u8 *)"\xff\x11", 2, 3 * MS);  /* end of the test loop = one edge */
+    int reset = v & 0x40;                                               /* internal reset, switches all outputs off */
+    if (reset) us.phase = us.rdy = v = 0;
+    if (us.cmd & 0x20 && !(v & 0x20) && opt.keyboard == K7637) kb_send((const u8 *)"\xff\x11", 2, 3 * MS);
     us.cmd = v;
+    usart_irq(0);
 }
 
 static u8 usart_in(int ctl)
 {
-    if (!ctl) { us.rdy = 0; irq(6, 0); return us.data; }
-    return (now() >= us.tx_end ? 5 : 1) | us.rdy << 1 | 0x80;
+    if (!ctl) { us.rdy = 0; usart_irq(0); return us.data; }
+    return (now() >= us.tx_end ? 5 : 1) | us.rdy << 1 | us.brk << 6 | 0x80;
 }
 
 static void kb_run(void)
 {
+    if (now() >= opt.break_at) { opt.break_at = NEVER; kb.brk_end = now() + 300 * MS; break_key(1); }
+    if (now() >= kb.brk_end) { kb.brk_end = NEVER; break_key(0); }
+    event_at(opt.break_at < kb.brk_end ? opt.break_at : kb.brk_end);
     if (kb.n && now() >= kb.next) {
-        if (us.cmd & 4) { us.data = kb.c[0]; us.rdy = 1; irq(6, 0); irq(6, 1); }
+        if (us.cmd & 4) { us.data = kb.c[0]; us.rdy = 1; usart_irq(1); }
         memmove(kb.c, kb.c + 1, --kb.n);
         kb.next = now() + 1500 * US;
     }
@@ -732,8 +887,17 @@ static void kb_run(void)
 
 /* ------------------------------------------------------------------ terminal card KGS (same start dialogue as the ABS) */
 static struct { int step, in, ibf, obf, irq, err, last; i64 due, next; const char *answer; } kgs = { .in = -1, .ibf = 1, .obf = 1, .last = 0xFF, .answer = "" };
-static char line[256], page[25][81];
-static int col, row, esc;
+static char line[256], page[25][81], said[256];
+static int col, row, esc, said_n;
+
+static void heard(int c)                /* compares the text on the screen with the next --on */
+{
+    if (on_i >= on_n || on[on_i].seen) return;
+    if (said_n == sizeof said) memmove(said, said + 1, --said_n);
+    said[said_n++] = c;
+    int n = strlen(on[on_i].text);
+    if (said_n >= n && !memcmp(said + said_n - n, on[on_i].text, n)) { on[on_i].seen = 1; said_n = 0; }
+}
 
 static void screen(int c)
 {
@@ -748,13 +912,14 @@ static void screen(int c)
     else if (c == 10) {
         if (!opt.quiet) { memcpy(line, page[row], 80); line[80] = 0; for (int i = 79; i >= 0 && line[i] == ' '; i--) line[i] = 0; printf("%8.3f s | %s\n", now() / 1e12, line); fflush(stdout); }
         if (row == 24) { memmove(page[0], page[1], 24 * 81); memset(page[24], ' ', 80); } else row++;
-    } else if (c >= 32) { page[row][col] = c; if (col < 79) col++; else printf("!!! line longer than 80 characters\n"); }
+    } else if (c >= 32) { heard(c); page[row][col] = c; if (col < 79) col++; else printf("!!! line longer than 80 characters\n"); }
 }
 
 static void kgs_int(int on, int err) { kgs.irq = on; kgs.err = err; irq(7, on); }
 
 static void kgs_run(void)
 {
+    if (!opt.kgs) return;
     if (*kgs.answer) {
         if (!kgs.obf && now() >= kgs.next) { kgs.last = *kgs.answer++; kgs.obf = 1; kgs_int(1, 0); kgs.next = now() + 1 * MS; }
         event_at(kgs.next > now() ? kgs.next : now() + 100 * US);
@@ -814,6 +979,7 @@ static int kes_move(u32 iopb, int unit, u32 buf, u32 count, int write)  /* secto
     int per = p[4], size = p[5] | p[6] << 8, mfm = p[7] & 1;
     if (!fd[unit].d) return 0x4000;
     if (!per) return 0x4000;                                            /* not initialised */
+    if (unit == opt.fd_bad && cyl >= opt.fd_bad_cyl) return 0x1000;
     int track = (fd[unit].n - 2048) / 159, sector = track == 4096 ? 256 : 1024;     /* bytes, except for track 0, side 0 */
     if (!cyl && kes.mod & 0x80) { size = head ? 256 : 128; mfm = head; }            /* modifier bit 7: fixed format of cylinder 0 */
     while (count) {
@@ -823,7 +989,7 @@ static int kes_move(u32 iopb, int unit, u32 buf, u32 count, int write)  /* secto
         for (int i = 0; i < size && count; i++, count--, buf++) {
             u32 a = buf & 0xFFFFF;
             if (at + i >= fd[unit].n) continue;
-            if (write) fd[unit].d[at + i] = mem[a]; else if (a < ram_top) mem[a] = fd[unit].d[at + i];
+            if (write) fd[unit].d[at + i] = mem[a]; else dma_write(a, fd[unit].d[at + i]);
         }
         if (++sec > per) { sec = 1; if (++head >= p[3]) { head = 0; cyl++; } }
     }
@@ -837,7 +1003,7 @@ static void kes_command(void)
     int unit = mem[iopb + 10], func = mem[iopb + 11], u = unit & 3, dev = mem[iopb + 8], error = 0;
     double ms = opt.kes_op;
     kes.mod = mem[iopb + 12];
-    if (opt.busy_ff) mem[kes.ccb + 1] = 0xFF;
+    if (opt.busy_ff) dma_write(kes.ccb + 1, 0xFF);
     if (opt.kes_log)
         printf("%8.3f s KES: function %02X unit %02X device %02X modifier %04X cylinder %d head %d sector %d count %u to %05X\n", now() / 1e12, func, unit, dev,
                m16(iopb + 12), m16(iopb + 14), mem[iopb + 16], mem[iopb + 17], count, buf);
@@ -849,13 +1015,13 @@ static void kes_command(void)
         if (dev != 3 || !fd[u].d) { error = 0x4000; kes.par[u][4] = 0; }
         ms += 5;
         break;
-    case 0x01: for (int i = 0; i < 12; i++) mem[(buf + i) & 0xFFFFF] = kes.err[i]; done = 12; break;
+    case 0x01: for (int i = 0; i < 12; i++) dma_write(buf + i, kes.err[i]); done = 12; break;
     case 0x03:                                                          /* sector ID at the present position */
         if (!fd[u].d) error = 0x4000;
         else if (!kes.pos[u][0] && !(kes.mod & 0x80) == !kes.pos[u][1]) error = 0x1000;
         else {
             u8 id[5] = { kes.pos[u][0], 0, 1, kes.pos[u][1], !kes.pos[u][0] && !kes.pos[u][1] ? 0 : fd[u].n == 653312 ? 0x10 : 0x30 };
-            for (int i = 0; i < 5; i++) mem[(buf + i) & 0xFFFFF] = id[i];
+            for (int i = 0; i < 5; i++) dma_write(buf + i, id[i]);
             done = 5;
         }
         break;
@@ -873,7 +1039,7 @@ static void kes_command(void)
     case 0x0E:
         for (u32 i = 0; i < count; i++) {
             u32 a = (m16(iopb + 14) + i) & 0xFFFF;
-            if (mem[iopb + 16]) kes.sram[a] = mem[(buf + i) & 0xFFFFF]; else mem[(buf + i) & 0xFFFFF] = kes.sram[a];
+            if (mem[iopb + 16]) kes.sram[a] = mem[(buf + i) & 0xFFFFF]; else dma_write(buf + i, kes.sram[a]);
         }
         done = count;
         break;
@@ -881,7 +1047,7 @@ static void kes_command(void)
     default: error = 0x0800;
     }
     if (func != 1) { memset(kes.err, 0, 12); kes.err[0] = error; kes.err[1] = error >> 8; }
-    for (int i = 0; i < 4; i++) mem[iopb + 4 + i] = done >> 8 * i;
+    for (int i = 0; i < 4; i++) dma_write(iopb + 4 + i, done >> 8 * i);
     kes.status = (func == 8 ? 3 : 1) | (dev ? 8 : 0) | u << 4 | (error ? 0xC0 : 0);
     kes.phase = 2;
     kes_at(ms);
@@ -903,17 +1069,17 @@ static void kes_run(void)
     case 1: kes.ready = 1; kes.phase = 0; break;
     case 2:
         if (mem[kes.cib + 3]) { kes_at(0.01); return; }                 /* waits for the semaphore */
-        mem[kes.cib + 1] = kes.status;
-        mem[kes.cib + 3] = 0xFF;
+        dma_write(kes.cib + 1, kes.status);
+        dma_write(kes.cib + 3, 0xFF);
         kes.phase = 3;
         kes_at(opt.kes_busy);
         return;
-    case 3: mem[kes.ccb + 1] = 0; kes.phase = 4; kes_at(opt.kes_int - opt.kes_busy); return;
+    case 3: dma_write(kes.ccb + 1, 0); kes.phase = 4; kes_at(opt.kes_int - opt.kes_busy); return;
     case 4: if (!(kes.mod & 1)) { irq(5, 0); irq(5, 1); } kes.phase = 5; kes_at(opt.kes_poll); return;     /* asks the drives */
     case 5: kes.phase = 0; break;
     case 6:
         kes.ccb = m16(0x1000) == 1 ? far_ptr(0x1002) : 0;
-        if (kes.ccb) mem[kes.ccb + 1] = 0;
+        if (kes.ccb) dma_write(kes.ccb + 1, 0);
         kes.phase = 4;
         kes_at(0.02);
         return;
@@ -958,8 +1124,10 @@ static void ide_reset(void)
     for (int i = 0; i < 2; i++) ide.ready[i] = now() + (i64)(opt.ide_ready[i] * MS);
 }
 
-static void ide_sector(int u)
+static void ide_sector(int u)           /* next sector to the buffer */
 {
+    if (ide.lba == opt.ide_bad) { ide.status[u] = 0x51; ide.error[u] = 0x40; ide.pos = 256; ide.left = 0; return; }
+    ide.status[u] = 0x58;
     for (int i = 0; i < 256; i++) {
         long at = (long)ide.lba * 512 + 2 * i;
         ide.buf[i] = hd[u].d && at + 1 < hd[u].n ? hd[u].d[at] | hd[u].d[at + 1] << 8 : 0;
@@ -1002,7 +1170,6 @@ static void ide_out(int n, u8 v)
             ide.lba = ide.sec | ide.cl << 8 | ide.ch << 16 | (ide.dh & 15) << 24;
             ide.left = (ide.count ? ide.count : 256) - 1;
             ide_sector(u);
-            ide.status[u] = 0x58;
         } else { ide.status[u] = 0x51; ide.error[u] = 4; }
         break;
     case 14:
@@ -1040,7 +1207,7 @@ static u16 ide_data(int write, u16 v)
     v = ide.buf[ide.pos++];
     if (ide.pos == 256) {
         ide.status[u] = 0x50;
-        if (ide.left) { ide.left--; ide_sector(u); ide.status[u] = 0x58; ide.ready[u] = now() + 100 * US; }
+        if (ide.left) { ide.left--; ide.ready[u] = now() + 100 * US; ide_sector(u); }
     }
     return v;
 }
@@ -1050,6 +1217,13 @@ static void io_trace(const char *k, u16 p, u8 v)
 {
     if (opt.io_log && p != 0xDA && p != 0x200 && p != 0x202 && now() / 1e12 >= opt.io_log - 1)
         printf("%12.6f ms %04X:%04X %s %04X = %02X\n", now() / 1e9, s[CS], ip, k, p, v);
+}
+
+static int per_card(u16 p, int card)    /* is p the PER of this card (from 1 on), or of any card? */
+{
+    static const u8 port[4] = { 0x00, 0x02, 0x40, 0x42 };
+    for (int c = 0; c < opt.ops; c++) if ((!card || card == c + 1) && p == port[opt.per[c]]) return 1;
+    return 0;
 }
 
 static void out8(u16 p, u8 v)
@@ -1065,8 +1239,13 @@ static void out8(u16 p, u8 v)
         }
         return;
     }
-    if (p == 0x100) { clk += fast ? 4 : 1; kes_out(v); return; }
-    if (p == 0x200 || p == 0x202) { kgs_out(p >> 1 & 1, v); return; }
+    if (p == 0x100 && opt.kes) { clk += fast ? 4 : 1; kes_out(v); return; }
+    if ((p == 0x200 || p == 0x202) && opt.kgs) { kgs_out(p >> 1 & 1, v); return; }
+    if (per_card(p, 0)) {                                               /* odd value: normal parity; clears the error */
+        for (int c = 0; c < opt.ops; c++) if (per_card(p, c + 1)) { ops.inv[c] = ~v & 1; ops.err[c] = ops.irq[c] = 0; }
+        nmi_line();
+        return;
+    }
     if (opt.ide && p >= 0xE010 && p < 0xE030 && !(p & 1)) { ide_out((p - 0xE010) >> 1, v); return; }
     skip_to(now() + 10 * MS);                                           /* bus time-out */
 }
@@ -1082,7 +1261,13 @@ static u8 in_port(u16 p)
         default: return usart_in(n & 1);
         }
     }
-    if (p == 0x200 || p == 0x202) return kgs_in(p >> 1 & 1);
+    if ((p == 0x200 || p == 0x202) && opt.kgs) return kgs_in(p >> 1 & 1);
+    if (per_card(p, 0)) {                                               /* 0F: no error; two cards at one address pull lines to 0 */
+        u8 v = 0x0F;
+        for (int c = 0; c < opt.ops; c++) if (per_card(p, c + 1)) { v &= ~ops.err[c]; ops.irq[c] = 0; }
+        nmi_line();
+        return v;
+    }
     if (opt.ide && p >= 0xE010 && p < 0xE030 && !(p & 1)) return ide_in((p - 0xE010) >> 1);
     skip_to(now() + 10 * MS);
     return 0xFF;
@@ -1103,14 +1288,16 @@ static void events(void)
     kb_run();
     kgs_run();
     kes_run();
+    if (on_i < on_n && on[on_i].seen && !(keys && *keys)) keys = on[on_i++].keys;
     if (keys && *keys && kgs.step == 5 && !kb.n && now() - last_output > 400 * MS && now() - kb.next > 400 * MS) {
-        u8 c = *keys++;                                                 /* types when the screen is quiet; _ = RETURN, ~ = wait, ^ = other floppy */
+        u8 c = *keys++;                                                 /* types when the screen is quiet; _ = RETURN, ~ = wait, ^ = other floppy, ! = BREAK */
         if (c == '_') c = 13;
-        if (c == '^') { fd[3] = fd_change; printf("%8.3f s | (other floppy in F3)\n", now() / 1e12); }
+        if (c == '!') { opt.break_at = now(); kb_run(); last_output = now(); }
+        else if (c == '^') { fd[3] = fd_change; printf("%8.3f s | (other floppy in F3)\n", now() / 1e12); }
         else if (c == '~') last_output = now() + 2000 * MS;
         else kb_send(&c, 1, 10 * MS);
     }
-    if (keys && *keys) event_at(now() + 50 * MS);
+    if ((keys && *keys) || on_i < on_n) event_at(now() + 50 * MS);
 }
 
 static void cpu_reset(void)
@@ -1128,11 +1315,12 @@ static void run(void)
     while (!stopped) {
         if (now() >= next_ev) events();
         if (halted) {
-            if (pic_request() >= 0 && iflag) halted = 0;
+            if (nmi || (pic_request() >= 0 && iflag)) halted = 0;
             else if (next_ev == NEVER) { stop("HALT for ever"); break; }
             else { skip_to(next_ev); continue; }
         }
-        if (iflag && !shadow && pic_request() >= 0) {
+        if (nmi && !shadow) { nmi = 0; clk += 12; interrupt(2); }
+        else if (iflag && !shadow && pic_request() >= 0) {
             int n = pic_request();
             pic.irr &= ~(1 << n);
             if (!(pic.icw4 & 2)) pic.isr |= 1 << n;
@@ -1175,8 +1363,16 @@ static void usage(void)
          "                         (653312 bytes: 16 * 256, SCP and MUTOS; 816128 bytes: 5120 per track, CP/K)\n"
          "  --hd0 --hd1 FILE|none  IDE device: image, or not fitted; default: a device without data\n"
          "  --no-ide               no piggyback IDE interface: accesses end with the bus time-out\n"
-         "  --keys TEXT            keys typed when the screen is quiet; _ = RETURN, ~ = wait 2 s, ^ = change the floppy in F3\n"
+         "  --keys TEXT            keys typed when the screen is quiet; _ = RETURN, ~ = wait 2 s, ^ = change the floppy in F3,\n"
+         "                         ! = BREAK\n"
+         "  --on TEXT KEYS         keys typed after TEXT has appeared on the screen; can be repeated, in this order\n"
+         "  --break S              BREAK key at this time\n"
          "  --change FILE|none     the other floppy for F3, or an empty drive\n"
+         "  --keyboard TYPE        k7637 (default), k7672, k7672-bad (reports an error) or none\n"
+         "  --k7672-wiring         IR6 = receiver or transmitter of the USART, as the manual wires it for the K7672\n"
+         "  --ops N                1 to 3 cards OPS with 256 KByte each instead of the SRAM card\n"
+         "  --per N,N,N            their parity error registers: 0, 1, 2, 3 = port 00, 02, 40, 42 (default 0,1,2)\n"
+         "  --no-kgs --no-kes      no terminal card, no disk controller\n"
          "  --8086                 Intel 8086 instead of the V30 (flags of MUL, rough clock counts)\n"
          "  --slow --fast MHZ      CPU clocks\n"
          "  --seconds N            end of the run\n"
@@ -1192,7 +1388,13 @@ static void usage(void)
          "  --kgs-start MS         self test of the terminal card\n"
          "  --ram-waits N          wait states of the RAM (default: as measured and simulated for the clock)\n"
          "  --rom-slow --ram-slow N   fault: every N-th read at the fast clock gives wrong data\n"
-         "  --log-kes, --log-io N (from second N - 1 on), --quiet\n"
+         "  --ram-fault ADDRESS    fault: bit 0 of this byte is always 1; --ram-line N: address line N is always 0\n"
+         "  --fast-only            these two faults only with the fast clock\n"
+         "  --bad-parity N         fault: the N-th OPS reports no parity errors\n"
+         "  --pit-dead N           fault: this counter of the PIT does not run; --irq-dead N: this interrupt line is broken\n"
+         "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
+         "  --ide-bad N            fault: this sector cannot be read\n"
+         "  --log-kes, --log-io N (from second N - 1 on), --log-tone, --quiet\n"
          "  --dump FILE            write the memory (1 MiB) at the end");
     exit(1);
 }
@@ -1201,6 +1403,7 @@ int main(int argc, char **argv)
 {
     long n = 0;
     u8 *rom = 0;
+    double break_s = -1;
     setvbuf(stdout, 0, _IOLBF, 0);
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : "";
@@ -1208,7 +1411,7 @@ int main(int argc, char **argv)
             { "--slow", &opt.slow }, { "--fast", &opt.fast }, { "--seconds", &opt.seconds }, { "--kes-start", &opt.kes_start }, { "--kes-first", &opt.kes_first },
             { "--kes-busy", &opt.kes_busy },
             { "--kes-int", &opt.kes_int }, { "--kes-op", &opt.kes_op }, { "--kes-sector", &opt.kes_sector }, { "--kes-poll", &opt.kes_poll }, { "--kes-pulse", &opt.kes_pulse },
-            { "--ide-ready0", &opt.ide_ready[0] }, { "--ide-ready1", &opt.ide_ready[1] }, { "--kgs-start", &opt.kgs_start } };
+            { "--ide-ready0", &opt.ide_ready[0] }, { "--ide-ready1", &opt.ide_ready[1] }, { "--kgs-start", &opt.kgs_start }, { "--break", &break_s } };
         unsigned k;
         for (k = 0; k < sizeof num / sizeof *num; k++)
             if (!strcmp(a, num[k].name)) { *num[k].to = atof(v); i++; break; }
@@ -1218,6 +1421,27 @@ int main(int argc, char **argv)
         else if (!strncmp(a, "--hd", 4) && (a[4] == '0' || a[4] == '1')) { if (!strcmp(v, "none")) hd[a[4] - '0'].fitted = 0; else load(v, &hd[a[4] - '0'].d, &hd[a[4] - '0'].n); i++; }
         else if (!strcmp(a, "--change")) { if (strcmp(v, "none")) load(v, &fd_change.d, &fd_change.n); i++; }
         else if (!strcmp(a, "--keys")) { keys = v; i++; }
+        else if (!strcmp(a, "--on") && i + 2 < argc && on_n < 64) { on[on_n].text = v; on[on_n++].keys = argv[i + 2]; i += 2; }
+        else if (!strcmp(a, "--keyboard")) {
+            static const char *const type[] = { "k7637", "k7672", "k7672-bad", "none" };
+            for (opt.keyboard = 0; opt.keyboard < 4 && strcmp(v, type[opt.keyboard]); opt.keyboard++) ;
+            if (opt.keyboard > 3) usage();
+            i++;
+        }
+        else if (!strcmp(a, "--ops")) { opt.ops = atoi(v); i++; if (opt.ops < 0 || opt.ops > 3) usage(); }
+        else if (!strcmp(a, "--per")) { sscanf(v, "%d,%d,%d", &opt.per[0], &opt.per[1], &opt.per[2]); for (int c = 0; c < 3; c++) opt.per[c] &= 3; i++; }
+        else if (!strcmp(a, "--bad-parity")) { opt.bad_parity = atoi(v); i++; }
+        else if (!strcmp(a, "--ram-fault")) { opt.ram_fault = strtol(v, 0, 0); i++; }
+        else if (!strcmp(a, "--ram-line")) { opt.ram_line = atoi(v); i++; }
+        else if (!strcmp(a, "--pit-dead")) { opt.pit_dead = atoi(v); i++; }
+        else if (!strcmp(a, "--irq-dead")) { opt.irq_dead = atoi(v); i++; }
+        else if (!strcmp(a, "--fd-bad")) { sscanf(v, "%d,%d", &opt.fd_bad, &opt.fd_bad_cyl); i++; }
+        else if (!strcmp(a, "--ide-bad")) { opt.ide_bad = atol(v); i++; }
+        else if (!strcmp(a, "--fast-only")) opt.fast_only = 1;
+        else if (!strcmp(a, "--k7672-wiring")) opt.tx_irq = 1;
+        else if (!strcmp(a, "--no-kgs")) opt.kgs = 0;
+        else if (!strcmp(a, "--no-kes")) opt.kes = 0;
+        else if (!strcmp(a, "--log-tone")) opt.tone_log = 1;
         else if (!strcmp(a, "--idle")) { opt.idle_stop = atoi(v); i++; }
         else if (!strcmp(a, "--rom-slow")) { opt.rom_slow = atoi(v); i++; }
         else if (!strcmp(a, "--ram-slow")) { opt.ram_slow = atoi(v); i++; }
@@ -1234,13 +1458,18 @@ int main(int argc, char **argv)
     }
     if (!rom || n != 32768) usage();
     memcpy(mem + 0xF8000, rom, n);
-    for (u32 i = 0; i < ram_top; i++) mem[i] = i * 7 + 3;               /* random contents after power-on */
+    for (u32 i = 0; i < ram_top; i++) { mem[i] = i * 7 + 3; parity[i] = (i * 2654435761u) >> 31; }     /* random contents after power-on */
+    plain = !opt.ops && opt.ram_fault < 0 && !opt.ram_line;
+    if (break_s >= 0) opt.break_at = break_s * 1e12;
     for (int i = 0; i < 25; i++) { memset(page[i], ' ', 80); page[i][80] = 0; }
     kgs.due = (i64)(opt.kgs_start * MS);
     ide_reset();
     cpu_reset();
     next_ev = 0;
     run();
+    tone_end();
+    if (opt.tone_log && led.halts) printf("%8.3f s | (HALT: %d times, every %.0f ms)\n", led.halt_first / 1e12, led.halts, (now() - led.halt_first) / 1e9 / led.halts);
+    if (on_i < on_n) printf("--- this text has not appeared: %s\n", on[on_i].text);
     printf("--- stopped at %.3f s: %s, %04X:%04X, %lld instructions, %s clock, commands lost by the KES: %d\n", now() / 1e12, why, s[CS], ip, (long long)insns,
            fast ? "fast" : "slow", kes.lost);
     for (int i = 0; i <= row; i++) printf("|%s|\n", page[i]);

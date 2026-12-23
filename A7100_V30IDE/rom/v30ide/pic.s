@@ -56,7 +56,7 @@ pic_wait_end:
 ; Test PIC
 ; Dots: 1 mask register and interrupt of timer 0, 2 the terminal card sets INT, 3 "*" printed and interrupt of the
 ; terminal card, 4 time for a key, which is printed ("?" = none). Keys: A = go to the monitor, C = all tests, but no
-; automatic boot, T = boot the file "test", blank = repeat this test until DEL.
+; automatic boot, T = boot the file "test", blank = repeat this test until another key is pressed (not "?").
 ;------------------------------------------------------------------------------
 test_pic:
         cli
@@ -133,11 +133,17 @@ pic_back:
         cmp     [act_column],cl
         jne     pic_back
         mov     byte ptr [act_key],#'?  ; no key
+        mov     al,#0x16                ; transmitter off: the wiring for the keyboard K7672 connects TxRDY with IR6, too
+        out     #USART_CTL,al
+        pause
+        pause
         in      al,#USART_DATA          ; forget older characters
         mov     al,#0xbd                ; IR6 and BREAK
         call    pic_enable
         mov     ax,#T_KEY
         call    pic_wait
+        mov     al,#0x17                ; transmitter on
+        out     #USART_CTL,al
         mov     al,[act_key]
         cmp     al,#0x7f                ; DEL
         je      pic_key_dot

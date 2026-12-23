@@ -459,7 +459,7 @@ kes_not_ready_end:
 ;------------------------------------------------------------------------------
 ; Execute a part of the self test of the KES (function 0F)
 ; In: AX = bit for the modifier: 0100 PROM, 0400 SRAM, 0800 CTC, 1000 DMA. BX = place of the error code in the error
-; status. Out: AX = 0: good, FFFF = no answer or no error code, else the error code
+; status. Out: AX = 0: good, FFFF: no answer, FF: no error code, else the error code
 ; Needs device code 0 and unit 0, so kes_reset has to come before.
 ;------------------------------------------------------------------------------
 kes_diagnose:
@@ -468,16 +468,22 @@ kes_diagnose:
         or      [kes_iopb_mod],ax
         mov     ax,#T_KES_TEST
         call    kes_command_ax
-        mov     ax,#0
-        je      kes_diagnose_end        ; good
+        je      kes_diagnose_good
+        cmp     al,#0xff
+        cbw
+        je      kes_diagnose_end        ; no answer
         call    kes_error_status
-        jne     kes_diagnose_unknown
         mov     ax,[bx+kes_status_buf]
+        jne     kes_diagnose_unknown
         or      ax,ax
         jne     kes_diagnose_end
 
 kes_diagnose_unknown:
-        mov     ax,#0xffff
+        mov     ax,#0x00ff
+        jmp     kes_diagnose_end
+
+kes_diagnose_good:
+        xor     ax,ax
 
 kes_diagnose_end:
         pop     cx

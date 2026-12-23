@@ -59,7 +59,7 @@ ide_reset_end:
 ;------------------------------------------------------------------------------
 ; Is the device [ide_unit] present? Then set its bit in [ide_state]. CF = 1: it is still busy after T_IDE_RESET
 ; A present device keeps two different values in two registers. If only the other device is present, it may answer
-; these accesses, too. This is found later by the command IDENTIFY.
+; these accesses, too, but it does not execute the command IDENTIFY. Changes ES and the buffer.
 ;------------------------------------------------------------------------------
 ide_probe:
         xor     al,al
@@ -74,8 +74,7 @@ ide_probe_float:
         jne     ide_probe_driven
         call    time_over
         jnb     ide_probe_float
-        clc                             ; nobody there
-        ret
+        jmp     ide_probe_missing
 
 ide_probe_driven:
         mov     ax,#T_IDE_RESET
@@ -93,12 +92,17 @@ ide_probe_driven:
         mov     dx,#IDE_SECTOR
         in      al,dx
         cmp     ax,#0x55aa
-        clc
-        jne     ide_probe_end
+        jne     ide_probe_missing
+        call    ide_buffer
+        call    ide_identify
+        jb      ide_probe_missing
         mov     cl,[ide_unit]
         mov     al,#1
         shl     al,cl
         or      [ide_state],al
+
+ide_probe_missing:
+        clc
 
 ide_probe_end:
         ret

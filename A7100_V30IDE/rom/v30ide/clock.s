@@ -351,9 +351,15 @@ ENDIF
 
 ;------------------------------------------------------------------------------
 ; Monitor command K: show and change the clock
-; K shows it, KS switches to the slow clock, KF to the fast one (15 MHz).
+; K shows it, KS switches to the slow clock, KF to the fast one (15 MHz). Not for an 8086: the measurement counts clocks
+; of the V30, and 15 MHz are too fast.
 ;------------------------------------------------------------------------------
 cmd_k:
+        cmp     byte ptr [cpu_v30],#0
+        jne     cmd_k_v30
+        br      err_command
+
+cmd_k_v30:
         call    skip_blanks             ; DL = first character that is not a blank
         cmp     dl,#'S
         jne     cmd_k_fast

@@ -13,14 +13,16 @@ act_main_pic:
         mov     si,#txt_pic
         mov     bx,#test_pic
         call    run_test
-        cmp     byte ptr [act_key],#0x20
-        jne     act_main_delete
-        mov     byte ptr [pic_loop],#1  ; blank: repeat this test
+        mov     al,[act_key]
+        cmp     al,#'?                  ; no key: go on as before
+        je      act_main_loop
+        cmp     al,#0x20
+        mov     al,#0
+        jne     act_main_key
+        inc     ax
 
-act_main_delete:
-        cmp     byte ptr [act_key],#0x7f
-        jne     act_main_loop
-        mov     byte ptr [pic_loop],#0  ; DEL: go on
+act_main_key:
+        mov     [pic_loop],al           ; blank: repeat this test until another key is pressed
 
 act_main_loop:
         cmp     byte ptr [pic_loop],#0
