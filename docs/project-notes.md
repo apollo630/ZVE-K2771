@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-23 (patched SCP 1700 boots on the real machine with 1 MiB; A7100_V30IDE: measured memory timing at 15 MHz, clock switching from the monitor, CF reset, cause of the divide error).
+Last update: 2026-12-23 (measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; the machine could run at 15 MHz only; plan for a new V30IDE ROM; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -32,6 +32,9 @@ Last update: 2026-12-23 (patched SCP 1700 boots on the real machine with 1 MiB; 
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
 | Memory timing at 15 MHz: measurements of Jens, origin of the wait states | [memory-timing.md](../A7100_V30IDE/memory-timing.md) |
 | Patched ROM of the A7100_V30IDE: every patch with reason and side effects | [rom/README.md](../A7100_V30IDE/rom/README.md) |
+| New ROM for the A7100_V30IDE (planned): decisions, why the floppy driver fails at 15 MHz, tests that depend on the clock, booting from IDE, **can the machine run at 15 MHz only** | [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md) |
+| Measurements on the machine at both clocks: KES, port chips, EPROMs, RAM, IDE devices; start floppy that boots systems at 15 MHz | [measure-floppy/README.md](../A7100_V30IDE/measure-floppy/README.md) |
+| Fast simulation of the modified machine (V30, clock switch, IDE, KES): runs ROM, SCP 1700, CP/K and the start of MUTOS in less than a second | [sim/README.md](../A7100_V30IDE/sim/README.md#fast-simulation-emuc) |
 | 1 MiB SRAM card: design data, function, **why SCP 1700 and CP/K do not boot** | [sram/README.md](../A7100_V30IDE/sram/README.md) |
 
 Kept outside the repository, in the shared project folder:
@@ -82,6 +85,8 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-22 | The topic "pull-up resistor on an address line" is closed. Solved on 2026-12-23: it was a pull-down at AD14 against a fault of an earlier IDE decoder. |
 | 2026-12-23 | Goal for the future: memory accesses without wait states at 15 MHz. For now only the present state is recorded, no solution. |
 | 2026-12-23 | The data sheet of the UM82C88 (bus controller) was provided for reading only, it does not go into the repository. The chip is not used, a Siemens SAB 8288 is fitted. |
+| 2026-12-23 | The source of the KES driver of MUTOS 1700 was provided for reading only: no copy and no quotes in the repository, only a description in words. |
+| 2026-12-23 | New ROM for the A7100_V30IDE: first a measuring floppy, then the simulation, then the ROM. The ACT always prints what it is doing, also when it switches the clock; the title shows a date; the CPU clock and the IDE devices are shown. Agreed order of the clocks in the ACT and the open question "15 MHz only": [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#answers-and-decisions-of-jens-2026-12-23). |
 
 ## 4. Hardware facts
 
@@ -119,6 +124,11 @@ CPU card:
 - **Do not write to F8000–FFFFF:** the EPROM selects `/PCS0`, `/PCS1` do not depend on read or write, and /CE and /OE of the sockets are joined. During a
   write the EPROM and the CPU drive the local data bus against each other for about 0.8 µs (from the netlist and the simulation, not measured).
   The write does not reach the system bus.
+- **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 is at X716 (jumper to X719 = +5 V). So a 27C128, 27C256 or 27C512 fits, too, with the data in its highest 16 KByte, and X716 selects one of two versions (netlist).
+  At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy); the number of wait states agrees with a loop timed on the machine).
+  The A7100_V30IDE has AT28C64B-12PC (EEPROM, 120 ns; Jens, "I think"; an earlier reading of the photos as 150 ns was wrong). At 15 MHz they work without errors (measured 2026-12-23), but outside their data sheet.
+- **V30, measured on 2026-12-23:** `LOOP` takes 16 clocks per turn at an even address with one wait state, about 20 at an odd one, 21 in the SRAM card at 15 MHz. A jump first finishes the prefetch that has begun, then the fetch at the new address
+  starts six clocks later. Shifts take 7 + n clocks, which makes a delay of the ACT too short above 3.76 MHz: the reason why the ACT fails with the V30 above 3.75 MHz ([ide-board](../A7100_V30IDE/ide-board/README.md#clock-switching-and-the-reason-for-it)).
 - `/SB-DA-CS` (data drivers to the system bus) depends on DEN of the 8288 GJDI only. The AEN input of the 8288 keeps the write
   data off the bus until the arbiter owns it. A replacement chip must gate DEN with AEN.
 - `/CLK-T4` on X2 is the free-slot signal for the arbiter on the ZPS (ZPS manual, section 3.3); see [sim/README.md](../original/sim/README.md).
@@ -160,12 +170,16 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   01 = start; **reading 0100 ends with a time-out**. Wake-up block at 01000, CCB at 006F0, CIB 10H and IOPB 20H bytes after it. Interrupt `/INT5`.
   Transfers are **byte cycles only** (8 bit data path). Status byte: 0 done, 1 seek done, 2 disk changed, 3 floppy, 4–5
   drive, 6 hard error, 7 error. It is written only when the status semaphore is 0; otherwise the KES waits for ever.
+  After a reset it initialises itself, checks its EPROMs and asks all drives before it looks at a start command (KES manual, fig. 3.12 and 3.13, no time given).
+  **Measured on the machine of Jens (2026-12-23):** `BUSY` = 0 after the first start command 1.08–1.11 ms after a reset, or 0.48 ms if the start comes 100 ms later; a reset pulse of 1 µs is long enough; `BUSY` = 0 follows 15–17 µs after the status
+  semaphore; a start command that comes directly after the semaphore is not lost. Details: [measuring floppy](../A7100_V30IDE/measure-floppy/README.md#results-on-the-machine).
   The function "initialise" already reports a drive without a disk; that leads to `NOT READY` in the ACT. Channel 2 (0101) is not
   supported by the firmware. Device codes: 0 Winchester, 1 floppy 8", 3 floppy 5.25" (KES manual, 3.1.3 and 3.2).
 - **ABS and KGS** have the same interface: 0200 status (0 OBF, 1 IBF, 2 INT, 7 ERR; writing clears INT and ERR), 0202 data,
   `/INT7`. Start-up dialogue in the KGS manual p. 22: `/INIT` sets OBF and IBF, both sides read once, then AA → 55,
   55 → INT and ERR, clear → error byte. Bits 7 to 0 of the error byte are the 8 dots of the ACT line from left to right.
-  The self test of the KGS takes about 9 s; the ACT asks after about 14 s.
+  The self test of the KGS takes about 9 s; the ACT asks after about 14 s. Before that a program cannot print anything.
+  Identification: SCP 1700 and MUTOS 1700 send `ESC [c` or `ESC [0c` at the start and wait for an answer. MUTOS accepts `ESC [?2;` + one digit + `c` (found in its kernel); SCP goes on with that, too (simulation).
 - **Keyboard**: the ROM knows two dialogues. `ESC c` → 11, `ESC [5n` → `ESC [0n` is the **K7672**: its commands are documented in the
   A7150 training material (table 1.5.5.1.3.-1), and the ACT of the A7150, which accepts no other keyboard (p. 369), has only this path.
   FF 11 without a request and `R` → FF `ESC [0n` is the **K7637.9x**. This is a conclusion by elimination: the K7637 has no
@@ -182,6 +196,9 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   [sram/README.md](../A7100_V30IDE/sram/README.md#why-do-scp-1700-and-cpk-not-boot).
 - **SCP 1700 V2.2 boots only from F0 and F1:** its BIOS treats F2 and F3 as single-sided drives, so from there it looks for the directory in the wrong place (`SCP.SYS Not Found`). The Gotek of Jens
   is F3. Details and patch in [sram/README.md](../A7100_V30IDE/sram/README.md#scp-1700-v22-boots-only-from-f0-and-f1).
+- **SCP 1700 V2.2 at 15 MHz** (Jens, 2026-12-23, patched disk, started with the slow clock and switched in BASIC): BASIC runs 3.3 times faster (`FOR I=1 TO 20000:NEXT` 6 s instead of 20 s), reading works, writing works (`PIP TEST.CMD=PIP.CMD[V]`, the
+  image was compared: file correct, only its 4 blocks and one directory sector changed). SCP has its own KES driver that works with interrupts; only its loader uses the driver of the ROM. It changes port C only with single-bit commands, so the clock
+  switch at PA4 keeps its level.
 - **A bus time-out is invisible to software** in the A7100: X844 is not wired, the access just returns wrong data after about 10 ms. Memory can only be measured by
   writing and reading back, or by the time.
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
@@ -243,6 +260,9 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
   `asm86_regreg.py` patches them. Write `mul al,al`, not `mul al`. as86 without a file name waits for input forever.
 - **Patched ROM:** `make` in `A7100_V30IDE/rom` builds it from the as86 sources with `source-changes.patch`. `cosim.py --rom <path>/ZVE-K2771.10-` runs
   other EPROM images; with 1 MiB: `--no-zps --ops 4 --terminal kgs`.
+- **Fast simulation:** `cc -O2 -o build/emu emu.c` in `A7100_V30IDE/sim`, then `./build/emu` for the options. Use it for programs and operating systems on the modified machine, `original/sim` for the hardware. `--slow 15` runs the whole machine at 15 MHz,
+  `--log-kes` and `--log-io` show what a program does.
+- **Floppy programs:** `A7100_V30IDE/measure-floppy/build.sh` shows how to make a bootable image for the Gotek: own code from byte 0 on, volume label at 180H, 653312 bytes. The first byte must not be 01.
 - **Branches:** the project's sessions can push but not delete branches on GitHub.
 
 ## 7. Work in progress
@@ -254,6 +274,13 @@ status, findings and open questions are in the [README](../A7100_V30IDE/README.m
 The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
 (seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name cards never work in IDE mode on this machine, reason unknown: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
+**New ROM** (requested by Jens on 2026-12-23, the ROM itself is not started): wishes, decisions, findings and plan are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
+- [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
+- [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
+- **15 MHz only** (question of Jens): possible, only the present ROM needs the slow clock. Recommendation: one clock on a new board; on the present card the new ROM switches at once and keeps the slow clock as a safety net. Not decided yet.
+- Sent to Jens on 2026-12-23: a [start floppy](../A7100_V30IDE/measure-floppy/README.md#start-floppy-for-15-mhz) that boots SCP or MUTOS at 15 MHz with the present ROM. Result open.
+- Other findings: the ACT does not boot automatically without a floppy; with the present wait logic 15 MHz is only 3 to 4 % faster than 12 MHz.
+
 MUTOS kernels, dumps and kernel sources from the deliveries are Robotron software and stay out of the repository.
 
 ## 8. Dead ends and traps
@@ -272,6 +299,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 - `backplane.v`: decode signals must settle (`#1`) before the slave looks at `hit`, otherwise I/O 0000 times out.
 - An open input of a TTL transceiver reads as High. The 8286/8287 models once passed the open level on, so the upper byte of a word input from
   a local port kept old values instead of FF.
+- **as86:** `reti` is a far return (CB), the return from an interrupt is `iret`. `ident` is the name of an instruction and cannot be a label. `j *+2` does not work. `rep` and segment prefixes are lines of their own before the instruction.
 - `coverage.py` reads the source files again for every connection. Do not edit `sim/` while it runs, or run it in a copy.
 - The 8288 model once enabled DEN without AEN. All single-master tests passed; only a test with CPU and disk controller at the
   same time showed the bus fight. Test bus sharing with overlapping accesses.
@@ -296,3 +324,4 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
 7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
+8. Do SCP 1700 and MUTOS start at 15 MHz on the machine of Jens? They do in the simulation. Test with the start floppy, see section 7.

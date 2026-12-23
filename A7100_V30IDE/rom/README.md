@@ -154,6 +154,7 @@ Proposals, nothing of this is done:
 2. Bad banks: print `act_bad_banks` in patch 3 and set NOGO if it is not 0.
 3. `ram_bank7`: note the error and end the test instead of starting the bank again.
 
+A completely new ROM is under discussion, see [new-rom-plan.md](new-rom-plan.md).
 
 ## Not in this ROM
 

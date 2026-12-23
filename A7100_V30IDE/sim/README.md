@@ -1,8 +1,12 @@
-# Simulations of the ZVE at 15 MHz
+# Simulations of the modified ZVE
 
 ```
 python3 run_inta.py        # interrupt acknowledge, about 2 min, needs Icarus Verilog
-python3 run_mem.py         # memory accesses over the system bus, a few seconds
+python3 run_mem.py         # memory accesses over the system bus, about 25 s
+python3 run_local.py       # EPROM and ports of the board, about 25 s
+
+cc -O2 -o build/emu emu.c  # the complete computer without its gates: runs ROM, floppies and operating systems, see the end of this page
+python3 test_cpu.py        # compares the CPU of emu.c with Unicorn, about 25 s, needs pip install unicorn
 ```
 
 ## Interrupt acknowledge (`run_inta.py`)
@@ -56,3 +60,77 @@ wait generator to `/AENC` (30 ns, measured 28 ns). `mem.v` runs four accesses on
 | 15 MHz | SRAM, 8288 without enable delay | 5 clocks | 6 clocks |
 
 "One clock later" is forced with a late end of `ALE`. The model does not check the recovery time of the 74LS175, so it cannot say how often this happens.
+
+Reads from the SRAM card at other clocks (2026-12-23), for the question whether [15 MHz is the right clock](../rom/new-rom-plan.md#15-mhz-only):
+
+| CPU clock | 3.69 MHz | 8 MHz | 10 MHz | 12 MHz | 13.3 MHz | 15 MHz | 16 MHz |
+|---|---|---|---|---|---|---|---|
+| Wait generator starts with T2 | 5 clocks, 1356 ns | 6, 750 ns | 6, 600 ns | 6, 500 ns | 7, 526 ns | 7, 466 ns | 7, 438 ns |
+| One clock later | the same | the same | the same | the same | the same | 8, 533 ns | 8, 501 ns |
+
+## EPROM and ports of the board (`run_local.py`)
+
+How many wait states do accesses need that stay on the ZVE, how long are the strobes, and how slow may the EPROMs be? Uses the same changed copy of the models as `run_mem.py`. `local.v` reads 400 words from all four EPROMs, one port of the PPI, and writes one
+port of the PIT. The script looks for the longest access time (in steps of 5 ns) with which all words are right.
+
+| CPU clock | Clocks (EPROM, input, output) | `/RD` for a port | `/WR` for a port | Slowest EPROM |
+|---|---|---|---|---|
+| 3.6864 MHz | 5 | 814 ns | 542 ns | 510 ns |
+| 4.9152 MHz | 5 | 610 ns | 407 ns | 375 ns |
+| 10 MHz | 5 | 300 ns | 200 ns | 165 ns |
+| 12 MHz | 5 | 250 ns | 167 ns | 135 ns |
+| 15 MHz | 5 | 200 ns | 133 ns | **100 ns** |
+
+- One wait state at every clock, because the ready signal comes from the wait generator and not from the chips.
+- The time of the EPROM counts from `/CE`, which comes late from the address decoder; `/OE` is joined with it. If only the time from the address counted, 160 ns would be enough at 15 MHz.
+- The manual of the card allows EPROMs up to 390 ns at 4.9152 MHz. The model is 15 ns stricter.
+- Typical delays, 50 % duty cycle of the clock, estimated timing of the V30. Not measured on the card.
+- **The machine agrees** (2026-12-23, [measuring floppy](../measure-floppy/README.md#results-on-the-machine)): the wait loop of the ROM takes the same number of clocks at 3.69 and at 15 MHz, so the number of wait states does not change.
+  2000 accesses to each port chip and 25 comparisons of the EPROMs (120 ns) at 15 MHz gave no error.
+
+## Fast simulation (`emu.c`)
+
+Runs a ROM image and programs from floppies in a fraction of the real time: the self test (ACT) and the start of SCP 1700 take less than a second. Made on 2026-12-23 for the [new ROM](../rom/new-rom-plan.md) and the
+[measuring floppy](../measure-floppy/README.md). The gates of the board are not simulated (that is [`original/sim`](../../original/sim/README.md) and the scripts above), only what a program sees: registers, times, interrupts.
+
+```
+mkdir -p build && cc -O2 -o build/emu emu.c
+./build/emu --rom ../rom/ZVE-K2771.10.rom.patched                                     # self test, ends in the monitor
+./build/emu --rom ../rom/ZVE-K2771.10.rom.patched --fd3 ../measure-floppy/measure.img  # floppy in F3
+./build/emu --rom ROM --fd3 SCP.IMG --keys '~~~~_~~DIR_'                               # types keys: _ = RETURN, ~ = wait 2 s
+./build/emu --rom ROM --slow 15 ...                                                    # 15 MHz from the first instruction on
+```
+
+It prints every line of the screen with the time in the simulated machine, and the last screen at the end. `./build/emu` without options lists all of them: clocks, IDE images, times and faults of the KES, wrong data from EPROM or RAM,
+logs of the KES commands and of the ports.
+
+| Part | Model |
+|---|---|
+| CPU | V30 or 8086, instruction by instruction. V30: clock counts of the data sheet, prefetch queue, wait states. 8086: rough clock counts |
+| wait states | EPROM and ports 1; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 or 4 in turn at 15 MHz ([above](#memory-accesses-run_mempy)) |
+| clock switch | bit 4 of port A of the PPI, as on the piggyback board. The time goes on correctly when the clock changes |
+| PIT, PIC, PPI, USART | what ACT, monitor and operating systems use; keyboard K7637 with its self test |
+| terminal card KGS | text with the usual control sequences, answers to the status and identification requests, self test of 9 s. No graphics |
+| KES | wake-up block, CCB, CIB, IOPB, reset, interrupt; functions 00, 01, 03–06, 08, 0E, 0F; four 5.25 inch drives with images in the formats of SCP/MUTOS (653312 bytes) and CP/K (816128 bytes). **Reads and seeks are much faster than on a real drive or Gotek** |
+| IDE | two devices with IDENTIFY and READ SECTORS, times after a reset, images as in the real machine |
+| RAM | 992 KByte as with the SRAM card. No OPS, no ZPS, no parity |
+
+**Comparison with the machine of Jens (2026-12-23):**
+
+| | Machine | Simulation |
+|---|---|---|
+| 2000H turns of `LOOP` in the SRAM card, 3.69 / 15 MHz | 35.56 / 11.45 ms | 35.56 / 11.47 ms |
+| wait loop of the ROM in the EPROM, 3.69 / 15 MHz | 33.36 / 8.22 ms | 33.41 / 8.22 ms |
+| 200 turns of the wait loop in `kes_reset` at 15 MHz | 1.08 ms | 1.00 ms |
+| SCP 1700, BASIC, `FOR I=1 TO 20000:NEXT`, 3.69 / 15 MHz | 20 / 6 s (stopped by hand) | 19.9 / 7.0 s |
+| highest slow clock with which the ACT passes | 3.75 MHz | 3.76 MHz |
+
+The first two lines were used to adjust the model, the others are a check. The rule that had to be found: when a V30 jumps, it first finishes the prefetch that has begun, and the fetch at the new address starts six clocks later. So `LOOP` needs
+16 clocks per turn at an even address with one wait state, 20 at an odd one, and 21 in the SRAM card at 15 MHz.
+
+**What runs** (patched ROM, slow clock; with `--slow 15` and a [changed ROM](../rom/new-rom-plan.md#15-mhz-only), also completely at 15 MHz): ACT, monitor, SCP 1700 V2.2 (`DIR`, `PIP` with writing, BASIC), CP/K 86 V2.2,
+the IDE boot loader and the MUTOS 1700 kernel until it starts its first program (no root file system for tests). The disk images are third-party software and not in the repository.
+
+`test_cpu.py` runs random instructions in `emu.c` and in Unicorn and compares registers, flags and memory: 0 differences in 2 × 30,000 instructions. Known differences between the 8086 and later CPUs are left out, clock counts cannot be compared.
+
+Not modelled: ASP, ABS, printer (it only takes the characters), 8087, second interrupt controller, writing to the IDE devices, the time that the KES takes from the system bus.

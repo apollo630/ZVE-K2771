@@ -53,6 +53,9 @@ def main():
         for card in CARDS:
             run(vvp, 15, card)
         run(vvp, 15, "SRAM", we=1)
+        print(" SRAM card at other clocks")
+        for mhz in (3.6864, 8, 10, 12, 13.3, 16):
+            run(vvp, mhz, "SRAM")
     print("The same without the enable delay of the 8288 (only its output delay of 20 ns)")
     for ale_off in (8, 30):
         run(build(ale_off, 20), 15, "SRAM")
