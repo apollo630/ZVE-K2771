@@ -2,7 +2,7 @@
 
 Memory card by Jens for the system bus X1. It replaces the OPS K3571 cards in the machine with the [A7100_V30IDE](../README.md).
 Received on 2026-12-22 as `A7100_SRAM_V1.1.zip`. The card is a design of its own and is **filed for information**; it is not part of the generated
-schematic. It runs unchanged under MUTOS 1700. **SCP 1700 and CP/K do not boot with it**, because they search for the end of the RAM without a limit, see [below](#why-do-scp-1700-and-cpk-not-boot).
+schematic. It runs unchanged under MUTOS 1700. **SCP 1700 and CP/K do not boot with it**, because they search for the end of the RAM without a limit. A patched SCP disk boots, see [below](#why-do-scp-1700-and-cpk-not-boot).
 
 | Path | Content |
 |---|---|
@@ -79,7 +79,7 @@ Counter-check with 896K (ZPS and three OPS, original ROM, unchanged SCP disk): e
 The loop alone, old and new, was also run for every size from 128K to 896K and for 992K: both find the same size and leave the RAM intact, only the old one never ends with 992K.
 
 **On the real machine** (Jens, 2026-12-23, V30 at the slow clock, 1 MiB, images on a Gotek as drive F3): the unchanged SCP disk hangs after `SCP-Version 2.2`, as in the simulation. The patched one
-leaves the loop, but then stops with `The File SCP.SYS Not Found On This Disk` and `*Break* at 0600:00F7`. The reason is the drive number, see the next section.
+leaves the loop, but then stops with `The File SCP.SYS Not Found On This Disk` and `*Break* at 0600:00F7`. The reason is the drive number, see the next section. With both changes on the disk SCP boots on the real machine.
 CP/K could not be tested, the Gotek rejects both images (error 31).
 
 ### SCP 1700 V2.2 boots only from F0 and F1
@@ -90,7 +90,10 @@ Proof: the monitor dump of the real machine shows drive 3, track 3 at 0600:197E 
 
 - Set the drive to F0 or F1, or
 - give F3 the block of F1. It is there three times: 181C (loader), 2BB64 (`SCP.SYS`), 8881C (another copy of the loader); copy the 26 bytes from 17E8, 2BB30, 887E8.
-  F3 then no longer reads single-sided disks. In the simulation this disk boots from F3 up to `D>`, and `DIR` lists the files; without the change it gives the same message as the real machine. Not yet tested on the real machine.
+  F3 then no longer reads single-sided disks. Without the change the simulation gives the same message as the real machine.
+
+**Confirmed on the real machine** (Jens, 2026-12-23, photo): with the patched loop and the patched F3 block the disk boots from the Gotek as F3 with the 1 MiB card, shows
+`MEMORY SIZE :896 K BYTES`, and `DIR` at `D>` lists all files, the same as in the simulation. The clock of this test is not noted; the tests before it ran at the slow clock.
 
 ### Solutions
 

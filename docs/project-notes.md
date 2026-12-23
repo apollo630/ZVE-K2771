@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-23 (A7100_V30IDE: measured memory timing at 15 MHz, clock switching from the monitor, CF reset, cause of the divide error).
+Last update: 2026-12-23 (patched SCP 1700 boots on the real machine with 1 MiB; A7100_V30IDE: measured memory timing at 15 MHz, clock switching from the monitor, CF reset, cause of the divide error).
 
 ## 1. Where to find what
 
@@ -47,6 +47,8 @@ Kept outside the repository, in the shared project folder:
 | `handbuch/tastaturen/` | keyboards: manual and circuit diagram of the K7637, manuals of the K7632/34/35/36, circuit diagram of the K7670/71/72, photos of a K7637.91 and a K7672 |
 | `A7150-Unterrichtsmaterial-Techniker.pdf` | training material for the A7150, 418 pages, no text layer. Hardware chapters and ACT were compared on 2026-12-22; the parts on printers, operating systems and programming were not read |
 | `handbuch/ocr/a7150-training/NNN.txt` | raw OCR text of its hardware chapters, NNN = PDF page |
+| `A7100_SRAM/boot-disks-patched/` | patched SCP 1700 and CP/K disk images for 1 MiB (third-party software, not for the public repository) |
+| `A7100_SRAM/sim-boot/` | patch for `original/sim` that boots a disk image (more functions of the KES model, INT instructions, keys), experimental, with a README |
 
 ## 2. Status
 
@@ -172,10 +174,11 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   `Bad RAM (SIZE,FREQUENCY) …`, although all cells are good. Details in
   [a7100-act-monitor.md](../original/docs/a7100-act-monitor.md#more-ram-than-the-act-allows).
   Confirmed on hardware: the modified machine of Jens also finds 992K ([photo](../A7100_V30IDE/pics/IMG_20231231_161250_769.jpg)).
-- **1 MiB SRAM card of Jens:** answers the complete 1 MiB of the system bus without decoding, has no parity and no PER. Runs MUTOS 1700; SCP 1700 and CP/K do not boot (Jens, 2026-12-22).
+- **1 MiB SRAM card of Jens:** answers the complete 1 MiB of the system bus without decoding, has no parity and no PER. Runs MUTOS 1700; unchanged SCP 1700 and CP/K disks do not boot (Jens, 2026-12-22),
+  a patched SCP 1700 V2.2 disk does (Jens, 2026-12-23).
 - **SCP 1700 V2.2 and CP/K 86 V2.2 need a gap in the memory:** both test one word every 128K until one is missing, without a limit. With RAM at E0000 the segment wraps round to 0000 and the
-  loop never ends. At most 896K are possible. Found in the code of the boot disks and reproduced in the simulation; patched disks boot there up to `DIR`, on the real machine the patched SCP passes the search
-  (2026-12-23). Patch and hardware solution in
+  loop never ends. At most 896K are possible. Found in the code of the boot disks and reproduced in the simulation; patched disks boot there up to `DIR`, the patched SCP
+  also on the real machine (Jens, 2026-12-23). Patch and hardware solution in
   [sram/README.md](../A7100_V30IDE/sram/README.md#why-do-scp-1700-and-cpk-not-boot).
 - **SCP 1700 V2.2 boots only from F0 and F1:** its BIOS treats F2 and F3 as single-sided drives, so from there it looks for the directory in the wrong place (`SCP.SYS Not Found`). The Gotek of Jens
   is F3. Details and patch in [sram/README.md](../A7100_V30IDE/sram/README.md#scp-1700-v22-boots-only-from-f0-and-f1).
