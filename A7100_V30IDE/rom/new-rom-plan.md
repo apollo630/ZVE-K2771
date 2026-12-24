@@ -22,7 +22,7 @@ Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/READM
 |---|---|
 | Order of work | measuring floppy, then the simulation, then the ROM |
 | `B` at 15 MHz with the present ROM | `No device ready` |
-| ROM chips | AT28C64B-12PC, "I think" (120 ns) |
+| ROM chips | AT28C64-15PC (150 ns), corrected on 2026-12-24; before "AT28C64B-12PC, I think" |
 | ACT shows the CPU clock and the IDE devices | yes |
 | Output | the ACT always prints what it is doing, also when it switches the clock. The title shows a date |
 | Clocks in the ACT | 1. short basic test with the slow clock (CPU, check sum, some RAM, timers), 2. switch, complete ACT once at 15 MHz, 3. a test that fails is repeated with the slow clock, to see if the clock or the part is the reason, 4. ~~back to the slow clock for booting~~, replaced by the next line |
@@ -97,7 +97,7 @@ The simulation gives one wait state for the EPROMs at every clock, too. So the l
 | Slowest EPROM | 510 ns | 375 ns | 165 ns | 135 ns | **100 ns** |
 
 - `/CE` and `/OE` are joined and come from the address decoder, so the time from `/CE` decides. The manual allows 390 ns at 4.9 MHz, so the model is slightly strict.
-- **The fitted chips are slower than that by their data sheet, but fast enough in reality.** They are AT28C64B-12PC (Jens, "I think"; EEPROM of 8 KByte, 120 ns). The photos of 2026-12-24 rather show `15PU` (150 ns), [to be confirmed](../zve-changes.md#check-with-the-photos-of-2026-12-24). 25 comparisons of all four chips at 15 MHz gave no error [H]. Nothing guarantees
+- **The fitted chips are slower than that by their data sheet, but fast enough in reality.** They are AT28C64-15PC (EEPROM of 8 KByte, 150 ns; [Jens, 2026-12-24](../zve-changes.md#answers-of-jens-2026-12-24)). 25 comparisons of all four chips at 15 MHz gave no error [H]. Nothing guarantees
   this for every chip and temperature.
 - The ROM can check it at every start, see the [recommendation](#recommendation). Faster chips are the simpler way.
 
@@ -188,7 +188,7 @@ as soon as the reset ends. But then there is no way back if a part fails.
 | 8288, two pieces | period 67 ns | 100 ns |
 | 8259A, 8255A, 8253, 8251A | `/RD` 200 ns, `/WR` 133 ns [R] | 8259A 235 and 290 ns, 8255A-5 300 ns for both, the others similar (from memory) |
 | 8251A, clock input | 7.5 MHz | about 3 MHz (from memory) |
-| ROM chips | 100 ns needed [R] | 120 ns |
+| ROM chips | 100 ns needed [R] | 150 ns |
 | SRAM card | reports ready before its data are valid | works because of the wait states, see [memory-timing.md](../memory-timing.md#outside-the-data-sheets-at-15-mhz) |
 
 **What the clock brings today,** BASIC under SCP 1700 [R]. The first loop took 20 and 6 s on the machine, stopped by hand:
@@ -202,7 +202,7 @@ as soon as the reset ends. But then there is no way back if a part fails.
 | **15 MHz** | 7 or 8, 466 or 533 ns | **7.0 s** | **9.4 s** |
 | 15 MHz, memory without wait states | 4, 267 ns | 4.3 s | 6.1 s |
 
-With the present wait logic 15 MHz is only 3 to 4 % faster than 12 MHz. If the card ever becomes unstable, an oscillator of 24 MHz instead of 30 MHz is a way out almost without a loss; ROM chips with 120 ns are inside their data sheet then.
+With the present wait logic 15 MHz is only 3 to 4 % faster than 12 MHz. If the card ever becomes unstable, an oscillator of 24 MHz instead of 30 MHz is a way out almost without a loss. The fitted ROM chips (150 ns) would still be outside their data sheet, 135 ns are needed at 12 MHz; chips with 120 ns would be inside.
 A ROM without counted delays does not care.
 
 #### A new board

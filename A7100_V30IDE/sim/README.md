@@ -86,7 +86,7 @@ port of the PIT. The script looks for the longest access time (in steps of 5 ns)
 - The manual of the card allows EPROMs up to 390 ns at 4.9152 MHz. The model is 15 ns stricter.
 - Typical delays, 50 % duty cycle of the clock, estimated timing of the V30. Not measured on the card.
 - **The machine agrees** (2026-12-23, [measuring floppy](../measure-floppy/README.md#results-on-the-machine)): the wait loop of the ROM takes the same number of clocks at 3.69 and at 15 MHz, so the number of wait states does not change.
-  2000 accesses to each port chip and 25 comparisons of the EPROMs (120 ns) at 15 MHz gave no error.
+  2000 accesses to each port chip and 25 comparisons of the EPROMs (150 ns) at 15 MHz gave no error.
 
 ## Fast simulation (`emu.c`)
 

@@ -80,7 +80,7 @@ Solved:
 - **SCP 1700 and MUTOS start at 15 MHz** (2026-12-23, Jens, with the [start floppy](measure-floppy/README.md#start-floppy-for-15-mhz)). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
   So the new ROM boots at 15 MHz.
 - **EPROM and ports of the board at 15 MHz** (2026-12-23): one wait state as at the slow clock, by [simulation](sim/README.md#eprom-and-ports-of-the-board-run_localpy) and by the measured time of a loop in the EPROM. So the EPROMs should have 100 ns, and
-  the strobes for PPI, PIT, PIC and USART are only 200 ns (read) and 133 ns (write) long, less than the data sheets ask for (8259A: 235 and 290 ns). The ROM chips are AT28C64B-12PC with 120 ns (Jens, "I think"). In the machine all of
+  the strobes for PPI, PIT, PIC and USART are only 200 ns (read) and 133 ns (write) long, less than the data sheets ask for (8259A: 235 and 290 ns). The ROM chips are AT28C64-15PC with 150 ns (Jens, 2026-12-24). In the machine all of
   them work without errors.
 - **Divide error caused by a floating bus** (2026-12-23, Jens): an earlier version of the IDE decoder answered interrupt acknowledge cycles. The present decoder does not. The resistor in Jens' memory was a pull-down
   at AD14 and is not needed any more: [zve-changes.md](zve-changes.md#divide-error-solved).
