@@ -240,7 +240,7 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
 3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The present patched ROM stays as it is. `make` compares the monitor byte for byte with the original.
 4. Tests in the simulation: 86 cases, among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
-5. Test on the machine: from the test floppy in the RAM done on 2026-12-23, [all tests GO](v30ide/doc/ACT.md#8-first-run-on-the-machine). **Open:** the [test with the EPROMs](v30ide/README.md#first-test-on-the-machine).
+5. Test on the machine: from the test floppy in the RAM done on 2026-12-23, [all tests GO](v30ide/doc/ACT.md#8-runs-on-the-machine). **Open:** the [test with the EPROMs](v30ide/README.md#first-test-on-the-machine).
 
 ## Differences from the plan
 

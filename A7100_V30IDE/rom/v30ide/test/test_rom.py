@@ -22,7 +22,7 @@ SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
 OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
 
-START = ["A C T - A7100 CONFIDENCE TEST, V2.2 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+START = ["A C T - A7100 CONFIDENCE TEST, V2.3 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
 SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "RAM <= 992K . . . . . . . . GO"]
 SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
@@ -32,14 +32,14 @@ IDE = ["IDE . . GO", ":I0: . KINGSTON-SIM MASTER 128MB, 1 MiB GO", ":I1: . CF CA
 BOOT = ["A C T SUCCESSFUL...NOW BOOTING SYSTEM"]
 WAIT = ["NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 5"]
 KERNEL = "TEST KERNEL, STACK 009D:006C, TEXT GOOD, DATA GOOD, LOW MEMORY GOOD"
-MONITOR = ["MONITOR A 7100, V1.3"]
+MONITOR = ["MONITOR A 7100, V1.4"]
 NOGO = ["A C T COMPLETE...NOGO AND EXIT TO MONITOR"] + MONITOR
 AT = "--on 'MONITOR  A' "                           # keys that are typed as soon as the monitor is there
 SLOW = "AT 3.69 MHz "
 FAST_ONLY = "15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
 DEVICES = "--hd0 {ide} --hd1 none "
 
-RAM_COPY = ["LOADING ................ OK", "V2.2 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
+RAM_COPY = ["LOADING ................ OK", "V2.3 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
             "ABS or KGS/ABG - - - - - - - - GO", "PIC . . *. ?. GO", "ROMCHECKSUM . GO", "KES . . . . . . . GO"]
 
 CASES = [
@@ -82,6 +82,9 @@ CASES = [
     ("B :F0: without a floppy", "--hd0 {ide} --keys C " + AT + "B:F0:_", [":F0: NOT READY", "!FROM :I0:"]),
     ("B :X0:", "--hd0 {ide} --keys C " + AT + "B:X0:_", ["UNKNOWN DEVICE", "!FROM"]),
     ("Q", "--keys A " + AT + "Q_~qs_~Q_~QF_~QX_~Q_~K_", ["15.00 MHz", ".qs", "3.69 MHz", ".Q", "3.69 MHz", ".QF", "15.00 MHz", ".QX", "Syntax Error", ".Q", "15.00 MHz", ".K", "Bad Command"]),
+    ("OFF", "--keys A " + AT + "'OFF,1_~OFFX_~O FF_~OF_~Q_~off_~Q_'", [".OFF,1", ".OFFX", "Syntax Error", ".O FF", "Syntax Error", ".OF", "Syntax Error", ".Q", "15.00 MHz",
+                                                                     "STOPPED: computer switched off (PC5 = 1)", "!.off,"]),
+    ("O CC,20 as in the original", "--keys A " + AT + "OCC,20_~Q_", [".OCC,20", "STOPPED: computer switched off (PC5 = 1)", "!.Q"]),
     ("boot with the slow clock", "--fd0 {floppy} --hd0 {ide} --keys A " + AT + "QS_~B:I0:_", ["3.69 MHz", "BOOTING FROM :I0: /mutos ... OK", KERNEL]),
     # Errors of the IDE loader
     ("file not found", DEVICES + "--keys C " + AT + "Bxyz_", ["BOOTING FROM :I0: /xyz ... FILE NOT FOUND"]),
@@ -98,7 +101,7 @@ CASES = [
     ("8086", "--8086 --fd0 {floppy} " + AT + "B_~", ["CPU ? INTEL 8086, A V30 IS NEEDED NOGO", "A C T ABORTED"] + MONITOR + ["BLOCKS GOOD", "!RAM-TEST", "!SWITCHED"]),
     ("8086, no IDE and no command Q", "--8086 --hd0 {ide} " + AT + "B:I0:_~Q_", MONITOR + ["NO DEVICE READY", "Bad Command"]),
     ("oscillator with 12 MHz", "--fast 12 --fd0 {floppy}", ["CPU 12.00 MHz . . . . . CLOCK SWITCHED GO", "BLOCKS GOOD", "!NOGO"]),
-    ("very fast CPU, 100 MHz", "--fast 100 --hd0 {ide}", ["CPU 100.", KERNEL, "!NOGO"]),
+    ("very fast CPU, 100 MHz", "--fast 100.5 --hd0 {ide}", ["CPU 100.", KERNEL, "!NOGO"]),
     ("original clock generator, 4.9152 MHz", "--slow 4.9152 --fd0 {floppy}", ["CPU 4.92 MHz . . . . NEC V30 GO", "BLOCKS GOOD", "!NOGO"]),
     ("clock does not change", "--fast 3.6864", ["CPU 3.69 MHz . ? . . . EXPECTED AT LEAST 7.50 MHz NOGO"] + NOGO),
     ("EPROMs too slow", "--rom-slow 1000 --hd0 {ide}", ["CPU 15.00 MHz . . ? ? . STAYING AT 3.69 MHz NOGO", "ROMCHECKSUM . GO"] + NOGO),
@@ -216,7 +219,8 @@ def run(case, emu, paths):
     if "--seconds" not in args:
         args += ["--seconds", "90"]
     out = subprocess.run([emu] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="latin-1").stdout
-    out = out.split("--- stopped at")[0]
+    out, _, end = out.partition("--- stopped at")
+    out += "STOPPED: " + end.split(": ", 1)[-1].split("\n")[0]        # the reason
     screen = [re.sub(" +", " ", re.sub(r"^ *[\d.]+ s \| ?", "", line)).strip() for line in out.splitlines()]
     errors, at = [], 0
     for text in lines:

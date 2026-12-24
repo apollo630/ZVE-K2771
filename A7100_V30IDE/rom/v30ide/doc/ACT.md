@@ -1,18 +1,18 @@
 # Self test ACT of the A7100_V30IDE ROM
 
-This document describes every step of the self test ACT (A7100 Confidence Test) in the new ROM, version **V2.2**, 2026-12-24: what is tested and how, what the screen shows, what each sign means, and what is not tested. It is written from the sources in the folder above; the name of the file is given with each test.
+This document describes every step of the self test ACT (A7100 Confidence Test) in the new ROM, version **V2.3**, 2026-12-24: what is tested and how, what the screen shows, what each sign means, and what is not tested. It is written from the sources in the folder above; the name of the file is given with each test.
 [ACT.pdf](ACT.pdf) is made from this file with `make doc`.
 
 The ROM is for the ZVE K2771.10 with NEC V30, V30IDE board (15 MHz, IDE) and a memory card without parity (the 1 MiB SRAM card) or 1 to 3 cards OPS K3571. Commands, booting and building are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
 
-**State:** 93 test cases and random starts pass in the simulation. On the machine of Jens version V2.0 has run from the [test floppy](../README.md#test-floppy-the-rom-in-the-ram) with all tests GO (2026-12-23, [section 8](#8-first-run-on-the-machine)), not yet from EPROMs. Times in this document come from the simulation.
+**State:** 95 test cases and random starts pass in the simulation. On the machine of Jens version V2.2 has run from the [test floppy](../README.md#test-floppy-the-rom-in-the-ram) with all tests GO (2026-12-24, [section 8](#8-runs-on-the-machine)), not yet from EPROMs. Times in this document come from the simulation.
 
 ## 1. Overview
 
 ### 1.1 A good start
 
 ```
-A C T - A7100 CONFIDENCE TEST, V2.2 V30IDE VERSION, 2026-12-24
+A C T - A7100 CONFIDENCE TEST, V2.3 V30IDE VERSION, 2026-12-24
  TEST:                                                        STATUS:
 CPU 3.69 MHz   . . . .      NEC V30                             GO
 CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -113,7 +113,7 @@ RAM-TEST                    TOTAL MEMORY = 992K
 
 NOGO in the line of a single floppy drive (disk unreadable) does not count for the result.
 
-**The monitor calls itself `MONITOR  A 7100, V1.3`** (ROM V2.1: V1.2, before: V1.1). Its code is the one of the original V1.1 except for three parts: the command list with the new command `Q` for the clock, the boot command `B`, and the waiting routine, which no longer depends on the clock. `make` compares the rest with the original. V2.2 is the version of the ACT and of the whole ROM.
+**The monitor calls itself `MONITOR  A 7100, V1.4`** (ROM V2.1: V1.2, before: V1.1). Its code is the one of the original V1.1 except for three parts: the command list with the new commands `Q` for the clock and `OFF` for switching off, the boot command `B`, and the waiting routine, which no longer depends on the clock. `make` compares the rest with the original. V2.3 is the version of the ACT and of the whole ROM.
 
 ### 1.6 Keys
 
@@ -479,7 +479,7 @@ A good result says that the computer can boot and that memory, chips and control
 | Parity and NMI | with memory without parity neither exists. The NMI is only tested with OPS cards |
 | EPROMs | two errors in one chip that compensate each other in the sum |
 | Interrupts | IR0, IR3 and IR4 are not tested. IR1 (BREAK) and IR6 (keyboard) only if the operator presses a key |
-| Ports | data at the connectors: printer port with its strobe and acknowledge, serial interface to the outside. Soft reset and SET-DC-OFF are never used, because they would stop the computer |
+| Ports | data at the connectors: printer port with its strobe and acknowledge, serial interface to the outside. Soft reset and SET-DC-OFF are never used by the ACT, because they would stop the computer |
 | Bus | only the KES is tested as another bus master |
 | Floppy | writing; all tracks behind the first one; drives without a disk |
 | IDE | writing and reading of sectors, its interrupt (it is not used) |
@@ -555,9 +555,9 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 
 ## 7. Differences from the ACT of the original ROM V1.1
 
-| Original V1.1 | V2.2 |
+| Original V1.1 | V2.3 |
 |---|---|
-| title `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.2, `V30IDE VERSION` and the date |
+| title `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.3, `V30IDE VERSION` and the date |
 | no line for the CPU | two lines `CPU` with V30 test, clock and check at 15 MHz |
 | tests counted by instructions, for one clock only | all times by timer; a failed test is repeated with the slow clock |
 | RAM-TEST wants cards ZPS and OPS, 992 K end with ABORTED | memory without parity is allowed, `RAM <= 992K`. ZPS is not supported |
@@ -568,21 +568,25 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 | floppy drives: only the result | also the name of the disk, or `NO BOOT LABEL`. A disk without a label is skipped when booting |
 | no IDE | `IDE`, `:I0:`, `:I1:` |
 
-## 8. First run on the machine
+## 8. Runs on the machine
 
-2026-12-23, machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy, first the version before V2.0, which only differs in the title and in the word `SRAM` instead of `RAM`, then V2.0. The photo shows V2.0; V2.1 and V2.2 are not reported yet. They show the sizes in MiB (the numbers stay the same) and wait 1 s longer for BREAK and 2 s longer before they boot from IDE. V2.2 only differs from V2.1 in the letter of the clock command, `Q` instead of `K`, and in the version numbers.
+Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy: on 2026-12-23 the version before V2.0 ("before" in the table, it only differs in the title and in the word `SRAM` instead of `RAM`) and V2.0, on 2026-12-24 V2.2. **V2.3 has not run there yet.** It only differs from V2.2 in the new monitor command `OFF` and in the version numbers.
 
-![Screen of the A7100 after the ACT V2.0, all lines GO, booting from F3](../../../pics/act-from-ram-2026-12-23.jpg)
+![Screen of the A7100 after the ACT V2.2, all lines GO, countdown before the start from IDE](../../../pics/act-from-ram-2026-12-24.jpg)
+
 
 | Test | Version | Result |
 |---|---|---|
-| ACT, several starts | both | all lines GO. 3.69 and 15.00 MHz measured, 960K tested, KES with all 7 steps |
-| Signs `-` | both | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
-| IDE devices | both | `PQI IDE DiskOnModule, 125 MB` and `SanDisk SDCFH-128, 122 MB` |
+| ACT, several starts | all | all lines GO. 3.69 and 15.00 MHz measured, 960K tested, KES with all 7 steps |
+| Signs `-` | all | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
+| IDE devices | all | `PQI IDE DiskOnModule`, 125 MiB, and `SanDisk SDCFH-128`, 122 MiB |
 | MUTOS disk in F3 | V2.0 | `mutosbdisk`, `BOOTING FROM :F3:` |
 | Test floppy still in F3 | before | `NO BOOT LABEL`, not started again |
-| Key in the countdown before IDE | before | monitor |
+| Key in the countdown before IDE | before, V2.2 | monitor |
+| No key in the countdown | V2.2 | starts from IDE (report of Jens, the photo ends at 1) |
+| `Q`, `QS`, `Q`, `QF`, `Q` | V2.2 | 15.00, 3.69, 3.69, 15.00, 15.00 MHz |
+| BREAK in the PIC test | V2.2 | `<** INTERRUPTED **>`, monitor |
 | SCP 1700 in F3 | before | `SCP OR CP/K`, starts, asks for the memory disk |
 | MUTOS in F3 | before | `mutosbdisk`, starts, finds KES, console, printer and ASP |
 
-Not seen on the photos: the start from IDE, the commands `Q`, `QS` and `QF`, a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.
+Not tried yet as far as known: BREAK in the 3 s after the long tone, the command `OFF`, a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.

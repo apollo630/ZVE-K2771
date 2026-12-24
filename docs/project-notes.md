@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (results of the test floppy for CF cards; ROM V2.2; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -65,7 +65,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
-| New ROM for the A7100_V30IDE | V2.2 (2026-12-24) written, 93 cases and 400 starts with random delays pass in the simulation. V2.0 ran on the machine from the test floppy on 2026-12-23: all tests GO, SCP and MUTOS start from F3. **V2.1 and V2.2 are not reported from there yet. Not yet tested in the EPROMs**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
+| New ROM for the A7100_V30IDE | V2.3 (2026-12-24) written, 95 cases and 400 starts with random delays pass in the simulation. V2.2 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK; SCP and MUTOS started from F3 with V2.0. **V2.3 (new command `OFF`) has not run there yet. Not yet tested in the EPROMs**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -97,6 +97,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-24 | **The EPROMs are changed only after the trouble with the CF cards (Cisco, no-name) is understood and, if possible, solved in the ROM.** |
 | 2026-12-24 | New ROM V2.1: sizes in MiB; the CPU clock is always the measured one, no fixed value; 1 s more for BREAK after the tone (3 s); 5 s instead of 3 s before booting from IDE; the monitor gets an own version number (V1.2), because three parts of it are changed. |
 | 2026-12-24 | New ROM V2.2: the monitor command for the clock is `Q` (quartz) instead of `K`: `Q` shows it, `QS` slow, `QF` fast. `C` is taken by the compare command of the original. Monitor version V1.3. |
+| 2026-12-24 | New ROM V2.3: monitor command `OFF` switches the computer off, like `O CC,20`. Monitor version V1.4. |
 | 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [disk-images](../A7100_V30IDE/disk-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
@@ -218,6 +219,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   switch at PA4 keeps its level.
 - **IDE DOM of Jens (PQI, master) without a slave:** it answers the status of device 1 with 00, all other registers are open and show the last value on the bus. ATA-3 allows this for a device 0 that found no device 1 at the
   hardware reset. It gives the same answer when a Cisco or no-name card is present and working. So "status 00" does not prove that there is no card ([results](../A7100_V30IDE/cf-test-floppy/README.md#results-on-the-machine-version-10)).
+- **Switching off by program** (Jens, tried on the machine): `O CC,20` sets PC5 = `SET-DC-OFF`. The main power supply and the fans go off, the auxiliary supply stays on, and the lowest of the three LEDs (`REMOTE`) is green: ready to be switched on remotely over the V.24 port of the ASP.
 - **A bus time-out is invisible to software** in the A7100: X844 is not wired, the access just returns wrong data after about 10 ms. Memory can only be measured by
   writing and reading back, or by the time.
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
