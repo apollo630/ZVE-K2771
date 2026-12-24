@@ -2,7 +2,7 @@
 """Finish the image of the V30IDE ROM.
 
 1. Compare the monitor (0000 to 2CCF) with the original ROM. Only the parts in CHANGED may differ, so the monitor is
-   the well-known one.
+   the well-known one. Then set its version (msg_monitor) to V1.2.
 2. Set the words rom_fix_low and rom_fix_high, so that the bytes of every EPROM add up to a sum with the low byte 0
    (without the check word). The self test uses this to name a bad EPROM.
 3. Set the check word at 7FFE like the original ROM: sums of all bytes at even and at odd addresses, folded to 8 bits.
@@ -17,6 +17,7 @@ import sys
 SIZE = 0x8000
 CHECK_WORD = 0x7FFE
 MONITOR_END = 0x2CD0
+MONITOR_VERSION = b"V1.1", b"V1.2"   # old, new
 CHANGED = [
     (0x0456, 0x0458, "command list: address of the letters"),
     (0x045E, 0x0460, "command list: address of the letters"),
@@ -46,6 +47,13 @@ def compare_monitor(image, original):
             sys.exit("%04X: %02X differs from the original ROM (%02X)" % (addr, image[addr], original[addr]))
 
 
+def set_monitor_version(image, symbols):
+    """The text is in a file of the original ROM, which must not be changed."""
+    old, new = MONITOR_VERSION
+    at = image.index(old, symbols["msg_monitor"], symbols["msg_monitor"] + 32)
+    image[at:at + len(new)] = new
+
+
 def chip_sum(image, start, end):
     """Sum of all bytes of an EPROM without the check word."""
     return sum(image[start:min(end, CHECK_WORD):2])
@@ -63,6 +71,7 @@ def main():
     if len(image) != SIZE:
         sys.exit("size is not %d bytes" % SIZE)
     compare_monitor(image, original)
+    set_monitor_version(image, symbols)
 
     low, high = symbols["rom_fix_low"], symbols["rom_fix_high"]
     if low % 2 or high % 2 or not low < 0x4000 <= high < CHECK_WORD:

@@ -184,11 +184,6 @@ start_fast:
         mov     [clk_fast],ax
         call    act_print
         .asciz  "CPU "
-        cmp     ax,#FAST_MIN
-        jnb     start_fast_mhz
-        mov     ax,#1500                ; the clock has not changed
-
-start_fast_mhz:
         call    act_mhz
         mov     bx,#test_fast
         call    run_once
@@ -218,7 +213,7 @@ start_cards:
         call    run_test
 
 ;------------------------------------------------------------------------------
-; Long tone, then 2 s time for the BREAK key. With BREAK the ACT leaves out the RAM test and ends behind the PIC test,
+; Long tone, then T_BREAK (3 s) for the BREAK key. With BREAK the ACT leaves out the RAM test and ends behind the PIC test,
 ; so the operator can look at the memory of a crashed program.
 ;------------------------------------------------------------------------------
         call    pic_init                ; all interrupts masked
@@ -349,8 +344,8 @@ test_fast_clock:
 
 test_fast_measured:
         call    act_print
-        .asciz  "MEASURED "
-        mov     ax,[clk_fast]
+        .asciz  "EXPECTED AT LEAST "
+        mov     ax,#FAST_MIN
         br      act_mhz
 
 test_fast_slow:

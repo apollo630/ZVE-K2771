@@ -323,7 +323,7 @@ ide_line_size:
         call    act_print
         .asciz  ", "
         seg     es
-        mov     ax,[120]                ; words 60 and 61: number of sectors with LBA. 2048 are 1 MByte
+        mov     ax,[120]                ; words 60 and 61: number of sectors with LBA. 2048 are 1 MiB
         seg     es
         mov     dx,[122]
         mov     cx,#11
@@ -334,7 +334,7 @@ ide_line_shift:
         loop    ide_line_shift
         call    act_dec
         call    act_print
-        .asciz  " MB"
+        .asciz  " MiB"
         call    act_line_end
         pop     ax
         ret

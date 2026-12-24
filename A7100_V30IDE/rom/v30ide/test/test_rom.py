@@ -22,30 +22,34 @@ SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
 OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
 
-START = ["A C T - A7100 CONFIDENCE TEST, V2.0 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+START = ["A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
 SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "RAM <= 992K . . . . . . . . GO"]
 SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
 GOOD = START + SRAM + SCREEN + ["PIC . . *. ?. GO", "ROMCHECKSUM . GO", "GENERAL . . . - . . . . . GO", "STORAGE-DEVICES", "KES . . . . . . . GO"]
 NO_FLOPPY = [":F%d: . NOT READY" % n for n in range(4)]
-IDE = ["IDE . . GO", ":I0: . KINGSTON-SIM MASTER 128MB, 1 MB GO", ":I1: . CF CARD-SIM SLAVE 512MB, 488 MB GO"]
+IDE = ["IDE . . GO", ":I0: . KINGSTON-SIM MASTER 128MB, 1 MiB GO", ":I1: . CF CARD-SIM SLAVE 512MB, 488 MiB GO"]
 BOOT = ["A C T SUCCESSFUL...NOW BOOTING SYSTEM"]
-WAIT = ["NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 3"]
+WAIT = ["NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 5"]
 KERNEL = "TEST KERNEL, STACK 009D:006C, TEXT GOOD, DATA GOOD, LOW MEMORY GOOD"
-MONITOR = ["MONITOR A 7100, V1.1"]
+MONITOR = ["MONITOR A 7100, V1.2"]
 NOGO = ["A C T COMPLETE...NOGO AND EXIT TO MONITOR"] + MONITOR
 AT = "--on 'MONITOR  A' "                           # keys that are typed as soon as the monitor is there
 SLOW = "AT 3.69 MHz "
-FAST_ONLY = "15 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
+FAST_ONLY = "15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
 DEVICES = "--hd0 {ide} --hd1 none "
 
-RAM_COPY = ["LOADING ................ OK", "V2.0 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
+RAM_COPY = ["LOADING ................ OK", "V2.1 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
             "ABS or KGS/ABG - - - - - - - - GO", "PIC . . *. ?. GO", "ROMCHECKSUM . GO", "KES . . . . . . . GO"]
 
 CASES = [
     # Normal start
     ("no floppy, kernel on I0", "--hd0 {ide}", GOOD + NO_FLOPPY + IDE + BOOT + ["BOOTING FROM :I0: /mutos ... OK", KERNEL, "!NOGO"]),
     ("kernel in a partition of I1, i-node 2100", "--hd1 {part}", BOOT + ["BOOTING FROM :I0: /mutos ... NO FILE SYSTEM", "BOOTING FROM :I1: /mutos ... OK", KERNEL]),
+    ("old MBR signature, partition entry with garbage", "--hd1 {garbage}", BOOT + ["BOOTING FROM :I1: /mutos ... OK", KERNEL]),
+    ("old MBR signature, empty partition table", "--hd1 {notable}", BOOT + ["BOOTING FROM :I1: /mutos ... OK", KERNEL]),
+    ("old MBR signature, no file system at all", "--hd0 none --hd1 {nofs}", BOOT + ["BOOTING FROM :I1: /mutos ... NO FILE SYSTEM"] + MONITOR),
+    ("partition with unreadable directory", "--hd0 none --hd1 {part} --ide-bad 67", ["BOOTING FROM :I1: /mutos ... READ ERROR"] + MONITOR),
     ("only device I0", "--hd0 {ide} --hd1 none", [":I0: . KINGSTON", ":I1: . NOT READY", KERNEL, "!NOGO"]),
     ("only device I1", "--hd0 none --hd1 {ide}", [":I0: . NOT READY", ":I1: . CF CARD", "BOOTING FROM :I1: /mutos ... OK", KERNEL, "!NOGO", "!FROM :I0:"]),
     ("floppy in F0", "--fd0 {floppy}", GOOD + [":F0: . TESTFLOPPY GO"] + BOOT + ["BOOTING FROM :F0:", "TEST FLOPPY :FD0: UNIT 0008 BLOCK SIZE 0100 PARAMETER () BLOCKS GOOD"]),
@@ -54,14 +58,16 @@ CASES = [
     ("floppy without label, then IDE", "--fd0 {empty} --hd0 {ide}", [":F0: . NO BOOT LABEL GO"] + BOOT + [KERNEL, "!FROM :F0:"]),
     ("the first floppy with a label counts", "--fd0 {empty} --fd1 {program} --fd2 {floppy}", BOOT + ["BOOTING FROM :F1:", "SUM GOOD", "!FROM :F2:"]),
     # Keys
-    ("key in the countdown", "--hd0 {ide} --on 'MONITOR: 3' ' '", BOOT + WAIT + MONITOR + ["!TEST KERNEL"]),
-    ("BREAK in the countdown", "--hd0 {ide} --on 'MONITOR: 3' '!'", BOOT + WAIT + MONITOR + ["!TEST KERNEL"]),
+    ("key in the countdown", "--hd0 {ide} --on 'MONITOR: 5' ' '", BOOT + WAIT + MONITOR + ["!TEST KERNEL"]),
+    ("BREAK in the countdown", "--hd0 {ide} --on 'MONITOR: 5' '!'", BOOT + WAIT + MONITOR + ["!TEST KERNEL"]),
     ("key A", "--keys A", ["PIC . . *. A. GO", "A C T ABORTED...AND EXIT TO MONITOR"] + MONITOR + ["!STORAGE"]),
     ("key C", "--fd0 {floppy} --keys c", ["PIC . . *. C. GO", ":F0: . TESTFLOPPY GO", "A C T COMPLETE...GO AND EXIT TO MONITOR"] + MONITOR + ["!TEST FLOPPY"]),
     ("key T, floppy", "--fd0 {floppy} --keys T", ["PIC . . *. T. GO", 'NOW BOOTING A SYSTEM called "TEST"', "PARAMETER (test) BLOCKS GOOD"]),
     ("key T, IDE", "--hd0 {ide} --keys T", ['NOW BOOTING A SYSTEM called "TEST"', "BOOTING FROM :I0: /test ... OK", KERNEL]),
     ("blank repeats the PIC test", "--keys ' ~~~A'", ["PIC . . *. . GO", "PIC . . *. ?. GO", "PIC . . *. A. GO", "A C T ABORTED"]),
     ("BREAK after the tone", "--break 3.5", START + ["ABS or KGS/ABG . . . . . . . . GO", "PIC . . *. GO", "A C T ABORTED"] + MONITOR + ["!RAM-TEST"]),
+    ("BREAK at the end of its time", "--break 6.1", START + ["PIC . . *. GO", "A C T ABORTED"] + MONITOR + ["!RAM-TEST"]),
+    ("BREAK too late", "--break 6.5 --fd0 {floppy}", GOOD + ["BLOCKS GOOD", "!A C T ABORTED"]),
     ("BREAK in the PIC test", "--keys '!' --on '*Break*' 'G_'", ["<** INTERRUPTED **>", "*Break* at F800:"] + MONITOR),
     # Commands of the monitor
     ("B", "--hd0 {ide} --keys C " + AT + "B_", ["BOOTING FROM :I0: /mutos ... OK", KERNEL, "!NO BOOT FLOPPY"]),
@@ -92,8 +98,9 @@ CASES = [
     ("8086", "--8086 --fd0 {floppy} " + AT + "B_~", ["CPU ? INTEL 8086, A V30 IS NEEDED NOGO", "A C T ABORTED"] + MONITOR + ["BLOCKS GOOD", "!RAM-TEST", "!SWITCHED"]),
     ("8086, no IDE and no command K", "--8086 --hd0 {ide} " + AT + "B:I0:_~K_", MONITOR + ["NO DEVICE READY", "Bad Command"]),
     ("oscillator with 12 MHz", "--fast 12 --fd0 {floppy}", ["CPU 12.00 MHz . . . . . CLOCK SWITCHED GO", "BLOCKS GOOD", "!NOGO"]),
+    ("very fast CPU, 100 MHz", "--fast 100 --hd0 {ide}", ["CPU 100.", KERNEL, "!NOGO"]),
     ("original clock generator, 4.9152 MHz", "--slow 4.9152 --fd0 {floppy}", ["CPU 4.92 MHz . . . . NEC V30 GO", "BLOCKS GOOD", "!NOGO"]),
-    ("clock does not change", "--fast 3.6864", ["CPU 15.00 MHz . ? . . . MEASURED 3.69 MHz NOGO"] + NOGO),
+    ("clock does not change", "--fast 3.6864", ["CPU 3.69 MHz . ? . . . EXPECTED AT LEAST 7.50 MHz NOGO"] + NOGO),
     ("EPROMs too slow", "--rom-slow 1000 --hd0 {ide}", ["CPU 15.00 MHz . . ? ? . STAYING AT 3.69 MHz NOGO", "ROMCHECKSUM . GO"] + NOGO),
     ("EPROM 262 defective", "--rom {bad262}", ["CPU 3.69 MHz . . . ? NEC V30 NOGO", "ROMCHECKSUM ? EPROM 262 NOGO"] + NOGO),
     ("EPROM 260 defective", "--rom {bad260}", ["ROMCHECKSUM ? EPROM 260 NOGO"] + NOGO),
@@ -182,6 +189,8 @@ def make_images():
     small = images.kernel(BUILD, 20000, 9000)
     files = {"readme": b"Test\n" * 50, "mutos": kernel, "test": small, "kernel.2026-12": small, "short": kernel[:70000], "empty": b""}
     result = {"ide": images.file_system(files), "part": images.partition(images.file_system({"mutos": kernel}, first_node=2100)),
+              "garbage": images.old_boot_sector(images.file_system(files), 0x6F20736B), "notable": images.old_boot_sector(images.file_system(files), 0),
+              "nofs": images.old_boot_sector(bytes(100000), 63),
               "floppy": images.floppy(BUILD), "program": images.program_floppy(BUILD), "empty": bytes(images.FLOPPY)}
     for chip, at in (("262", 0x3000), ("260", 0x3001), ("261", 0x7000), ("259", 0x7001)):
         data = bytearray(open(ROM, "rb").read())

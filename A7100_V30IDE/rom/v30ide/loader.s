@@ -3,7 +3,7 @@
 ;
 ; Does the same as the boot floppy (boot-floppy/v30ideboot.asm), without its five known faults. The kernel is a file in
 ; the root directory of a V7 file system with blocks of 1024 bytes. The file system is in the first partition of a
-; MBR, or it fills the whole device. Numbers with 32 bits are stored with the high word first.
+; MBR, or it fills the whole device. If there is an MBR, but no file system in the partition, the whole device is tried. Numbers with 32 bits are stored with the high word first.
 ;
 ; Kernel file: header with 16 bytes (magic number 0411 octal, length of text, data, bss, symbols, start address), text,
 ; data. The text goes to 0D000, the data to 00000. The first 1006H bytes of the data are not copied: there are the
@@ -79,14 +79,20 @@ kernel_load:
         mov     [ldr_base+2],ax
 
 kernel_root:
-        mov     ax,#2                   ; the root directory has the i-node 2
-        call    file_open
-        jb      kernel_load_end
-        mov     ax,[ldr_inode]
-        and     ax,#0xf000
-        cmp     ax,#0x4000              ; directory
-        mov     si,#txt_no_fs
-        jne     kernel_load_error
+        call    root_open
+        jnb     kernel_search
+        mov     ax,[ldr_base]
+        or      ax,[ldr_base+2]
+        je      kernel_load_error
+        push    si                      ; not in the partition: the whole device? AA55 can be a rest of an old MBR
+        xor     ax,ax
+        mov     [ldr_base],ax
+        mov     [ldr_base+2],ax
+        call    root_open
+        pop     bx
+        jnb     kernel_search
+        mov     si,bx                   ; no: print the first message
+        ret
 
         ; Search the name
 kernel_search:
@@ -112,6 +118,20 @@ kernel_load_error:
         stc
 
 kernel_load_end:
+        ret
+
+        ; Open the root directory, i-node 2. CF = 1: error, SI = message
+root_open:
+        mov     ax,#2
+        call    file_open
+        jb      root_open_end
+        mov     ax,[ldr_inode]
+        and     ax,#0xf000
+        cmp     ax,#0x4000              ; directory; CF = 0 if equal
+        mov     si,#txt_no_fs
+        jne     kernel_load_error
+
+root_open_end:
         ret
 
         ; Header

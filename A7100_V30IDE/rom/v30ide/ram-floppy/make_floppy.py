@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, ".")
-from rom_image import read_symbols  # noqa: E402
+from rom_image import read_symbols, set_monitor_version  # noqa: E402
 
 ORIGINAL = "../../../original/roms/ROM_A7100/src/"
 WORK = "build/ram/"
@@ -94,6 +94,7 @@ def main():
     for word in ("rom_fix_low", "rom_fix_high", "rom_sum"):     # values from rom_image.py
         at = rom_symbols[word]
         image[at:at + 2] = rom[at:at + 2]
+    set_monitor_version(image, symbols)
     compare(image, symbols, rom, rom_symbols)
     open(WORK + "v30ide-ram.rom", "wb").write(image)
 
