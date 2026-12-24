@@ -1,8 +1,9 @@
 # New ROM for the A7100_V30IDE
 
-ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.2; self test (ACT), disk drivers and boot routines are new.
+ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-24): V2.1 is complete, passes all [tests in the simulation](#tests). On the machine it has run from the [test floppy](#test-floppy-the-rom-in-the-ram), all tests GO with V2.0, SCP and MUTOS start from F3; V2.1 has not run there yet** ([photo and results](doc/ACT.md#8-first-run-on-the-machine)). Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine). Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)). Before the EPROMs are changed only the run of V2.1 from the test floppy is missing.
+**State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](doc/ACT.md#8-runs-on-the-machine)). **Next: the EPROMs.** Not yet tested there, see [first test on the machine](#first-test-on-the-machine).
+Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
 **Every step of the self test, every sign and message: [doc/ACT.md](doc/ACT.md)**, also as [PDF](doc/ACT.pdf).
 
@@ -13,7 +14,7 @@ Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has pro
 | Wish of Jens | Solution |
 |---|---|
 | Documented source | one file for each subject, every routine with its inputs and outputs, see [source files](#source-files) |
-| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 2026-12-24` (in `title.s`). V1.1 is the version of the original. The monitor has three changed parts (command list, boot command, delay), so it prints `V1.2` |
+| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.3 V30IDE VERSION, 2026-12-24` (in `title.s`). V1.1 is the version of the original. The monitor has three changed parts (command list, boot command, delay), so it prints `V1.4` |
 | V30 test at the beginning | with the code of the boot floppy. An 8086 gives a long tone at once, later the message `INTEL 8086, A V30 IS NEEDED`, then the monitor. No automatic boot |
 | Floppy driver independent of the clock | all waits are measured with a timer. The cause of the trouble at 15 MHz was a wait of 1.08 ms where the KES needs 1.10 ms |
 | All tests pass at both clocks | the same: no counted loops, except in the signals for fatal errors |
@@ -22,7 +23,7 @@ Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has pro
 | Clock | short test with the slow clock, then **15 MHz, also for booting**. A test that fails is repeated with the slow clock. The screen says what happens |
 | CPU clock and IDE devices are shown | measured clock; name and size of the devices |
 
-New ideas that came with it: check of EPROMs, RAM and ports at 15 MHz before they are needed, monitor command `K` for the clock, name of a bad EPROM, address of the first RAM error, error codes of the KES, name of the floppy.
+New ideas that came with it: check of EPROMs, RAM and ports at 15 MHz before they are needed, monitor command `Q` for the clock, name of a bad EPROM, address of the first RAM error, error codes of the KES, name of the floppy.
 
 ## Use
 
@@ -46,7 +47,7 @@ Start without a floppy, in the simulation. The times are seconds after RESET; be
 ```
  2.7  long tone. BREAK is possible until 6.3
  6.4  beep: start of the RAM test, 9.2 beep: end
- 9.4  A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 2026-12-24
+ 9.4  A C T - A7100 CONFIDENCE TEST, V2.3 V30IDE VERSION, 2026-12-24
        TEST:                                                        STATUS:
       CPU 3.69 MHz   . . . .      NEC V30                             GO
       CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -128,11 +129,19 @@ Order: `:F0:`, `:F1:`, `:F2:`, `:F3:`, then the IDE devices `:I0:` (master) and 
 
 | Command | Effect |
 |---|---|
-| `K` | shows the clock, for example `15.00 MHz` |
-| `KS` | slow clock, 3.69 MHz |
-| `KF` | fast clock, 15 MHz |
+| `Q` | shows the clock, for example `15.00 MHz`. Q = quartz, because `C` is the compare command of the original (in V2.0 and V2.1 the command was `K`) |
+| `QS` | slow clock, 3.69 MHz |
+| `QF` | fast clock, 15 MHz |
 
-`KS`, then `B` boots a system with the slow clock.
+`QS`, then `B` boots a system with the slow clock.
+
+### Switching off
+
+| Command | Effect |
+|---|---|
+| `OFF` | switches the computer off, the same as `O CC,20`: the main power supply and the fans stop. The auxiliary supply stays on, the lowest LED (`REMOTE`) is green, and the computer can be switched on by the ASP over its V.24 port (Jens, 2026-12-24) |
+
+No question comes before it. Only the three letters `OFF` alone in the line switch off. `O` is still the output command: `OFF,20` writes 20 to port FF, and `O FF` with a blank gives `Syntax Error`.
 
 ### Signals without a screen
 
@@ -160,7 +169,7 @@ For programs:
 
 - The computer runs at 15 MHz when a system starts. PA4 selects the clock as before.
 - The same: monitor 0000–2CCF, entry points FFFB:0008 ff., KES driver FD0D:01B9 (`kes_open`) and FD0D:0381 (`kes_read`) with its variables in segment 006F, stack for the loaders, wake-up block 01000.
-  `make` compares the monitor with the original and allows only the command list, the boot command and the delay to differ. Then `rom_image.py` changes the version in the sign-on message to V1.2; the source file belongs to the original ROM and stays as it is.
+  `make` compares the monitor with the original and allows only the command list, the boot command and the delay to differ. Then `rom_image.py` changes the version in the sign-on message to V1.4; the source file belongs to the original ROM and stays as it is.
 - `delay_ms` of the monitor waits the right time at every clock.
 - Timer 1 is used for all waits; the KES driver starts it again with every command. Its output is not connected.
 - 00A50–00FFF is used, too (reserved for monitor and ACT by the operating manual). The ACT leaves no results in 00401.
@@ -188,9 +197,9 @@ For programs:
 | `vars.s`, `macros.s` | | ports, variables; pauses, clock switch, beep |
 | files of the original | 0000–2CCF | monitor, included from [`original/roms/ROM_A7100/src`](../../../original/roms/ROM_A7100/src/README.md) |
 | `mon_boot.s`, `mon_delay.s` | 0780, 1952 | changed parts of the monitor |
-| `title.s`, `mon_cmds.s` | 2CD0 | version; command list with `K` |
+| `title.s`, `mon_cmds.s` | 2CD0 | version; command list with `Q` and `OFF` |
 | `start.s`, `fatal.s` | 2D4D | from RESET to the screen; signals without a screen |
-| `time.s`, `clock.s` | | waits; clock switch, measuring, `K` |
+| `time.s`, `clock.s`, `power.s` | | waits; clock switch, measuring, `Q`; `OFF` |
 | `out.s` | | output, buffer, frame around a test with its repetition |
 | `keyb.s`, `ram.s`, `screen.s`, `pic.s`, `general.s`, `storage.s` | | the tests |
 | `act.s` | | order of the tests, end of the ACT |
@@ -219,7 +228,7 @@ For a new version change version and date in `title.s` and the document [doc/ACT
 
 All of them run in the [fast simulation](../../sim/README.md#fast-simulation-emuc) with own test programs: a floppy that prints the parameters it gets from the ROM and compares 16 blocks from all parts of the disk, a program file as from SCP, a kernel that checks its text and data.
 
-- [`test/test_rom.py`](test/test_rom.py): 93 cases. Boot devices and commands, keys, 8086, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
+- [`test/test_rom.py`](test/test_rom.py): 95 cases. Boot devices and commands, keys, 8086, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
   hanging, bad floppies and IDE sectors, and the [test floppy](#test-floppy-the-rom-in-the-ram) started by the patched ROM. As a control: the patched ROM fails in 74 of the first 80 cases.
 - `test/test_rom.py --random 400 [seed]`: normal starts with random clocks and delays of all devices over several orders of magnitude. 3200 starts without an error. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
 - By hand, with software that is not in the repository: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
@@ -228,7 +237,7 @@ Not tested: real delays of KGS, KES and Gotek beyond the [measurements](../../me
 
 ### Test floppy: the ROM in the RAM
 
-Changing the EPROMs stresses the board, so the ROM can first run from a floppy (wish of Jens, 2026-12-23). `make floppy` builds `build/v30ide-ram.img` for a Gotek; the source is in [`ram-floppy/`](ram-floppy/load.s). It needs the SRAM card.
+Changing the EPROMs stresses the board, so the ROM can first run from a floppy (wish of Jens, 2026-12-23). `make floppy` builds `build/v30ide-ram.img` for a Gotek, the finished image is in [`disk-images/`](../../disk-images/README.md); the source is in [`ram-floppy/`](ram-floppy/load.s). It needs the SRAM card.
 
 The ROM that is fitted now boots the floppy, automatically or with `B :F3:`. The loader reads the copy of the new ROM, checks its sum, copies it to F0000–F7FFF and jumps to its RESET entry. The self test starts from there with the slow clock.
 The floppy does not count as a boot disk for the new ROM, so afterwards the machine boots from IDE, or from another floppy that is selected in the Gotek in the meantime. RESET leads back to the fitted ROM.
@@ -239,7 +248,7 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 |---|---|
 | 38 segment numbers in far jumps, calls and the address of the read routine | runs at F000 instead of F800 |
 | end of the RAM F0000 instead of F8000 | `960K` instead of `992K` |
-| title | `V2.1 V30IDE FROM RAM` |
+| title | `V2.3 V30IDE FROM RAM` |
 | test of the terminal card | eight `-`, because its dialogue is only possible after RESET |
 | the sums of the EPROMs are read at F8000, as in the real ROM | `ROMCHECKSUM` and the check at 15 MHz test the EPROMs that are fitted now |
 
@@ -253,11 +262,11 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 
 ### First test on the machine
 
-With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 with V2.0: ACT, SCP and MUTOS from F3, countdown stopped with a key. Still open there: start from IDE, `KS` and `KF`. With the EPROMs:
+With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 and 24 with V2.0, V2.2 and V2.3: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. With the EPROMs:
 
 1. Read back the four EPROMs after programming. Start cold without a floppy, look at the title and the two lines `CPU`.
 2. Compare the names and sizes in `:I0:` and `:I1:`, let MUTOS start from IDE. Start again and press a key in the countdown.
-3. Monitor: `K`, `KS`, `KF`, `B :F3:` with and without a disk.
+3. Monitor: `Q`, `QS`, `QF`, `OFF`, `B :F3:` with and without a disk.
 4. Start with a floppy: MUTOS, SCP, the IDE boot floppy.
 5. BREAK after the long tone, `A`, `C` and `T` in the PIC test.
-6. Start again when the machine is warm. The check at 15 MHz is only made at the start, so EPROMs that become too slow later can still crash the machine; then use `KS` or faster EPROMs.
+6. Start again when the machine is warm. The check at 15 MHz is only made at the start, so EPROMs that become too slow later can still crash the machine; then use `QS` or faster EPROMs.

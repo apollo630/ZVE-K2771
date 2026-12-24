@@ -2,7 +2,7 @@
 """Finish the image of the V30IDE ROM.
 
 1. Compare the monitor (0000 to 2CCF) with the original ROM. Only the parts in CHANGED may differ, so the monitor is
-   the well-known one. Then set its version (msg_monitor) to V1.2.
+   the well-known one. Then set its version (msg_monitor) to V1.4.
 2. Set the words rom_fix_low and rom_fix_high, so that the bytes of every EPROM add up to a sum with the low byte 0
    (without the check word). The self test uses this to name a bad EPROM.
 3. Set the check word at 7FFE like the original ROM: sums of all bytes at even and at odd addresses, folded to 8 bits.
@@ -17,7 +17,7 @@ import sys
 SIZE = 0x8000
 CHECK_WORD = 0x7FFE
 MONITOR_END = 0x2CD0
-MONITOR_VERSION = b"V1.1", b"V1.2"   # old, new
+MONITOR_VERSION = b"V1.1", b"V1.4"   # old, new
 CHANGED = [
     (0x0456, 0x0458, "command list: address of the letters"),
     (0x045E, 0x0460, "command list: address of the letters"),

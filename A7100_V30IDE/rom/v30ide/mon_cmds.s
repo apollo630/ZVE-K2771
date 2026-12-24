@@ -1,10 +1,10 @@
 ;==============================================================================
-; mon_cmds.s - commands of the monitor: the list of the original ROM and the new command K
+; mon_cmds.s - commands of the monitor: the list of the original ROM and the new commands Q and OFF
 ;
 ; The search routine is in the original file mon_cmd.s, which has an unused copy of the original list.
 ;==============================================================================
 v30_cmd_letters:
-        .asciz  "CDFGIMNOPSTXUVWBK<>*"
+        .asciz  "CDFGIMNOPSTXUVWBQ<>*"
 
 v30_cmd_table:
         .word   cmd_c                   ; C compare memory
@@ -14,7 +14,7 @@ v30_cmd_table:
         .word   cmd_i                   ; I input from port
         .word   cmd_m                   ; M move memory
         .word   cmd_n                   ; N single step
-        .word   cmd_o                   ; O output to port
+        .word   cmd_o_off               ; O output to port, OFF switches the computer off
         .word   cmd_p                   ; P print
         .word   cmd_s                   ; S substitute memory
         .word   cmd_t                   ; T transmit memory to the host
@@ -23,7 +23,7 @@ v30_cmd_table:
         .word   cmd_v                   ; V user command
         .word   cmd_w                   ; W user command
         .word   cmd_b                   ; B boot
-        .word   cmd_k                   ; K clock of the CPU
+        .word   cmd_q                   ; Q clock of the CPU (quartz)
         .word   cmd_loop_begin          ; < start of a repeat loop
         .word   cmd_loop_end            ; > end of a repeat loop
         .word   cmd_comment             ; * comment, ignores the rest of the line

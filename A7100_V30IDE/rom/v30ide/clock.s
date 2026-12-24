@@ -1,10 +1,10 @@
 ;==============================================================================
-; clock.s - clock of the CPU: switching, measuring, check at 15 MHz, command K
+; clock.s - clock of the CPU: switching, measuring, check at 15 MHz, command Q
 ;==============================================================================
 
 ;------------------------------------------------------------------------------
 ; Switch the clock. Keep all registers, change the flags. The mode words for the PPI switch the NMI off; if it was on
-; (command K), it is switched on again.
+; (command Q), it is switched on again.
 ;------------------------------------------------------------------------------
 clock_15mhz:
         push    ax
@@ -367,36 +367,36 @@ IF fast_code_end-fast_code > log_buf-fast_ram
 ENDIF
 
 ;------------------------------------------------------------------------------
-; Monitor command K: show and change the clock
-; K shows it, KS switches to the slow clock, KF to the fast one (15 MHz). Not for an 8086: the measurement counts clocks
+; Monitor command Q (quartz): show and change the clock
+; Q shows it, QS switches to the slow clock, QF to the fast one (15 MHz). Not for an 8086: the measurement counts clocks
 ; of the V30, and 15 MHz are too fast.
 ;------------------------------------------------------------------------------
-cmd_k:
+cmd_q:
         cmp     byte ptr [cpu_v30],#0
-        jne     cmd_k_v30
+        jne     cmd_q_v30
         br      err_command
 
-cmd_k_v30:
+cmd_q_v30:
         call    skip_blanks             ; DL = first character that is not a blank
         cmp     dl,#'S
-        jne     cmd_k_fast
+        jne     cmd_q_fast
         call    clock_slow
-        jmp     cmd_k_next
+        jmp     cmd_q_next
 
-cmd_k_fast:
+cmd_q_fast:
         cmp     dl,#'F
-        jne     cmd_k_end
+        jne     cmd_q_end
         call    clock_15mhz
 
-cmd_k_next:
+cmd_q_next:
         call    next_char
 
-cmd_k_end:
+cmd_q_end:
         call    at_end                  ; nothing may follow
-        jb      cmd_k_show
+        jb      cmd_q_show
         br      err_syntax
 
-cmd_k_show:
+cmd_q_show:
         pushf
         cli                             ; the measurement must not be interrupted
         call    clock_measure
