@@ -12,4 +12,6 @@ The card as Robotron built it (K2771.10, .30 and .50 have identical hardware), a
 | `tools/` | generator and checker of the schematic, generator of the placement plan, stitching of the scans |
 | `pics/` | photos of the cards, of the [backplane from the rear](pics/A7100-backplane-rear.jpg) and [front](pics/A7100-backplane-front.jpg), and of the original [front board](pics/A7100-front-board.jpg) |
 
+Origin and checks of the statements in the reference documents: [verification record](../docs/verification.md).
+
 Paths in the documents of this folder are relative to `original/`.

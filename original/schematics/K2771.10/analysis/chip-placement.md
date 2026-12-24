@@ -1,11 +1,7 @@
-# Chip placement and type identification (K2771.10 / .30 / .50)
+# ZVE K2771 - Chip placement and types
 
-Sources: board photos `pics/ZVE-K2771.50_front.jpg` (K2771.50, 1988 parts, mostly DDR/USSR),
-`pics/ZVE-K2771.10.JPG` (K2771.10, mostly western parts), the scanned schematics and the
-Robotron 1715 service manual cross-reference table. The hardware of .10/.30/.50 is identical;
-only jumper wiring and firmware differ.
-
-The [placement plan](../../../docs/K2771_placement_plan.pdf) shows all of this as drawings.
+Valid for the K2771.10, K2771.30 and K2771.50. The hardware of all three is identical, only the jumpers and the firmware differ.
+The [placement plan](../../../docs/K2771_placement_plan.pdf) shows the same data as drawings.
 
 ## Position code = PCB coordinate
 
@@ -15,8 +11,7 @@ A Robotron position code such as `FNCW` is two coordinates of two letters each:
 Horizontal values grow from the CPU side (right on the component side, `AE`/`AH`) to the
 left edge (`GV` ≈ 165); vertical values grow from the X1/X2 edge (top) downwards.
 Chip rows are 8 units (10.16 mm) apart: `AO, AW, BG, BO, BW, CG, CO, CW`, then `CL` (EPROMs),
-`DI` (bus controllers), `DS` (LSI row), `EK` (interface row). This geometry predicts the
-location of every chip in the photo, which is how the table below was verified.
+`DI` (bus controllers), `DS` (LSI row), `EK` (interface row).
 
 The scale is **printed on the board**, on the right and lower edge of the component side and on the solder side. The tick in `D|B` is
 the start of a block (`DA`), then follow G, M and S (6 units apart) with dots every 2 units.
@@ -29,12 +24,14 @@ The code names the **upper right pin**, seen from the component side with X1/X2 
 | right | LSI row DS | pin 1 |
 | top | EPROMs, PROM CWCL | highest pin number |
 
-The LSI chips have a pin pitch of 2.5 mm (measured on the photo). The manual (section 4) says the same for the EPROMs, 8288 and 8289.
+The LSI chips, the EPROMs, 8288 and 8289 have a pin pitch of 2.5 mm.
 Their pins can be up to about 1.5 units off the grid.
 
-## Table (component side, columns left → right)
+## Chips (component side, columns left → right)
 
-| Position | Type | Function | K2771.50 photo marking | K2771.10 photo marking |
+The two last columns give the markings of the chips on one card of each version. Other cards can have other makes.
+
+| Position | Type | Function | Marking, K2771.50 | Marking, K2771.10 |
 |---|---|---|---|---|
 | GNAO | T504 | 74LS04 | DL004D | 74LS04 |
 | GNBG | T574 | 74LS74 (RDYFF1 + RDYFF2) | DL074D | 74LS74A |
@@ -91,9 +88,9 @@ Their pins can be up to about 1.5 units off the grid.
 | EODI | U288 | 8288 LBC | SAB8288AP | SAB8288AP |
 | DNDI | M155 | 74155 | K155ID4 | K155ID4 |
 | GHDS | Q340 | 8259A PIC | SAB8259A | M5L8259AP |
-| EODS (read as EDDS) | Q337 | 8255A PPI | D8255AC-2 | D8255AC-5 |
-| DLDS (from the photos) | Q335 | 8253 PIT | KR580VI53 | M5L8253P-5 |
-| CFDS (from the photos) | Q334 | 8251A USART | D8251AFC | M5L8251A |
+| EODS (schematic: EDDS) | Q337 | 8255A PPI | D8255AC-2 | D8255AC-5 |
+| DLDS | Q335 | 8253 PIT | KR580VI53 | M5L8253P-5 |
+| CFDS | Q334 | 8251A USART | D8251AFC | M5L8251A |
 | AHDS | Q330 | 8086 CPU | P8086-2 | SAB8086 |
 | GVEK | M125 | 74125 | K155LP8 | SN74125N |
 | FKEK | U286 | 8286 (Centronics data) | KR580VA86 | SAB8286AP |
@@ -101,29 +98,12 @@ Their pins can be up to about 1.5 units off the grid.
 | ECEK | P450 | SN75450 | 75450APC | MC75450P |
 | V101, V102 | V4 | optocouplers (IFSS) | 6-pin DIP | 6-pin DIP |
 
-## Corrections made to the netlists from this
-
-- `SNBG` → `GNBG`: RDYFF1 and RDYFF2 are the two halves of one 74LS74 (pins 1–6 and 8–13).
-- `SNBN`, `SNBW` → `GNBW`: with these, all six inverters of GNBW are used exactly once.
-- `BGBG` → `BGBO` (U287 in row BO), `ENOG` → `FNCG` (74LS74 in column FN, row CG).
-- `CO1O` → `COBO` (one 74125 package), `GNAO_2` → `GNAO` (one 74LS04 package).
-- PPI position read as `EDDS`: the location on the board shows that it must be `EODS` (ED = 99 lies inside the PIT). The netlist and
-  the schematic still use `EDDS`.
-- PIT and USART have no position code in the scan. `DLDS` and `CFDS` are measured on the solder side photo (uncertainty 1 unit).
-  The netlist names are `DxDS_PIT` and `CxDS_USART`.
-
-All chip **types** are unambiguous.
-
-## Board photos
-
-- The solder side (`pics/ZVE-K2771.50_back.jpg`) shows only one copper layer; the board is
-  multilayer (the manual says 6 layers), so most connections run on inner layers and cannot be
-  traced from photos. Visible bottom traces can still confirm individual nets near the connectors.
+The netlists designate the 8255 as `EDDS`, the 8253 as `DxDS_PIT` and the 8251 as `CxDS_USART`. The original drawing has no legible code for the last two;
+their coordinates have a tolerance of 1 unit.
 
 ## Wire-wrap pins
 
-Sources: manual figure 7-1, A7150 training material p. 205, and the pads on the solder side photo of the K2771.50. The jumpers visible on the
-photo of the K2771.10 fit. X8 has 16 rows of 3 pins (X847 does not exist); figure 7-1 shows only 13 rows, which is wrong.
+X8 has 16 rows of 3 pins (X847 does not exist). Figure 7-1 of the manual shows only 13 rows, which does not agree with the circuit board.
 
 - X801-X816 = column HH, X817-X832 = HJ, X833-X848 = HL; rows AK, AM ... BQ (every 2 units).
 - X901-X911 = column HH, X912-X922 = HJ, X923-X933 = HL; rows CI, CK ... DE.
@@ -143,5 +123,5 @@ photo of the K2771.10 fit. X8 has 16 rows of 3 pins (X847 does not exist); figur
 | X741 | GJBG | X742 | GJBK | X743 | GJBM | X744 | GJBO |
 | BKEJ | BLEK | | | | | | |
 
-W101 is between BTEQ and BTES, W102 between BVEQ and BVES. DIP switch S1 (DJCI): 01 = DJCI, 02 = DJCO, 03 = DLCI, 04 = DLCO. The place of the solder link W103
-and of the small parts without a code is not determined.
+W101 is between BTEQ and BTES, W102 between BVEQ and BVES. DIP switch S1 (DJCI): 01 = DJCI, 02 = DJCO, 03 = DLCI, 04 = DLCO. The positions of the solder link W103
+and of the small parts without a code are not specified.

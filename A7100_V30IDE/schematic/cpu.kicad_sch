@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid 0f3cc0b7-e954-56b7-bf09-8bcfd758d4ba)
 (paper "A3")
-(title_block (title "CPU, bus controllers and bus arbiter") (date "2026-12-22") (rev "1") (company "Modification: Jens. Original: VEB Robotron-Elektronik Dresden") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: sheet 1, columns 6-13"))
+(title_block (title "CPU, bus controllers and bus arbiter") (date "2026-12-24") (rev "2") (company "VEB Robotron-Elektronik Dresden (original), modified for V30 and IDE") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: sheet 1, columns 6-13"))
 (lib_symbols
 (symbol "zve:V30" (pin_names (offset 0.762)) (in_bom yes) (on_board yes)
 (property "Reference" "D" (at 0 0 0) (effects (font (size 1.27 1.27))))

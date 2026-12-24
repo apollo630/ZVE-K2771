@@ -12,7 +12,7 @@ python3 test_cpu.py        # compares the CPU of emu.c with Unicorn, about 25 s,
 ## Interrupt acknowledge (`run_inta.py`)
 
 Answers one question: which interrupt vector does the CPU read if the ZVE runs with a faster clock? Reason and conclusions are in
-[zve-changes.md](../zve-changes.md#divide-error-solved).
+[zve-changes.md](../../docs/verification.md#divide-error-solved).
 
 `run_inta.py` copies the netlist of the original card and the models of [`original/sim`](../../original/sim/README.md) to `build/` and changes in the copy: the CPU clock (50 % duty cycle, any
 frequency), the timing of the CPU outputs, the two inverters of the INTA glitch fix (can be switched on and off), pull-up resistors at AD8 and AD9, and the delays of the 74125 GVEK and of the

@@ -97,7 +97,7 @@ The simulation gives one wait state for the EPROMs at every clock, too. So the l
 | Slowest EPROM | 510 ns | 375 ns | 165 ns | 135 ns | **100 ns** |
 
 - `/CE` and `/OE` are joined and come from the address decoder, so the time from `/CE` decides. The manual allows 390 ns at 4.9 MHz, so the model is slightly strict.
-- **The fitted chips are slower than that by their data sheet, but fast enough in reality.** They are AT28C64-15PC (EEPROM of 8 KByte, 150 ns; [Jens, 2026-12-24](../zve-changes.md#answers-of-jens-2026-12-24)). 25 comparisons of all four chips at 15 MHz gave no error [H]. Nothing guarantees
+- **The fitted chips are slower than that by their data sheet, but fast enough in reality.** They are AT28C64-15PC (EEPROM of 8 KByte, 150 ns; [Jens, 2026-12-24](../../docs/verification.md#answers-of-jens-2026-12-24)). 25 comparisons of all four chips at 15 MHz gave no error [H]. Nothing guarantees
   this for every chip and temperature.
 - The ROM can check it at every start, see the [recommendation](#recommendation). Faster chips are the simpler way.
 

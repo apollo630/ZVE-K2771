@@ -1,19 +1,14 @@
-# A7100: system bus, interrupts, addresses and slots (operating manual, pages 24–37, 67–73, 84)
+# A7100 - System bus, interrupts, addresses and slots
 
-Extract of "Betriebsdokumentation A 7100, Band 1 (Rechner und Geräte)", doc. no. 1.56.702001.5/53, sections 1.4, 1.5.1, 1.7 and
-1.8.1 and figure 1.9.-1. Source: photos of the book pages provided by Jens on 2026-12-22, in the shared project folder as
-`handbuch/a7100-betriebsdokumentation-bd1/page024.jpg` … . The self test ACT and the memory layout (p. 99–111) are in
-[a7100-act-monitor.md](a7100-act-monitor.md).
+Source: "Betriebsdokumentation A 7100, Band 1 (Rechner und Geräte)", doc. no. 1.56.702001.5/53, sections 1.4, 1.5.1, 1.7 and 1.8.1 and figure 1.9.-1
+(p. 24–37, 67–73, 84). The self test ACT and the memory layout are in [a7100-act-monitor.md](a7100-act-monitor.md).
 
-Additions from other sources, each with its mark:
-
-- **[edv]** edv-aspekte 1/1987, p. 2–38, shared folder `handbuch/edv-aspekte-1987-1/page002.jpg` … `page038.jpg`. This is an early
-  description. Where it differs, the operating manual has priority (Jens, 2026-12-22).
-- **[A7150]** "Unterrichtsmaterial für Techniker-Lehrgänge, Arbeitsplatzcomputer A 7150", shared folder
-  `A7150-Unterrichtsmaterial-Techniker.pdf` (418 pages, printed page = PDF page − 3 in the first chapters). It describes the successor. Used
-  here only where the ROM, the drawing or another source supports it for the A7100.
-
-**[check]** marks an apparent error in a source, **[net]** a comparison with the netlists of the K2771.10.
+| Mark | Meaning |
+|---|---|
+| **[edv]** | addition from edv-aspekte 1/1987, p. 2–38, an early description. Where it differs, the operating manual has priority |
+| **[A7150]** | addition from "Unterrichtsmaterial für Techniker-Lehrgänge, Arbeitsplatzcomputer A 7150", which describes the successor. Used only where another source supports it for the A7100 |
+| **[net]** | compared with the netlists of the K2771.10 |
+| **[check]** | apparent error in a source |
 
 ## Structure
 
@@ -56,7 +51,7 @@ Wire-wrap field of the ZVE as wired in the A7100 (tab. 1.4.5.-1). **[net]** All 
 | BREAK key, `BRK-INTR` | X848 | IR1 | X843 |
 | ZVE timer 0, `TMR0-INTR` | X842 | IR2 | X829 |
 | ASP, bus `/INT3` | X818, inverted X826 | IR3 | X810 |
-| Centronics, `PB-INTR` | X809 | IR4 | X825; **[check]** the book prints X829, the pin of IR2 |
+| Centronics, `PB-INTR` | X809 | IR4 | X825; **[check]** the manual prints X829, the pin of IR2 |
 | KES, bus `/INT5` | X846, inverted X812 | IR5 | X828 |
 | Keyboard, `SI-RX-INTR` | X830 | IR6 | X814 |
 | ABS or KGS, bus `/INT7` | X802, inverted X827 | IR7 | X811 |
@@ -137,12 +132,12 @@ Tab. 1.7.-3 (p. 71) calls these placements recommended. Cards in brackets are op
 - Cards with other firmware must not be used in the A7100. **[check]** p. 67 says that the cards for the A7100 have no type suffix; the KGS manual (section 2.3) calls its A7100 version K7070.10, the [table below](#cards-of-the-a7100-and-the-a7150) has `.10` for ZVE, KES, AFS and KGS.
 - P1–P7 are plugged in from the rear (P1 at the bottom, component side up), P8–P10 from the front (P8 at the bottom, component side down). P8 has a pitch of 15.24 mm and the last priority on secondary bus 2. Card and slot must have the same
   pitch. P2 is the only narrow slot at the rear, the OPS exists in both widths for it (OPS manual, section 2.3).
-- Priority chains (p. 68–69): the slots between KES and ZVE must hold cards with X1, cards that use interrupts in the KES system must follow the KES on secondary bus 2 without a gap (AFS: slot 10). In the machine of Jens the AFS works in slot 9 with slot 10 empty. Slots behind the last master may stay empty, closed with a blank panel.
-- **[check]** **[edv]** table 6 gives 15.24 mm for P6 and 20.32 mm for P2. The operating manual is right, a real machine has the narrow panel in P2 and the [connectors](../pics/A7100-backplane-rear.jpg) of P2 and P3 closer together.
+- Priority chains (p. 68–69): the slots between KES and ZVE must hold cards with X1, cards that use interrupts in the KES system must follow the KES on secondary bus 2 without a gap (AFS: slot 10). Slots behind the last master may stay empty, closed with a blank panel.
+- **[check]** **[edv]** table 6 gives 15.24 mm for P6 and 20.32 mm for P2. The operating manual is right: on the backplane the [connectors](../pics/A7100-backplane-rear.jpg) of P2 and P3 are closer together.
 
 ### Cards of the A7100 and the A7150
 
-From the book "Die Arbeitsplatzcomputer A 7100 und A 7150", p. 15 with "Hardware-Übersicht 2" (photo and title from Jens, 2026-12-24):
+From the book "Die Arbeitsplatzcomputer A 7100 und A 7150", p. 15 with "Hardware-Übersicht 2":
 
 | Card | only A7100 | only A7150 | both |
 |---|---|---|---|
@@ -188,16 +183,14 @@ which one is connected.
 
 - **K7672: documented.** `ESC c` = reset with self test, end shown by 11H. `ESC [5n` = status request, answer `ESC [0n` = keyboard
   good, `ESC [3n` = keyboard faulty (**[A7150]** table 1.5.5.1.3.-1, for the K7672.03 and .04). The ROM of the A7100 uses exactly this.
-- **K7637.9x: concluded, not documented.** It is the other dialogue in the ROM, and `R` is one of its commands. Its manual (3rd edition
+- **K7637.9x: not documented, derived from the ROM.** It is the other dialogue in the ROM, and `R` is one of its commands. The manual of the K7637 (3rd edition
   1987) describes the standard versions only. FF 11 fits "one invalid character, then the fixed character", which every version
   can choose freely in its EPROM. The answer `ESC [0n` is known only from the ROM.
-- **Why FF 11 arrives without a request (concluded).** The USART test runs directly before the keyboard test. Its command 37H
-  switches the test loop on (DTR and RTS) and thereby the transmitter of the current loop off. The simulation of the netlist shows exactly one
-  interruption of the loop current, about 1.3 ms long; the test character 55H stays on the card **[net]**. One High-Low edge is the
+- **FF 11 without a request (derived).** The USART test runs directly before the keyboard test. Its command 37H
+  switches the test loop on (DTR and RTS) and thereby the transmitter of the current loop off. This interrupts the loop current exactly once, for about 1.3 ms; the test character 55H stays on the card **[net]**. One High-Low edge is the
   command 00 = reset for a K7637. So the keyboard starts again and reports, after power-on as well as after a RESET with
   the keyboard still supplied. For the K7672 the pulse is the character NUL, which has no effect; it needs `ESC c`.
 - `ESC c` has 6 edges, the same number as 55 00 (basic state), so it does no harm to a K7637.
-- A dump of the EPROM (K573RF2, in a socket) of a K7637.91 or .92 would settle all of this.
 - The ACT of the A7150 accepts only the K7672 **[A7150]** p. 369.
 
 ## The ZVE K2771.30 in the A7150 [A7150]
@@ -209,30 +202,16 @@ The material describes the same card for the successor. Comparison with the netl
   settings of the current loop (p. 173) and the block diagram (p. 103).
 - **One difference:** on p. 22 `INTOR` X801 = `FINTOR` X817 OR `SINTOR` X833 OR `TINTOR` (X928, X809). In the A7150 the printer interrupt
   only reaches IR4 over this third input. The drawing of the K2771.10 has a gate with two inputs (FNBW pins 11, 12), and
-  X928 and X809 are only connected with each other. In the A7100 this does not matter, because X809 is wired to IR4 directly. Whether the
-  K2771.30 has an additional gate or the text is wrong can only be measured on a card.
+  X928 and X809 are only connected with each other. In the A7100 this does not matter, because X809 is wired to IR4 directly. It is
+  not known whether the K2771.30 has an additional gate or the text is wrong.
 - The A7150 wires the interrupts differently: IR4 to `INTOR`; with the graphics card ABG K7075 also IR1 to `/INT1` and IR6 to `/INT6`.
 
 ## Power supply and front panel (fig. 1.9.-1, p. 84)
 
-- [Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE). A circuit diagram is not available.
+- [Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE).
 - `TONE` of the ZVE goes to the loudspeaker. The status signals of the CPU light HALT (red) or RUN (green).
 - `/AUX-RESET` comes from the RESET key, from AC-LOW of the power supplies with a delay of 10 ms, and while the supply is switched
   off.
 - **[edv]** After power-on `/INIT` stays active for at least 5 ms. The supplies hold their voltages for 10 ms after the power fail signal.
 - `SET-DC-OFF` of the ZVE switches the power supply off, `SET-DC-ON` switches it on again. A fan failure switches it off after
   7 s.
-
-## Check of the simulation against these pages
-
-| Statement | Simulation |
-|---|---|
-| Interrupt wire field, X1 pinout | same as the netlist, see above |
-| Slave PIC on the system bus with cascade address on `/ADR8`–`/ADRA` | `tests.v`, all levels 1–7 |
-| Local ZPS access has priority, a running access is finished first | `backplane.v` after the ZPS manual, tests with overlapping accesses |
-| Lower 128 KB on the system bus without a ZPS | `tests.v`; `cosim.py --no-zps` |
-| The ZVE gets the bus between the cycles of the KES | `tests.v`: at most 2 cycles of the KES during one cycle of the CPU |
-| Reading the KES port 0100 leads to a time-out | `backplane.v` answers writes only |
-| High byte of a word input from an 8 bit port: 00 (system bus), FF (local bus) | `tests.v` |
-| Protocol of the KES: order of the end messages, status byte, status semaphore | `peripherals.py`, same as **[A7150]** p. 109–117 |
-| Dialogue with both keyboards | `peripherals.py`, `cosim.py --keyboard k7637` or `k7672` |

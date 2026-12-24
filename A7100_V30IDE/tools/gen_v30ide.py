@@ -131,7 +131,7 @@ def assign_refs(plist):
 
 
 class Variant(g.Design):
-    date, rev = "2026-12-22", "1"
+    date, rev = "2026-12-24", "2"
 
     def __init__(self):
         super().__init__()
@@ -145,7 +145,7 @@ def setup():
     g.BASE = BASE
     g.PROJECT = page.PROJECT = "A7100_V30IDE"
     page.NS = page.uuid.uuid5(page.NS, "A7100_V30IDE")
-    page.COMPANY = "Modification: Jens. Original: VEB Robotron-Elektronik Dresden"
+    page.COMPANY = "VEB Robotron-Elektronik Dresden (original), modified for V30 and IDE"
     page.CARD = "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1"
     g.ROOT = ("A7100_V30IDE - ZVE K2771 with NEC V30 and IDE interface", page.CARD, "Sources: netlists of the original + netlist/zve-changes.txt + netlist/ide-board.net.txt")
     g.Design = Variant

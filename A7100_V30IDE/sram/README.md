@@ -1,22 +1,18 @@
-# 1 MiB SRAM card for the A7100, V1.1
+# A7100_SRAM - 1 MiB SRAM card V1.1
 
-Memory card by Jens for the system bus X1. It replaces the OPS K3571 cards in the machine with the [A7100_V30IDE](../README.md).
-Received on 2026-12-22 as `A7100_SRAM_V1.1.zip`. The card is a design of its own and is **filed for information**; it is not part of the generated
-schematic. It runs unchanged under MUTOS 1700. **SCP 1700 and CP/K do not boot with it**, because they search for the end of the RAM without a limit. A patched SCP disk boots, see [below](#why-do-scp-1700-and-cpk-not-boot).
+Memory card for the system bus X1 of the A7100. It replaces the memory cards OPS K3571 in a computer with the [A7100_V30IDE](../README.md) and needs a ROM that supports memory without parity.
+MUTOS 1700 runs unchanged. SCP 1700 and CP/K need a [patched disk](#operation-with-scp-1700-and-cpk). Origin and checks of the statements: [verification record](../../docs/verification.md#6-sram-card).
 
 | Path | Content |
 |---|---|
 | `kicad/` | KiCad 5 project; [schematic as PDF](kicad/a7100_sram.pdf) |
 | `gerbers/` | production data |
 | `gal/` | source (`ctrl.pld`, GALasm) and fuse file of the GAL16V8 U1 |
-| [`byteswap.txt`](byteswap.txt) | notes by Jens: why the byte swap is needed |
-| [`act-with-1mib-emulator.txt`](act-with-1mib-emulator.txt) | notes by Jens: behaviour of the self test with different memory sizes, seen in an emulator |
-| `pics/` | `IMG_20231022_172153_795`: card V1.1. `DSC02661`: card V1.0 (the date in the file is wrong). `IMG_20231022_174628_436`: MUTOS with 880k. `IMG_20231022_175204_079`: patched self test. `1M_RAM_*`: machine and emulator with 4 × OPS and the original ROM |
+| [`byteswap.txt`](byteswap.txt) | note on the byte swap |
+| [`act-with-1mib-emulator.txt`](act-with-1mib-emulator.txt) | behaviour of the self test with different memory sizes in an emulator |
+| `pics/` | `IMG_20231022_172153_795`: card V1.1. `DSC02661`: card V1.0. `IMG_20231022_174628_436`: MUTOS with 880k. `IMG_20231022_175204_079`: patched self test. `1M_RAM_*`: machine and emulator with 4 × OPS and the original ROM |
 
-Left out of the repository, still in the zip file in the shared project folder: KiCad backup files and footprint cache, zipped copy of the Gerber files, the IDA database
-of the ROM (may contain licence data), the ROM files (identical to [`../rom/`](../rom/)), duplicate photos and photos of the room.
-
-## How it works
+## Function
 
 - Two BS62LV4006 (512K × 8), low byte U5, high byte U6. The address comes inverted over four 74LS04 (`/ADR1`–`/ADR13` hex, that is A1–A19).
 - **No address decoding:** the card answers every memory read and write on the system bus, 00000–FFFFF. `/ADR14`–`/ADR17`, `/INH1` and `/INH2` are not connected.
@@ -28,15 +24,11 @@ of the ROM (may contain licence data), the ROM files (identical to [`../rom/`](.
 - There is no resistor on the card.
 - The CPU sees 992 KByte: at F8000–FFFFF the ZVE selects its EPROM and starts no system bus cycle. Other bus masters (KES) do reach the RAM there.
 
-Checked on 2026-12-22: the nets of the PCB file agree with the schematic drawing for address, data and control lines, and the fuse map `ctrl.jed` agrees with the
-equations in `ctrl.pld` (both read by hand). Not measured on hardware.
+Capacitors: C11 and C12 are 47 µF in the schematic, but the silk screen says 4.7 µF.
 
-Small difference: C11 and C12 are 47 µF in the schematic, but the silk screen says 4.7 µF.
+## Operation with SCP 1700 and CP/K
 
-## Why do SCP 1700 and CP/K not boot?
-
-**Solved (2026-12-22): the guess of Jens is right.** Both systems look for the end of the RAM in steps of 128K, without an upper limit. With 1 MiB there is no gap, so the search never ends.
-Examined on images of his disks "SCP 1700 V2.2" and "CP/K 86 V 2.2" (not in the repository, third-party software).
+Unchanged disks of SCP 1700 V2.2 and CP/K 86 V2.2 do not boot with 1 MiB. Both systems look for the end of the RAM in steps of 128K, without an upper limit. With 1 MiB there is no gap, so the search never ends.
 
 ### The search loop
 
@@ -62,38 +54,14 @@ LL1:    ADD  CX,2000H       ; next 128K, starts with 2000
 - Behind the loop both systems look up the text for the size in a list from 128 to 896 in steps of 128. So 896K is the most they know.
 - The end of the RAM that the ROM has stored (`act_ram_end`, 0:06E2) is not used. Changing it in the monitor does not help.
 
-### Check
-
-In the simulation of the complete A7100 (`original/sim`, original ZVE with 8086, patched ROM, KGS terminal, 1 MiB of RAM), with a few changes that are not in the repository
-(1 MiB, more functions of the disk controller, a long self test routine skipped):
-
-| Disk | Result |
-|---|---|
-| SCP, unchanged | prints `SCP-Version 2.2`, then the loop tests 2000, 4000 … E000, 0000, 2000 … and does not end (stopped after 3000 tests) |
-| SCP, patched | prints `MEMORY SIZE :896 K BYTES`, asks for the memory disk, `A>`, `DIR` lists the files |
-| CP/K, unchanged | stops after `Drucker: Centronics`, same endless loop |
-| CP/K, patched | prints `Hauptspeicher 896 kByte`, asks for the RAM disk, `A>`, `DIR` lists the files |
-
-Counter-check with 896K (ZPS and three OPS, original ROM, unchanged SCP disk): each of the two loops of SCP ends after 7 tests at E000, and the boot goes on.
-
-The loop alone, old and new, was also run for every size from 128K to 896K and for 992K: both find the same size and leave the RAM intact, only the old one never ends with 992K.
-
-**On the real machine** (Jens, 2026-12-23, V30 at the slow clock, 1 MiB, images on a Gotek as drive F3): the unchanged SCP disk hangs after `SCP-Version 2.2`, as in the simulation. The patched one
-leaves the loop, but then stops with `The File SCP.SYS Not Found On This Disk` and `*Break* at 0600:00F7`. The reason is the drive number, see the next section. With both changes on the disk SCP boots on the real machine.
-CP/K could not be tested, the Gotek rejects both images (error 31).
-
 ### SCP 1700 V2.2 boots only from F0 and F1
 
 The BIOS of this disk has a fixed format for every drive (disk parameter blocks, 26 bytes per drive): F0 and F1 are 5.25" double-sided with 2 reserved tracks, F2 and F3 single-sided with 3 reserved
 tracks. The ROM boots from the first drive that is ready, and the loader goes on with this drive. From F3 it looks for the directory on cylinder 3, head 0 instead of cylinder 2, head 0.
-Proof: the monitor dump of the real machine shows drive 3, track 3 at 0600:197E and in the buffer 0600:19ED the text that is on cylinder 3, head 0 of the image.
 
 - Set the drive to F0 or F1, or
 - give F3 the block of F1. It is there three times: 181C (loader), 2BB64 (`SCP.SYS`), 8881C (another copy of the loader); copy the 26 bytes from 17E8, 2BB30, 887E8.
-  F3 then no longer reads single-sided disks. Without the change the simulation gives the same message as the real machine.
-
-**Confirmed on the real machine** (Jens, 2026-12-23, photo): with the patched loop and the patched F3 block the disk boots from the Gotek as F3 with the 1 MiB card, shows
-`MEMORY SIZE :896 K BYTES`, and `DIR` at `D>` lists all files, the same as in the simulation. The clock of this test is not noted; the tests before it ran at the slow clock.
+  F3 then no longer reads single-sided disks.
 
 ### Solutions
 
@@ -127,7 +95,7 @@ In both cases SCP and CP/K use 896K, the last 96K stay unused.
 
 ### Proposal: switch between 896K and 1 MiB
 
-Not built, not compiled. The GAL has free inputs. Three wires from X1 and one switch are enough:
+This switch is a proposal and not part of the card. The GAL has free inputs. Three wires from X1 and one switch are enough:
 
 | GAL pin | Signal | From |
 |---|---|---|
@@ -141,7 +109,7 @@ ACT = MRDC * /ADR13 + MRDC * /ADR12 + MRDC * /ADR11
     + MWTC * /ADR13 + MWTC * /ADR12 + MWTC * /ADR11
 ```
 
-- Pins 5 to 7 are declared as `/ADR13 /ADR12 /ADR11`. The equation needs 6 of the 7 product terms of this output; the logic was checked for all input combinations. All other equations depend on `ACT`, except `RAMWRITE`,
+- Pins 5 to 7 are declared as `/ADR13 /ADR12 /ADR11`. The equation needs 6 of the 7 product terms of this output. All other equations depend on `ACT`, except `RAMWRITE`,
   which has no effect without a chip select.
 - From E0000 to F7FFF the card then does not answer and the bus time-out comes, as in an original machine.
 - 896K is a size that the self test knows. It then runs the parity test, which this card cannot pass, also with the patched ROM. The result is NOGO and the monitor prompt; `B` boots by hand. MUTOS would lose 96 KByte.
