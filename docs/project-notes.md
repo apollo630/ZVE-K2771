@@ -151,6 +151,10 @@ CPU card:
 - **Do not write to F8000–FFFFF:** the EPROM selects `/PCS0`, `/PCS1` do not depend on read or write, and /CE and /OE of the sockets are joined. During a
   write the EPROM and the CPU drive the local data bus against each other for about 0.8 µs (from the netlist and the simulation, not measured).
   The write does not reach the system bus.
+- **Ready of the EPROM (netlist, 2026-12-24):** it depends on the address only, not on read or write, and always gives one wait state. Path: /EN-EPROM (CWCL.12) and
+  N567 (FNCO.6 = NAND of /ALE, /PROM-LOCK, AB13) → N568 (DPCO.4), which also enables `/PCS0` and `/PCS1` (ENCO) → N569 (GNCG.2); N569 and /IO-AACK → `/PROM-IO` (GNCW.11) →
+  gated with T2 (FNAO, FNBG) → RDY1. The manual lists an early acknowledge for PROM reads (OCR: "PROMSAACK"); that this is N569 is an inference. The net has no name in
+  Stefan311's board file either; its connections are the same, only FNCO pins 3 and 4 (inputs of the same gate) are swapped. `/RDY1C` at X4:A07 seems to be an input for more wait states from outside, not worked out.
 - **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 only leads to the wire-wrap pin X716 (netlist). **X716 is not wired** (corrected 2026-12-23): it is not in table 7-21, and bare on `original/pics/ZVE-K2771.10_ROM_section.JPG`, where only X715-X717 is wired. An 8 KByte chip does not use pin 26, but in a 27C128, 27C256 or 27C512 it is A13 and would be open. These need a wire X716-X719 (+5 V). **X718 directly beside X716 is +12 V** and destroys modern chips. Pin positions: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#eproms-at-15-mhz).
   At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy); the number of wait states agrees with a loop timed on the machine).
   The A7100_V30IDE has AT28C64-15PC (EEPROM, 150 ns, date code 1909; Jens, 2026-12-24, from chips with the same date code; "120 ns" in older notes was wrong). At 15 MHz they work without errors (measured 2026-12-23), but outside their data sheet.
@@ -317,6 +321,10 @@ For the present machine: SanDisk cards. For the reimplementation: separate chann
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
 - V2.3 passes all tests in the simulation and runs on the machine from a [floppy that starts it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram) (2026-12-24). Next: Jens programs the EPROMs, only once, because every change stresses the board. Until then the patched ROM is fitted.
+- Known flaw of V2.3, only cosmetic (simulated 2026-12-24 with `emu.c --slow 4.9152 --fast 4.9152`): if the clock switch has no effect, the ACT later prints
+  `4.92 MHz IS TOO FAST FOR THIS TEST, STAYING AT 4.92 MHz`. A correction in a later version is proposed; Jens has not decided on a V2.4.
+- Monitor syntax (simulated 2026-12-24): the space after the command letter is optional, `OCC,20` = `O CC,20`, also in the original ROM. In V2.3 only `OFF` alone switches the computer off;
+  `OFF,20` and `O FF,20` write to port FF as before.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
 - **Medium without MBR:** the ROM boots from the first partition or from a file system on the whole device. Found on 2026-12-24: with a rest of an old MBR (signature 55 AA) V2.0 looked only in the partition; V2.1 then tries the whole device.
