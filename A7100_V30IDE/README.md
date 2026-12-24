@@ -57,7 +57,7 @@ Folders are created when their data arrive.
 - **Memory at 15 MHz:** 3 or 4 wait states with the SRAM card, 10 or 11 with the OPS. Two of them come from the enable delay of the 8288, the rest from the wait generator and the READY logic: [memory-timing.md](memory-timing.md).
   Goal of Jens for a future version: no wait states at all.
 - **Jumpers:** all wire-wrap jumpers of the modified card are in the original state (Jens, 2026-12-22).
-- **Slots** (Jens, 2026-12-22 and 2026-12-24): the ZVE is in slot 3 (third from below), the 1 MiB SRAM card in slot 2. It replaces three OPS cards. All slots: [machine-configuration.md](machine-configuration.md).
+- **Slots** (Jens, 2026-12-22 and 2026-12-24): the ZVE is in slot 3 (third from below), the 1 MiB SRAM card in slot 2, in place of the OPS cards. All slots: [machine-configuration.md](machine-configuration.md).
   Conclusions from the slot table of the operating manual ([a7100-system.md](../original/docs/a7100-system.md#slots-17)), not measured:
   - Slot 3 is the normal ZVE slot of a machine without a ZPS (set-ups a1 and a2).
   - Slot 3 is on neither secondary bus. `/HIGH`, `/LOW` and `/PROM-LOCK` on X2 therefore reach no other card, and the SRAM card can reach the ZVE only over the

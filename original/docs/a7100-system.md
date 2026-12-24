@@ -118,23 +118,49 @@ Slot P5 has the highest bus priority, so the KES always comes before the ZVE.
 
 | Slot | Bus priority | Pitch (mm) | a1: graphics | a2: characters | b: with ZPS |
 |---|---|---|---|---|---|
-| P7 | 4 | 20.32 | ABG | (3rd OPS) | ZPS (or 3rd OPS) |
+| P7 | 4 | 20.32 | ABG | (3rd OPS) | (ZPS or 3rd OPS) |
 | P6 | 2 | 20.32 | KGS | ABS | ZVE |
 | P5 | 1 | 20.32 | KES | KES | KES |
 | P4 | 5 | 20.32 | (2nd OPS) | (2nd OPS) | (2nd OPS) |
 | P3 | 3 | 20.32 | ZVE | ZVE | ABS |
 | P2 | 6 | **15.24** | 1st OPS | 1st OPS | 1st OPS |
 | P1 | 7 | 20.32 | (ASP or 3rd OPS) | (ASP) | (ASP or 3rd OPS) |
-| P10, P9 | – | 15.24 | AFS, (AFP) | AFS, (AFP) | AFS, (AFP) |
+| P10 | – | 15.24 | AFS | AFS | AFS |
+| P9 | – | 15.24 | (AFP K5172) | (AFP K5172) | (AFP K5172) |
+| P8 | – | 15.24 | – | – | – |
+
+Tab. 1.7.-3 (p. 71) calls these placements recommended. Cards in brackets are optional, so set-up b also runs without a ZPS (then the OPS need other addresses, p. 70). The AFP for 5.25" hard disks was still in preparation.
 
 - Secondary bus 1 connects P7 and P6, secondary bus 2 connects P5, P10, P9, P4 and P8 (tab. 1.7.-2). **[check]** The text on p. 70
   calls secondary bus 1 "P2 + P1" twice; the tables put the KGS and the ABG into P6 and P7.
 - 896K of memory needs set-up b with three OPS and without an ASP. A machine with KGS and ABG has no ZPS.
-- Cards with other firmware must not be used in the A7100. **[check]** p. 67 says that the cards for the A7100 have no type suffix; the KGS manual (section 2.3) calls its A7100 version K7070.10.
+- Cards with other firmware must not be used in the A7100. **[check]** p. 67 says that the cards for the A7100 have no type suffix; the KGS manual (section 2.3) calls its A7100 version K7070.10, the [table below](#cards-of-the-a7100-and-the-a7150) has `.10` for ZVE, KES, AFS and KGS.
 - P1–P7 are plugged in from the rear (P1 at the bottom, component side up), P8–P10 from the front (P8 at the bottom, component side down). P8 has a pitch of 15.24 mm and the last priority on secondary bus 2. Card and slot must have the same
   pitch. P2 is the only narrow slot at the rear, the OPS exists in both widths for it (OPS manual, section 2.3).
-- Priority chains (p. 68–69): the slots between KES and ZVE must hold cards with X1, the AFS must follow the KES on secondary bus 2 without a gap. Slots behind the last master may stay empty, closed with a blank panel.
-- **[check]** **[edv]** table 6 gives 15.24 mm for P6 and 20.32 mm for P2. The operating manual is right, a real machine has the narrow panel in P2.
+- Priority chains (p. 68–69): the slots between KES and ZVE must hold cards with X1, cards that use interrupts in the KES system must follow the KES on secondary bus 2 without a gap (AFS: slot 10). In the machine of Jens the AFS works in slot 9 with slot 10 empty. Slots behind the last master may stay empty, closed with a blank panel.
+- **[check]** **[edv]** table 6 gives 15.24 mm for P6 and 20.32 mm for P2. The operating manual is right, a real machine has the narrow panel in P2 and the [connectors](../pics/A7100-backplane-rear.jpg) of P2 and P3 closer together.
+
+### Cards of the A7100 and the A7150
+
+From a book on both computers, p. 15 with "Hardware-Übersicht 2" (photo from Jens, 2026-12-24, title not known):
+
+| Card | only A7100 | only A7150 | both |
+|---|---|---|---|
+| ZVE (CPU) | K2771.10 | K2771.30 | |
+| NDP (numeric data processor) | | K2075 | |
+| OPS (256 KByte) | | | K3571 |
+| KES | K5170.10 | K5170.20 | |
+| AFS (floppy) | K5171.10 | K5171.20 | |
+| AFP (hard disk) | | K5172 | |
+| ABS | | | K7071 |
+| KGS | K7070.10 | K7070.20 | |
+| ABG | K7072 | K7075 | |
+| ASP | | | K8071 |
+
+- ZVE, KES and KGS of the two computers differ by their firmware. The ABG K7075 is a completely new design, 26 mm high, and needs slot P7, which has a pitch of 27.5 mm in the A7150.
+- Cards are set with switches and wire-wrap jumpers. Some settings are reserved for the manufacturer or its service. Users may adapt the interfaces to their devices, for example IFSS active or passive.
+- **V.24 of the ASP: set to synchronous at the factory**, because the test there and the test software (PSU) use it like this. Many devices work asynchronously; for them a switch on the ASP must be changed.
+- **[check]** The training material of the A7150 calls its AFS K5171.30, this table K5171.20.
 
 ## Connector X1 (1.8.1)
 
@@ -189,6 +215,7 @@ The material describes the same card for the successor. Comparison with the netl
 
 ## Power supply and front panel (fig. 1.9.-1, p. 84)
 
+- [Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE). A circuit diagram is not available.
 - `TONE` of the ZVE goes to the loudspeaker. The status signals of the CPU light HALT (red) or RUN (green).
 - `/AUX-RESET` comes from the RESET key, from AC-LOW of the power supplies with a delay of 10 ms, and while the supply is switched
   off.
