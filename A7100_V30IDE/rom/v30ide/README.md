@@ -2,7 +2,7 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](doc/ACT.md#8-runs-on-the-machine)). **Next: the EPROMs.** Not yet tested there, see [first test on the machine](#first-test-on-the-machine).
+**State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **Next: the EPROMs.** Not yet tested there, see [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
 **Every step of the self test, every sign and message: [doc/ACT.md](doc/ACT.md)**, also as [PDF](doc/ACT.pdf).
@@ -42,7 +42,7 @@ Always change all four. `v30ide.rom` is the complete image for the simulation. A
 
 ### What the screen shows
 
-Start without a floppy, in the simulation. The times are seconds after RESET; before 9 s the terminal card runs its own self test, so the first lines are stored and come together.
+Start without a floppy, times from the simulation, IDE devices as on the machine. The times are seconds after RESET; before 9 s the terminal card runs its own self test, so the first lines are stored and come together.
 
 ```
  2.7  long tone. BREAK is possible until 6.3
@@ -66,8 +66,8 @@ Start without a floppy, in the simulation. The times are seconds after RESET; be
 13.1    :F2:         .                                             NOT READY
 13.1    :F3:         .                                             NOT READY
 13.1    IDE          . .                                              GO
-13.1    :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MiB             GO
-13.2    :I1:         .   CF CARD-SIM SLAVE 512MB, 488 MiB             GO
+13.1    :I0:         .   PQI IDE DiskOnModule, 125 MiB                GO
+13.2    :I1:         .   SanDisk SDCFH-128, 122 MiB                   GO
 13.4  A C T  SUCCESSFUL...NOW BOOTING SYSTEM
       NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 5             counts down
 18.5  BOOTING FROM :I0: /mutos ... OK
@@ -222,7 +222,7 @@ make floppy     # build/v30ide-ram.img, the test floppy
 make doc        # doc/ACT.pdf; needs the Python package markdown and Chromium
 ```
 
-For a new version change version and date in `title.s` and the document [doc/ACT.md](doc/ACT.md), then `make doc`. The last two words of the EPROM pairs are set by `rom_image.py`: the sum of every EPROM ends with 00, so the ACT can name a bad one, and the check word is calculated like in the original ROM.
+For a new version change version and date in `title.s` and the document [doc/ACT.md](doc/ACT.md), then `make doc`. The document is an official reference manual (Jens, 2026-12-24): no names of persons, no dates or results of tests, no history. Results belong [here](#results-on-the-machine). The last two words of the EPROM pairs are set by `rom_image.py`: the sum of every EPROM ends with 00, so the ACT can name a bad one, and the check word is calculated like in the original ROM.
 
 ## Tests
 
@@ -259,6 +259,30 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 - a wrongly programmed or wrongly inserted EPROM
 - F0000–F7FFF in the RAM test
 - programs that call the monitor or the KES driver at their fixed addresses reach the fitted ROM, for example the MUTOS boot block and the IDE boot floppy
+
+### Results on the machine
+
+Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy: on 2026-12-23 the version before V2.0 ("before" in the table, it only differs in the title and in the word `SRAM` instead of `RAM`) and V2.0, on 2026-12-24 V2.2 and V2.3. The photo shows V2.2. V2.3 only differs from it in the new monitor command `OFF` and in the version numbers.
+
+![Screen of the A7100 after the ACT V2.2, all lines GO, countdown before the start from IDE](../../pics/act-from-ram-2026-12-24.jpg)
+
+| Test | Version | Result |
+|---|---|---|
+| ACT, several starts | all | all lines GO. 3.69 and 15.00 MHz measured, 960K tested, KES with all 7 steps |
+| Signs `-` | all | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
+| IDE devices | all | `PQI IDE DiskOnModule, 125 MiB` and `SanDisk SDCFH-128, 122 MiB` (V2.2, photo; the versions before V2.1 showed the same numbers as MB) |
+| MUTOS disk in F3 | V2.0 | `mutosbdisk`, `BOOTING FROM :F3:` |
+| Test floppy still in F3 | before | `NO BOOT LABEL`, not started again |
+| Key in the countdown before IDE | before, V2.2 | monitor |
+| No key in the countdown | V2.2 | starts from IDE (report of Jens, the photo ends at 1) |
+| `Q`, `QS`, `Q`, `QF`, `Q` | V2.2 | 15.00, 3.69, 3.69, 15.00, 15.00 MHz |
+| BREAK in the PIC test | V2.2 | `<** INTERRUPTED **>`, monitor |
+| BREAK in the 3 s after the long tone | V2.3 | no RAM test, `A C T  ABORTED`, monitor V1.4 |
+| `OFF` | V2.3 | the computer switches off |
+| SCP 1700 in F3 | before | `SCP OR CP/K`, starts, asks for the memory disk |
+| MUTOS in F3 | before | `mutosbdisk`, starts, finds KES, console, printer and ASP |
+
+Not tried yet as far as known: a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.
 
 ### First test on the machine
 

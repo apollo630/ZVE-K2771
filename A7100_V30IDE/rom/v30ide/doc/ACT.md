@@ -1,15 +1,25 @@
-# Self test ACT of the A7100_V30IDE ROM
+# A7100 Confidence Test (ACT) - Reference Manual
 
-This document describes every step of the self test ACT (A7100 Confidence Test) in the new ROM, version **V2.3**, 2026-12-24: what is tested and how, what the screen shows, what each sign means, and what is not tested. It is written from the sources in the folder above; the name of the file is given with each test.
-[ACT.pdf](ACT.pdf) is made from this file with `make doc`.
+ROM of the CPU card ZVE K2771.10 with the V30IDE board
 
-The ROM is for the ZVE K2771.10 with NEC V30, V30IDE board (15 MHz, IDE) and a memory card without parity (the 1 MiB SRAM card) or 1 to 3 cards OPS K3571. Commands, booting and building are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
+| Subject | Valid for |
+|---|---|
+| ROM | version V2.3 with monitor V1.4 |
+| CPU card | ZVE K2771.10 with NEC V30 and V30IDE board (clock 3.69 and 15 MHz, IDE interface) |
+| Memory | card without parity with up to 1 MiB, or 1 to 3 cards OPS K3571 |
+| Terminal card | ABS K7071, or KGS K7070 with or without ABG K7072 |
+| Disk controller | KES K5170, and up to two IDE devices |
+| Keyboard | K7637.9x or K7672 |
 
-**State:** 95 test cases and random starts pass in the simulation. On the machine of Jens version V2.3 has run from the [test floppy](../README.md#test-floppy-the-rom-in-the-ram) with all tests GO (2026-12-24, [section 8](#8-runs-on-the-machine)), not yet from EPROMs. Times in this document come from the simulation.
+The ACT is the self test of the ROM. It runs after every RESET, checks the CPU card, the memory, the terminal card, the keyboard and the disk controllers, and then starts the operating system. This manual describes every test, every sign and message on the screen, the error signals, and the limits of the tests.
+
+The monitor commands, booting, and the source files of the ROM are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
+
+**Conventions.** Addresses, ports and data are hexadecimal, for example 5AA5. K = 1024 bytes, MiB = 1,048,576 bytes. Times are typical values. The *RAM floppy* is a floppy that loads the ROM into the RAM and runs it there without a change of the EPROMs; what is different then is in [section 1.7](#17-operation-from-the-ram-floppy).
 
 ## 1. Overview
 
-### 1.1 A good start
+### 1.1 Screen after a successful test
 
 ```
 A C T - A7100 CONFIDENCE TEST, V2.3 V30IDE VERSION, 2026-12-24
@@ -31,14 +41,14 @@ STORAGE-DEVICES
   :F2:         .                                             NOT READY
   :F3:         .                                             NOT READY
   IDE          . .                                              GO
-  :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MiB             GO
-  :I1:         .   CF CARD-SIM SLAVE 512MB, 488 MiB             GO
+  :I0:         .   PQI IDE DiskOnModule, 125 MiB                GO
+  :I1:         .   SanDisk SDCFH-128, 122 MiB                   GO
 A C T  SUCCESSFUL...NOW BOOTING SYSTEM
 ```
 
 While the PIC test waits for a key, its line shows `KEYS: A=ABORT C=NO BOOT T=TEST`.
 
-### 1.2 The signs
+### 1.2 Signs
 
 | Sign | Meaning |
 |---|---|
@@ -57,7 +67,7 @@ Where a `-` can appear:
 |---|---|
 | GENERAL, 4th sign | The step reads an address where no memory answers. With 992 KByte of RAM and 32 KByte of EPROM there is no such address, see [GENERAL](#211-general) |
 | KES, after a `?` | The controller did not answer in time. The other steps would only wait |
-| ABS or KGS/ABG, all 8 signs | **Only with the test floppy.** The terminal card makes this dialogue only once after RESET, and the fitted ROM has made it already. With the ROM in the EPROMs the signs are dots |
+| ABS or KGS/ABG, all 8 signs | Only in [operation from the RAM floppy](#17-operation-from-the-ram-floppy) |
 
 ### 1.3 Order and times
 
@@ -78,7 +88,7 @@ Where a `-` can appear:
 
 A disk in a floppy drive takes additional time. Errors do, too, because the test is repeated.
 
-**Lines before the screen works.** The terminal card needs about 9 s for its own self test. Until then the output goes to a buffer in the RAM (00C50–00EFF) and is printed as soon as the card is ready, so the screen shows everything in the order in which it happened (`out.s`). The buffer is large enough for the longest case: 3 OPS, all tests bad and repeated.
+**Lines before the screen works.** The terminal card needs about 9 s for its own self test. Until then the output goes to a buffer in the RAM (00C50–00EFF) and is printed as soon as the card is ready, so the screen shows everything in the order in which it happened. The buffer is large enough for the longest case: 3 OPS, all tests bad and repeated.
 
 ### 1.4 When a test fails
 
@@ -89,7 +99,7 @@ A disk in a floppy drive takes additional time. Errors do, too, because the test
 
 The two lines `CPU` and the line `ABS or KGS/ABG` are not repeated: the CPU lines are the check of the clock itself, and the dialogue with the terminal card is possible only once.
 
-Example, a RAM that is too slow for 15 MHz:
+Example: a memory card that is too slow for 15 MHz.
 
 ```
 RAM-TEST                    TOTAL MEMORY = 992K
@@ -113,7 +123,7 @@ RAM-TEST                    TOTAL MEMORY = 992K
 
 NOGO in the line of a single floppy drive (disk unreadable) does not count for the result.
 
-**The monitor calls itself `MONITOR  A 7100, V1.4`** (ROM V2.1: V1.2, before: V1.1). Its code is the one of the original V1.1 except for three parts: the command list with the new commands `Q` for the clock and `OFF` for switching off, the boot command `B`, and the waiting routine, which no longer depends on the clock. `make` compares the rest with the original. V2.3 is the version of the ACT and of the whole ROM.
+The monitor then reports with `MONITOR  A 7100, V1.4`. V2.3 is the version of the complete ROM, V1.4 the version of the monitor in it.
 
 ### 1.6 Keys
 
@@ -127,13 +137,23 @@ NOGO in the line of a single floppy drive (disk unreadable) does not count for t
 | | any other, or none | all tests, then boot |
 | from the PIC test on | BREAK | stop at once, go to the monitor |
 
-## 2. The tests in detail
+### 1.7 Operation from the RAM floppy
 
-Abbreviations: 5AA5 and all other numbers with letters or leading zeros are hexadecimal. K = 1024 bytes.
+The ACT is the same as from the EPROMs, with these differences:
+
+| Subject | Difference |
+|---|---|
+| Title | `V2.3 V30IDE FROM RAM` instead of `V2.3 V30IDE VERSION` |
+| RAM-TEST | the ROM occupies F0000 to F7FFF, so the memory ends at F0000: `960K` instead of `992K` |
+| ABS or KGS/ABG | eight times `-`. The terminal card makes this dialogue only once after RESET, and the ROM in the EPROMs has made it already |
+| ROMCHECKSUM, `CPU` lines | the EPROMs on the card are checked, not the copy in the RAM. The loader checks the copy |
+| Floppy drives | the RAM floppy itself shows `NO BOOT LABEL`, so it is not started again |
+
+## 2. Description of the tests
 
 ### 2.1 Start without a line on the screen
 
-File `start.s`. All of this runs with the slow clock.
+All of this runs with the slow clock.
 
 1. **Ports.** The PPI 8255A gets its mode (port A input, B and C output). This switches the NMI off. RESET selects the slow clock; if a program has jumped here at 15 MHz, the ROM switches back.
 2. **V30 or 8086?** `MUL` with a result of 0 leaves the zero flag of the V30 alone, but the 8086 clears it. With an 8086 a long tone of about 0.7 s comes at once. The message follows when the screen works.
@@ -145,7 +165,7 @@ File `start.s`. All of this runs with the slow clock.
 4. **PIC** gets its mode, all interrupts are masked.
 5. **Clock and timers** are measured, see below. An error of timer 1 or 2 is a fatal error, because all waits use timer 1, and the keyboard needs timer 2.
 
-**How the clock is measured** (`clock.s`): the V30 shifts a register 600 times by 55 bits, then 600 times by 255 bits. The second run needs exactly 120,000 clocks more; everything else, also the wait states, is the same in both runs and drops out. All three timers count both runs.
+**How the clock is measured:** the V30 shifts a register 600 times by 55 bits, then 600 times by 255 bits. The second run needs exactly 120,000 clocks more; everything else, also the wait states, is the same in both runs and drops out. All three timers count both runs.
 
 - MHz = 120,000 clocks / time. The time comes from timer 2, or from timer 0 if timer 2 is bad.
 - Timers 0 and 2 count with 1.2288 MHz and may differ by 6 ticks. Timer 1 counts with 153.6 kHz and may differ by 40 ticks of the others (5 of its own).
@@ -169,12 +189,12 @@ The MHz value is the measured one. The sums of the four EPROMs are kept for the 
 
 `CPU 15.00 MHz  . . . . .    CLOCK SWITCHED`
 
-This check decides if the computer may stay at 15 MHz. Its program is copied to the RAM and runs there, so it does not need the EPROMs before they are checked. The PPI switches the clock with port A, bit 4 (0 = 15 MHz).
+This check decides whether the computer stays at 15 MHz. Its program is copied to the RAM and runs there, so it does not need the EPROMs before they are checked. The PPI switches the clock with port A, bit 4 (0 = 15 MHz).
 
 | Sign | Step | `?` means |
 |---|---|---|
 | 1 | the switch bit has changed | port A of the PPI or the switch on the V30IDE board |
-| 2 | the clock is 7.50 MHz or more, and the timers agree. There is no fixed value: the ROM measures the clock and works with any fast one, also far above 15 MHz (tested in the simulation up to 100 MHz) | the clock has not changed, or the oscillator |
+| 2 | the clock is 7.50 MHz or more, and the timers agree. There is no fixed value: the ROM measures the clock and accepts every one up to 500 MHz | the clock has not changed, or the oscillator |
 | 3 | the four EPROM sums are read 4 times and are the same as with the slow clock | an EPROM is too slow for 15 MHz |
 | 4 | 64 pieces of 256 bytes from the EPROMs (every second 256 bytes) are copied to the RAM and compared | EPROM or RAM too slow |
 | 5 | 256 values are written to the mask register of the PIC and to port B of the PPI and read back | PIC or PPI too slow |
@@ -191,7 +211,7 @@ If the RAM is so slow that the program itself crashes, the computer hangs here w
 
 ### 2.4 USART/TIMER
 
-`USART/TIMER    . .` (file `keyb.s`)
+`USART/TIMER    . .`
 
 | Sign | Step | `?` means |
 |---|---|---|
@@ -202,7 +222,7 @@ The received character itself is not compared.
 
 ### 2.5 KEYBOARD
 
-`KEYBOARD       . . . . .` (file `keyb.s`)
+`KEYBOARD       . . . . .`
 
 The ROM finds out which keyboard is connected. For the keyboard, the test loop of the USART test looks like an interruption of its line. The K7637.9x takes it as a reset and answers by itself with FF and 11. The K7672 says nothing.
 
@@ -224,14 +244,14 @@ Without a keyboard the line is `? ? . ? ?`, `NOGO`: a character that does not co
 
 ### 2.6 RAM-TEST
 
-File `ram.s`. The line begins with a short tone and ends with one.
+The line begins with a short tone and ends with one.
 
-**What memory is there?** The ROM reads the four ports 00, 02, 40 and 42. An OPS has a parity error register (PER) at one of them. Then it looks at every block of 16 K up to the EPROMs at F8000: a block exists if one of four places in it keeps two different words. The contents do not change.
+**Search for memory.** The ROM reads the four ports 00, 02, 40 and 42. An OPS has a parity error register (PER) at one of them. Then it looks at every block of 16 K up to the EPROMs at F8000: a block exists if one of four places in it keeps two different words. The contents do not change.
 
 | Line | When | Signs |
 |---|---|---|
 | `TOTAL MEMORY = 992K` | always | end of the RAM that was found |
-| `RAM <= 992K` | **no PER answers.** The ROM only knows that this is memory without parity. It cannot see what kind of card it is, so it does not name one | one for each 128 K, the last one for the 96 K from E0000 to F7FFF |
+| `RAM <= 992K` | **no PER answers.** Memory without parity. The type of the card cannot be recognised, so the line does not name it | one for each 128 K, the last one for the 96 K from E0000 to F7FFF |
 | `OPS <= 256K`, `OPS <= 512K`, `OPS <= 768K` | at least one PER answers | one line for each card, one sign for each half of 128 K. A half that does not exist is an error |
 
 **The test** runs over all cells from 01000 to the end:
@@ -249,7 +269,7 @@ At the end all cells contain 5AA5, as with the original ROM. 992 K take 2.8 s at
 `FIRST ERROR AT 2000:3456: A55A WRITTEN, A55B READ`
 
 - The address is segment:offset, here 23456.
-- Compare the numbers digit by digit. A difference in the two right digits is in the low byte (chip U5 of the SRAM card), in the two left ones in the high byte (U6).
+- Compare the numbers digit by digit. A difference in the two right digits is in the low byte (chip U5 of the memory card A7100_SRAM), in the two left ones in the high byte (U6).
 - The cell is read once more for this message. **If both values are the same, the second access was good:** the error comes and goes, so look for contacts, supply voltage or timing.
 
 The other bad regions are shown by the signs.
@@ -279,7 +299,7 @@ An OPS stores a parity bit for every byte. If it does not fit when the byte is r
 
 ### 2.8 ABS or KGS/ABG
 
-`ABS or KGS/ABG . . . . . . . .` (file `screen.s`)
+`ABS or KGS/ABG . . . . . . . .`
 
 Terminal card ABS, or KGS with or without the graphics card ABG. Status port 0200: OBF = the card has sent a byte, IBF = the card has not taken the last byte yet, INT, ERR. Data port 0202.
 
@@ -303,11 +323,11 @@ First the ROM waits up to 20 s until the card has finished its own self test (IB
 
 With wrong data or a bad IBF nothing could be read on the screen. So these errors give a [fatal error](#3-fatal-errors) with tones, and `?` in sign 4 or 7 appears only in special cases.
 
-If OBF was 0 at the begin, the card had no RESET, because a program has started the ACT. Then the test bytes can appear as characters on the screen, and the ACT goes on. The test floppy leaves the dialogue out and shows eight `-`.
+If OBF was 0 at the begin, the card had no RESET, because a program has started the ACT. Then the test bytes can appear as characters on the screen, and the ACT goes on.
 
 ### 2.9 PIC
 
-`PIC            . . *. ?.` (file `pic.s`)
+`PIC            . . *. ?.`
 
 First the mask register of the 8259A gets B9 and is read back. If this fails, the line is `PIC  ?` and ends here.
 
@@ -322,11 +342,11 @@ So `PIC . . *. ?.` without a key and `PIC . . *. C.` after `C` are both good. To
 
 ### 2.10 ROMCHECKSUM
 
-`ROMCHECKSUM    .` (file `general.s`)
+`ROMCHECKSUM    .`
 
 The bytes at even and at odd addresses of F8000–FFFFD are added separately, folded to 8 bits each and compared with the check word at FFFFE. This is the method of the original ROM.
 
-`ROMCHECKSUM    ?            EPROM 262` names the bad chip. For this, `make` gives every EPROM a sum of its own that ends with 00.
+`ROMCHECKSUM    ?            EPROM 262` names the bad chip. For this, every EPROM has a sum of its own that ends with 00.
 
 | Name | Socket | Contents |
 |---|---|---|
@@ -335,11 +355,11 @@ The bytes at even and at odd addresses of F8000–FFFFD are added separately, fo
 | 261 | BOCL | FC000–FFFFF, even addresses |
 | 259 | AHCL | FC000–FFFFF, odd addresses |
 
-It is the same check as in the line `CPU 3.69 MHz`, but at 15 MHz and after all other tests. With the test floppy it checks the EPROMs that are fitted, not the copy in the RAM; the loader checks that one.
+It is the same check as in the line `CPU 3.69 MHz`, but at 15 MHz and after all other tests.
 
 ### 2.11 GENERAL
 
-`GENERAL        . . . - . . . . .` (file `general.s`)
+`GENERAL        . . . - . . . . .`
 
 | Sign | Step | `?` means |
 |---|---|---|
@@ -353,15 +373,15 @@ It is the same check as in the line `CPU 3.69 MHz`, but at 15 MHz and after all 
 | 8 | port B: write AA and read it back | PPI |
 | 9 | port C: the bits 4 to 7 are 0 after the mode word, then bit 4 can be set | PPI |
 
-**Why sign 4 is `-` with 992 K.** The RAM ends at F7FFF, and the EPROMs begin at F8000. Every memory address gets an answer, so there is none left to test the time-out with. The `-` says that this step was not made.
-Little is lost: on the ZVE one circuit (monoflop 74LS123) ends every access without an answer, for memory and I/O alike. Sign 5 tests this circuit, and the IDE test uses it once more. Only the way of a memory read without an answer stays untested, and with this memory card such an access cannot happen.
+**Sign 4 with 992 K.** The RAM ends at F7FFF, and the EPROMs begin at F8000. Every memory address gets an answer, so the time-out of a memory access cannot be tested, and the sign is `-`.
+On the ZVE one circuit (monoflop 74LS123) ends every access without an answer, for memory and I/O alike. Sign 5 and the IDE test check this circuit. Only the path of a memory read without an answer stays untested, and with this memory such an access cannot happen.
 With OPS cards there is a gap behind the RAM, and sign 4 is `.` or `?`.
 
 The values 55 and AA also appear at the outputs of the printer port, without the strobe signal.
 
 ### 2.12 STORAGE-DEVICES: KES
 
-`KES          . . . . . . .` (file `storage.s`, driver `kes.s`)
+`KES          . . . . . . .`
 
 | Sign | Step | Limit |
 |---|---|---|
@@ -394,7 +414,7 @@ Signs 2 to 5 are functions of the KES itself (function 0F). The buffers 01040–
 
 ### 2.13 Floppy drives
 
-`:F0:         .                                             NOT READY`, the same for `:F1:` to `:F3:` (files `storage.s`, `kes.s`)
+`:F0:         .                                             NOT READY`, the same for `:F1:` to `:F3:`
 
 The ROM resets the KES, reads the first 128 bytes of track 0 as a 5.25 inch disk, then as an 8 inch disk, up to 3 times. After that it reads the label at 180.
 
@@ -408,35 +428,35 @@ The ROM resets the KES, reads the first 128 bytes of track 0 as a 5.25 inch disk
 
 The disk is only read, never written.
 
-**How the ROM recognises a boot label.** Bootable disks of the A7100 have a volume label in the iRMX format. The ROM reads two fields of it. Where they are depends on the first byte of the disk:
+**Boot label.** Bootable disks of the A7100 have a volume label in the iRMX format. The ROM reads two fields of it. Where they are depends on the first byte of the disk:
 
 | First byte of the disk | Kind | Name | Flags (1 byte) | Block size (2 bytes, low byte first) |
 |---|---|---|---|---|
 | not 01 | loader of a system, for example MUTOS | 180–189 | 18A | 19C–19D |
 | 01 | program file, start disk of SCP 1700 or CP/K | none, the line shows `SCP OR CP/K` | 0B | 1D–1E |
 
-All numbers are byte offsets from the begin of the disk. The label counts if both conditions are true (`floppy_label` in `storage.s`):
+All numbers are byte offsets from the begin of the disk. The label counts if both conditions are true:
 
 1. **Flags:** bit 0 is 1 (label valid) and the bits 4 to 7 are 0 (not used). The bits 1 to 3 give the format: MFM, two sides, 5.25 inch.
 2. **Block size:** exactly 128 or 256.
 
-What this means:
+Consequences:
 
 - An empty disk (all 00 or all E5) and a disk with files only have no label. The line shows `NO BOOT LABEL`, and the ACT goes on to the next device.
 - The label says that somebody has marked the disk as bootable. The ROM does not check whether the loader behind it works.
 - The original ROM only looks at bit 0 of the flags to find the format. It boots the first drive with a readable disk, with or without a label.
 - `B :F3:` in the monitor boots a disk also without a label.
-- The test floppy has bit 4 of the flags set on purpose. The old ROM ignores this bit and boots the disk; the new ROM sees no valid label and does not start it a second time.
+- The RAM floppy has bit 4 of the flags set on purpose. The original ROM ignores this bit and boots the disk, this ROM finds no valid label.
 
 ### 2.14 IDE
 
 ```
   IDE          . .                                              GO
-  :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MiB             GO
+  :I0:         .   PQI IDE DiskOnModule, 125 MiB                GO
   :I1:         .                                             NOT READY
 ```
 
-File `ide.s`. `:I0:` is the master, `:I1:` the slave.
+`:I0:` is the master, `:I1:` the slave.
 
 | Line | Sign | Step |
 |---|---|---|
@@ -446,13 +466,13 @@ File `ide.s`. `:I0:` is the master, `:I1:` the slave.
 
 How a device is found: if the status stays FF for 0.5 s, nobody drives the bus, so there is none. Otherwise two registers must keep the values 55 and AA, and the command IDENTIFY must deliver 512 bytes. The second condition is needed because a master can answer for a missing slave.
 
-The size is the number of sectors for LBA from IDENTIFY, divided by 2048, so 1 MiB = 1,048,576 bytes. Card makers count in MB = 1,000,000 bytes, so their numbers are higher. No sector is read here, and nothing is written.
+The size is the number of sectors for LBA from IDENTIFY, divided by 2048, so 1 MiB = 1,048,576 bytes. Manufacturers count in MB = 1,000,000 bytes, so their numbers are higher. No sector is read here, and nothing is written.
 
 `NO DEVICE IS READY` … `NOGO`: neither a floppy drive nor an IDE device is ready.
 
 ## 3. Fatal errors
 
-These errors come before the screen can be used, so the ROM gives signals with the tone and the lamps RUN (green) and HALT (red). They are the ones of the operating manual (file `fatal.s`). Only RESET ends them.
+These errors come before the screen can be used, so the ROM gives signals with the tone and the lamps RUN (green) and HALT (red). They are the ones of the operating manual. Only RESET ends them.
 
 | Signal | Error | Meaning |
 |---|---|---|
@@ -468,14 +488,14 @@ These errors come before the screen can be used, so the ROM gives signals with t
 | long tone directly after RESET | the CPU is an 8086 |
 | nothing, not even the long tone after 3 s | the CPU does not run, no EPROM is read, or the RAM is much too slow for 15 MHz |
 
-## 4. What the ACT does not test
+## 4. Limits of the test
 
-A good result says that the computer can boot and that memory, chips and controllers work in the ways described above. These things are not tested:
+The result GO means that the computer can boot and that memory, chips and controllers work as described above. The following is not tested:
 
 | Subject | Not tested |
 |---|---|
 | Signs that cannot fail | signs 1 and 2 of `CPU 3.69 MHz`, sign 4 of `PIC`, the sign of `:I0:` and `:I1:`. They only show that the step was made |
-| Memory | time-out of a memory access with 992 K; the RAM of the SRAM card behind the EPROMs (F8000–FFFFF), which the CPU cannot reach; how long the cells keep their contents; errors that depend on certain patterns in neighbouring cells |
+| Memory | time-out of a memory access with 992 K; the part of a 1 MiB card behind the EPROMs (F8000–FFFFF), which the CPU cannot reach; how long the cells keep their contents; errors that depend on certain patterns in neighbouring cells |
 | Parity and NMI | with memory without parity neither exists. The NMI is only tested with OPS cards |
 | EPROMs | two errors in one chip that compensate each other in the sum |
 | Interrupts | IR0, IR3 and IR4 are not tested. IR1 (BREAK) and IR6 (keyboard) only if the operator presses a key |
@@ -487,11 +507,9 @@ A good result says that the computer can boot and that memory, chips and control
 | Clock | the accuracy of the PIT crystal: if it is wrong, all times and MHz values are wrong by the same factor |
 | Temperature | the check at 15 MHz is made once after RESET. Chips that become too slow when they are warm are not found later |
 
-**With the test floppy** some more things are different: the terminal card test is left out, the memory ends at F0000 (`960K`), and the start directly from the EPROMs is not tested. See the [README](../README.md#test-floppy-the-rom-in-the-ram).
+## 5. Troubleshooting
 
-## 5. From the screen to the reason
-
-| Screen | Look at |
+| Screen | Possible cause |
 |---|---|
 | `CPU 15.00 MHz  . . ? ? .`, `STAYING AT 3.69 MHz` | EPROMs too slow for 15 MHz: use faster ones |
 | `CPU 3.69 MHz   . . . ?` and `ROMCHECKSUM ? EPROM nnn` | this EPROM: programming, socket, contacts |
@@ -509,7 +527,7 @@ A good result says that the computer can boot and that memory, chips and control
 
 ## 6. Limits and constants
 
-All times are measured with timer 1 and do not depend on the CPU clock. They are in `config.s`.
+All times are measured with timer 1 and do not depend on the CPU clock. The names are the ones in the source file `config.s`.
 
 | Name | Value | Use |
 |---|---|---|
@@ -521,9 +539,9 @@ All times are measured with timer 1 and do not depend on the CPU clock. They are
 | `T_USART` | 20 ms | the USART has to send a character (1.2 ms) |
 | `T_KEYB`, `T_KEYB_FIRST`, `T_KEYB_RESET` | 100 ms, 1 s, 2 s | answers of the keyboard |
 | `T_KEY` | 3 s | time for a key in the PIC test |
-| `T_KES_RESET`, `T_KES_BUSY` | 1 s, 100 ms | KES after a reset (measured: 1.1 ms), after a command |
+| `T_KES_RESET`, `T_KES_BUSY` | 1 s, 100 ms | KES after a reset (typical: 1.1 ms), after a command |
 | `T_KES_TEST`, `T_KES_COMMAND` | 5 s, 15 s | one part of its self test, longest disk command |
-| `T_IDE_RESET`, `T_IDE_COMMAND` | 10 s, 10 s | IDE device after a reset (measured: 1.5 ms), longest command |
+| `T_IDE_RESET`, `T_IDE_COMMAND` | 10 s, 10 s | IDE device after a reset (typical: 1.5 ms), longest command |
 | `T_IDE_BOOT` | 5 s | countdown before booting from IDE |
 | `SLOW_MIN`, `SLOW_MAX` | 3.30, 5.40 MHz | allowed slow clock |
 | `FAST_MIN`, `FAST_MAX` | 7.50, 500 MHz | allowed fast clock; the upper value is near the limit of the measurement |
@@ -544,7 +562,7 @@ All times are measured with timer 1 and do not depend on the CPU clock. They are
 |---|---|
 | 00000–003FF | interrupt vectors |
 | 00428–00944 | variables of the monitor and the KES driver |
-| 00A50–00AAF | variables of the ACT (`vars.s`) |
+| 00A50–00AAF | variables of the ACT |
 | 00AB0–00C4F | copy of the program that checks 15 MHz |
 | 00C50–00EFF | buffer for the output before the screen works |
 | 00F00–00FFF | stack |
@@ -567,28 +585,3 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 | KES: error codes on the screen | the same, with `FF` for no answer or no code |
 | floppy drives: only the result | also the name of the disk, or `NO BOOT LABEL`. A disk without a label is skipped when booting |
 | no IDE | `IDE`, `:I0:`, `:I1:` |
-
-## 8. Runs on the machine
-
-Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy: on 2026-12-23 the version before V2.0 ("before" in the table, it only differs in the title and in the word `SRAM` instead of `RAM`) and V2.0, on 2026-12-24 V2.2 and V2.3. The photo shows V2.2. V2.3 only differs from it in the new monitor command `OFF` and in the version numbers.
-
-![Screen of the A7100 after the ACT V2.2, all lines GO, countdown before the start from IDE](../../../pics/act-from-ram-2026-12-24.jpg)
-
-
-| Test | Version | Result |
-|---|---|---|
-| ACT, several starts | all | all lines GO. 3.69 and 15.00 MHz measured, 960K tested, KES with all 7 steps |
-| Signs `-` | all | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
-| IDE devices | all | `PQI IDE DiskOnModule`, 125 MiB, and `SanDisk SDCFH-128`, 122 MiB |
-| MUTOS disk in F3 | V2.0 | `mutosbdisk`, `BOOTING FROM :F3:` |
-| Test floppy still in F3 | before | `NO BOOT LABEL`, not started again |
-| Key in the countdown before IDE | before, V2.2 | monitor |
-| No key in the countdown | V2.2 | starts from IDE (report of Jens, the photo ends at 1) |
-| `Q`, `QS`, `Q`, `QF`, `Q` | V2.2 | 15.00, 3.69, 3.69, 15.00, 15.00 MHz |
-| BREAK in the PIC test | V2.2 | `<** INTERRUPTED **>`, monitor |
-| BREAK in the 3 s after the long tone | V2.3 | no RAM test, `A C T  ABORTED`, monitor V1.4 |
-| `OFF` | V2.3 | the computer switches off |
-| SCP 1700 in F3 | before | `SCP OR CP/K`, starts, asks for the memory disk |
-| MUTOS in F3 | before | `mutosbdisk`, starts, finds KES, console, printer and ASP |
-
-Not tried yet as far as known: a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.

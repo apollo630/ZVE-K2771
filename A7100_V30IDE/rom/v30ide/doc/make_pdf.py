@@ -17,7 +17,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPOSITORY = "https://github.com/apollo630/ZVE-K2771/blob/main/A7100_V30IDE/rom/v30ide/doc/"
 CSS = """
 @page { size: A4; margin: 17mm 16mm 17mm 16mm;
-        @bottom-left { content: "A7100_V30IDE ROM - self test ACT"; font: 8pt sans-serif; color: #666 }
+        @bottom-left { content: "A7100 Confidence Test (ACT) - Reference Manual, ROM V2.3"; font: 8pt sans-serif; color: #666 }
         @bottom-right { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #666 } }
 body { font: 9.5pt/1.42 "Liberation Sans", Arial, sans-serif; color: #111; margin: 0 }
 h1 { font-size: 19pt; margin: 0 0 4mm } h2 { font-size: 14pt; margin: 8mm 0 2mm; border-bottom: 0.4mm solid #333; padding-bottom: 1mm }
@@ -32,7 +32,6 @@ pre code { background: none; padding: 0; white-space: pre }
 table { border-collapse: collapse; width: 100%; margin: 0 0 3.5mm }
 th, td { border: 0.2mm solid #bbb; padding: 1mm 1.6mm; text-align: left; vertical-align: top }
 th { background: #e9edf2 } tr { break-inside: avoid } thead { display: table-header-group }
-img { width: 110mm; display: block; margin: 2mm 0 3mm }
 .toc { border: 0.2mm solid #ccc; padding: 2mm 4mm; columns: 2; margin: 3mm 0 } .toc ul { list-style: none; padding-left: 4mm; margin: 0 } .toc > ul { padding: 0 }
 """
 
@@ -46,7 +45,7 @@ def main():
     html = markdown.markdown(text, extensions=["tables", "fenced_code", "toc", "sane_lists"], extension_configs={"toc": {"toc_depth": "2-3"}},
                              tab_length=3)
     html = re.sub(r'href="(?!https?:|#)', 'href="' + REPOSITORY, html)     # links to other files lead to GitHub
-    html = '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Self test ACT of the A7100_V30IDE ROM</title><style>%s</style><body>%s</body></html>' % (CSS, html)
+    html = '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>A7100 Confidence Test (ACT) - Reference Manual</title><style>%s</style><body>%s</body></html>' % (CSS, html)
     page = HERE / "ACT.tmp.html"                                          # here, so that the pictures are found
     page.write_text(html, encoding="utf-8")
     try:
