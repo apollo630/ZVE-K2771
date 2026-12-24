@@ -322,7 +322,7 @@ The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel 
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
 - V2.3 passes all tests in the simulation and runs on the machine from a [floppy that starts it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram) (2026-12-24). Next: Jens programs the EPROMs, only once, because every change stresses the board. Until then the patched ROM is fitted.
 - Known flaw of V2.3, only cosmetic (simulated 2026-12-24 with `emu.c --slow 4.9152 --fast 4.9152`): if the clock switch has no effect, the ACT later prints
-  `4.92 MHz IS TOO FAST FOR THIS TEST, STAYING AT 4.92 MHz`. A correction in a later version is proposed; Jens has not decided on a V2.4.
+  `4.92 MHz IS TOO FAST FOR THIS TEST, STAYING AT 4.92 MHz`. Known and accepted, stays as it is (decision of Jens, 2026-12-24).
 - Monitor syntax (simulated 2026-12-24): the space after the command letter is optional, `OCC,20` = `O CC,20`, also in the original ROM. In V2.3 only `OFF` alone switches the computer off;
   `OFF,20` and `O FF,20` write to port FF as before.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
