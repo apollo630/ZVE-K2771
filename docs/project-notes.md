@@ -7,9 +7,10 @@ and as soon as a finding is established. Rules for this file:
 - Link to a detailed document if there is one; do not copy it.
 - Give source and date. Mark what is assumed or not yet merged. Correct or remove entries that turn out to be wrong.
 - English only, no personal details.
+- **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (slots of the machine; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -48,7 +49,7 @@ Kept outside the repository, in the shared project folder:
 | `bestueckung/ZVE-K2771_Bestueckungsplan.pdf` | German version of the placement plan |
 | `handbuch/ZVEK2771_OCR_roh.txt` | raw OCR text of `ZVEK2771.pdf` (German) |
 | `handbuch/a7100-betriebsdokumentation-bd1/pageNNN.jpg` | photos of the A7100 operating manual, p. 24–37, 67–73, 84, 99–111 |
-| `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). ABG and ASP have not been read yet |
+| `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). Of ABG and ASP only the technical data at the beginning have been read (2026-12-24) |
 | `handbuch/ocr/{kes,zps,ops,abs,kgs}.txt` | raw OCR text of these manuals (German, many errors; good for finding pages) |
 | `handbuch/edv-aspekte-1987-1/pageNNN.jpg` | photos of edv-aspekte 1/1987 p. 2–38: A7100 hardware (2–17), SCP 1700 (18–24), MUTOS 1700 (25–32), BOS 1810 (33–38). Also at [tiffe.de](https://www.tiffe.de/Robotron/MMS16/Doku/A7100/), files `DSCF0007.JPG` … `DSCF0043.JPG` |
 | `handbuch/tastaturen/` | keyboards: manual and circuit diagram of the K7637, manuals of the K7632/34/35/36, circuit diagram of the K7670/71/72, photos of a K7637.91 and a K7672 |
@@ -95,11 +96,12 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-23 | The EPROMs shall be changed only once (the piggyback board has to come off for it). So a new ROM is first tested from a floppy in the RAM. |
 | 2026-12-23 | The title of the new ROM begins with `A C T` as in the original. Version V2.0 (V1.1 is the original; the unchanged monitor still prints V1.1). Memory without parity is called `RAM`, because the ROM cannot see that it is SRAM. The complete ACT is documented as Markdown and PDF; both are updated with every new version. |
 | 2026-12-24 | Third possibility for the reimplementation: a completely new board on which a Raspberry Pi takes over the CPU and most of the components (82xx, 74xx, ROMs, IDE, network). All three are compared in [reimplementation.md](reimplementation.md). Not decided, not started. |
-| 2026-12-24 | **The EPROMs are changed only after the trouble with the CF cards (Cisco, no-name) is understood and, if possible, solved in the ROM.** |
+| 2026-12-24 | **The EPROMs are changed only after the trouble with the CF cards (Cisco, no-name) is understood and, if possible, solved in the ROM.** Fulfilled on the same day: no ROM can solve it, so the way is free. |
 | 2026-12-24 | New ROM V2.1: sizes in MiB; the CPU clock is always the measured one, no fixed value; 1 s more for BREAK after the tone (3 s); 5 s instead of 3 s before booting from IDE; the monitor gets an own version number (V1.2), because three parts of it are changed. |
 | 2026-12-24 | New ROM V2.2: the monitor command for the clock is `Q` (quartz) instead of `K`: `Q` shows it, `QS` slow, `QF` fast. `C` is taken by the compare command of the original. Monitor version V1.3. |
 | 2026-12-24 | New ROM V2.3: monitor command `OFF` switches the computer off, like `O CC,20`. Monitor version V1.4. |
 | 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [disk-images](../A7100_V30IDE/disk-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
+| 2026-12-24 | **Rule: date and status in the Markdown files are always up to date.** |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
 ## 4. Hardware facts
@@ -296,7 +298,7 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 
 **A7100_V30IDE** (started 2026-12-22). Known from Jens: the 8086 is replaced by a NEC V30 at 15 MHz, an IDE interface sits on a
 piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched for the RAM. The floppy driver of the ROM fails at 15 MHz, so ROM and boot run at 3.6864 MHz and MUTOS switches to 15 MHz,
-and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
+and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. All announced data have arrived;
 status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
 The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one was the explanation for the read errors of the master after a change of the card
 (seen by Jens with a 128 MB SanDisk card), but the DOM answers the status 00 for a missing slave (2026-12-24), so the driver should not hang there: open again. Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name (MemoryPartner) cards are never recognised, also not by the new ROM.
@@ -305,7 +307,7 @@ Version 1.1 proved that the cards work: read without the status, they give valid
 For the present machine: SanDisk cards. For the reimplementation: separate channels, see [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md#cisco-and-no-name-cards).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
-- The ROM is written and runs in the simulation. Next: test on the machine by Jens, first with a [floppy that runs it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram), because every change of the EPROMs stresses the board.
+- V2.3 passes all tests in the simulation and runs on the machine from a [floppy that starts it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram) (2026-12-24). Next: Jens programs the EPROMs, only once, because every change stresses the board. Until then the patched ROM is fitted.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
 - **Medium without MBR:** the ROM boots from the first partition or from a file system on the whole device. Found on 2026-12-24: with a rest of an old MBR (signature 55 AA) V2.0 looked only in the partition; V2.1 then tries the whole device.
@@ -358,6 +360,6 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    parts are not in the drawing. Their connections agree with the usual circuits (checked 2026-12-22).
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
-7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the manuals of ABG and ASP have not been read yet.
+7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; of the manuals of ABG and ASP only the technical data have been read.
 8. To correct: `original/sim/jumpers_K2771.10.txt` still has X716-X719, so the generated schematic and the placement plan show it as a factory jumper. It is not in table 7-21
    (found 2026-12-23). Without effect on the simulation, because a 2764 does not use pin 26. Remove the line, then generate both again and run `make test`.

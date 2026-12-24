@@ -1,6 +1,6 @@
 # Changes on the ZVE K2771
 
-**Status (2026-12-22): described by Jens (text and sketches), compared with the netlist of the original and with the photos.** Not measured. Position codes and
+**Status (2026-12-23): described by Jens (text and sketches), compared with the netlist of the original and with the photos.** Not measured. Position codes and
 pins as in the [placement plan](../original/docs/K2771_placement_plan.pdf). It calls the 8255 `EODS`, the netlist `EDDS`.
 
 Source: **[J]** Jens, **[P]** photo, **[N]** netlist of the original, **[C]** conclusion.
