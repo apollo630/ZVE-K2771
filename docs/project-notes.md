@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (results of the test floppy for CF cards; ROM V2.1; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (results of the test floppy for CF cards; ROM V2.2; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -65,7 +65,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
-| New ROM for the A7100_V30IDE | V2.1 (2026-12-24) written, 93 cases and 800 starts with random delays pass in the simulation. V2.0 ran on the machine from the test floppy on 2026-12-23: all tests GO, SCP and MUTOS start from F3. **V2.1 has not run there yet. Not yet tested in the EPROMs**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
+| New ROM for the A7100_V30IDE | V2.2 (2026-12-24) written, 93 cases and 400 starts with random delays pass in the simulation. V2.0 ran on the machine from the test floppy on 2026-12-23: all tests GO, SCP and MUTOS start from F3. **V2.1 and V2.2 are not reported from there yet. Not yet tested in the EPROMs**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -96,6 +96,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-24 | Third possibility for the reimplementation: a completely new board on which a Raspberry Pi takes over the CPU and most of the components (82xx, 74xx, ROMs, IDE, network). All three are compared in [reimplementation.md](reimplementation.md). Not decided, not started. |
 | 2026-12-24 | **The EPROMs are changed only after the trouble with the CF cards (Cisco, no-name) is understood and, if possible, solved in the ROM.** |
 | 2026-12-24 | New ROM V2.1: sizes in MiB; the CPU clock is always the measured one, no fixed value; 1 s more for BREAK after the tone (3 s); 5 s instead of 3 s before booting from IDE; the monitor gets an own version number (V1.2), because three parts of it are changed. |
+| 2026-12-24 | New ROM V2.2: the monitor command for the clock is `Q` (quartz) instead of `K`: `Q` shows it, `QS` slow, `QF` fast. `C` is taken by the compare command of the original. Monitor version V1.3. |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
 ## 4. Hardware facts
@@ -292,7 +293,7 @@ status, findings and open questions are in the [README](../A7100_V30IDE/README.m
 The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one was the explanation for the read errors of the master after a change of the card
 (seen by Jens with a 128 MB SanDisk card), but the DOM answers the status 00 for a missing slave (2026-12-24), so the driver should not hang there: open again. Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name (MemoryPartner) cards are never recognised, also not by the new ROM.
 Measured with the [test floppy](../A7100_V30IDE/cf-test-floppy/README.md#results-on-the-machine-version-10) on 2026-12-24: **both are in IDE mode as slave and their registers work at 15 MHz, only their status always reads 00.** Without a card the DOM gives this 00.
-Version 1.1 proved that the cards work: read without the status, they give valid data. **The DOM covers their status**, a second hardware reset changes nothing, the short cable is not the cause. No program can repair this, so the ROM stays at V2.1 and the CF cards no longer delay the EPROMs.
+Version 1.1 proved that the cards work: read without the status, they give valid data. **The DOM covers their status**, a second hardware reset changes nothing, the short cable is not the cause. No program can repair this, so the ROM needs no change for them and the CF cards no longer delay the EPROMs.
 For the present machine: SanDisk cards. For the reimplementation: separate channels, see [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md#cisco-and-no-name-cards).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:

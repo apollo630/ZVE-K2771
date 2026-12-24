@@ -1,6 +1,6 @@
 # Self test ACT of the A7100_V30IDE ROM
 
-This document describes every step of the self test ACT (A7100 Confidence Test) in the new ROM, version **V2.1**, 2026-12-24: what is tested and how, what the screen shows, what each sign means, and what is not tested. It is written from the sources in the folder above; the name of the file is given with each test.
+This document describes every step of the self test ACT (A7100 Confidence Test) in the new ROM, version **V2.2**, 2026-12-24: what is tested and how, what the screen shows, what each sign means, and what is not tested. It is written from the sources in the folder above; the name of the file is given with each test.
 [ACT.pdf](ACT.pdf) is made from this file with `make doc`.
 
 The ROM is for the ZVE K2771.10 with NEC V30, V30IDE board (15 MHz, IDE) and a memory card without parity (the 1 MiB SRAM card) or 1 to 3 cards OPS K3571. Commands, booting and building are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
@@ -12,7 +12,7 @@ The ROM is for the ZVE K2771.10 with NEC V30, V30IDE board (15 MHz, IDE) and a m
 ### 1.1 A good start
 
 ```
-A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 2026-12-24
+A C T - A7100 CONFIDENCE TEST, V2.2 V30IDE VERSION, 2026-12-24
  TEST:                                                        STATUS:
 CPU 3.69 MHz   . . . .      NEC V30                             GO
 CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -113,7 +113,7 @@ RAM-TEST                    TOTAL MEMORY = 992K
 
 NOGO in the line of a single floppy drive (disk unreadable) does not count for the result.
 
-**The monitor calls itself `MONITOR  A 7100, V1.2`** (before ROM V2.1: V1.1). Its code is the one of the original V1.1 except for three parts: the command list with the new command `K`, the boot command `B`, and the waiting routine, which no longer depends on the clock. `make` compares the rest with the original. V2.1 is the version of the ACT and of the whole ROM.
+**The monitor calls itself `MONITOR  A 7100, V1.3`** (ROM V2.1: V1.2, before: V1.1). Its code is the one of the original V1.1 except for three parts: the command list with the new command `Q` for the clock, the boot command `B`, and the waiting routine, which no longer depends on the clock. `make` compares the rest with the original. V2.2 is the version of the ACT and of the whole ROM.
 
 ### 1.6 Keys
 
@@ -555,9 +555,9 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 
 ## 7. Differences from the ACT of the original ROM V1.1
 
-| Original V1.1 | V2.1 |
+| Original V1.1 | V2.2 |
 |---|---|
-| title `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.1, `V30IDE VERSION` and the date |
+| title `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.2, `V30IDE VERSION` and the date |
 | no line for the CPU | two lines `CPU` with V30 test, clock and check at 15 MHz |
 | tests counted by instructions, for one clock only | all times by timer; a failed test is repeated with the slow clock |
 | RAM-TEST wants cards ZPS and OPS, 992 K end with ABORTED | memory without parity is allowed, `RAM <= 992K`. ZPS is not supported |
@@ -570,7 +570,7 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 
 ## 8. First run on the machine
 
-2026-12-23, machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy, first the version before V2.0, which only differs in the title and in the word `SRAM` instead of `RAM`, then V2.0. The photo shows V2.0; V2.1 has not run on the machine yet. It shows the sizes in MiB (the numbers stay the same) and waits 1 s longer for BREAK and 2 s longer before it boots from IDE.
+2026-12-23, machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy, first the version before V2.0, which only differs in the title and in the word `SRAM` instead of `RAM`, then V2.0. The photo shows V2.0; V2.1 and V2.2 are not reported yet. They show the sizes in MiB (the numbers stay the same) and wait 1 s longer for BREAK and 2 s longer before they boot from IDE. V2.2 only differs from V2.1 in the letter of the clock command, `Q` instead of `K`, and in the version numbers.
 
 ![Screen of the A7100 after the ACT V2.0, all lines GO, booting from F3](../../../pics/act-from-ram-2026-12-23.jpg)
 
@@ -585,4 +585,4 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 | SCP 1700 in F3 | before | `SCP OR CP/K`, starts, asks for the memory disk |
 | MUTOS in F3 | before | `mutosbdisk`, starts, finds KES, console, printer and ASP |
 
-Not seen on the photos: the start from IDE, the commands `K`, `KS` and `KF`, a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.
+Not seen on the photos: the start from IDE, the commands `Q`, `QS` and `QF`, a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.

@@ -22,7 +22,7 @@ SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
 OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
 
-START = ["A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+START = ["A C T - A7100 CONFIDENCE TEST, V2.2 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
 SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "RAM <= 992K . . . . . . . . GO"]
 SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
@@ -32,14 +32,14 @@ IDE = ["IDE . . GO", ":I0: . KINGSTON-SIM MASTER 128MB, 1 MiB GO", ":I1: . CF CA
 BOOT = ["A C T SUCCESSFUL...NOW BOOTING SYSTEM"]
 WAIT = ["NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 5"]
 KERNEL = "TEST KERNEL, STACK 009D:006C, TEXT GOOD, DATA GOOD, LOW MEMORY GOOD"
-MONITOR = ["MONITOR A 7100, V1.2"]
+MONITOR = ["MONITOR A 7100, V1.3"]
 NOGO = ["A C T COMPLETE...NOGO AND EXIT TO MONITOR"] + MONITOR
 AT = "--on 'MONITOR  A' "                           # keys that are typed as soon as the monitor is there
 SLOW = "AT 3.69 MHz "
 FAST_ONLY = "15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
 DEVICES = "--hd0 {ide} --hd1 none "
 
-RAM_COPY = ["LOADING ................ OK", "V2.1 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
+RAM_COPY = ["LOADING ................ OK", "V2.2 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
             "ABS or KGS/ABG - - - - - - - - GO", "PIC . . *. ?. GO", "ROMCHECKSUM . GO", "KES . . . . . . . GO"]
 
 CASES = [
@@ -81,8 +81,8 @@ CASES = [
     ("B :F2:name", "--fd2 {floppy} --keys C " + AT + "'B :F2:abc_'", ["BOOTING FROM :F2:", "PARAMETER (ABC) BLOCKS GOOD"]),
     ("B :F0: without a floppy", "--hd0 {ide} --keys C " + AT + "B:F0:_", [":F0: NOT READY", "!FROM :I0:"]),
     ("B :X0:", "--hd0 {ide} --keys C " + AT + "B:X0:_", ["UNKNOWN DEVICE", "!FROM"]),
-    ("K", "--keys A " + AT + "K_~ks_~K_~KF_~KX_~K_", ["15.00 MHz", ".ks", "3.69 MHz", ".K", "3.69 MHz", ".KF", "15.00 MHz", ".KX", "Syntax Error", ".K", "15.00 MHz"]),
-    ("boot with the slow clock", "--fd0 {floppy} --hd0 {ide} --keys A " + AT + "KS_~B:I0:_", ["3.69 MHz", "BOOTING FROM :I0: /mutos ... OK", KERNEL]),
+    ("Q", "--keys A " + AT + "Q_~qs_~Q_~QF_~QX_~Q_~K_", ["15.00 MHz", ".qs", "3.69 MHz", ".Q", "3.69 MHz", ".QF", "15.00 MHz", ".QX", "Syntax Error", ".Q", "15.00 MHz", ".K", "Bad Command"]),
+    ("boot with the slow clock", "--fd0 {floppy} --hd0 {ide} --keys A " + AT + "QS_~B:I0:_", ["3.69 MHz", "BOOTING FROM :I0: /mutos ... OK", KERNEL]),
     # Errors of the IDE loader
     ("file not found", DEVICES + "--keys C " + AT + "Bxyz_", ["BOOTING FROM :I0: /xyz ... FILE NOT FOUND"]),
     ("file is not a kernel", DEVICES + "--keys C " + AT + "Breadme_", ["BOOTING FROM :I0: /readme ... FILE IS NOT A KERNEL"]),
@@ -96,7 +96,7 @@ CASES = [
     ("no IDE interface", "--no-ide", ["IDE ? NOGO"] + NOGO + ["!:I0:"]),
     # CPU, clock, EPROMs
     ("8086", "--8086 --fd0 {floppy} " + AT + "B_~", ["CPU ? INTEL 8086, A V30 IS NEEDED NOGO", "A C T ABORTED"] + MONITOR + ["BLOCKS GOOD", "!RAM-TEST", "!SWITCHED"]),
-    ("8086, no IDE and no command K", "--8086 --hd0 {ide} " + AT + "B:I0:_~K_", MONITOR + ["NO DEVICE READY", "Bad Command"]),
+    ("8086, no IDE and no command Q", "--8086 --hd0 {ide} " + AT + "B:I0:_~Q_", MONITOR + ["NO DEVICE READY", "Bad Command"]),
     ("oscillator with 12 MHz", "--fast 12 --fd0 {floppy}", ["CPU 12.00 MHz . . . . . CLOCK SWITCHED GO", "BLOCKS GOOD", "!NOGO"]),
     ("very fast CPU, 100 MHz", "--fast 100 --hd0 {ide}", ["CPU 100.", KERNEL, "!NOGO"]),
     ("original clock generator, 4.9152 MHz", "--slow 4.9152 --fd0 {floppy}", ["CPU 4.92 MHz . . . . NEC V30 GO", "BLOCKS GOOD", "!NOGO"]),

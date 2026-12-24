@@ -1,11 +1,11 @@
 ;==============================================================================
-; v30ide.s - main file: ROM of the A7100_V30IDE, monitor V1.2 with new self test (ACT), disk drivers and boot routines
+; v30ide.s - main file: ROM of the A7100_V30IDE, monitor V1.3 with new self test (ACT), disk drivers and boot routines
 ;
 ; Board: ZVE K2771.10 with NEC V30 and the V30IDE board (clock switch, IDE interface)
 ; ROM:   32 KByte, F8000 to FFFFF, one code segment F800
 ;
 ; The monitor is the one of the original ROM. Its files are included from original/roms/ROM_A7100/src and are at the
-; same addresses as there, 0000 to 2CCF. Three parts are changed (see below), so rom_image.py sets its version to V1.2.
+; same addresses as there, 0000 to 2CCF. Three parts are changed (see below), so rom_image.py sets its version to V1.3.
 ; Everything else is new, see README.md.
 ;==============================================================================
 
@@ -18,7 +18,7 @@
         include macros.s
 
 ;------------------------------------------------------------------------------
-; 0000-2CCF: monitor V1.2. Changed parts: command list (K, in mon_cmds.s), 0780-08BF boot command, 1952-196F delay
+; 0000-2CCF: monitor V1.3. Changed parts: command list (Q, in mon_cmds.s), 0780-08BF boot command, 1952-196F delay
 ;------------------------------------------------------------------------------
         include ../../../original/roms/ROM_A7100/src/mon_cmd.s
         include ../../../original/roms/ROM_A7100/src/mon_regs.s
