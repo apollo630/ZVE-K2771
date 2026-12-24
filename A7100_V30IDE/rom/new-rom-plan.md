@@ -1,6 +1,6 @@
 # New ROM for the A7100_V30IDE: investigation, decisions and plan
 
-Requested by Jens on 2026-12-23. **State: the ROM is written and passes all tests in the simulation. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
+Requested by Jens on 2026-12-23. **State (2026-12-24): the ROM is written (V2.3), passes all tests in the simulation and runs on the machine from the test floppy. The EPROMs are not programmed yet. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
 Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/README.md), **[K]** KES manual, **[H]** measured on the machine of Jens with the [measuring floppy](../measure-floppy/README.md#results-on-the-machine),
 **[M]** MUTOS 1700: kernel on the boot floppy of Jens and its KES driver (examined, not in the repository), **[R]** simulation, mostly [`emu.c`](../sim/README.md#fast-simulation-emuc), **[C]** calculation or conclusion.
 
@@ -232,15 +232,15 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 
 - Two ROM versions in one EPROM set: only with an additional wire on the board, beside a pin with +12 V, see [above](#eproms-at-15-mhz).
 - The ACT shows the measured CPU clock and the IDE devices with name and size (accepted). The monitor line shows the date of the ROM, so that the versions can be told apart.
-- A monitor command for the clock instead of the [three steps by hand](../ide-board/README.md#switching-by-hand-from-the-monitor).
+- A monitor command for the clock instead of the [three steps by hand](../ide-board/README.md#switching-by-hand-from-the-monitor). Done: `Q`, `QS`, `QF` (V2.2).
 
 ## Order of work
 
 1. [Measuring floppy](../measure-floppy/README.md). Done, the cause of the floppy problem is proven.
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
 3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The present patched ROM stays as it is. `make` compares the monitor byte for byte with the original.
-4. Tests in the simulation: 86 cases, among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
-5. Test on the machine: from the test floppy in the RAM done on 2026-12-23, [all tests GO](v30ide/doc/ACT.md#8-runs-on-the-machine). **Open:** the [test with the EPROMs](v30ide/README.md#first-test-on-the-machine).
+4. Tests in the simulation: 95 cases (V2.3), among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
+5. Test on the machine: from the test floppy in the RAM done on 2026-12-23 and 24 up to V2.3, [all tests GO](v30ide/doc/ACT.md#8-runs-on-the-machine). **Open:** the [test with the EPROMs](v30ide/README.md#first-test-on-the-machine).
 
 ## Differences from the plan
 

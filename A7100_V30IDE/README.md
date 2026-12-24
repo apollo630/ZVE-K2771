@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-23): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. The [new ROM](rom/v30ide/README.md) is written and passes all tests in the simulation; the test on the machine is next.**
+**Status (2026-12-24): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. The [new ROM](rom/v30ide/README.md) V2.3 passes all tests in the simulation and, started from a floppy in the RAM, on the machine. Next: programming the EPROMs. Until then the patched ROM is fitted.**
 
 ## Folders
 
@@ -12,13 +12,14 @@ Folders are created when their data arrive.
 
 | Folder | Content | Status |
 |---|---|---|
+| [`machine-configuration.md`](machine-configuration.md) | **which card is in which slot** of the machine, checked against the manuals | present |
 | [`ide-board/`](ide-board/README.md) | piggyback board A7100_V30IDE V1.1: KiCad project, production data, GAL sources, connection to the ZVE | present |
 | [`sram/`](sram/README.md) | the A7100_SRAM board, for information; why SCP 1700 and CP/K do not boot with 1 MiB, and how they would | present |
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`memory-timing.md`](memory-timing.md) | measured memory accesses at 3.75 and 15 MHz with OPS and SRAM card, where the wait states come from | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why only SanDisk cards can be inserted during operation and why the master gets read errors, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
-| [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | in the simulation, not yet on the machine |
+| [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | V2.3 runs on the machine from the test floppy (2026-12-24), EPROMs not programmed yet |
 | [`measure-floppy/`](measure-floppy/README.md) | floppy that measures the card at both clocks, with the results of the machine; start floppy that boots other floppies at 15 MHz | present |
 | [`cf-test-floppy/`](cf-test-floppy/README.md) | floppy that tests CF cards beside the DOM, to find out why some are not recognised | done: the DOM covers the status of the cards |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
@@ -56,7 +57,7 @@ Folders are created when their data arrive.
 - **Memory at 15 MHz:** 3 or 4 wait states with the SRAM card, 10 or 11 with the OPS. Two of them come from the enable delay of the 8288, the rest from the wait generator and the READY logic: [memory-timing.md](memory-timing.md).
   Goal of Jens for a future version: no wait states at all.
 - **Jumpers:** all wire-wrap jumpers of the modified card are in the original state (Jens, 2026-12-22).
-- **Slots** (Jens, 2026-12-22): the ZVE is in slot 3 (third from below). The three OPS cards were removed, the 1 MiB SRAM card replaces them.
+- **Slots** (Jens, 2026-12-22 and 2026-12-24): the ZVE is in slot 3 (third from below), the 1 MiB SRAM card in slot 2, in place of the OPS cards. All slots: [machine-configuration.md](machine-configuration.md).
   Conclusions from the slot table of the operating manual ([a7100-system.md](../original/docs/a7100-system.md#slots-17)), not measured:
   - Slot 3 is the normal ZVE slot of a machine without a ZPS (set-ups a1 and a2).
   - Slot 3 is on neither secondary bus. `/HIGH`, `/LOW` and `/PROM-LOCK` on X2 therefore reach no other card, and the SRAM card can reach the ZVE only over the
@@ -73,10 +74,10 @@ Folders are created when their data arrive.
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
 3. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus
    before that? To be checked in the simulation.
-4. In which slot is the SRAM card? (It replaces the three OPS cards and can only use X1, see Findings.)
 
 Solved:
 
+- **Slot of the SRAM card** (2026-12-24, Jens): slot 2, see [machine-configuration.md](machine-configuration.md).
 - **SCP 1700 and MUTOS start at 15 MHz** (2026-12-23, Jens, with the [start floppy](measure-floppy/README.md#start-floppy-for-15-mhz)). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
   So the new ROM boots at 15 MHz.
 - **EPROM and ports of the board at 15 MHz** (2026-12-23): one wait state as at the slow clock, by [simulation](sim/README.md#eprom-and-ports-of-the-board-run_localpy) and by the measured time of a loop in the EPROM. So the EPROMs should have 100 ns, and
