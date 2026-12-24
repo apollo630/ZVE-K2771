@@ -15,7 +15,7 @@ Two small programs that start from a floppy, as preparation for a [new ROM](../r
 
 ## Results on the machine
 
-Photo of Jens, 2026-12-23. ZVE with V30, piggyback board V1.1, SRAM card, patched ROM in AT28C64B with 120 ns, KES, Gotek as F3.
+Photo of Jens, 2026-12-23. ZVE with V30, piggyback board V1.1, SRAM card, patched ROM in AT28C64 with 150 ns, KES, Gotek as F3.
 
 ```
 IDE 0: ready after 2 ms, PQI IDE DiskOnModule, 125 MByte, 0 errors

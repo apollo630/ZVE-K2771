@@ -10,7 +10,7 @@ and as soon as a finding is established. Rules for this file:
 - **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -58,6 +58,7 @@ Kept outside the repository, in the shared project folder:
 | `A7150-Unterrichtsmaterial-Techniker.pdf` | training material for the A7150, 418 pages, no text layer. Hardware chapters and ACT were compared on 2026-12-22; the parts on printers, operating systems and programming were not read |
 | `handbuch/ocr/a7150-training/NNN.txt` | raw OCR text of its hardware chapters, NNN = PDF page |
 | `A7100_SRAM/boot-disks-patched/` | patched SCP 1700 and CP/K disk images for 1 MiB (third-party software, not for the public repository) |
+| `A7100_V30IDE/zve-photos-2026-12-24/`, `IMG_20261224_*.jpg` | 34 full-size photos of the modified ZVE without the piggyback board: 16 in the folder, 18 in the root |
 | `A7100_SRAM/sim-boot/` | patch for `original/sim` that boots a disk image (more functions of the KES model, INT instructions, keys), experimental, with a README |
 
 ## 2. Status
@@ -149,7 +150,7 @@ CPU card:
   The write does not reach the system bus.
 - **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 only leads to the wire-wrap pin X716 (netlist). **X716 is not wired** (corrected 2026-12-23): it is not in table 7-21, and bare on `original/pics/ZVE-K2771.10_ROM_section.JPG`, where only X715-X717 is wired. An 8 KByte chip does not use pin 26, but in a 27C128, 27C256 or 27C512 it is A13 and would be open. These need a wire X716-X719 (+5 V). **X718 directly beside X716 is +12 V** and destroys modern chips. Pin positions: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#eproms-at-15-mhz).
   At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy); the number of wait states agrees with a loop timed on the machine).
-  The A7100_V30IDE has AT28C64B-12PC (EEPROM, 120 ns; Jens, "I think"; an earlier reading of the photos as 150 ns was wrong). At 15 MHz they work without errors (measured 2026-12-23), but outside their data sheet.
+  The A7100_V30IDE has AT28C64-15PC (EEPROM, 150 ns, date code 1909; Jens, 2026-12-24, from chips with the same date code; "120 ns" in older notes was wrong). At 15 MHz they work without errors (measured 2026-12-23), but outside their data sheet.
 - **V30, measured on 2026-12-23:** `LOOP` takes 16 clocks per turn at an even address with one wait state, about 20 at an odd one, 21 in the SRAM card at 15 MHz. A jump first finishes the prefetch that has begun, then the fetch at the new address
   starts six clocks later. Shifts take 7 + n clocks, which makes a delay of the ACT too short above 3.76 MHz: the reason why the ACT fails with the V30 above 3.75 MHz ([ide-board](../A7100_V30IDE/ide-board/README.md#clock-switching-and-the-reason-for-it)).
 - `/SB-DA-CS` (data drivers to the system bus) depends on DEN of the 8288 GJDI only. The AEN input of the 8288 keeps the write
@@ -170,6 +171,8 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
   Slot 3 is on no secondary bus, so X2 of the ZVE reaches no other card; see [README](../A7100_V30IDE/README.md#findings).
 - **ASP, V.24:** set to synchronous at the factory, a switch on the card changes it to asynchronous. Cards of the A7100 and the A7150 compared: [a7100-system.md](../original/docs/a7100-system.md#cards-of-the-a7100-and-the-a7150).
 - All jumpers of the modified card are in the original state (Jens, 2026-12-22).
+- **Modified ZVE checked with 34 photos (2026-12-24):** all changes agree with netlist and schematic; only the ends of `AB1`–`AB3` are hidden. The wire on the solder side is a repair of `AB1` (CGCL.10 to the via `DCDH`), not a change of the circuit.
+  Jens measured `AB1`. All nine electrolytic capacitors, five ceramic ones and S1 were replaced; the values fit. Open: R17, which sets the bus time-out together with C4 (now 1 µF), cannot be read on the photos. [Details](../A7100_V30IDE/zve-changes.md#check-with-the-photos-of-2026-12-24), [capacitors](../A7100_V30IDE/zve-changes.md#replaced-capacitors).
 - The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
 - **IR6 is wired for the keyboard:** K7637.9x only the receiver interrupt (as in `sim/jumpers_K2771.10.txt`), K7672 receiver OR
   transmitter interrupt (X830–X817, X840–X833, X801–X814). In the simulation ROM V1.1 does not see the operator's key in the PIC test

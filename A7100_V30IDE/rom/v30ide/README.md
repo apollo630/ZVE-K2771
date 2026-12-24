@@ -38,7 +38,7 @@ New ideas that came with it: check of EPROMs, RAM and ports at 15 MHz before the
 | `v30ide-261.rom` | `ZVE-K2771.10-261.rom` | BOCL | FC000–FFFFF, even addresses |
 | `v30ide-259.rom` | `ZVE-K2771.10-259.rom` | AHCL | FC000–FFFFF, odd addresses |
 
-Always change all four. `v30ide.rom` is the complete image for the simulation. At 15 MHz the EPROMs should have 100 ns or less; the AT28C64B-12PC in the machine have 120 ns and work there, see [EPROMs at 15 MHz](../new-rom-plan.md#eproms-at-15-mhz).
+Always change all four. `v30ide.rom` is the complete image for the simulation. At 15 MHz the EPROMs should have 100 ns or less; the AT28C64-15PC in the machine have 150 ns and work there, see [EPROMs at 15 MHz](../new-rom-plan.md#eproms-at-15-mhz).
 
 ### What the screen shows
 

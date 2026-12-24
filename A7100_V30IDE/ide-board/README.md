@@ -101,7 +101,9 @@ All of them agree with our netlist of the original:
 | DB8–DB15 (`DBF`) | AEBG (8286) pins 1–8 |
 | AB1–AB3 | BGBW (8282) pins 18, 17, 16; also EPROM CGCL pins 10, 9, 8 |
 | ABC–ABF | AEBO (8282) pins 15–12; also CIBG pins 5–8, CMBW pins 6, 5, 3, 2, CWCL pins 5, 6, 7, 4 |
-| AB4, AB5 | not marked; in the netlist BGBW pins 15, 14 and EPROM CGCL pins 7, 6 |
+| AB4, AB5 | not marked; in the netlist BGBW pins 15, 14 and EPROM CGCL pins 7, 6. The photos of 2026-12-24 show two wires at BGBW pins 15 and 14 |
+
+Checked again with the photos of 2026-12-24: [zve-changes.md](../zve-changes.md#check-with-the-photos-of-2026-12-24). GND of CN3 comes from BGAO.10, BGAW.10 and BMBG.7.
 
 `CN1` (control connector), confirmed by Jens on 2026-12-22:
 
