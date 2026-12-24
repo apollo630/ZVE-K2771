@@ -56,14 +56,15 @@ Conclusions, not measured:
 
 So the Medion card does not have to violate the specification. It only lacks an option that this circuit needs. Switching the supply of the socket would help here, see the [proposal](#proposal-for-the-present-adapter).
 
-**The Cisco and no-name cards have another problem.** They never work in IDE mode on this machine (Jens, 2026-12-23), so neither the moment of insertion nor a switched supply matters. The cause is not known. Candidates, none tested:
+**The Cisco and no-name cards have another problem.** They never work in IDE mode on this machine (Jens, 2026-12-23), so neither the moment of insertion nor a switched supply matters. The cause is not known.
+The [new ROM](rom/v30ide/README.md) V2.0 does not recognise the Cisco card either: `NOT READY`, also if the card is inserted before power-on (Jens, 2026-12-24). It resets both devices, waits up to 10 s and does not look at the LBA bit, so the LBA condition of the driver cannot be the only cause. Candidates, none tested:
 
 - The card does not support True IDE mode properly, or does not work as slave beside this DOM.
-- The driver accepts only cards that report LBA.
+- The driver accepts only cards that report LBA. (Not enough as an explanation, see above.)
 - The strobes are too short at 15 MHz: 2 clocks = 133 ns plus wait states. For data, PIO mode 0 needs 165 ns and mode 2 needs 100 ns ([ATA-3](https://www.pjrc.com/docs/specs/disk/ata3r6_10.html), table 21),
   but for the registers modes 0–2 need 290 ns (from memory). There is no IORDY that could stretch an access.
 
-The boot messages of MUTOS narrow it down: the driver identifies both devices *before* it switches to 15 MHz, see [Tests](#tests).
+**The [CF test floppy](cf-test-floppy/README.md) (2026-12-24) tells these cases apart**, results are open. The boot messages of MUTOS narrow it down, too: the driver identifies both devices *before* it switches to 15 MHz, see [Tests](#tests).
 
 ## Problem 2: read errors of the master
 
@@ -97,6 +98,7 @@ Other causes, less probable now:
 
 | Test | Meaning |
 |---|---|
+| [CF test floppy](cf-test-floppy/README.md) with every card, inserted during operation and before power-on | which part fails: no answer, wrong mode, slave role, IDENTIFY, LBA, 15 MHz |
 | **Without any change:** unmount the CF card, then read something from the master that is not in the cache (for example from its raw device), then change the card | no read errors: the driver was the cause. It is also a workaround |
 | Look at the error message. The driver reports error code 1 for a time-out, and the status with 2 in the low byte for an error from the device | 1, after a noticeable delay: fits the driver. Another code: the DOM itself reports an error |
 | After the failure, use the soft reset (pulse on `/IDERESET`), power stays on | works again: fits the driver. Still broken: the DOM hangs, for example after a voltage dip |

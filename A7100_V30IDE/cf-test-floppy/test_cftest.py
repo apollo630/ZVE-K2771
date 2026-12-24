@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Runs cftest.img in the fast simulation (../sim/emu.c) with good, missing and faulty CF cards and checks the results.
+
+usage: test_cftest.py          after build.sh and "make" in ../rom/v30ide; needs a C compiler
+"""
+import os
+import subprocess
+import sys
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+EMU = "../sim/build/emu"
+OLD, NEW = "../rom/ZVE-K2771.10.rom.patched", "../rom/v30ide/build/v30ide.rom"
+READY = "CL CH DH"                                  # end of the menu
+GOOD = [">>> 0: WORKS", ">>> 1: WORKS"]
+
+
+def one(result):                                    # expected results if only device 1 has a problem
+    return [">>> 0: WORKS", ">>> 1: " + result]
+
+
+CASES = [                                           # name, ROM, options, keys, expected lines in this order
+    ("good card", OLD, "", "~C", ["=== TEST 1: CISCO ==="] + GOOD),
+    ("good card, new ROM", NEW, "", "~C", ["=== TEST 1: CISCO ==="] + GOOD),
+    ("no card", OLD, "--hd1 none", "~0", ["TEST 1: NO CARD"] + one("NOT PRESENT, THE OTHER DEVICE ANSWERS FOR IT")),
+    ("no DOM", OLD, "--hd0 none", "~n", ["TEST 1: NO-NAME (MEMORYPARTNER)", ">>> 0: NOT PRESENT, THE OTHER DEVICE ANSWERS FOR IT", ">>> 1: WORKS"]),
+    ("no DOM, no card", OLD, "--hd0 none --hd1 none", "~_", ["TEST 1: OTHER CARD", ">>> 0: NO ANSWER, THE STATUS IS ALWAYS FF", ">>> 1: NO ANSWER, THE STATUS IS ALWAYS FF"]),
+    ("needs 3 s after the reset", OLD, "--ide-ready1 3000", "~M", ["TEST 1: MEDION", "READY AFTER 2999 MS"] + GOOD),
+    ("open data lines", OLD, "--cf open", "~C", one("NO ANSWER, THE DATA LINES ARE OPEN")),
+    ("always FF", OLD, "--cf ff", "~C", one("NO ANSWER, THE STATUS IS ALWAYS FF")),
+    ("memory mode", OLD, "--cf memory", "~C", one("ANSWERS READS, IGNORES WRITES: NOT IN IDE MODE?")),
+    ("always busy", OLD, "--cf busy", "~C", one("STAYS BUSY AFTER THE RESET")),
+    ("IDENTIFY refused", OLD, "--cf abort", "~C", one("PRESENT, BUT IDENTIFY ENDS WITH AN ERROR")),
+    ("no data", OLD, "--cf nodata", "~C", one("PRESENT, BUT NO DATA AFTER IDENTIFY")),
+    ("answers like device 0", OLD, "--cf same", "~C", one("THE SAME DEVICE AS DEVICE 0")),
+    ("no LBA", OLD, "--cf nolba", "~C", one("WORKS, BUT DOES NOT KNOW LBA")),
+    ("registers too slow", OLD, "--cf slowreg", "~C", one("WORKS WITH THE SLOW CLOCK, REGISTER ERRORS AT 15 MHZ")),
+    ("data too slow", OLD, "--cf slowdata", "~C", one("WORKS WITH THE SLOW CLOCK, IDENTIFY FAILS AT 15 MHZ")),
+    ("inserted later", OLD, "--cf-in 45", "~0", ["TEST 1: NO CARD"] + one("NOT PRESENT, THE OTHER DEVICE ANSWERS FOR IT")
+     + ["TEST 2: SANDISK"] + GOOD, "~~~~~~~~~~~~S"),
+    ("end", OLD, "", "~E", ["*Break* at 1000:"]),
+]
+
+
+def main():
+    os.makedirs("../sim/build", exist_ok=True)
+    subprocess.run(["cc", "-O2", "-o", EMU, "../sim/emu.c"], check=True)
+    bad = 0
+    for name, rom, options, keys, expected, *more in CASES:
+        command = [EMU, "--rom", rom, "--fd3", "cftest.img", "--seconds", "200", *options.split(), "--on", READY, keys]
+        if more:                                    # keys for the second menu
+            command += ["--on", ">>> 1", more[0]]
+        text = " ".join(subprocess.run(command, capture_output=True, text=True).stdout.split())
+        at, missing = 0, []
+        for line in expected:
+            found = text.find(line, at)
+            if found < 0:
+                missing.append(line)
+            else:
+                at = found + 1
+        if ">>> 1: WORKS" in expected and "WORKS," in text:
+            missing.append("exactly WORKS")
+        bad += bool(missing or "!!!" in text)
+        print("%-28s %s" % (name, "ok" if not missing and "!!!" not in text else "BAD: %s" % (missing or "message of the simulation")))
+    print("%d cases, %d bad" % (len(CASES), bad))
+    sys.exit(bad > 0)
+
+
+main()

@@ -1114,6 +1114,14 @@ static void kes_out(u8 v)
 static struct { u8 *d; long n; int fitted; char name[41]; } hd[2] = { { 0, 0, 1, "KINGSTON-SIM MASTER 128MB" }, { 0, 0, 1, "CF CARD-SIM SLAVE 512MB" } };
 static struct { u8 feat, count, sec, cl, ch, dh, status[2], error[2]; u16 buf[256]; int pos, left, srst; u32 lba; i64 ready[2]; } ide;
 
+/* Faulty CF cards as device 1 (--cf). A card that is not inserted (--cf-in, --cf-out) counts as missing: device 0 answers for it */
+enum { CF_OK, CF_OPEN, CF_FF, CF_MEMORY, CF_BUSY, CF_ABORT, CF_NODATA, CF_SAME, CF_NOLBA, CF_SLOWREG, CF_SLOWDATA };
+static const char *const cf_types[] = { "ok", "open", "ff", "memory", "busy", "abort", "nodata", "same", "nolba", "slowreg", "slowdata" };
+static struct { int type; i64 in, out; long n; u8 bus; } card = { .out = NEVER };
+
+static int ide_fitted(int u) { return hd[u].fitted && (!u || (now() >= card.in && now() < card.out)); }
+static int cf_is(int u, int type) { return u && card.type == type && ide_fitted(1); }
+
 static void ide_reset(void)
 {
     ide.count = ide.sec = ide.error[0] = ide.error[1] = 1;
@@ -1139,6 +1147,9 @@ static void ide_sector(int u)           /* next sector to the buffer */
 static void ide_out(int n, u8 v)
 {
     int u = ide.dh >> 4 & 1;
+    card.bus = v;
+    if (n < 6 && (cf_is(u, CF_MEMORY) || (cf_is(u, CF_SLOWREG) && fast && ++card.n % 3 == 0))) return;
+    if (n == 7 && (cf_is(u, CF_MEMORY) || cf_is(u, CF_OPEN) || cf_is(u, CF_FF) || cf_is(u, CF_BUSY))) return;
     switch (n) {
     case 1: ide.feat = v; break;
     case 2: ide.count = v; break;
@@ -1147,27 +1158,36 @@ static void ide_out(int n, u8 v)
     case 5: ide.ch = v; break;
     case 6: ide.dh = v; break;
     case 7:
-        if (!hd[u].fitted) break;
+        if (!ide_fitted(u)) break;
         if (now() < ide.ready[u] || ide.srst) { printf("!!! IDE: command %02X while BSY = 1\n", v); break; }
         ide.status[u] = 0x50;
         ide.error[u] = 0;
         ide.ready[u] = now() + 300 * US;
-        if (v == 0xEC) {
+        if (v == 0x90) {                                                /* diagnostic: both devices, 01 = good */
+            ide.dh = 0;
+            ide.error[0] = ide.error[1] = 1;
+            ide.status[0] = ide.status[1] = 0x50;
+            ide.ready[0] = ide.ready[1] = now() + 300 * US;
+        } else if (v == 0xEC && cf_is(u, CF_NODATA)) {
+            ide.pos = 256;                                              /* ready, but no data */
+        } else if (v == 0xEC && !cf_is(u, CF_ABORT)) {
+            const char *name = hd[cf_is(u, CF_SAME) ? 0 : u].name;
             static const int size[2] = { 253952, 1000944 };
             memset(ide.buf, 0, 512);
             ide.buf[0] = 0x848A; ide.buf[1] = 1000; ide.buf[3] = 16; ide.buf[6] = 63;
             for (int i = 0; i < 20; i++) {
-                int k = 2 * i, len = strlen(hd[u].name);
-                ide.buf[27 + i] = (k < len ? hd[u].name[k] : ' ') << 8 | (k + 1 < len ? hd[u].name[k + 1] : ' ');
+                int k = 2 * i, len = strlen(name);
+                ide.buf[27 + i] = (k < len ? name[k] : ' ') << 8 | (k + 1 < len ? name[k + 1] : ' ');
             }
-            ide.buf[49] = 0x200;
-            u32 total = hd[u].d ? hd[u].n / 512 : size[u];
+            ide.buf[49] = cf_is(u, CF_NOLBA) ? 0 : 0x200;
+            u32 total = hd[u].d ? hd[u].n / 512 : size[cf_is(u, CF_SAME) ? 0 : u];
             ide.buf[60] = total;
             ide.buf[61] = total >> 16;
             ide.pos = ide.left = 0;
             ide.status[u] = 0x58;
-        } else if (v == 0x20 || v == 0x21) {
-            ide.lba = ide.sec | ide.cl << 8 | ide.ch << 16 | (ide.dh & 15) << 24;
+        } else if ((v == 0x20 || v == 0x21) && !(ide.dh & 0x40 && cf_is(u, CF_NOLBA))) {
+            ide.lba = ide.dh & 0x40 ? ide.sec | ide.cl << 8 | ide.ch << 16 | (ide.dh & 15) << 24
+                                    : ((ide.cl | ide.ch << 8) * 16 + (ide.dh & 15)) * 63 + ide.sec - 1;
             ide.left = (ide.count ? ide.count : 256) - 1;
             ide_sector(u);
         } else { ide.status[u] = 0x51; ide.error[u] = 4; }
@@ -1179,12 +1199,16 @@ static void ide_out(int n, u8 v)
     }
 }
 
-static u8 ide_in(int n)
+static u8 ide_get(int n)
 {
     int u = ide.dh >> 4 & 1;
-    if (!hd[0].fitted && !hd[1].fitted) return 0xFF;
+    if (!hd[0].fitted && !ide_fitted(1)) return 0xFF;
+    if (cf_is(u, CF_OPEN)) return card.bus;                               /* nobody drives the lines, they keep the last value */
+    if (cf_is(u, CF_FF)) return 0xFF;
+    if (cf_is(u, CF_MEMORY)) { static const u8 v[8] = { 0, 1, 1, 1, 0, 0, 0xA0, 0x50 }; return v[n & 7]; }
+    if (cf_is(u, CF_BUSY) && (n == 7 || n == 14)) return 0x80;
     if (n == 7 || n == 14) {
-        if (!hd[u].fitted) return 0;
+        if (!ide_fitted(u)) return 0;
         return ide.srst || now() < ide.ready[u] ? 0x80 : ide.status[u];
     }
     switch (n) {
@@ -1198,6 +1222,8 @@ static u8 ide_in(int n)
     return 0xFF;
 }
 
+static u8 ide_in(int n) { return card.bus = ide_get(n); }
+
 static u16 ide_data(int write, u16 v)
 {
     int u = ide.dh >> 4 & 1;
@@ -1205,6 +1231,7 @@ static u16 ide_data(int write, u16 v)
     if (!opt.ide) { skip_to(now() + 10 * MS); return 0xFFFF; }
     if (write || ide.pos > 255) return 0xFFFF;
     v = ide.buf[ide.pos++];
+    if (cf_is(u, CF_SLOWDATA) && fast && ++card.n % 100 == 0) v ^= 0x0100;
     if (ide.pos == 256) {
         ide.status[u] = 0x50;
         if (ide.left) { ide.left--; ide.ready[u] = now() + 100 * US; ide_sector(u); }
@@ -1394,6 +1421,8 @@ static void usage(void)
          "  --pit-dead N           fault: this counter of the PIT does not run; --irq-dead N: this interrupt line is broken\n"
          "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
          "  --ide-bad N            fault: this sector cannot be read\n"
+         "  --cf TYPE              fault: device 1 is ok, open, ff, memory, busy, abort, nodata, same, nolba, slowreg or slowdata\n"
+         "  --cf-in S, --cf-out S  device 1 is inserted and removed at these times (s)\n"
          "  --log-kes, --log-io N (from second N - 1 on), --log-tone, --quiet\n"
          "  --dump FILE            write the memory (1 MiB) at the end");
     exit(1);
@@ -1403,7 +1432,7 @@ int main(int argc, char **argv)
 {
     long n = 0;
     u8 *rom = 0;
-    double break_s = -1;
+    double break_s = -1, cf_in = 0, cf_out = -1;
     setvbuf(stdout, 0, _IOLBF, 0);
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : "";
@@ -1411,7 +1440,8 @@ int main(int argc, char **argv)
             { "--slow", &opt.slow }, { "--fast", &opt.fast }, { "--seconds", &opt.seconds }, { "--kes-start", &opt.kes_start }, { "--kes-first", &opt.kes_first },
             { "--kes-busy", &opt.kes_busy },
             { "--kes-int", &opt.kes_int }, { "--kes-op", &opt.kes_op }, { "--kes-sector", &opt.kes_sector }, { "--kes-poll", &opt.kes_poll }, { "--kes-pulse", &opt.kes_pulse },
-            { "--ide-ready0", &opt.ide_ready[0] }, { "--ide-ready1", &opt.ide_ready[1] }, { "--kgs-start", &opt.kgs_start }, { "--break", &break_s } };
+            { "--ide-ready0", &opt.ide_ready[0] }, { "--ide-ready1", &opt.ide_ready[1] }, { "--kgs-start", &opt.kgs_start }, { "--break", &break_s },
+            { "--cf-in", &cf_in }, { "--cf-out", &cf_out } };
         unsigned k;
         for (k = 0; k < sizeof num / sizeof *num; k++)
             if (!strcmp(a, num[k].name)) { *num[k].to = atof(v); i++; break; }
@@ -1437,6 +1467,11 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--irq-dead")) { opt.irq_dead = atoi(v); i++; }
         else if (!strcmp(a, "--fd-bad")) { sscanf(v, "%d,%d", &opt.fd_bad, &opt.fd_bad_cyl); i++; }
         else if (!strcmp(a, "--ide-bad")) { opt.ide_bad = atol(v); i++; }
+        else if (!strcmp(a, "--cf")) {
+            for (card.type = CF_OK; card.type <= CF_SLOWDATA && strcmp(v, cf_types[card.type]); card.type++) ;
+            if (card.type > CF_SLOWDATA) usage();
+            i++;
+        }
         else if (!strcmp(a, "--fast-only")) opt.fast_only = 1;
         else if (!strcmp(a, "--k7672-wiring")) opt.tx_irq = 1;
         else if (!strcmp(a, "--no-kgs")) opt.kgs = 0;
@@ -1460,6 +1495,8 @@ int main(int argc, char **argv)
     memcpy(mem + 0xF8000, rom, n);
     for (u32 i = 0; i < ram_top; i++) { mem[i] = i * 7 + 3; parity[i] = (i * 2654435761u) >> 31; }     /* random contents after power-on */
     plain = !opt.ops && opt.ram_fault < 0 && !opt.ram_line;
+    card.in = cf_in * 1e12;
+    if (cf_out >= 0) card.out = cf_out * 1e12;
     if (break_s >= 0) opt.break_at = break_s * 1e12;
     for (int i = 0; i < 25; i++) { memset(page[i], ' ', 80); page[i][80] = 0; }
     kgs.due = (i64)(opt.kgs_start * MS);

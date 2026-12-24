@@ -83,6 +83,14 @@ def partition(image, start=63):
     return bytes(mbr) + bytes((start - 1) * 512) + image
 
 
+def old_boot_sector(image, start):
+    """File system on the whole device, with a rest of an old MBR in its first sector: signature and first partition entry."""
+    mbr = bytearray(512)
+    struct.pack_into("<HH", mbr, 0x1BE + 8, start & 0xFFFF, start >> 16)
+    mbr[0x1FE:] = b"\x55\xAA"
+    return bytes(mbr) + image[512:]
+
+
 def floppy(build):
     """Floppy with a boot label at 180H. From block 6 on every block contains its number."""
     image = assemble("floppy", build)

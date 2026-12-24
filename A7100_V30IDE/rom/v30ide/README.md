@@ -1,8 +1,8 @@
 # New ROM for the A7100_V30IDE
 
-ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1; self test (ACT), disk drivers and boot routines are new.
+ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.2; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-23): complete, passes all [tests in the simulation](#tests). On the machine it has run from the [test floppy](#test-floppy-the-rom-in-the-ram), all tests GO, also with V2.0, SCP and MUTOS start from F3** ([photo and results](doc/ACT.md#8-first-run-on-the-machine)). Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine).
+**State (2026-12-24): V2.1 is complete, passes all [tests in the simulation](#tests). On the machine it has run from the [test floppy](#test-floppy-the-rom-in-the-ram), all tests GO with V2.0, SCP and MUTOS start from F3; V2.1 has not run there yet** ([photo and results](doc/ACT.md#8-first-run-on-the-machine)). Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine). **The EPROMs will be changed when it is known why some CF cards are not recognised** ([test floppy](../../cf-test-floppy/README.md)), so that this has to be done only once.
 
 **Every step of the self test, every sign and message: [doc/ACT.md](doc/ACT.md)**, also as [PDF](doc/ACT.pdf).
 
@@ -13,12 +13,12 @@ Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has pro
 | Wish of Jens | Solution |
 |---|---|
 | Documented source | one file for each subject, every routine with its inputs and outputs, see [source files](#source-files) |
-| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.0 V30IDE VERSION, 2026-12-23` (in `title.s`). V1.1 is the version of the original; the monitor is unchanged and still prints it |
+| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 2026-12-24` (in `title.s`). V1.1 is the version of the original. The monitor has three changed parts (command list, boot command, delay), so it prints `V1.2` |
 | V30 test at the beginning | with the code of the boot floppy. An 8086 gives a long tone at once, later the message `INTEL 8086, A V30 IS NEEDED`, then the monitor. No automatic boot |
 | Floppy driver independent of the clock | all waits are measured with a timer. The cause of the trouble at 15 MHz was a wait of 1.08 ms where the KES needs 1.10 ms |
 | All tests pass at both clocks | the same: no counted loops, except in the signals for fatal errors |
 | Test for the SRAM card, OPS still supported | both kinds of cards are recognised, see [RAM-TEST](#meaning-of-the-dots) |
-| IDE loader as last boot device, 3 s to cancel | see [booting](#booting) |
+| IDE loader as last boot device, 5 s to cancel | see [booting](#booting) |
 | Clock | short test with the slow clock, then **15 MHz, also for booting**. A test that fails is repeated with the slow clock. The screen says what happens |
 | CPU clock and IDE devices are shown | measured clock; name and size of the devices |
 
@@ -44,9 +44,9 @@ Always change all four. `v30ide.rom` is the complete image for the simulation. A
 Start without a floppy, in the simulation. The times are seconds after RESET; before 9 s the terminal card runs its own self test, so the first lines are stored and come together.
 
 ```
- 2.7  long tone. BREAK is possible until 5.3
- 5.4  beep: start of the RAM test, 8.2 beep: end
- 9.2  A C T - A7100 CONFIDENCE TEST, V2.0 V30IDE VERSION, 2026-12-23
+ 2.7  long tone. BREAK is possible until 6.3
+ 6.4  beep: start of the RAM test, 9.2 beep: end
+ 9.4  A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 2026-12-24
        TEST:                                                        STATUS:
       CPU 3.69 MHz   . . . .      NEC V30                             GO
       CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -55,26 +55,26 @@ Start without a floppy, in the simulation. The times are seconds after RESET; be
       RAM-TEST                    TOTAL MEMORY = 992K
         RAM <= 992K  . . . . . . . .                                  GO
       ABS or KGS/ABG . . . . . . . .                                  GO
-12.5  PIC            . . *. ?.                                        GO         3 s for a key: A, C or T
-12.6  ROMCHECKSUM    .                                                GO
-12.6  GENERAL        . . . - . . . . .                                GO
-12.6  STORAGE-DEVICES
-12.8    KES          . . . . . . .                                    GO
-12.8    :F0:         .                                             NOT READY
-12.8    :F1:         .                                             NOT READY
-12.9    :F2:         .                                             NOT READY
-12.9    :F3:         .                                             NOT READY
-12.9    IDE          . .                                              GO
-12.9    :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MB              GO
-13.0    :I1:         .   CF CARD-SIM SLAVE 512MB, 488 MB              GO
-13.2  A C T  SUCCESSFUL...NOW BOOTING SYSTEM
-      NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 3             counts down
-16.3  BOOTING FROM :I0: /mutos ... OK
+12.7  PIC            . . *. ?.                                        GO         3 s for a key: A, C or T
+12.8  ROMCHECKSUM    .                                                GO
+12.8  GENERAL        . . . - . . . . .                                GO
+12.8  STORAGE-DEVICES
+13.0    KES          . . . . . . .                                    GO
+13.0    :F0:         .                                             NOT READY
+13.1    :F1:         .                                             NOT READY
+13.1    :F2:         .                                             NOT READY
+13.1    :F3:         .                                             NOT READY
+13.1    IDE          . .                                              GO
+13.1    :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MiB             GO
+13.2    :I1:         .   CF CARD-SIM SLAVE 512MB, 488 MiB             GO
+13.4  A C T  SUCCESSFUL...NOW BOOTING SYSTEM
+      NO BOOT FLOPPY. BOOTING FROM IDE, ANY KEY = MONITOR: 5             counts down
+18.5  BOOTING FROM :I0: /mutos ... OK
 ```
 
 `.` = good, `?` = bad, `-` = not possible here. The ACT is positive if all lines are GO and at least one floppy drive or IDE device is ready.
 
-If a test fails at 15 MHz, a line with `AT 3.69 MHz` shows the same test with the slow clock. If it passes now, `15 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz` follows. Otherwise the clock is not the reason, and the computer goes back to 15 MHz.
+If a test fails at 15 MHz, a line with `AT 3.69 MHz` shows the same test with the slow clock. If it passes now, `15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz` follows. Otherwise the clock is not the reason, and the computer goes back to 15 MHz.
 In both cases the ACT ends with NOGO in the monitor.
 
 ### Meaning of the dots
@@ -82,7 +82,7 @@ In both cases the ACT ends with NOGO in the monitor.
 | Line | Dots and messages |
 |---|---|
 | CPU 3.69 MHz | 1 V30, 2 RAM 00000–00FFF, 3 clock and timer 0, 4 check sum of the EPROMs |
-| CPU 15.00 MHz | check by a program in the RAM: 1 clock has changed, 2 frequency and timers, 3 EPROMs, read four times, 4 copying from EPROM to RAM, 5 ports of PIC and PPI. An error in 1, 3, 4 or 5: `STAYING AT 3.69 MHz`; only a wrong frequency: `MEASURED` |
+| CPU 15.00 MHz | check by a program in the RAM: 1 clock has changed, 2 frequency and timers, 3 EPROMs, read four times, 4 copying from EPROM to RAM, 5 ports of PIC and PPI. An error in 1, 3, 4 or 5: `STAYING AT 3.69 MHz`; only a wrong frequency: `EXPECTED AT LEAST 7.50 MHz`. Every faster clock is right, the value on the screen is always measured |
 | USART/TIMER | 1 USART, 2 timer 2 |
 | KEYBOARD | 1 self test, 2 ready code 11H, 3 transmitter, 4 all characters have come, 5 all characters are right. K7637.9x and K7672 |
 | RAM-TEST | `RAM`: memory without parity, for example the SRAM card (the ROM cannot see which card it is), one dot for 128 KByte (the last one for 96). OPS: a line for each card, one dot for each half. `FIRST ERROR AT 2000:3456: A55A WRITTEN, A55B READ`: a difference in the two right digits is in the low byte (chip U5 of the SRAM card), in the left ones in the high byte (U6) |
@@ -99,7 +99,7 @@ In both cases the ACT ends with NOGO in the monitor.
 
 | When | Key | Effect |
 |---|---|---|
-| after the long tone, 2 s | BREAK | no RAM test, the ACT ends behind the PIC test: the memory of a crashed program can be examined |
+| after the long tone, 3 s | BREAK | no RAM test, the ACT ends behind the PIC test: the memory of a crashed program can be examined |
 | PIC test, 3 s | `A` | go to the monitor |
 | | `C` | all tests, then the monitor |
 | | `T` | all tests, then boot the file `test` instead of `mutos` |
@@ -112,8 +112,8 @@ In both cases the ACT ends with NOGO in the monitor.
 Order: `:F0:`, `:F1:`, `:F2:`, `:F3:`, then the IDE devices `:I0:` (master) and `:I1:` (slave).
 
 - **After the ACT** the first floppy with a boot label starts. A label counts if its flags and block size are plausible, so a data floppy or an empty one does not stop the start any more.
-  Without such a floppy the countdown of 3 s comes, then the IDE devices.
-- **IDE:** the ROM itself loads the MUTOS kernel `/mutos` from the V7 file system in the first partition, or on the whole device if there is no MBR. It does the same as the [boot floppy](../../boot-floppy/README.md), without the five faults
+  Without such a floppy the countdown of 5 s comes, then the IDE devices.
+- **IDE:** the ROM itself loads the MUTOS kernel `/mutos` from the V7 file system in the first partition, or on the whole device if there is no MBR. If there is an MBR, but no file system in its first partition, the ROM tries the whole device: the signature 55 AA can be a rest from an earlier use of the card. It does the same as the [boot floppy](../../boot-floppy/README.md), without the five faults
   found in its [review](../../boot-floppy/README.md#review-2026-12-22). If one device fails (`NO FILE SYSTEM`, `FILE NOT FOUND`, `FILE IS NOT A KERNEL`, `READ ERROR`), the next one follows.
 - **A system on a floppy** gets the same stack and the same read routine as from the original ROM. SCP 1700, CP/K, MUTOS, the IDE boot floppy and the measuring floppy start unchanged in the simulation.
 
@@ -160,7 +160,7 @@ For programs:
 
 - The computer runs at 15 MHz when a system starts. PA4 selects the clock as before.
 - The same: monitor 0000–2CCF, entry points FFFB:0008 ff., KES driver FD0D:01B9 (`kes_open`) and FD0D:0381 (`kes_read`) with its variables in segment 006F, stack for the loaders, wake-up block 01000.
-  `make` compares the monitor with the original and allows only the command list, the boot command and the delay to differ.
+  `make` compares the monitor with the original and allows only the command list, the boot command and the delay to differ. Then `rom_image.py` changes the version in the sign-on message to V1.2; the source file belongs to the original ROM and stays as it is.
 - `delay_ms` of the monitor waits the right time at every clock.
 - Timer 1 is used for all waits; the KES driver starts it again with every command. Its output is not connected.
 - 00A50–00FFF is used, too (reserved for monitor and ACT by the operating manual). The ACT leaves no results in 00401.
@@ -201,7 +201,7 @@ For programs:
 | `ram-floppy/` | | test floppy: loader, changes for the RAM, script |
 | `rom_image.py` | | comparison with the original monitor, sums, images of the EPROMs |
 
-8.8 KByte are free (5D44–7FB5).
+8785 bytes are free (5D65–7FB5).
 
 ## Build
 
@@ -219,7 +219,7 @@ For a new version change version and date in `title.s` and the document [doc/ACT
 
 All of them run in the [fast simulation](../../sim/README.md#fast-simulation-emuc) with own test programs: a floppy that prints the parameters it gets from the ROM and compares 16 blocks from all parts of the disk, a program file as from SCP, a kernel that checks its text and data.
 
-- [`test/test_rom.py`](test/test_rom.py): 86 cases. Boot devices and commands, keys, 8086, other oscillators, defective EPROMs, RAM cells, address lines, timers and interrupts, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
+- [`test/test_rom.py`](test/test_rom.py): 93 cases. Boot devices and commands, keys, 8086, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
   hanging, bad floppies and IDE sectors, and the [test floppy](#test-floppy-the-rom-in-the-ram) started by the patched ROM. As a control: the patched ROM fails in 74 of the first 80 cases.
 - `test/test_rom.py --random 400 [seed]`: normal starts with random clocks and delays of all devices over several orders of magnitude. 3200 starts without an error. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
 - By hand, with software that is not in the repository: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
@@ -239,7 +239,7 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 |---|---|
 | 38 segment numbers in far jumps, calls and the address of the read routine | runs at F000 instead of F800 |
 | end of the RAM F0000 instead of F8000 | `960K` instead of `992K` |
-| title | `V2.0 V30IDE FROM RAM` |
+| title | `V2.1 V30IDE FROM RAM` |
 | test of the terminal card | eight `-`, because its dialogue is only possible after RESET |
 | the sums of the EPROMs are read at F8000, as in the real ROM | `ROMCHECKSUM` and the check at 15 MHz test the EPROMs that are fitted now |
 
@@ -253,7 +253,7 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 
 ### First test on the machine
 
-With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23: ACT, SCP and MUTOS from F3, countdown stopped with a key. Still open there: start from IDE, `KS` and `KF`. With the EPROMs:
+With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 with V2.0: ACT, SCP and MUTOS from F3, countdown stopped with a key. Still open there: start from IDE, `KS` and `KF`. With the EPROMs:
 
 1. Read back the four EPROMs after programming. Start cold without a floppy, look at the title and the two lines `CPU`.
 2. Compare the names and sizes in `:I0:` and `:I1:`, let MUTOS start from IDE. Start again and press a key in the countdown.

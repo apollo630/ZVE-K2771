@@ -1,18 +1,18 @@
 # Self test ACT of the A7100_V30IDE ROM
 
-This document describes every step of the self test ACT (A7100 Confidence Test) in the new ROM, version **V2.0**, 2026-12-23: what is tested and how, what the screen shows, what each sign means, and what is not tested. It is written from the sources in the folder above; the name of the file is given with each test.
+This document describes every step of the self test ACT (A7100 Confidence Test) in the new ROM, version **V2.1**, 2026-12-24: what is tested and how, what the screen shows, what each sign means, and what is not tested. It is written from the sources in the folder above; the name of the file is given with each test.
 [ACT.pdf](ACT.pdf) is made from this file with `make doc`.
 
 The ROM is for the ZVE K2771.10 with NEC V30, V30IDE board (15 MHz, IDE) and a memory card without parity (the 1 MiB SRAM card) or 1 to 3 cards OPS K3571. Commands, booting and building are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
 
-**State:** 86 test cases and random starts pass in the simulation. On the machine of Jens the ROM has run from the [test floppy](../README.md#test-floppy-the-rom-in-the-ram) with all tests GO (2026-12-23, [section 8](#8-first-run-on-the-machine)), not yet from EPROMs. Times in this document come from the simulation.
+**State:** 93 test cases and random starts pass in the simulation. On the machine of Jens version V2.0 has run from the [test floppy](../README.md#test-floppy-the-rom-in-the-ram) with all tests GO (2026-12-23, [section 8](#8-first-run-on-the-machine)), not yet from EPROMs. Times in this document come from the simulation.
 
 ## 1. Overview
 
 ### 1.1 A good start
 
 ```
-A C T - A7100 CONFIDENCE TEST, V2.0 V30IDE VERSION, 2026-12-23
+A C T - A7100 CONFIDENCE TEST, V2.1 V30IDE VERSION, 2026-12-24
  TEST:                                                        STATUS:
 CPU 3.69 MHz   . . . .      NEC V30                             GO
 CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -31,8 +31,8 @@ STORAGE-DEVICES
   :F2:         .                                             NOT READY
   :F3:         .                                             NOT READY
   IDE          . .                                              GO
-  :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MB              GO
-  :I1:         .   CF CARD-SIM SLAVE 512MB, 488 MB              GO
+  :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MiB             GO
+  :I1:         .   CF CARD-SIM SLAVE 512MB, 488 MiB             GO
 A C T  SUCCESSFUL...NOW BOOTING SYSTEM
 ```
 
@@ -67,14 +67,14 @@ Where a `-` can appear:
 | about 0.6 | check at 15 MHz by a program in the RAM, then 15 MHz stays on | stored: `CPU 15.00 MHz` |
 | until 2.7 | wait of 2 s for the keyboard and the cards, then USART and keyboard | stored: `USART/TIMER`, `KEYBOARD` |
 | 2.7–3.3 | long tone. BREAK is possible from here on | |
-| 3.3–5.3 | time for BREAK | |
-| 5.4 | short tone, search for memory, RAM test, with OPS also the parity test | stored: `RAM-TEST`, `PARITY-TEST` |
-| 8.2 | short tone, end of the RAM test | |
-| 9.2 | the terminal card is ready (KGS: about 9 s). Its test, then all stored lines appear at once | all lines up to `ABS or KGS/ABG` |
-| 9.4–12.5 | PIC test, 3 s of it for a key | `PIC` |
-| 12.6 | EPROMs, timers, time-outs, ports | `ROMCHECKSUM`, `GENERAL` |
-| 12.7–13.0 | disk controller, floppy drives, IDE | `STORAGE-DEVICES` |
-| 13.2 | result, then boot or monitor | |
+| 3.3–6.3 | time for BREAK | |
+| 6.4 | short tone, search for memory, RAM test, with OPS also the parity test | stored: `RAM-TEST`, `PARITY-TEST` |
+| 9.2 | short tone, end of the RAM test | |
+| 9.4 | the terminal card is ready (KGS: about 9 s). Its test, then all stored lines appear at once | all lines up to `ABS or KGS/ABG` |
+| 9.6–12.7 | PIC test, 3 s of it for a key | `PIC` |
+| 12.8 | EPROMs, timers, time-outs, ports | `ROMCHECKSUM`, `GENERAL` |
+| 12.8–13.2 | disk controller, floppy drives, IDE | `STORAGE-DEVICES` |
+| 13.4 | result, then boot or monitor | |
 
 A disk in a floppy drive takes additional time. Errors do, too, because the test is repeated.
 
@@ -83,7 +83,7 @@ A disk in a floppy drive takes additional time. Errors do, too, because the test
 ### 1.4 When a test fails
 
 1. A test that fails at 15 MHz is repeated at once with the slow clock. The second line begins with `AT 3.69 MHz`.
-2. If it passes now, the clock is the reason: `15 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz`. The rest runs with the slow clock.
+2. If it passes now, the clock is the reason: `15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz`. The rest runs with the slow clock.
 3. If it fails again, the clock is not the reason, and the computer goes back to 15 MHz.
 4. In both cases the ACT goes on to the end, but the result is NOGO and nothing is booted.
 
@@ -97,14 +97,14 @@ RAM-TEST                    TOTAL MEMORY = 992K
     FIRST ERROR AT 8000:1000: BA34 WRITTEN, BA35 READ
   AT 3.69 MHz               TOTAL MEMORY = 992K
   RAM <= 992K  . . . . . . . .                                  GO
-  15 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz
+  15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz
 ```
 
 ### 1.5 Result
 
 | Message | Meaning, what follows |
 |---|---|
-| `A C T  SUCCESSFUL...NOW BOOTING SYSTEM` | all tests GO and at least one floppy drive or IDE device ready. Boot: first floppy with a boot label, else countdown of 3 s, then IDE |
+| `A C T  SUCCESSFUL...NOW BOOTING SYSTEM` | all tests GO and at least one floppy drive or IDE device ready. Boot: first floppy with a boot label, else countdown of 5 s, then IDE |
 | `A C T  SUCCESSFUL...NOW BOOTING A SYSTEM called "TEST"` | the same after the key `T` |
 | `A C T  COMPLETE...GO AND EXIT TO MONITOR` | all GO, key `C` was pressed |
 | `A C T  COMPLETE...NOGO AND EXIT TO MONITOR` | at least one test failed, or no device is ready |
@@ -113,13 +113,13 @@ RAM-TEST                    TOTAL MEMORY = 992K
 
 NOGO in the line of a single floppy drive (disk unreadable) does not count for the result.
 
-**The monitor still calls itself `MONITOR  A 7100, V1.1`.** Its code is the one of the original ROM; `make` compares both. V2.0 is the version of the ACT and of the whole ROM.
+**The monitor calls itself `MONITOR  A 7100, V1.2`** (before ROM V2.1: V1.1). Its code is the one of the original V1.1 except for three parts: the command list with the new command `K`, the boot command `B`, and the waiting routine, which no longer depends on the clock. `make` compares the rest with the original. V2.1 is the version of the ACT and of the whole ROM.
 
 ### 1.6 Keys
 
 | When | Key | Effect |
 |---|---|---|
-| from the long tone until 2 s after it | BREAK | no RAM test, the ACT ends after the PIC test. The memory of a crashed program can be examined in the monitor; only 00000–00FFF has been used by the ACT |
+| from the long tone until 3 s after it | BREAK | no RAM test, the ACT ends after the PIC test. The memory of a crashed program can be examined in the monitor; only 00000–00FFF has been used by the ACT |
 | PIC test, 3 s | `A` | go to the monitor |
 | | `C` | all tests, then the monitor |
 | | `T` | all tests, then boot the file `test` |
@@ -174,7 +174,7 @@ This check decides if the computer may stay at 15 MHz. Its program is copied to 
 | Sign | Step | `?` means |
 |---|---|---|
 | 1 | the switch bit has changed | port A of the PPI or the switch on the V30IDE board |
-| 2 | the clock is between 7.50 and 16.50 MHz, and the timers agree | the oscillator, or the clock has not changed |
+| 2 | the clock is 7.50 MHz or more, and the timers agree. There is no fixed value: the ROM measures the clock and works with any fast one, also far above 15 MHz (tested in the simulation up to 100 MHz) | the clock has not changed, or the oscillator |
 | 3 | the four EPROM sums are read 4 times and are the same as with the slow clock | an EPROM is too slow for 15 MHz |
 | 4 | 64 pieces of 256 bytes from the EPROMs (every second 256 bytes) are copied to the RAM and compared | EPROM or RAM too slow |
 | 5 | 256 values are written to the mask register of the PIC and to port B of the PPI and read back | PIC or PPI too slow |
@@ -183,9 +183,9 @@ This check decides if the computer may stay at 15 MHz. Its program is copied to 
 |---|---|
 | `CLOCK SWITCHED` | all good, 15 MHz stays on |
 | `STAYING AT 3.69 MHz` | error in sign 1, 3, 4 or 5. The rest of the ACT runs with the slow clock |
-| `MEASURED 12.00 MHz` (example) | only sign 2 is bad. The switch stays in the fast position |
+| `EXPECTED AT LEAST 7.50 MHz` | only sign 2 is bad. The switch stays in the fast position |
 
-If the clock did not change, the line begins with `CPU 15.00 MHz` all the same; the measured value is in the text.
+The line always begins with the measured clock. If the clock did not change, it is `CPU 3.69 MHz` a second time.
 
 If the RAM is so slow that the program itself crashes, the computer hangs here without a tone.
 
@@ -343,7 +343,7 @@ It is the same check as in the line `CPU 3.69 MHz`, but at 15 MHz and after all 
 
 | Sign | Step | `?` means |
 |---|---|---|
-| 1 | timer 0 runs like the others, and the clock fits to the position of the switch (3.30–5.40 or 7.50–16.50 MHz) | timer 0 or clock |
+| 1 | timer 0 runs like the others, and the clock fits to the position of the switch (3.30–5.40 MHz, or 7.50 MHz and more) | timer 0 or clock |
 | 2 | timer 1 | timer 1 |
 | 3 | timer 2 | timer 2 |
 | 4 | **time-out of a memory access:** read the first address behind the RAM. Nothing answers there, so the ZVE must end the access by itself after about 10 ms; 6.7 to 15 ms are allowed. `-` if the RAM reaches up to the EPROMs | time-out circuit; at once = something answers there |
@@ -432,7 +432,7 @@ What this means:
 
 ```
   IDE          . .                                              GO
-  :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MB              GO
+  :I0:         .   KINGSTON-SIM MASTER 128MB, 1 MiB             GO
   :I1:         .                                             NOT READY
 ```
 
@@ -446,7 +446,7 @@ File `ide.s`. `:I0:` is the master, `:I1:` the slave.
 
 How a device is found: if the status stays FF for 0.5 s, nobody drives the bus, so there is none. Otherwise two registers must keep the values 55 and AA, and the command IDENTIFY must deliver 512 bytes. The second condition is needed because a master can answer for a missing slave.
 
-The size is the number of sectors for LBA from IDENTIFY, divided by 2048, so 1 MB = 1,048,576 bytes. No sector is read here, and nothing is written.
+The size is the number of sectors for LBA from IDENTIFY, divided by 2048, so 1 MiB = 1,048,576 bytes. Card makers count in MB = 1,000,000 bytes, so their numbers are higher. No sector is read here, and nothing is written.
 
 `NO DEVICE IS READY` … `NOGO`: neither a floppy drive nor an IDE device is ready.
 
@@ -514,7 +514,7 @@ All times are measured with timer 1 and do not depend on the CPU clock. They are
 | Name | Value | Use |
 |---|---|---|
 | `T_CARDS` | 2 s | wait after RESET for the keyboard and the cards |
-| `T_TONE`, `T_BREAK` | 0.6 s, 2 s | long tone, then time for BREAK |
+| `T_TONE`, `T_BREAK` | 0.6 s, 3 s | long tone, then time for BREAK |
 | `T_SCREEN` | 20 s | the terminal card has to become ready |
 | `T_ANSWER` | 200 ms | one step in the dialogue with the terminal card |
 | `T_CHAR` | 3 s | the terminal card has to take a character |
@@ -524,9 +524,9 @@ All times are measured with timer 1 and do not depend on the CPU clock. They are
 | `T_KES_RESET`, `T_KES_BUSY` | 1 s, 100 ms | KES after a reset (measured: 1.1 ms), after a command |
 | `T_KES_TEST`, `T_KES_COMMAND` | 5 s, 15 s | one part of its self test, longest disk command |
 | `T_IDE_RESET`, `T_IDE_COMMAND` | 10 s, 10 s | IDE device after a reset (measured: 1.5 ms), longest command |
-| `T_IDE_BOOT` | 3 s | countdown before booting from IDE |
+| `T_IDE_BOOT` | 5 s | countdown before booting from IDE |
 | `SLOW_MIN`, `SLOW_MAX` | 3.30, 5.40 MHz | allowed slow clock |
-| `FAST_MIN`, `FAST_MAX` | 7.50, 16.50 MHz | allowed fast clock |
+| `FAST_MIN`, `FAST_MAX` | 7.50, 500 MHz | allowed fast clock; the upper value is near the limit of the measurement |
 
 | Ports used by the ACT | |
 |---|---|
@@ -555,9 +555,9 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 
 ## 7. Differences from the ACT of the original ROM V1.1
 
-| Original V1.1 | V2.0 |
+| Original V1.1 | V2.1 |
 |---|---|
-| title `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.0, `V30IDE VERSION` and the date |
+| title `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.1, `V30IDE VERSION` and the date |
 | no line for the CPU | two lines `CPU` with V30 test, clock and check at 15 MHz |
 | tests counted by instructions, for one clock only | all times by timer; a failed test is repeated with the slow clock |
 | RAM-TEST wants cards ZPS and OPS, 992 K end with ABORTED | memory without parity is allowed, `RAM <= 992K`. ZPS is not supported |
@@ -570,7 +570,7 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 
 ## 8. First run on the machine
 
-2026-12-23, machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy, first the version before V2.0, which only differs in the title and in the word `SRAM` instead of `RAM`, then V2.0. The photo shows V2.0.
+2026-12-23, machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy, first the version before V2.0, which only differs in the title and in the word `SRAM` instead of `RAM`, then V2.0. The photo shows V2.0; V2.1 has not run on the machine yet. It shows the sizes in MiB (the numbers stay the same) and waits 1 s longer for BREAK and 2 s longer before it boots from IDE.
 
 ![Screen of the A7100 after the ACT V2.0, all lines GO, booting from F3](../../../pics/act-from-ram-2026-12-23.jpg)
 

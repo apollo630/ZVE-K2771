@@ -407,8 +407,11 @@ run_test:
         pop     bx
         jb      run_test_back
         call    act_print
-        .ascii  "  15 MHz IS TOO FAST FOR THIS TEST, STAYING AT "
-        .byte   0
+        .asciz  "  "
+        mov     ax,[clk_fast]
+        call    act_mhz
+        call    act_print
+        .asciz  " IS TOO FAST FOR THIS TEST, STAYING AT "
         mov     ax,[clk_slow]
         call    act_mhz
         call    act_newline

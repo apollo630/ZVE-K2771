@@ -10,7 +10,7 @@
 ;------------------------------------------------------------------------------
 T_CARDS = 2000                  ; after RESET: the keyboard and the cards start
 T_TONE = 600                    ; long tone, BREAK is possible from here on
-T_BREAK = 2000                  ; time for BREAK after the tone
+T_BREAK = 3000                  ; time for BREAK after the tone
 T_SCREEN = 20000                ; the terminal card has to finish its self test (KGS: about 9 s after RESET)
 T_ANSWER = 200                  ; test dialogue with the terminal card: next step of the card
 T_CHAR = 3000                   ; the terminal card has to take a character
@@ -25,12 +25,12 @@ T_KES_COMMAND = 15000           ; longest command of the KES (floppy with bad se
 T_KES_TEST = 5000               ; one part of the self test of the KES
 T_IDE_RESET = 10000             ; an IDE device has to be ready after a reset (measured: 1.5 ms)
 T_IDE_COMMAND = 10000           ; longest command of an IDE device
-T_IDE_BOOT = 3                  ; seconds before the automatic start from IDE
+T_IDE_BOOT = 5                  ; seconds before the automatic start from IDE
 
 ;------------------------------------------------------------------------------
 ; Allowed CPU clocks, MHz * 100
 ;------------------------------------------------------------------------------
 SLOW_MIN = 330                  ; 3.6864 MHz with the V30IDE board, 4.9152 MHz with the original clock generator
 SLOW_MAX = 540
-FAST_MIN = 750                  ; 15 MHz; slower oscillators for 12 or 10 MHz are possible, too
-FAST_MAX = 1650
+FAST_MIN = 750                  ; 15 MHz, but any other fast clock is good, too: the ROM measures it and works with every value
+FAST_MAX = 50000                ; 500 MHz: near the limit of the measurement (clock.s), for a future CPU replacement
