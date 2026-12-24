@@ -2,7 +2,7 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.2; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-24): V2.1 is complete, passes all [tests in the simulation](#tests). On the machine it has run from the [test floppy](#test-floppy-the-rom-in-the-ram), all tests GO with V2.0, SCP and MUTOS start from F3; V2.1 has not run there yet** ([photo and results](doc/ACT.md#8-first-run-on-the-machine)). Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine). **The EPROMs will be changed when it is known why some CF cards are not recognised** ([test floppy](../../cf-test-floppy/README.md)), so that this has to be done only once.
+**State (2026-12-24): V2.1 is complete, passes all [tests in the simulation](#tests). On the machine it has run from the [test floppy](#test-floppy-the-rom-in-the-ram), all tests GO with V2.0, SCP and MUTOS start from F3; V2.1 has not run there yet** ([photo and results](doc/ACT.md#8-first-run-on-the-machine)). Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine). Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)). Before the EPROMs are changed only the run of V2.1 from the test floppy is missing.
 
 **Every step of the self test, every sign and message: [doc/ACT.md](doc/ACT.md)**, also as [PDF](doc/ACT.pdf).
 

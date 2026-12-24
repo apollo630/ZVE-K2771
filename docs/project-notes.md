@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (test floppy for CF cards; ROM V2.1; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (results of the test floppy for CF cards; ROM V2.1; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -214,6 +214,8 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **SCP 1700 V2.2 at 15 MHz** (Jens, 2026-12-23, patched disk, started with the slow clock and switched in BASIC): BASIC runs 3.3 times faster (`FOR I=1 TO 20000:NEXT` 6 s instead of 20 s), reading works, writing works (`PIP TEST.CMD=PIP.CMD[V]`, the
   image was compared: file correct, only its 4 blocks and one directory sector changed). SCP has its own KES driver that works with interrupts; only its loader uses the driver of the ROM. It changes port C only with single-bit commands, so the clock
   switch at PA4 keeps its level.
+- **IDE DOM of Jens (PQI, master) without a slave:** it answers the status of device 1 with 00, all other registers are open and show the last value on the bus. ATA-3 allows this for a device 0 that found no device 1 at the
+  hardware reset. It gives the same answer when a Cisco or no-name card is present and working. So "status 00" does not prove that there is no card ([results](../A7100_V30IDE/cf-test-floppy/README.md#results-on-the-machine-version-10)).
 - **A bus time-out is invisible to software** in the A7100: X844 is not wired, the access just returns wrong data after about 10 ms. Memory can only be measured by
   writing and reading back, or by the time.
 - **Trigger of FF 11 (conclusion from the simulated netlist):** the USART test switches the test loop on once (command 37H) and so
@@ -287,8 +289,11 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 piggyback board, a separate board holds 1 MiB of SRAM, the ROM is patched for the RAM. The floppy driver of the ROM fails at 15 MHz, so ROM and boot run at 3.6864 MHz and MUTOS switches to 15 MHz,
 and the ZVE itself was rewired in places. It runs MUTOS 1700 with an own IDE driver. The data arrive one by one;
 status, findings and open questions are in the [README](../A7100_V30IDE/README.md), the changes on the ZVE in [zve-changes.md](../A7100_V30IDE/zve-changes.md).
-The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one most probably causes the read errors of the master after a change of the card
-(seen by Jens with a 128 MB SanDisk card). Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name (MemoryPartner) cards never work in IDE mode on this machine, reason unknown; the new ROM does not recognise the Cisco card either (2026-12-24). A [test floppy](../A7100_V30IDE/cf-test-floppy/README.md) is ready, results open: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md).
+The IDE driver has three serious bugs around the change of the CF card, see the [review](../A7100_V30IDE/mutos-ide-driver.md). The first one was the explanation for the read errors of the master after a change of the card
+(seen by Jens with a 128 MB SanDisk card), but the DOM answers the status 00 for a missing slave (2026-12-24), so the driver should not hang there: open again. Only SanDisk cards can be inserted during operation, probably because they check their mode again at the reset. Cisco 32 MB and no-name (MemoryPartner) cards are never recognised, also not by the new ROM.
+Measured with the [test floppy](../A7100_V30IDE/cf-test-floppy/README.md#results-on-the-machine-version-10) on 2026-12-24: **both are in IDE mode as slave and their registers work at 15 MHz, only their status always reads 00.** Without a card the DOM gives this 00.
+Version 1.1 proved that the cards work: read without the status, they give valid data. **The DOM covers their status**, a second hardware reset changes nothing, the short cable is not the cause. No program can repair this, so the ROM stays at V2.1 and the CF cards no longer delay the EPROMs.
+For the present machine: SanDisk cards. For the reimplementation: separate channels, see [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md#cisco-and-no-name-cards).
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
 - The ROM is written and runs in the simulation. Next: test on the machine by Jens, first with a [floppy that runs it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram), because every change of the EPROMs stresses the board.

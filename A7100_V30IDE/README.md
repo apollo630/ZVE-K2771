@@ -20,7 +20,7 @@ Folders are created when their data arrive.
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
 | [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | in the simulation, not yet on the machine |
 | [`measure-floppy/`](measure-floppy/README.md) | floppy that measures the card at both clocks, with the results of the machine; start floppy that boots other floppies at 15 MHz | present |
-| [`cf-test-floppy/`](cf-test-floppy/README.md) | floppy that tests CF cards beside the DOM, to find out why some are not recognised | simulated, not yet run on the machine |
+| [`cf-test-floppy/`](cf-test-floppy/README.md) | floppy that tests CF cards beside the DOM, to find out why some are not recognised | done: the DOM covers the status of the cards |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
 | [`boot-floppy/`](boot-floppy/README.md) | boot loader that loads the MUTOS kernel from the IDE device, own as86 code, with a test and a review | present |
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
@@ -67,7 +67,7 @@ Folders are created when their data arrive.
 
 ## Open questions
 
-1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Why do Cisco and no-name CF cards never work, also not from power-on? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
+1. Do the read errors of the master after a change of the CF card come from the driver, as expected? Tests in [cf-hotplug.md](cf-hotplug.md#tests).
 2. The V30 has to keep the `/BHE` level on pin 34 in T2–T4, because the card does not latch it
    ([simulation](../original/sim/README.md#findings-about-the-circuit)). The machine runs, so it seems to do so.
 3. An IDE access starts as a system bus cycle: `/LBADROUT` depends on `/IORC` or `/AIOWC`, which come after the address. Does the arbiter request the system bus

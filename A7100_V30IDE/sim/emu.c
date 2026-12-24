@@ -44,7 +44,7 @@ static struct {
     int kes, kgs, pit_dead, irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
     int fd_bad, fd_bad_cyl;             /* fault: this drive cannot read from this cylinder on */
     i64 break_at;                       /* time when the BREAK key is pressed */
-    int tone_log;
+    int tone_log, restart;
     const char *keys, *dump;
 } opt = {                               /* kes_start, kes_first, kes_busy, ide_ready: as measured on the machine of Jens, 2026-12-23 */
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
@@ -767,10 +767,11 @@ static u8 pit_in(int c)
 /* ------------------------------------------------------------------ PPI 8255A with the clock switch at PA4 */
 static struct { u8 mode, a, b, c; } ppi = { 0x9B, 0, 0, 0 };
 
+static int restart;                     /* 1: soft reset requested */
 static void port_a(void)                /* port A as output drives the clock switch and the soft reset */
 {
     if (ppi.mode & 0x10) return;
-    if (ppi.a & 0x20) stop("soft reset (PA5 = 1)");
+    if (ppi.a & 0x20) { if (opt.restart) restart = 1; else stop("soft reset (PA5 = 1)"); return; }
     set_clock(!(ppi.a & 0x10));
 }
 
@@ -1114,12 +1115,15 @@ static void kes_out(u8 v)
 static struct { u8 *d; long n; int fitted; char name[41]; } hd[2] = { { 0, 0, 1, "KINGSTON-SIM MASTER 128MB" }, { 0, 0, 1, "CF CARD-SIM SLAVE 512MB" } };
 static struct { u8 feat, count, sec, cl, ch, dh, status[2], error[2]; u16 buf[256]; int pos, left, srst; u32 lba; i64 ready[2]; } ide;
 
-/* Faulty CF cards as device 1 (--cf). A card that is not inserted (--cf-in, --cf-out) counts as missing: device 0 answers for it */
-enum { CF_OK, CF_OPEN, CF_FF, CF_MEMORY, CF_BUSY, CF_ABORT, CF_NODATA, CF_SAME, CF_NOLBA, CF_SLOWREG, CF_SLOWDATA };
-static const char *const cf_types[] = { "ok", "open", "ff", "memory", "busy", "abort", "nodata", "same", "nolba", "slowreg", "slowdata" };
+/* Faulty CF cards as device 1 (--cf). As on the machine of Jens device 0 answers for a missing device 1 only with the status 00, the other
+ * registers are open and keep the last value on the lines. The status 00 also covers the one of a card that device 0 does not know:
+ * hangs (busy for ever), memory (memory mode), unseen (works, but is recognised only after a second hardware reset), mute (never recognised) */
+enum { CF_OK, CF_OPEN, CF_FF, CF_MEMORY, CF_BUSY, CF_ABORT, CF_NODATA, CF_SAME, CF_NOLBA, CF_SLOWREG, CF_SLOWDATA, CF_HANGS, CF_UNSEEN, CF_MUTE };
+static const char *const cf_types[] = { "ok", "open", "ff", "memory", "busy", "abort", "nodata", "same", "nolba", "slowreg", "slowdata", "hangs", "unseen", "mute" };
 static struct { int type; i64 in, out; long n; u8 bus; } card = { .out = NEVER };
 
 static int ide_fitted(int u) { return hd[u].fitted && (!u || (now() >= card.in && now() < card.out)); }
+static int cf_known = 1;                /* device 0 has seen the card at the last hardware reset */
 static int cf_is(int u, int type) { return u && card.type == type && ide_fitted(1); }
 
 static void ide_reset(void)
@@ -1148,8 +1152,8 @@ static void ide_out(int n, u8 v)
 {
     int u = ide.dh >> 4 & 1;
     card.bus = v;
-    if (n < 6 && (cf_is(u, CF_MEMORY) || (cf_is(u, CF_SLOWREG) && fast && ++card.n % 3 == 0))) return;
-    if (n == 7 && (cf_is(u, CF_MEMORY) || cf_is(u, CF_OPEN) || cf_is(u, CF_FF) || cf_is(u, CF_BUSY))) return;
+    if (n < 6 && (cf_is(u, CF_MEMORY) || cf_is(u, CF_HANGS) || (cf_is(u, CF_SLOWREG) && fast && ++card.n % 3 == 0))) return;
+    if (n == 7 && (cf_is(u, CF_MEMORY) || cf_is(u, CF_HANGS) || cf_is(u, CF_OPEN) || cf_is(u, CF_FF) || cf_is(u, CF_BUSY))) return;
     switch (n) {
     case 1: ide.feat = v; break;
     case 2: ide.count = v; break;
@@ -1205,12 +1209,14 @@ static u8 ide_get(int n)
     if (!hd[0].fitted && !ide_fitted(1)) return 0xFF;
     if (cf_is(u, CF_OPEN)) return card.bus;                               /* nobody drives the lines, they keep the last value */
     if (cf_is(u, CF_FF)) return 0xFF;
-    if (cf_is(u, CF_MEMORY)) { static const u8 v[8] = { 0, 1, 1, 1, 0, 0, 0xA0, 0x50 }; return v[n & 7]; }
+    if (cf_is(u, CF_MEMORY)) { static const u8 v[8] = { 0, 1, 1, 1, 0, 0, 0xA0, 0 }; return n == 14 ? 0 : v[n]; }
+    if (cf_is(u, CF_HANGS)) return n == 7 || n == 14 ? 0 : 0x80;
     if (cf_is(u, CF_BUSY) && (n == 7 || n == 14)) return 0x80;
     if (n == 7 || n == 14) {
-        if (!ide_fitted(u)) return 0;
+        if (!ide_fitted(u) || (u && !cf_known)) return 0;
         return ide.srst || now() < ide.ready[u] ? 0x80 : ide.status[u];
     }
+    if (u && !ide_fitted(1)) return card.bus;
     switch (n) {
     case 1: return ide.error[u];
     case 2: return ide.count;
@@ -1337,9 +1343,28 @@ static void cpu_reset(void)
     flush();
 }
 
+/* Soft reset of the whole computer. The chips and cards get the state after power-on */
+static void soft_reset(int save)
+{
+    static struct { char pic[sizeof pic], pit[sizeof pit], ppi[sizeof ppi], us[sizeof us], kb[sizeof kb], kgs[sizeof kgs], kes[sizeof kes]; } start;
+    void *part[] = { &pic, pit, &ppi, &us, &kb, &kgs, &kes }, *copy[] = { start.pic, start.pit, start.ppi, start.us, start.kb, start.kgs, start.kes };
+    size_t size[] = { sizeof pic, sizeof pit, sizeof ppi, sizeof us, sizeof kb, sizeof kgs, sizeof kes };
+    for (int i = 0; i < 7; i++) if (save) memcpy(copy[i], part[i], size[i]); else memcpy(part[i], copy[i], size[i]);
+    if (save) { cf_known = card.type < CF_UNSEEN; return; }
+    printf("%8.3f s | (soft reset)\n", now() / 1e12);
+    restart = halted = nmi = 0;
+    pit_due = NEVER;
+    kgs.due = now() + (i64)(opt.kgs_start * MS);
+    cf_known = card.type < CF_MUTE;
+    ide_reset();
+    cpu_reset();
+    next_ev = 0;
+}
+
 static void run(void)
 {
     while (!stopped) {
+        if (restart) soft_reset(0);
         if (now() >= next_ev) events();
         if (halted) {
             if (nmi || (pic_request() >= 0 && iflag)) halted = 0;
@@ -1421,7 +1446,9 @@ static void usage(void)
          "  --pit-dead N           fault: this counter of the PIT does not run; --irq-dead N: this interrupt line is broken\n"
          "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
          "  --ide-bad N            fault: this sector cannot be read\n"
-         "  --cf TYPE              fault: device 1 is ok, open, ff, memory, busy, abort, nodata, same, nolba, slowreg or slowdata\n"
+         "  --cf TYPE              fault: device 1 is ok, open, ff, memory, busy, abort, nodata, same, nolba, slowreg,\n"
+         "                         slowdata, hangs, unseen or mute\n"
+         "  --restart              the soft reset (PA5) starts the computer again instead of ending the simulation\n"
          "  --cf-in S, --cf-out S  device 1 is inserted and removed at these times (s)\n"
          "  --log-kes, --log-io N (from second N - 1 on), --log-tone, --quiet\n"
          "  --dump FILE            write the memory (1 MiB) at the end");
@@ -1468,10 +1495,11 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--fd-bad")) { sscanf(v, "%d,%d", &opt.fd_bad, &opt.fd_bad_cyl); i++; }
         else if (!strcmp(a, "--ide-bad")) { opt.ide_bad = atol(v); i++; }
         else if (!strcmp(a, "--cf")) {
-            for (card.type = CF_OK; card.type <= CF_SLOWDATA && strcmp(v, cf_types[card.type]); card.type++) ;
-            if (card.type > CF_SLOWDATA) usage();
+            for (card.type = CF_OK; card.type <= CF_MUTE && strcmp(v, cf_types[card.type]); card.type++) ;
+            if (card.type > CF_MUTE) usage();
             i++;
         }
+        else if (!strcmp(a, "--restart")) opt.restart = 1;
         else if (!strcmp(a, "--fast-only")) opt.fast_only = 1;
         else if (!strcmp(a, "--k7672-wiring")) opt.tx_irq = 1;
         else if (!strcmp(a, "--no-kgs")) opt.kgs = 0;
@@ -1500,6 +1528,7 @@ int main(int argc, char **argv)
     if (break_s >= 0) opt.break_at = break_s * 1e12;
     for (int i = 0; i < 25; i++) { memset(page[i], ' ', 80); page[i][80] = 0; }
     kgs.due = (i64)(opt.kgs_start * MS);
+    soft_reset(1);
     ide_reset();
     cpu_reset();
     next_ev = 0;
