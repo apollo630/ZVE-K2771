@@ -65,7 +65,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
-| New ROM for the A7100_V30IDE | V2.3 (2026-12-24) written, 95 cases and 400 starts with random delays pass in the simulation. V2.2 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK; SCP and MUTOS started from F3 with V2.0. **V2.3 (new command `OFF`) has not run there yet. Not yet tested in the EPROMs**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
+| New ROM for the A7100_V30IDE | V2.3 (2026-12-24) written, 95 cases and 400 starts with random delays pass in the simulation. V2.2 and V2.3 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK, `OFF`; SCP and MUTOS started from F3 with V2.0. **Next: the EPROMs, not yet tested there**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens

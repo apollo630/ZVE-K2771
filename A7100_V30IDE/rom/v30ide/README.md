@@ -2,7 +2,7 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 has run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands and BREAK work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](doc/ACT.md#8-runs-on-the-machine)). V2.3 only adds the command `OFF`, still to be tried there. Not yet tested in the EPROMs, see [first test on the machine](#first-test-on-the-machine).
+**State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](doc/ACT.md#8-runs-on-the-machine)). **Next: the EPROMs.** Not yet tested there, see [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
 **Every step of the self test, every sign and message: [doc/ACT.md](doc/ACT.md)**, also as [PDF](doc/ACT.pdf).
@@ -262,7 +262,7 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 
 ### First test on the machine
 
-With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 and 24 with V2.0 and V2.2: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK in the PIC test. Still open there: `OFF`. With the EPROMs:
+With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 and 24 with V2.0, V2.2 and V2.3: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. With the EPROMs:
 
 1. Read back the four EPROMs after programming. Start cold without a floppy, look at the title and the two lines `CPU`.
 2. Compare the names and sizes in `:I0:` and `:I1:`, let MUTOS start from IDE. Start again and press a key in the countdown.

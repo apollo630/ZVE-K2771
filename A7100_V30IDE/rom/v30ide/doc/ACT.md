@@ -5,7 +5,7 @@ This document describes every step of the self test ACT (A7100 Confidence Test) 
 
 The ROM is for the ZVE K2771.10 with NEC V30, V30IDE board (15 MHz, IDE) and a memory card without parity (the 1 MiB SRAM card) or 1 to 3 cards OPS K3571. Commands, booting and building are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
 
-**State:** 95 test cases and random starts pass in the simulation. On the machine of Jens version V2.2 has run from the [test floppy](../README.md#test-floppy-the-rom-in-the-ram) with all tests GO (2026-12-24, [section 8](#8-runs-on-the-machine)), not yet from EPROMs. Times in this document come from the simulation.
+**State:** 95 test cases and random starts pass in the simulation. On the machine of Jens version V2.3 has run from the [test floppy](../README.md#test-floppy-the-rom-in-the-ram) with all tests GO (2026-12-24, [section 8](#8-runs-on-the-machine)), not yet from EPROMs. Times in this document come from the simulation.
 
 ## 1. Overview
 
@@ -570,7 +570,7 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 
 ## 8. Runs on the machine
 
-Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy: on 2026-12-23 the version before V2.0 ("before" in the table, it only differs in the title and in the word `SRAM` instead of `RAM`) and V2.0, on 2026-12-24 V2.2. **V2.3 has not run there yet.** It only differs from V2.2 in the new monitor command `OFF` and in the version numbers.
+Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy: on 2026-12-23 the version before V2.0 ("before" in the table, it only differs in the title and in the word `SRAM` instead of `RAM`) and V2.0, on 2026-12-24 V2.2 and V2.3. The photo shows V2.2. V2.3 only differs from it in the new monitor command `OFF` and in the version numbers.
 
 ![Screen of the A7100 after the ACT V2.2, all lines GO, countdown before the start from IDE](../../../pics/act-from-ram-2026-12-24.jpg)
 
@@ -586,7 +586,9 @@ Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Got
 | No key in the countdown | V2.2 | starts from IDE (report of Jens, the photo ends at 1) |
 | `Q`, `QS`, `Q`, `QF`, `Q` | V2.2 | 15.00, 3.69, 3.69, 15.00, 15.00 MHz |
 | BREAK in the PIC test | V2.2 | `<** INTERRUPTED **>`, monitor |
+| BREAK in the 3 s after the long tone | V2.3 | no RAM test, `A C T  ABORTED`, monitor V1.4 |
+| `OFF` | V2.3 | the computer switches off |
 | SCP 1700 in F3 | before | `SCP OR CP/K`, starts, asks for the memory disk |
 | MUTOS in F3 | before | `mutosbdisk`, starts, finds KES, console, printer and ASP |
 
-Not tried yet as far as known: BREAK in the 3 s after the long tone, the command `OFF`, a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.
+Not tried yet as far as known: a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.
