@@ -51,7 +51,7 @@ Kept outside the repository, in the shared project folder:
 | `handbuch/a7100-betriebsdokumentation-bd1/pageNNN.jpg` | photos of the A7100 operating manual, p. 24–37, 67–73, 84, 99–111 |
 | `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). Of ABG and ASP only the technical data at the beginning have been read (2026-12-24) |
 | `handbuch/ocr/{kes,zps,ops,abs,kgs}.txt` | raw OCR text of these manuals (German, many errors; good for finding pages) |
-| `handbuch/a7100-a7150-buch/page015.jpg` | page of a book on A7100 and A7150 (title not known): which card versions belong to which computer, V.24 setting of the ASP |
+| `handbuch/a7100-a7150-buch/page015.jpg` | p. 15 of the book "Die Arbeitsplatzcomputer A 7100 und A 7150": which card versions belong to which computer, V.24 setting of the ASP |
 | `A7100_V30IDE/machine-photos/` | uncropped photos of front board, front slots and backplane (2026-12-24) |
 | `handbuch/edv-aspekte-1987-1/pageNNN.jpg` | photos of edv-aspekte 1/1987 p. 2–38: A7100 hardware (2–17), SCP 1700 (18–24), MUTOS 1700 (25–32), BOS 1810 (33–38). Also at [tiffe.de](https://www.tiffe.de/Robotron/MMS16/Doku/A7100/), files `DSCF0007.JPG` … `DSCF0043.JPG` |
 | `handbuch/tastaturen/` | keyboards: manual and circuit diagram of the K7637, manuals of the K7632/34/35/36, circuit diagram of the K7670/71/72, photos of a K7637.91 and a K7672 |
@@ -165,7 +165,7 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
   5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
   ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
   into slot 4; the manual has priority.
-- The modified machine of Jens (2026-12-24): 7 ABG, 6 KGS, 5 KES, 4 empty, 3 ZVE, 2 the 1 MiB SRAM card, 1 ASP, 10 empty, 9 AFS, 8 empty. This is the graphics set-up of the manual, only the AFS is in slot 9 instead of 10, which works:
+- The modified machine of Jens (2026-12-24): 7 ABG, 6 KGS, 5 KES, 4 empty, 3 ZVE, 2 the 1 MiB SRAM card, 1 ASP, 10 empty, 9 AFS, 8 empty. This is the graphics set-up of the manual, only the AFS is in slot 9 instead of 10, which works. Earlier it had three OPS and the ABS instead of KGS and ABG:
   [machine-configuration.md](../A7100_V30IDE/machine-configuration.md). Slot 2 is the only rear slot with a pitch of 15.24 mm instead of 20.32 mm.
   Slot 3 is on no secondary bus, so X2 of the ZVE reaches no other card; see [README](../A7100_V30IDE/README.md#findings).
 - **ASP, V.24:** set to synchronous at the factory, a switch on the card changes it to asynchronous. Cards of the A7100 and the A7150 compared: [a7100-system.md](../original/docs/a7100-system.md#cards-of-the-a7100-and-the-a7150).
@@ -251,7 +251,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 | edv-aspekte 1/1987 | Table 5 lists the ZVE as K2772 and calls the AFS a hard disk controller; figure 4, the text and the operating manual say K2771 and floppy disk. Figure 10 labels the terminal cards K7071/K7072; the KGS is the K7070. |
 | edv-aspekte 1/1987 p. 10, table 6 | Narrow pitch (15.24 mm) at slot 6. It is slot 2 (operating manual tab. 1.7.-2, OPS manual, machine of Jens). |
 | edv-aspekte 1/1987, table 5 | ABG with connector X1. It has only X2 (ABG manual p. 6, operating manual tab. 1.7.-1). |
-| A7100 operating manual p. 67 | "Cards for the A7100 have no type suffix". The versions for the A7100 are K2771.10, K5170.10, K5171.10 and K7070.10 (book on A7100 and A7150, p. 15; KGS manual, section 2.3). |
+| A7100 operating manual p. 67 | "Cards for the A7100 have no type suffix". The versions for the A7100 are K2771.10, K5170.10, K5171.10 and K7070.10 (book "Die Arbeitsplatzcomputer A 7100 und A 7150", p. 15; KGS manual, section 2.3). |
 | K2771.10 drawing | R1–R4 next to the crystals V5 and V6 are missing, but fitted on the boards. |
 | K2771.10 drawing | Handwritten net numbers were added later and are partly wrong. The drawing has priority. |
 | ROM V1.1 | `svc_uservec` returns with a wrong stack for AL > 2. More observations in the [ROM README](../original/roms/ROM_A7100/src/README.md). |

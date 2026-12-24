@@ -39,8 +39,8 @@ The set-up is **a1** of the manual, with the SRAM card in the place of the 1st O
   Neither is proven, there is no manual of the AFS here. Slot 10 would be the place of the manual; there is no reason to move the card as long as it works.
 - **SRAM card and secondary buses:** slot 2 is on no secondary bus, like slot 3. The card only uses X1.
 - **ASP in slot 1: correct**, it is the only place for it in the manual. MUTOS finds it ([ACT.md](rom/v30ide/doc/ACT.md#8-runs-on-the-machine)). The ROM neither tests nor uses it.
-- **ASP and OPS:** the ASP has always been in slot 1 (Jens, 2026-12-24). Then only slots 2 and 4 are left for OPS cards in this set-up, which fits the two OPS panels. The earlier note of three removed OPS cards (Jens, 2026-12-22) does not fit, unless the machine once had
-  another set-up. Without effect on the present state.
-- **Suffix `.10`: the version for the A7100.** K2771.10, K5170.10 and K7070.10 are listed as "only A7100" in the [card table](../original/docs/a7100-system.md#cards-of-the-a7100-and-the-a7150) of a book on A7100 and A7150, and so is the AFS K5171.10. So the cards of this machine are the right ones.
+- **Earlier set-up with three OPS cards** (Jens, 2026-12-24): the machine then had the character card ABS K7071 instead of KGS and ABG. The ASP has always been in slot 1. This fits set-up a2 of the manual: ABS in slot 6, OPS in slots 2, 4 and 7 (conclusion, Jens did not name the slots).
+  With KGS and ABG only slots 2 and 4 are left, so two OPS at most.
+- **Suffix `.10`: the version for the A7100.** K2771.10, K5170.10 and K7070.10 are listed as "only A7100" in the [card table](../original/docs/a7100-system.md#cards-of-the-a7100-and-the-a7150) of the book "Die Arbeitsplatzcomputer A 7100 und A 7150", and so is the AFS K5171.10. So the cards of this machine are the right ones.
   The operating manual p. 67 says that the cards for the A7100 have no suffix, and the front panels show none.
 - **V.24 of the ASP:** set to synchronous at the factory; for asynchronous devices a switch on the card must be changed (same book). How the ASP of this machine is set is not known.

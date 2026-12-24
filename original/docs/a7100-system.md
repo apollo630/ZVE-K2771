@@ -142,7 +142,7 @@ Tab. 1.7.-3 (p. 71) calls these placements recommended. Cards in brackets are op
 
 ### Cards of the A7100 and the A7150
 
-From a book on both computers, p. 15 with "Hardware-Übersicht 2" (photo from Jens, 2026-12-24, title not known):
+From the book "Die Arbeitsplatzcomputer A 7100 und A 7150", p. 15 with "Hardware-Übersicht 2" (photo and title from Jens, 2026-12-24):
 
 | Card | only A7100 | only A7150 | both |
 |---|---|---|---|
