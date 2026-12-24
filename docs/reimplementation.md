@@ -44,7 +44,8 @@ at last the new board with its own bus interface. The disadvantage of B is that 
 
 - One clock is enough, the reasons for two clocks are only in the old ROM: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#15-mhz-only).
 - Memory accesses without wait states (goal of Jens, 2026-12-23): [memory-timing.md](../A7100_V30IDE/memory-timing.md). For B and C this is solved if the RAM is in the Raspberry Pi.
-- An own channel and a switched supply for a CF card: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md#proposal-for-the-reimplementation). B and C do not need a CF card on a bus.
+- **DOM and CF card on separate IDE channels, each alone and as master**, and a switched supply for the CF card. Reason, proven on the machine on 2026-12-24: on the common cable the DOM covers the status of some cards, which are then invisible although they work, and no program can change it.
+  Details, cost and placing of the connectors: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md#proposal-for-the-reimplementation). This concerns possibility A and a next revision of the piggyback board. B and C have no such bus: disks are images, a CF card would be connected with a USB reader.
 
 ## Open questions
 
