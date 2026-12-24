@@ -2,7 +2,7 @@
 
 Finds out why some CF cards are not recognised as slave beside the DOM. Requested by Jens on 2026-12-24: the new ROM reports `NOT READY` for his Cisco card, also if it is inserted before power-on, and this shall be solved before the EPROMs are changed.
 
-**State (2026-12-24): version 1.0 passes 18 cases in the simulation, not yet run on the machine.** Background: [cf-hotplug.md](../cf-hotplug.md).
+**State (2026-12-24): version 1.0 ran on the machine with all cards, see [results](#results-on-the-machine-version-10). Version 1.1 follows from them: it reads a card also if its status is not visible, and it can reset the whole computer. It passes 21 cases in the simulation and has not run on the machine yet.** Background: [cf-hotplug.md](../cf-hotplug.md).
 
 | File | Content |
 |---|---|
@@ -18,43 +18,55 @@ Finds out why some CF cards are not recognised as slave beside the DOM. Requeste
 1. Put the image into the Gotek and boot it (`B :F3:`).
 2. The last line shows all the time what both devices answer. Insert and remove cards only while the menu is on the screen.
 3. A key starts the test. The letter only sets the title of the result: `C` Cisco, `N` no-name (MemoryPartner), `M` Medion, `S` SanDisk, `0` no card, RETURN another card. `E` goes back to the monitor.
+   `R` resets the whole computer by program (PA5), and with it the DOM and the card, without switching the power off. The computer starts again, boot the floppy again.
 4. A test takes a few seconds, up to a minute if a card does not answer. The result fits on one screen, a photo is enough. Note if the green LED of the adapter is on.
 
-Useful order: without a card, then each card after insertion during operation, then the Cisco and the no-name card again after power-on with the card inserted.
+Next test (version 1.1), for the Cisco and the no-name card, and SanDisk for comparison:
+
+1. Power on with the card inserted, boot the floppy, test the card, photo.
+2. Leave the card inserted, press `R`, boot the floppy again, test again, photo.
+
+| Result | Conclusion |
+|---|---|
+| step 1 `CARD WORKS, BUT DEVICE 0 COVERS ITS STATUS`, step 2 `WORKS` | the DOM misses the card only at power-on. The ROM can do the second reset itself, then the ROM and MUTOS see the card |
+| both times `CARD WORKS, BUT DEVICE 0 COVERS ITS STATUS` | a program can read the card, but the MUTOS driver would still not see it. Hardware: signals DASP and PDIAG between DOM and adapter, or other roles of master and slave |
+| step 1 `STATUS 00: REGISTERS WORK, BUT NO DATA AFTER IDENTIFY` | the card does not execute the command. Then test it without the DOM |
 
 ## What the screen shows
 
-Example from the simulation, card in the wrong mode:
+Example from the simulation, a card whose status is covered by the DOM:
 
 ```
 === TEST 1: CISCO ===
-                ST ER SC SN CL CH DH
-BEFORE RESET 0: 50 01 01 01 00 00 A0  IDENTIFY: KINGSTON-SIM MASTER 128MB
-BEFORE RESET 1: 50 01 01 01 00 00 A0  IDENTIFY: ST 50 ER 01
-AFTER RESET  0: 50 01 01 01 00 00 A0  READY AFTER 9 MS
-AFTER RESET  1: 50 01 01 01 00 00 A0  READY AFTER 41 MS
+                ST AS ER SC SN CL CH DH
+BEFORE RESET 0: 50 50 01 01 01 00 00 A0  ID: KINGSTON-SIM MASTER 128MB
+BEFORE RESET 1: 00 00 01 01 01 00 00 B0  ID: ST 00 ER 00
+AFTER RESET  0: 50 50 01 01 01 00 00 A0  READY AFTER 9 MS
+AFTER RESET  1: 00 00 01 01 01 00 00 B0  READY AFTER 43 MS
 DEVICE 0: BUS 00>50 FF>50, REGISTER ERRORS OF 1024: SLOW 0, FAST 0
-  IDENTIFY: SLOW OK AFTER 0 MS, FAST 0 WRONG WORDS OF 5120
+  IDENTIFY: SLOW OK AFTER 0 MS, FAST 0 WRONG OF 5120
   KINGSTON-SIM MASTER 128MB, FW , 124 MIB, W0=848A W49=0200 W53=0000
   SECTOR 0: LBA SLOW OK 0000, FAST OK 0000, CHS SLOW OK 0000
-DEVICE 1: BUS 00>50 FF>50, REGISTER ERRORS OF 1024: SLOW 1020, FAST 1020
-  FIRST ERROR: WROTE 00, READ 01
-  IDENTIFY: SLOW ST 50 ER 01 AFTER 426 MS, FAST ST 50 ER 01
-DIAGNOSTIC (ER 01 = GOOD): 0: ST 50 ER 01, 1: ST 50 ER 01
+DEVICE 1: BUS 00>00 FF>00, REGISTER ERRORS OF 1024: SLOW 0, FAST 0
+  IDENTIFY: SLOW ST 00 ER 00 AFTER 426 MS, BLIND OK, FAST 0 WRONG OF 5120
+  CF CARD-SIM SLAVE 512MB, FW , 488 MIB, W0=848A W49=0200 W53=0000
+  SECTOR 0: LBA SLOW OK 0000, FAST OK 0000, CHS SLOW OK 0000
+DIAGNOSTIC (ER 01 = GOOD): 0: ST 50 ER 01, 1: ST 00 ER 01
 >>> 0: WORKS
->>> 1: ANSWERS READS, IGNORES WRITES: NOT IN IDE MODE?
+>>> 1: CARD WORKS, BUT DEVICE 0 COVERS ITS STATUS: NOT SEEN AT RESET
 ```
 
 Device 0 is the master (DOM), 1 the slave (CF card). SLOW = 3.69 MHz, FAST = 15 MHz.
 
 | Text | Meaning |
 |---|---|
-| ST ER SC SN CL CH DH | the registers status, error, sector count, sector number, cylinder low and high, device/head, hexadecimal. After a reset a good device shows `50 01 01 01 00 00` |
+| ST AS ER SC SN CL CH DH | the registers status, alternate status (since 1.1), error, sector count, sector number, cylinder low and high, device/head, hexadecimal. After a reset a good device shows `50 50 01 01 01 00 00` |
 | BEFORE RESET | registers and IDENTIFY without a reset by this program |
 | AFTER RESET | registers after a software reset (`SRST`) and the time until the device was ready, at the latest: the time for the line before is included for device 1. The limit is 10 s |
 | BUS 00>.. FF>.. | the status after 00 and after FF was written to another register. `00>00 FF>FF`: nobody drives the data lines, they keep the last value |
 | REGISTER ERRORS | 4 registers are written and read back 256 times |
 | IDENTIFY | slow: once, with the time until the data are ready. Fast: 20 times, compared with the slow one |
+| BLIND | the status is 00 all the time, so the program sends the command, waits 200 ms and reads 256 words without looking at the status. `BLIND OK`: the words are a valid identification. The tests after it are done in the same way |
 | `ST .. ER ..` instead of `OK` | no data; status and error register at the end of the command |
 | FW, W0, W49, W53 | firmware and words of the identification. W49 bit 9 (0200) = LBA |
 | SECTOR 0 | sum of the words of the first sector, read with LBA at both clocks and as cylinder 0, head 0, sector 1. All three have to be equal |
@@ -66,7 +78,10 @@ Device 0 is the master (DOM), 1 the slave (CF card). SLOW = 3.69 MHz, FAST = 15 
 | `NO ANSWER, THE STATUS IS ALWAYS FF`, `NO ANSWER, THE DATA LINES ARE OPEN` | the card does not take part in the bus: held in reset, no supply, or not in IDE mode. No program can change this |
 | `ANSWERS READS, IGNORES WRITES: NOT IN IDE MODE?` | memory mode, see [cf-hotplug.md](../cf-hotplug.md#problem-1-only-sandisk-cards-work). Hardware |
 | `REGISTER ERRORS ALSO WITH THE SLOW CLOCK: TWO DEVICES ANSWER?` | master and slave drive the bus at the same time, or bad contacts. Look at device 0, too: if it has errors now but not without a card, the card disturbs it |
-| `NOT PRESENT, THE OTHER DEVICE ANSWERS FOR IT` | normal without a card. With a card: it does not take part as slave. Try it alone |
+| `NO CARD, OR IT DOES NOT ANSWER` | normal without a card: the DOM answers the status with 00, the other registers show the last value on the bus |
+| `ALL REGISTERS 80 (BUSY): THE CARD IS IN RESET OR HANGS` | wrong mode after insertion, see [cf-hotplug.md](../cf-hotplug.md#problem-1-only-sandisk-cards-work). Hardware |
+| `CARD WORKS, BUT DEVICE 0 COVERS ITS STATUS: NOT SEEN AT RESET` | the card can be read, only its status is 00. Try `R` |
+| `STATUS 00: REGISTERS WORK, BUT NO DATA AFTER IDENTIFY` | the card is in IDE mode, but gives no data |
 | `STAYS BUSY AFTER THE RESET` | the card hangs or needs more than 10 s |
 | `PRESENT, BUT IDENTIFY ENDS WITH AN ERROR`, `PRESENT, BUT NO DATA AFTER IDENTIFY` | the program has to ask in another way |
 | `WORKS WITH THE SLOW CLOCK, ...` | 15 MHz is too fast for the card. The ROM and the driver could use the slow clock for its registers or data |
@@ -75,3 +90,27 @@ Device 0 is the master (DOM), 1 the slave (CF card). SLOW = 3.69 MHz, FAST = 15 
 | `THE SAME DEVICE AS DEVICE 0` | the DOM answers as slave, too, or both have the same setting |
 
 The program cannot see everything: a card that the hardware holds in reset and an empty socket can look the same. Therefore the test without a card and the green LED.
+
+## Results on the machine (version 1.0)
+
+Jens, 2026-12-24, seven photos. The DOM (`PQI IDE DiskOnModule`, firmware 060729DA, 125 MiB) worked in every test without an error at both clocks. The LED is the green one of the adapter.
+
+| Card (device 1) | Status | Other registers | Register errors slow / fast | IDENTIFY | LED |
+|---|---|---|---|---|---|
+| none | 00 | 00, open: the last value on the bus | 1022 / 907 | ST 00 ER 00 | off |
+| SanDisk 128 MB (SDCFH-128, firmware HDB 2.06), inserted during operation | **50** | 01 01 01 00 00 B0 | 0 / 0 | **good, 0 wrong words, sector 0 good at 15 MHz** | on, off after the test |
+| No-name, inserted during operation | **00** | 01 01 01 00 00 B0 | **0 / 0** | ST 00 ER 01 | on, off after the test |
+| No-name, present at power-on | **00** | 01 01 01 00 00 B0 | **0 / 0** | ST 00 ER 01 | on |
+| Cisco, present at power-on | **00** | 01 01 01 00 00 B0 | **0 / 0** | ST 00 ER 00 | off |
+| Cisco, inserted during operation | 00 | all 80, writes ignored | 1020 / 1020 | ST 00 ER 80 | off |
+| Medion, inserted during operation | 00 | 01 01 01 00 00 A0, writes ignored | 1020 / 1020 | ST 00 ER 01 | off |
+
+What follows:
+
+1. **15 MHz is not the cause.** The registers of the Cisco and the no-name card have no error at either clock, and the status is 00 at the slow clock, too.
+2. **The Cisco card (present at power-on) and the no-name card (always) are in IDE mode as slave.** They accept writes and show the slave bit (B0). Only the status is 00. The ROM and the MUTOS driver look at the status first, so both say that there is no card.
+3. The status is 00 without a card, too, also after FF was on the bus. So the DOM drives it. ATA-3 describes this: a device 0 that has found no device 1 answers its status with 00. It looks for device 1
+   with the signal DASP at power-on and at a hardware reset, not at a software reset ([ATA-3, section 9](https://www.pjrc.com/docs/specs/disk/ata3r6_9.html)).
+4. **Most probable [not proven]: the DOM has not seen these cards and covers their status with 00.** Against a simple form of this: the SanDisk card shows 50 although it was inserted later, without a hardware reset. Either it drives the bus more strongly than the DOM, or the DOM recognises it in another way. Not excluded: the cards report 00 themselves. Version 1.1 decides this: it reads the cards without the status.
+5. Cisco and Medion inserted during operation are in the wrong mode (Cisco: all registers show "busy", as in a permanent reset). This is the known problem of the adapter, no program can change it.
+6. The green LED is on after a reset and off after the first commands. That is how DASP behaves in the specification [guess, the wiring of the LED is not checked]. The Cisco card never turns it on.

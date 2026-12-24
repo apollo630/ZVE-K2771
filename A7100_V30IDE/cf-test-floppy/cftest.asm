@@ -7,6 +7,8 @@
 ;   What each line means: README.md in this folder.
 ; - Nothing is written to a floppy or to an IDE device. The commands are IDENTIFY DEVICE, READ SECTORS and
 ;   EXECUTE DEVICE DIAGNOSTIC.
+; - "Blind": if device 0 covers the status of the card with 00, the program sends the command, waits 200 ms and reads the
+;   data without looking at the status.
 ;
 ; Rules of this program:
 ; - The screen is only used with the slow clock (3.6864 MHz). "FAST" = 15 MHz.
@@ -190,6 +192,8 @@ live_key:
 live_upper:
         cmp     al,#0x45            ; E
         je      exit
+        cmp     al,#0x52            ; R
+        je      restart
         mov     si,#cards
 live_card:
         cmp     byte ptr [si],#0    ; unknown key
@@ -202,6 +206,24 @@ live_test:
         mov     ax,2[si]
         call    testcard
         br      menu
+
+; ---------------------------------------------------------------------------------------------------------------------
+; Restart of the computer with the soft reset (bit 5 of port A of the PPI), as MUTOS does it. It has the same effect as the
+; RESET key: also /IDERESET becomes active, so the master looks again if there is a slave, while the card has been
+; under power for a long time
+; ---------------------------------------------------------------------------------------------------------------------
+restart:
+        mov     ax,#txt_restart
+        call    puts
+        mov     ax,#200
+        call    waitms
+        mov     al,#0x84
+        out     #PPICTL,al
+        call    pause
+        mov     al,#0x30            ; slow clock, reset
+        out     #PPIA,al
+restart1:
+        j       restart1
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Back to the monitor through the vector of INT 3, as the IDE boot loader does it
@@ -414,6 +436,23 @@ testdev:
         mov     al,busff
         call    prbyte
 
+; Does the sector count register keep its value, while other values are written to another register?
+        mov     dx,#ISCNT
+        mov     al,#0xa5
+        out     dx,al
+        mov     dx,#ICYLH
+        xor     al,al
+        out     dx,al
+        mov     dx,#ISCNT
+        in      al,dx
+        mov     keep0,al
+        mov     dx,#ICYLH
+        mov     al,#0xff
+        out     dx,al
+        mov     dx,#ISCNT
+        in      al,dx
+        mov     keepff,al
+
 ; Registers
         mov     ax,#txt_regs
         call    puts
@@ -459,6 +498,7 @@ testdev2:
         mov     word ptr clk,#0
         mov     byte ptr idok,#0
         mov     byte ptr idfast,#0
+        mov     byte ptr blind,#0
         mov     word ptr wrong,#0
         mov     ax,#txt_idslow
         call    puts
@@ -477,6 +517,25 @@ testdev4:
         mov     ax,#txt_after2
         call    puts
         call    prsince
+        cmp     byte ptr idok,#0
+        jne     testdev42
+        cmp     byte ptr idst,#0
+        jne     testdev42
+        cmp     word ptr eslow,#0
+        jne     testdev42
+        mov     byte ptr blind,#1   ; the registers work, but the status is 00: try it without the status
+        mov     ax,#txt_blind
+        call    puts
+        mov     di,#idbuf
+        call    identify
+        call    sensible
+        mov     ax,#txt_nodata
+        jb      testdev41
+        mov     byte ptr idok,#1
+        mov     ax,#txt_ok
+testdev41:
+        call    puts
+testdev42:
 
         mov     ax,#txt_fast
         call    puts
@@ -490,6 +549,8 @@ testdev5:
         call    slow
         pop     cx
         jb      testdev8
+        cmp     byte ptr idok,#0    ; blind and no data: there is nothing to compare
+        je      testdev8
         push    cx
         mov     si,#idbuf
         mov     di,#idbuf2
@@ -597,17 +658,29 @@ judge1:
         je      judged
         cmp     byte ptr idok,#0
         jne     judge4
+        cmp     byte ptr idst,#0    ; device 0 answers with 00 for a device 1 that it does not know
+        jne     judge3
+        mov     bx,#res_noid
+        cmp     word ptr eslow,#0
+        je      judged
+        mov     bx,#res_none
+        mov     al,keep0
+        cmp     al,keepff
+        jne     judged
+        or      al,al
+        je      judged
+        mov     bx,#res_hangs
+        cmp     al,#0x80
+        je      judged
+judge3:
         mov     bx,#res_ignored
         cmp     word ptr eslow,#ROUNDS*3
         jnb     judged
         mov     bx,#res_regslow
         cmp     word ptr eslow,#0
         jne     judged
-        mov     bx,#res_other
-        mov     al,idst
-        test    al,#0x7f
-        je      judged              ; status 00 (or only BSY)
         mov     bx,#res_error
+        mov     al,idst
         test    al,#ERR+DF
         jne     judged
         mov     bx,#res_nodata
@@ -616,9 +689,12 @@ judged:
         ret
 
 judge4:
+        mov     bx,#res_hidden
+        cmp     byte ptr blind,#0
+        jne     judge4x
         mov     bx,#res_regslow
         cmp     word ptr eslow,#0
-        jne     judge9
+        jne     judge4x
         mov     bx,#res_regfast
         cmp     word ptr efast,#0
         jne     judge9
@@ -647,6 +723,7 @@ judge4:
         cmp     ax,fastsum
         jne     judge9
         mov     bx,#res_ok
+judge4x:
 judge9:
         mov     result,bx
         ret
@@ -700,9 +777,12 @@ wait400:                            ; at least 400 ns, for registers after a com
         pop     ax
         ret
 
-readregs:                           ; read the 7 registers of [device] to DI: status, error ... device/head
+readregs:                           ; read 8 registers of [device] to DI: status, alternate status, error ... head
         call    select
         mov     dx,#ICMD
+        in      al,dx
+        stosb
+        mov     dx,#ICTL            ; alternate status
         in      al,dx
         stosb
         mov     dx,#IERR
@@ -713,8 +793,6 @@ readregs1:
         inc     dx
         inc     dx
         loop    readregs1
-        xor     al,al               ; 8 bytes
-        stosb
         ret
 
 follow:                             ; write AL to the sector register, then read the status
@@ -854,6 +932,19 @@ command:
         mov     dx,#ICMD
         out     dx,al
         call    wait400
+        cmp     byte ptr blind,#0
+        je      command0
+        mov     ax,#200
+        call    waitms
+        mov     dx,#ICMD
+        in      al,dx
+        mov     cmdst,al
+        mov     dx,#IERR
+        in      al,dx
+        mov     cmder,al
+        clc
+        ret
+command0:
         mov     ax,#12              ; at most 5 s
         call    waitbsy
 command1:                           ; some devices could show DRQ a little later than the end of BSY: up to 0.4 s more
@@ -880,6 +971,27 @@ command2:
         je      command3
         stc
 command3:
+        ret
+
+sensible:                           ; CF = 1: the name in idbuf (20 words from word 27 on) is no text
+        mov     si,#idbuf+54
+        mov     cx,#40
+        xor     bx,bx               ; BH: number of characters that are no blanks
+sensible1:
+        lodsb
+        cmp     al,#0x20
+        jb      sensible9
+        je      sensible2
+        cmp     al,#0x7f
+        cmc
+        jb      sensible9
+        cmp     al,[si]             ; a name has different characters, open lines give the same again and again
+        je      sensible2
+        inc     bh
+sensible2:
+        loop    sensible1
+        cmp     bh,#4
+sensible9:
         ret
 
 data:                               ; read 256 words to DI
@@ -979,11 +1091,11 @@ devdigit:                           ; AL = "0" or "1" for [device]
         add     al,#0x30
         ret
 
-prregs:                             ; print the character AL and the 7 registers from SI on
+prregs:                             ; print the character AL and the 8 registers from SI on
         call    putc
         mov     al,#0x3a
         call    putc
-        mov     cx,#7
+        mov     cx,#8
 prregs1:
         push    cx
         mov     al,#0x20
@@ -1248,7 +1360,7 @@ prhex2:
 ; ---------------------------------------------------------------------------------------------------------------------
 txt_title:
         .byte   10
-        .ascii  "CF CARD TEST 1.0 FOR THE A7100_V30IDE, 2026-12-24. READS ONLY, WRITES NOTHING"
+        .ascii  "CF CARD TEST 1.1 FOR THE A7100_V30IDE, 2026-12-24. READS ONLY, WRITES NOTHING"
         .byte   10,0
 txt_8086:
         .ascii  "THIS PROGRAM NEEDS A V30"
@@ -1257,9 +1369,9 @@ txt_menu:
         .byte   10
         .ascii  "KEY = TEST: C CISCO, N NO-NAME, M MEDION, S SANDISK, 0 NO CARD, RETURN OTHER"
         .byte   10
-        .ascii  "E = END. INSERT AND REMOVE CARDS ONLY HERE. BOTH DEVICES NOW:"
+        .ascii  "R = RESTART (HARDWARE RESET), E = END. CHANGE CARDS ONLY NOW. BOTH DEVICES:"
         .byte   10
-        .ascii  "   ST ER SC SN CL CH DH      ST ER SC SN CL CH DH"
+        .ascii  "   ST AS ER SC SN CL CH DH      ST AS ER SC SN CL CH DH"
         .byte   10,0
 txt_gap:
         .asciz  "   "
@@ -1270,14 +1382,14 @@ txt_colon:
 txt_head:
         .ascii  " ==="
         .byte   10
-        .ascii  "                ST ER SC SN CL CH DH"
+        .ascii  "                ST AS ER SC SN CL CH DH"
         .byte   10,0
 txt_before:
         .asciz  "BEFORE RESET "
 txt_after:
         .asciz  "AFTER RESET  "
 txt_ident:
-        .asciz  "  IDENTIFY: "
+        .asciz  "  ID: "
 txt_ready:
         .asciz  "  READY AFTER "
 txt_busy:
@@ -1302,10 +1414,18 @@ txt_idslow:
         .asciz  "  IDENTIFY: SLOW "
 txt_ok:
         .asciz  "OK"
+txt_blind:
+        .asciz  ", BLIND "
+txt_nodata:
+        .asciz  "NO DATA"
+txt_restart:
+        .byte   10
+        .ascii  "RESTART"
+        .byte   10,0
 txt_after2:
         .asciz  " AFTER "
 txt_wrong:
-        .asciz  " WRONG WORDS OF 5120"
+        .asciz  " WRONG OF 5120"
 txt_blanks:
         .asciz  "  "
 txt_fw:
@@ -1344,8 +1464,14 @@ res_ignored:
         .asciz  "ANSWERS READS, IGNORES WRITES: NOT IN IDE MODE?"
 res_regslow:
         .asciz  "REGISTER ERRORS ALSO WITH THE SLOW CLOCK: TWO DEVICES ANSWER?"
-res_other:
-        .asciz  "NOT PRESENT, THE OTHER DEVICE ANSWERS FOR IT"
+res_none:
+        .asciz  "NO CARD, OR IT DOES NOT ANSWER"
+res_noid:
+        .asciz  "STATUS 00: REGISTERS WORK, BUT NO DATA AFTER IDENTIFY"
+res_hangs:
+        .asciz  "ALL REGISTERS 80 (BUSY): THE CARD IS IN RESET OR HANGS"
+res_hidden:
+        .asciz  "CARD WORKS, BUT DEVICE 0 COVERS ITS STATUS: NOT SEEN AT RESET"
 res_error:
         .asciz  "PRESENT, BUT IDENTIFY ENDS WITH AN ERROR"
 res_nodata:
@@ -1447,6 +1573,9 @@ lba         =   vars+77
 secok       =   vars+78
 lbaok       =   vars+79
 fastok      =   vars+80
+blind       =   vars+81             ; 1: do not look at the status
+keep0       =   vars+82             ; sector count register after 00 and FF were written to another one
+keepff      =   vars+83
 idbuf       =   vars+96             ; identification of the device under test
 idbuf2      =   idbuf+512
 idsave      =   idbuf+1024          ; identification of device 0

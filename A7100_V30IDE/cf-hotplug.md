@@ -3,7 +3,7 @@
 The IDE bus has an IDE DOM as master and a CF card as slave. Two separate problems (Jens, 2026-12-22 and 2026-12-23):
 
 1. **Only SanDisk cards work** when they are inserted during operation. The Medion card most probably stays in the [wrong mode](#problem-1-only-sandisk-cards-work).
-   Cisco and no-name cards never work, also not from power-on; the reason is not known.
+   Cisco and no-name cards never work, also not from power-on: they are in IDE mode, but [their status reads 00](#cisco-and-no-name-cards), most probably because of the DOM.
 2. **The master gets read errors under MUTOS after the CF card was changed**, and only a reset helps. Seen with a SanDisk card that works.
    Most probable reason: a [bug in the driver](#problem-2-read-errors-of-the-master). It can be tested without changing anything.
 
@@ -26,7 +26,7 @@ LEDs on the adapter: **red** = the adapter has power, **yellow** = card inserted
 | SanDisk Extreme III, 1 GB | works, green LED on. The master was not tested with it |
 | SanDisk 128 MB, older and slow | works. **The read errors of the master were seen with this card** |
 | Medion, 32 MB | not reset correctly. Works only if it is inserted very quickly or before power-on |
-| Cisco Systems, 32 MB, and no-name cards from China | do not work, also not when they are present before power-on: they never work in IDE mode on this machine |
+| Cisco Systems, 32 MB, and no-name cards from China | do not work, also not when they are present before power-on: they were never recognised on this machine |
 
 **Compared with the sketch and the CF specification:**
 
@@ -56,15 +56,22 @@ Conclusions, not measured:
 
 So the Medion card does not have to violate the specification. It only lacks an option that this circuit needs. Switching the supply of the socket would help here, see the [proposal](#proposal-for-the-present-adapter).
 
-**The Cisco and no-name cards have another problem.** They never work in IDE mode on this machine (Jens, 2026-12-23), so neither the moment of insertion nor a switched supply matters. The cause is not known.
-The [new ROM](rom/v30ide/README.md) V2.0 does not recognise the Cisco card either: `NOT READY`, also if the card is inserted before power-on (Jens, 2026-12-24). It resets both devices, waits up to 10 s and does not look at the LBA bit, so the LBA condition of the driver cannot be the only cause. Candidates, none tested:
+### Cisco and no-name cards
 
-- The card does not support True IDE mode properly, or does not work as slave beside this DOM.
-- The driver accepts only cards that report LBA. (Not enough as an explanation, see above.)
-- The strobes are too short at 15 MHz: 2 clocks = 133 ns plus wait states. For data, PIO mode 0 needs 165 ns and mode 2 needs 100 ns ([ATA-3](https://www.pjrc.com/docs/specs/disk/ata3r6_10.html), table 21),
-  but for the registers modes 0–2 need 290 ns (from memory). There is no IORDY that could stretch an access.
+They have another problem: neither MUTOS nor the [new ROM](rom/v30ide/README.md) recognises them (`NOT READY`), also if they are inserted before power-on. Measured with the [CF test floppy](cf-test-floppy/README.md#results-on-the-machine-version-10) on 2026-12-24:
 
-**The [CF test floppy](cf-test-floppy/README.md) (2026-12-24) tells these cases apart**, results are open. The boot messages of MUTOS narrow it down, too: the driver identifies both devices *before* it switches to 15 MHz, see [Tests](#tests).
+- Both cards are in IDE mode as slave after power-on, the no-name card also when it is inserted during operation. Their registers work without an error at 3.69 and at 15 MHz. **Only the status always reads 00**, so every program thinks that there is no card.
+- Without a card the DOM answers the status of the slave with 00. Most probably it does the same here because it has not seen these cards at the reset [not proven].
+- Excluded: the clock of 15 MHz, no IDE mode, LBA as the only cause.
+- The Cisco card inserted during operation has the problem of the Medion card in addition.
+
+Possible solutions, to be decided with version 1.1 of the test floppy:
+
+| Solution | Helps if | Effect on MUTOS |
+|---|---|---|
+| The ROM does a second hardware reset by program (PA5) when the cards are already running, once after power-on, costs 2–3 s | the DOM only misses the cards at power-on because they start slowly | the driver sees the card without a change |
+| Connect or correct DASP (pin 39) and PDIAG (pin 34) between DOM and adapter, or exchange the roles of master and slave | the signal of the card does not reach the DOM | as above |
+| Read without the status | always, if the card gives data | none: the driver would still not see the card. Only for the test |
 
 ## Problem 2: read errors of the master
 
@@ -98,12 +105,11 @@ Other causes, less probable now:
 
 | Test | Meaning |
 |---|---|
-| [CF test floppy](cf-test-floppy/README.md) with every card, inserted during operation and before power-on | which part fails: no answer, wrong mode, slave role, IDENTIFY, LBA, 15 MHz |
+| [CF test floppy](cf-test-floppy/README.md) with every card, inserted during operation and before power-on | done with version 1.0, see [results](cf-test-floppy/README.md#results-on-the-machine-version-10). Next: version 1.1 with a second hardware reset |
 | **Without any change:** unmount the CF card, then read something from the master that is not in the cache (for example from its raw device), then change the card | no read errors: the driver was the cause. It is also a workaround |
 | Look at the error message. The driver reports error code 1 for a time-out, and the status with 2 in the low byte for an error from the device | 1, after a noticeable delay: fits the driver. Another code: the DOM itself reports an error |
 | After the failure, use the soft reset (pulse on `/IDERESET`), power stays on | works again: fits the driver. Still broken: the DOM hangs, for example after a voltage dip |
 | Change the driver so that it selects the device before it waits, then change the card | master keeps working: the driver was the cause |
-| Cisco or no-name card present before power-on: what does MUTOS print after `Slave:` at the start? | name and size of the card: it works at 3.69 MHz, so 15 MHz is too fast for it. `not found`: not the clock, but the card itself, its role as slave, or no LBA |
 | Insert the Medion card slowly during operation, then switch only the supply of the CF socket off and on | works: proves the wrong mode |
 | Oscilloscope on +5 V at the DOM while a card is inserted | dip below 4.5 V: supports the voltage dip |
 
