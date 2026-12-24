@@ -1,6 +1,6 @@
 # Changes on the ZVE K2771
 
-**Status (2026-12-22): described by Jens (text and sketches), compared with the netlist of the original and with the photos.** Not measured. Position codes and
+**Status (2026-12-24): described by Jens (text and sketches), compared with the netlist of the original and with the 34 photos of 2026-12-24 ([result](#check-with-the-photos-of-2026-12-24)). No contradiction found.** Not measured. Position codes and
 pins as in the [placement plan](../original/docs/K2771_placement_plan.pdf). It calls the 8255 `EODS`, the netlist `EDDS`.
 
 Source: **[J]** Jens, **[P]** photo, **[N]** netlist of the original, **[C]** conclusion.
@@ -12,10 +12,11 @@ Source: **[J]** Jens, **[P]** photo, **[N]** netlist of the original, **[C]** co
 | 1 | AHDS | 8086 replaced by NEC D70116HCZ-16 (V30, 16 MHz) | [J] [P] |
 | 2 | DLBG | 8284 removed, the plug U1 of the [piggyback board](ide-board/README.md) sits in its socket | [J] [P] |
 | 3 | GNCW | 74S08 replaced by 74F08 in a socket. Pin 8 is separated from the net `/LB-ADR` and goes to CN1.8 `/LBADDRIN`; CN1.7 `/LBADROUT` drives the net | [J] [P] |
-| 4 | FNCG | INTA glitch fix: a 74LS04 soldered on top of the 74LS74. `LB-INTA` → two inverters → ENCO pin 12, which is separated from `LB-INTA`. ENCO pin 10 stays connected directly | [J], sketch |
-| 5 | GVEK | soft reset: a 74LS05 soldered on top of the 74125. Input from the PPI pin 39 (PA5) with 1.5 kΩ to GND, open-collector output to `/AUX-RESET` (X4:B02) | [J], sketch |
+| 4 | FNCG | INTA glitch fix: a 74LS04 soldered on top of the 74LS74. `LB-INTA` → two inverters → ENCO pin 12, which is separated from `LB-INTA`. ENCO pin 10 stays connected directly | [J], sketch, [P] |
+| 5 | GVEK | soft reset: a 74LS05 soldered on top of the 74125. Input from the PPI pin 39 (PA5) with 1.5 kΩ to GND, open-collector output to `/AUX-RESET` (X4:B02) | [J], sketch, [P] |
 | 6 | CN1, CN3 | wires to the piggyback board, see [its README](ide-board/README.md#connection-to-the-zve) | [J] [P] |
-| 7 | X1:C11 | the IDE LED signal (CN1.9) leaves the card here | [J] |
+| 7 | X1:C11 | the IDE LED signal (CN1.9) leaves the card here | [J] [P] |
+| 8 | CGCL | [repair](#repair-of-the-board-no-8): wire on the solder side from pin 10 to the via at `DCDH`. No change of the circuit | [J] [P] |
 
 The 74LS74 and the 74125 are still there and work as before.
 
@@ -23,6 +24,52 @@ Pins of the added inverters, read from the photos [P]: 74LS04 in on pin 3 (solde
 74LS05 in on pin 9 (with the resistor to pin 7), out on pin 8.
 
 Replaced by another version of the same type [P]: GJDI (8288, socketed, 1989), EDDS (8255AC-5 → AC-2), the four EPROMs (patched ROM).
+
+## Check with the photos of 2026-12-24
+
+34 photos of the card without the piggyback board, taken by Jens; a few of them show the IDE cable and the CF adapter. They were compared with the photos of the original card, the netlist and the placement plan.
+The full-size photos are in the shared project folder, not here. "Seen" means that both ends or the soldered pin can be recognised; it is no continuity check.
+
+| Connection | Result |
+|---|---|
+| GNCW.8 / `/LB-ADR` | seen: the track to the via beside pin 8 is interrupted, one wire on pin 8 of the socket, one on the via ([photo](pics/zve-2026-12-24-gncw-pin8.jpg)). Which of them is CN1.7 and which CN1.8 cannot be followed through the bundle |
+| INTA fix, FNCG/P 74LS04 | seen: pin 3 on the LS74 below, pins 4 and 5 bridged, pin 6 with a wire to ENCO.12 ([photo](pics/zve-2026-12-24-inta-fix.jpg)) |
+| Soft reset, GVEK/P 74LS05 | seen: pin 9 with a wire and the resistor (brown, green, red = 1.5 kΩ) to GND, pin 8 with the wire to X4:B02, soldered to the lead of the connector ([photo](pics/zve-2026-12-24-soft-reset.jpg)) |
+| PPI pin 39 (`SOFT-RESET`), pin 40 (`SELCLK`) | seen: two wires at the last two pins of the row |
+| EODI.12 `/AIOWC`, EODI.13 `/IO-RD` | seen |
+| X1:C11, IDE LED | seen: light blue wire on the 11th lead of row C |
+| CN3 DB0–DB7 | BGAW pins 1–8, partly hidden by the plug |
+| CN3 DB8–DBF | seen: AEBG pins 1–8 |
+| CN3 ABC–ABF | seen: AEBO pins 15, 14, 13, 12 |
+| CN3 AB4, AB5 | two wires at BGBW pins 15 and 14, the ends are partly hidden. New, was not marked before |
+| CN3 AB1–AB3 | **not visible**, hidden by plug and wires (BGBW pins 18–16 according to Jens) |
+| CN3 GND (pins 1–3) | seen: three blue wires at BGAO.10, BGAW.10 and BMBG.7, all of them GND |
+| CN1 GND, +5 V | seen: three blue wires, one at EODI.10 (GND), two at the pads of a ceramic capacitor left of DNDI (`EHDM`, `EHDO`). Which of the two is +5 V cannot be seen |
+
+Also seen, all without effect on the netlist:
+
+- **Five capacitors replaced by SMD parts:** column `FF`, at rows `AU`, `BE`, `BM`, `BU`, `CE`, soldered on the pads of the old ones. The wired ones were too high, the piggyback board would not have fitted (Jens, 2026-12-24).
+- **The ceramic capacitor left of DNDI is missing**, the blue supply wires of CN1 use its pads.
+- The ceramic capacitor beside DLBG was replaced or turned, so that it lies flat beside the socket.
+- **Electrolytic capacitors replaced:** at GNAO, at GNBW (yellow) and near X4. The one at GNBW is close to the 74LS123, so it may be C4, which sets the bus time-out [C].
+- **DIP switch S1 (DJCI) replaced** by a red one: 1 = ON (contacts 03–04), 2 = OFF. This is the factory setting.
+- Sockets: CPU, GNCW, GJDI, DLBG, PPI and the four EPROMs.
+- The wire-wrap jumpers that can be seen are the same as on the photo of the original card.
+- **EEPROMs:** date code 1909 (2019). Under the label the lower edge of a line is visible that looks like `15PU`, so 150 ns instead of the 120 ns that Jens remembered. To be confirmed by Jens. The type sold today is AT28C64B-15PU.
+
+### Open questions to Jens (2026-12-24)
+
+1. Is there continuity from CGCL.10 to BOCL.10, AWCL.10, AHCL.10 and BGBW.18 (all `AB1`)?
+2. Was the ceramic capacitor left of DNDI left out on purpose?
+3. What is the complete type of the EEPROMs under the label?
+4. Which capacity have the new electrolytic capacitors, above all the yellow one at GNBW?
+
+## Repair of the board (no. 8)
+
+The pad or the via of an EPROM pin was damaged when the soldered EPROMs were replaced by sockets [J]. A short wire on the solder side repairs it ([photo](pics/zve-2026-12-24-repair-ab1.jpg)):
+
+- From **CGCL pin 10** (`CSDF`) to the **via at `DCDH`**, beside the wire-wrap pin X723 [P].
+- CGCL.10 is `AB1` [N]. On the solder side photo of a K2771.50 the shadow of an inner track runs from this pin to the same via [P]. So the wire replaces exactly this track, and the circuit is that of the original [C].
 
 ## INTA glitch fix (no. 4)
 
