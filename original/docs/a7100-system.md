@@ -116,21 +116,25 @@ A 2nd ASP is at 0320–033F.
 
 Slot P5 has the highest bus priority, so the KES always comes before the ZVE.
 
-| Slot | Bus priority | a1: graphics | a2: characters | b: with ZPS |
-|---|---|---|---|---|
-| P7 | 4 | ABG | (3rd OPS) | ZPS (or 3rd OPS) |
-| P6 | 2 | KGS | ABS | ZVE |
-| P5 | 1 | KES | KES | KES |
-| P4 | 5 | (2nd OPS) | (2nd OPS) | (2nd OPS) |
-| P3 | 3 | ZVE | ZVE | ABS |
-| P2 | 6 | 1st OPS | 1st OPS | 1st OPS |
-| P1 | 7 | (ASP or 3rd OPS) | (ASP) | (ASP or 3rd OPS) |
-| P10, P9 | – | AFS, (AFP) | AFS, (AFP) | AFS, (AFP) |
+| Slot | Bus priority | Pitch (mm) | a1: graphics | a2: characters | b: with ZPS |
+|---|---|---|---|---|---|
+| P7 | 4 | 20.32 | ABG | (3rd OPS) | ZPS (or 3rd OPS) |
+| P6 | 2 | 20.32 | KGS | ABS | ZVE |
+| P5 | 1 | 20.32 | KES | KES | KES |
+| P4 | 5 | 20.32 | (2nd OPS) | (2nd OPS) | (2nd OPS) |
+| P3 | 3 | 20.32 | ZVE | ZVE | ABS |
+| P2 | 6 | **15.24** | 1st OPS | 1st OPS | 1st OPS |
+| P1 | 7 | 20.32 | (ASP or 3rd OPS) | (ASP) | (ASP or 3rd OPS) |
+| P10, P9 | – | 15.24 | AFS, (AFP) | AFS, (AFP) | AFS, (AFP) |
 
 - Secondary bus 1 connects P7 and P6, secondary bus 2 connects P5, P10, P9, P4 and P8 (tab. 1.7.-2). **[check]** The text on p. 70
   calls secondary bus 1 "P2 + P1" twice; the tables put the KGS and the ABG into P6 and P7.
 - 896K of memory needs set-up b with three OPS and without an ASP. A machine with KGS and ABG has no ZPS.
-- Cards with other type suffixes or other firmware must not be used in the A7100.
+- Cards with other firmware must not be used in the A7100. **[check]** p. 67 says that the cards for the A7100 have no type suffix; the KGS manual (section 2.3) calls its A7100 version K7070.10.
+- P1–P7 are plugged in from the rear (P1 at the bottom, component side up), P8–P10 from the front (P8 at the bottom, component side down). P8 has a pitch of 15.24 mm and the last priority on secondary bus 2. Card and slot must have the same
+  pitch. P2 is the only narrow slot at the rear, the OPS exists in both widths for it (OPS manual, section 2.3).
+- Priority chains (p. 68–69): the slots between KES and ZVE must hold cards with X1, the AFS must follow the KES on secondary bus 2 without a gap. Slots behind the last master may stay empty, closed with a blank panel.
+- **[check]** **[edv]** table 6 gives 15.24 mm for P6 and 20.32 mm for P2. The operating manual is right, a real machine has the narrow panel in P2.
 
 ## Connector X1 (1.8.1)
 

@@ -9,7 +9,7 @@ and as soon as a finding is established. Rules for this file:
 - English only, no personal details.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (slots of the machine; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -30,6 +30,7 @@ Last update: 2026-12-24 (results of the test floppy for CF cards; ROM V2.3; thir
 | KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
 | Logic simulation: use, results, limits, circuit findings | [sim/README.md](../original/sim/README.md), [coverage.txt](../original/sim/coverage.txt) |
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
+| **Cards and slots of the machine of Jens**, checked against the manuals | [machine-configuration.md](../A7100_V30IDE/machine-configuration.md) |
 | Memory timing at 15 MHz: measurements of Jens, origin of the wait states | [memory-timing.md](../A7100_V30IDE/memory-timing.md) |
 | Patched ROM of the A7100_V30IDE: every patch with reason and side effects | [rom/README.md](../A7100_V30IDE/rom/README.md) |
 | **New ROM for the A7100_V30IDE:** use, meaning of the screen, commands, differences from the original, structure, tests | [v30ide/README.md](../A7100_V30IDE/rom/v30ide/README.md) |
@@ -160,7 +161,8 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
   5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
   ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
   into slot 4; the manual has priority.
-- The modified machine of Jens: ZVE in slot 3 (third from below), the three OPS cards replaced by the 1 MiB SRAM card (Jens, 2026-12-22).
+- The modified machine of Jens (2026-12-24): 7 ABG, 6 KGS, 5 KES, 4 empty, 3 ZVE, 2 the 1 MiB SRAM card, 1 ASP, 10 AFS, 9 and 8 empty. This is the graphics set-up of the manual, no conflict found:
+  [machine-configuration.md](../A7100_V30IDE/machine-configuration.md). Slot 2 is the only rear slot with a pitch of 15.24 mm instead of 20.32 mm.
   Slot 3 is on no secondary bus, so X2 of the ZVE reaches no other card; see [README](../A7100_V30IDE/README.md#findings).
 - All jumpers of the modified card are in the original state (Jens, 2026-12-22).
 - The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
@@ -242,6 +244,9 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 | edv-aspekte 1/1987 p. 14, table 10 | KES at 0080, ABS or KGS at 0100. ROM, card manuals and operating manual: KES 0100, ABS or KGS 0200. |
 | A7100 operating manual p. 70 | Secondary bus 1 is called "P2 + P1"; according to tab. 1.7.-2 and 1.7.-3 it is P7 and P6. |
 | edv-aspekte 1/1987 | Table 5 lists the ZVE as K2772 and calls the AFS a hard disk controller; figure 4, the text and the operating manual say K2771 and floppy disk. Figure 10 labels the terminal cards K7071/K7072; the KGS is the K7070. |
+| edv-aspekte 1/1987 p. 10, table 6 | Narrow pitch (15.24 mm) at slot 6. It is slot 2 (operating manual tab. 1.7.-2, OPS manual, machine of Jens). |
+| edv-aspekte 1/1987, table 5 | ABG with connector X1. It has only X2 (ABG manual p. 6, operating manual tab. 1.7.-1). |
+| A7100 operating manual p. 67 | "Cards for the A7100 have no type suffix". The KGS for the A7100 is the K7070.10 (KGS manual, section 2.3), the ZVE the K2771.10. |
 | K2771.10 drawing | R1–R4 next to the crystals V5 and V6 are missing, but fitted on the boards. |
 | K2771.10 drawing | Handwritten net numbers were added later and are partly wrong. The drawing has priority. |
 | ROM V1.1 | `svc_uservec` returns with a wrong stack for AL > 2. More observations in the [ROM README](../original/roms/ROM_A7100/src/README.md). |
