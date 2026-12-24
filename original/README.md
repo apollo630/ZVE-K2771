@@ -10,6 +10,6 @@ The card as Robotron built it (K2771.10, .30 and .50 have identical hardware), a
 | `sim/` | [logic simulation](sim/README.md) of the card and of a complete A7100 |
 | `roms/` | ROM images of the ZVE and the KGS; [commented sources](roms/ROM_A7100/src/README.md) of the A7100 ROM |
 | `tools/` | generator and checker of the schematic, generator of the placement plan, stitching of the scans |
-| `pics/` | photos of the cards |
+| `pics/` | photos of the cards, of the [backplane from the rear](pics/A7100-backplane-rear.jpg) and [front](pics/A7100-backplane-front.jpg), and of the original [front board](pics/A7100-front-board.jpg) |
 
 Paths in the documents of this folder are relative to `original/`.
