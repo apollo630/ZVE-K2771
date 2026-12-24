@@ -10,7 +10,7 @@ and as soon as a finding is established. Rules for this file:
 - **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -103,6 +103,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-24 | New ROM V2.1: sizes in MiB; the CPU clock is always the measured one, no fixed value; 1 s more for BREAK after the tone (3 s); 5 s instead of 3 s before booting from IDE; the monitor gets an own version number (V1.2), because three parts of it are changed. |
 | 2026-12-24 | New ROM V2.2: the monitor command for the clock is `Q` (quartz) instead of `K`: `Q` shows it, `QS` slow, `QF` fast. `C` is taken by the compare command of the original. Monitor version V1.3. |
 | 2026-12-24 | New ROM V2.3: monitor command `OFF` switches the computer off, like `O CC,20`. Monitor version V1.4. |
+| 2026-12-24 | `ACT.md` and `ACT.pdf` are an official reference manual: no names of persons, no dates or results of tests. The results on the machine are in the [README of the ROM](../A7100_V30IDE/rom/v30ide/README.md#results-on-the-machine). |
 | 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [disk-images](../A7100_V30IDE/disk-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
 | 2026-12-24 | **Rule: date and status in the Markdown files are always up to date.** |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
