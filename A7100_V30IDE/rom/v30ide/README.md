@@ -228,7 +228,7 @@ Not tested: real delays of KGS, KES and Gotek beyond the [measurements](../../me
 
 ### Test floppy: the ROM in the RAM
 
-Changing the EPROMs stresses the board, so the ROM can first run from a floppy (wish of Jens, 2026-12-23). `make floppy` builds `build/v30ide-ram.img` for a Gotek; the source is in [`ram-floppy/`](ram-floppy/load.s). It needs the SRAM card.
+Changing the EPROMs stresses the board, so the ROM can first run from a floppy (wish of Jens, 2026-12-23). `make floppy` builds `build/v30ide-ram.img` for a Gotek, the finished image is in [`disk-images/`](../../disk-images/README.md); the source is in [`ram-floppy/`](ram-floppy/load.s). It needs the SRAM card.
 
 The ROM that is fitted now boots the floppy, automatically or with `B :F3:`. The loader reads the copy of the new ROM, checks its sum, copies it to F0000–F7FFF and jumps to its RESET entry. The self test starts from there with the slow clock.
 The floppy does not count as a boot disk for the new ROM, so afterwards the machine boots from IDE, or from another floppy that is selected in the Gotek in the meantime. RESET leads back to the fitted ROM.

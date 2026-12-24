@@ -23,6 +23,7 @@ Folders are created when their data arrive.
 | [`cf-test-floppy/`](cf-test-floppy/README.md) | floppy that tests CF cards beside the DOM, to find out why some are not recognised | done: the DOM covers the status of the cards |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
 | [`boot-floppy/`](boot-floppy/README.md) | boot loader that loads the MUTOS kernel from the IDE device, own as86 code, with a test and a review | present |
+| [`disk-images/`](disk-images/README.md) | the newest images of all floppies above, ready for a Gotek | present |
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
 | `tools/` | generator and check of the schematic | present |
 | [`sim/`](sim/README.md) | simulation of the interrupt acknowledge and of accesses to memory, EPROM and ports at 15 MHz; [`emu.c`](sim/README.md#fast-simulation-emuc) runs the ROM, SCP 1700 and the start of MUTOS in less than a second | present |

@@ -97,6 +97,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-24 | **The EPROMs are changed only after the trouble with the CF cards (Cisco, no-name) is understood and, if possible, solved in the ROM.** |
 | 2026-12-24 | New ROM V2.1: sizes in MiB; the CPU clock is always the measured one, no fixed value; 1 s more for BREAK after the tone (3 s); 5 s instead of 3 s before booting from IDE; the monitor gets an own version number (V1.2), because three parts of it are changed. |
 | 2026-12-24 | New ROM V2.2: the monitor command for the clock is `Q` (quartz) instead of `K`: `Q` shows it, `QS` slow, `QF` fast. `C` is taken by the compare command of the original. Monitor version V1.3. |
+| 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [disk-images](../A7100_V30IDE/disk-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
 ## 4. Hardware facts

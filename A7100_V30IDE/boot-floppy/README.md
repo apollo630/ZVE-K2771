@@ -10,7 +10,7 @@ and there is only one kernel to maintain.
 | [`build.sh`](build.sh) | assembles it (Ubuntu package `bin86`) and extends it to a floppy image `v30ideboot.img` of 653312 bytes. A comment with a local path was removed |
 | [`screenshot.png`](screenshot.png) | version 1.0 in the emulator of Jens |
 
-Checked on 2026-12-22: the source gives exactly this `.bin`. The image is the `.bin` followed by zeros, so it is not stored here.
+Checked on 2026-12-22: the source gives exactly this `.bin`. The image is the `.bin` followed by zeros, the finished one is in [`disk-images/`](../disk-images/README.md).
 
 The delivery also contained a MUTOS kernel, a memory dump with it, hex dumps and the kernel source `mch.c`. They are Robotron software and not in this repository; what we learned from them is
 [below](#mutos-boot-block-and-kernel-in-memory).

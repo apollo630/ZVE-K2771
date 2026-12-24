@@ -8,7 +8,7 @@ Finds out why some CF cards are not recognised as slave beside the DOM. Requeste
 |---|---|
 | [`cftest.asm`](cftest.asm) | source for as86 (Ubuntu package `bin86`) |
 | [`cftest.bin`](cftest.bin) | the program |
-| [`build.sh`](build.sh) | makes `cftest.bin` and the floppy image `cftest.img` (653312 bytes, not stored here) |
+| [`build.sh`](build.sh) | makes `cftest.bin` and the floppy image `cftest.img` (653312 bytes); the finished image is in [`disk-images/`](../disk-images/README.md) |
 | [`test_cftest.py`](test_cftest.py) | runs it in the [fast simulation](../sim/README.md#fast-simulation-emuc) with good, missing and faulty cards |
 
 **It only reads.** The commands are IDENTIFY DEVICE, READ SECTORS (sector 0) and EXECUTE DEVICE DIAGNOSTIC. It works with the ROM V1.1 (original, patched) and with the new ROM.

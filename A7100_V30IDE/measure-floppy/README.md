@@ -11,7 +11,7 @@ Two small programs that start from a floppy, as preparation for a [new ROM](../r
 |---|---|
 | [`measure.asm`](measure.asm), [`boot15.asm`](boot15.asm) | sources for as86 (Ubuntu package `bin86`), with comments |
 | [`measure.bin`](measure.bin), [`boot15.bin`](boot15.bin) | the programs |
-| [`build.sh`](build.sh) | makes the `.bin` files and the floppy images `measure.img` and `boot15.img`: 653312 bytes, track 0 side 0 FM, all other tracks MFM. The images are not stored here |
+| [`build.sh`](build.sh) | makes the `.bin` files and the floppy images `measure.img` and `boot15.img`: 653312 bytes, track 0 side 0 FM, all other tracks MFM. The finished images are in [`disk-images/`](../disk-images/README.md) |
 
 ## Results on the machine
 
