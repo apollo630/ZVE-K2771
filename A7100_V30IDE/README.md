@@ -84,4 +84,4 @@ Solved:
   the strobes for PPI, PIT, PIC and USART are only 200 ns (read) and 133 ns (write) long, less than the data sheets ask for (8259A: 235 and 290 ns). The ROM chips are AT28C64-15PC with 150 ns (Jens, 2026-12-24). In the machine all of
   them work without errors.
 - **Divide error caused by a floating bus** (2026-12-23, Jens): an earlier version of the IDE decoder answered interrupt acknowledge cycles. The present decoder does not. The resistor in Jens' memory was a pull-down
-  at AD14 and is not needed any more: [zve-changes.md](zve-changes.md#divide-error-solved).
+  at AD14 and is not needed any more: [zve-changes.md](../docs/verification.md#divide-error-solved).

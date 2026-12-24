@@ -9,7 +9,6 @@ X804 X820        # board drives /CCLK
 X720 X723        # PROM decoder A8 = 0
 X722 X723        # PROM decoder A7 = 0
 X717 X715        # EPROM socket pin 23 = A11 (ABC)
-X716 X719        # EPROM socket pin 26 = +5V; NOT in table 7-21 and not wired on the photographed card, without effect with 8 KByte chips
 X734 X735        # /CBRQ
 X738 X739        # ANYRQST = 1
 X808 X824        # /BPRO

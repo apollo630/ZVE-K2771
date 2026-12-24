@@ -1,4 +1,4 @@
-# Schematic of the A7100_V30IDE
+# A7100_V30IDE - Schematic
 
 The complete modified CPU card: ZVE K2771 with NEC V30, piggyback board A7100_V30IDE V1.1 and all changes on the ZVE.
 **[Schematic as PDF](A7100_V30IDE.pdf)** (19 pages A3), KiCad 7 project `A7100_V30IDE.kicad_pro`.
@@ -20,27 +20,15 @@ Do not edit the `.kicad_sch` files, they are generated.
 | `netlist/ide-board.net.txt` | netlist of the piggyback board, taken from its layout |
 | `../tools/gen_v30ide.py` | generator; uses the one of the original (`original/tools`) |
 | `../tools/v30ide_pages.py` | changes on the pages, new pages |
-| `../tools/check_v30ide.py` | check, see below |
+| `../tools/check_v30ide.py` | compares the netlist exported by KiCad with the sources, the layout of the piggyback board and the original. Results: [verification record](../../docs/verification.md#schematic-of-the-modified-card) |
 
 ```
 python3 A7100_V30IDE/tools/gen_v30ide.py      # writes the pages and the PDF, needs kicad-cli 7
 python3 A7100_V30IDE/tools/check_v30ide.py
 ```
 
-## Check (2026-12-22)
+## Remarks
 
-`check_v30ide.py` reads the netlist that KiCad exports from the schematic:
-
-| Comparison | Result |
-|---|---|
-| schematic with the three sources | 447 nets, 1790 pins, 0 differences |
-| piggyback board with its layout (`.kicad_pcb`) | 78 nets, 243 pins, 0 differences |
-| ZVE with the original | 406 nets as in the original, only the 6 pins of the change list differ |
-
-This shows that the drawing agrees with the sources. The changes themselves come from the text, sketches and photos of Jens, nothing was measured.
-
-## Limits
-
-- The jumpers (dashed orange) are the factory setting of the A7100. The modified card has the same setting (Jens, 2026-12-22).
-- The four SMD capacitors added by hand on the piggyback board are only mentioned as text, their values are not known.
+- The jumpers (dashed orange) show the factory setting of the A7100, which the modified card keeps.
+- Four additional SMD capacitors on the piggyback board are only mentioned as text, without a value.
 - The contents of the EPROMs differ ([patched ROM](../rom/README.md)), the circuit does not.

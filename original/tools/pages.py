@@ -365,7 +365,7 @@ def eprom(d):
     p.wpin("X719", 88, 186, "L")
     p.text(92, 24, "Low byte (even addresses)", 1.6, True)
     p.text(202, 24, "High byte (odd addresses)", 1.6, True)
-    p.text(74, 194, "Socket pins 23 and 26 are wired by jumpers, so that 24-pin EPROMs (2716, 2732) fit, too (manual, tables 7-9 and 7-10).", 1.27)
+    p.text(74, 194, "Socket pins 23 and 26 lead to wire-wrap pins, so that 24-pin EPROMs (2716, 2732) fit, too (manual, tables 7-9 and 7-10). Factory setting: pin 26 (X716) open.", 1.27)
     return p
 
 

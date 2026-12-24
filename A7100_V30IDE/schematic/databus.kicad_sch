@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid a6152e32-7246-5da0-a4ff-00b0d0015db0)
 (paper "A3")
-(title_block (title "Data bus drivers") (date "2026-12-22") (rev "1") (company "Modification: Jens. Original: VEB Robotron-Elektronik Dresden") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: sheet 3, columns 9-15"))
+(title_block (title "Data bus drivers") (date "2026-12-24") (rev "2") (company "VEB Robotron-Elektronik Dresden (original), modified for V30 and IDE") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: sheet 3, columns 9-15"))
 (lib_symbols
 (symbol "zve:U286" (pin_names (offset 0.762)) (in_bom yes) (on_board yes)
 (property "Reference" "D" (at 0 0 0) (effects (font (size 1.27 1.27))))

@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid 183c6a57-1fdb-581a-ba8d-1e8e6172b8cb)
 (paper "A3")
-(title_block (title "Board: IDE decoder and buffers") (date "2026-12-22") (rev "1") (company "Modification: Jens. Original: VEB Robotron-Elektronik Dresden") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: none, KiCad project of the piggyback board"))
+(title_block (title "Board: IDE decoder and buffers") (date "2026-12-24") (rev "2") (company "VEB Robotron-Elektronik Dresden (original), modified for V30 and IDE") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: none, KiCad project of the piggyback board"))
 (lib_symbols
 (symbol "zve:GAL16V8" (pin_names (offset 0.762)) (in_bom yes) (on_board yes)
 (property "Reference" "BU" (at 0 0 0) (effects (font (size 1.27 1.27))))

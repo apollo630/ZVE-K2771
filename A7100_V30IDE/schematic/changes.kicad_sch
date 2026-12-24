@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid 128d4680-1734-5e4b-99ec-5ca5213eb386)
 (paper "A3")
-(title_block (title "Changes, plugs of the board") (date "2026-12-22") (rev "1") (company "Modification: Jens. Original: VEB Robotron-Elektronik Dresden") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: none, new page"))
+(title_block (title "Changes, plugs of the board") (date "2026-12-24") (rev "2") (company "VEB Robotron-Elektronik Dresden (original), modified for V30 and IDE") (comment 1 "A7100_V30IDE = ZVE K2771.10 + V30 + piggyback board V1.1") (comment 2 "Original drawing: none, new page"))
 (lib_symbols
 (symbol "zve:CONN_BU1" (pin_names (offset 0.762) hide) (in_bom yes) (on_board yes)
 (property "Reference" "BU" (at 0 0 0) (effects (font (size 1.27 1.27))))
@@ -356,7 +356,7 @@
 (text "EPROMs" (at 50.8 182.88 0) (effects (font (size 1.50 1.50) bold (color 80 80 80 1)) (justify left)) (uuid f86c917d-9003-5ce7-9a27-64b473e5da1f))
 (text "Patched ROM, no change of the circuit. GJDI (8288) and EDDS (8255) were replaced by the same type." (at 83.82 182.88 0) (effects (font (size 1.50 1.50) (color 80 80 80 1)) (justify left)) (uuid 34498dee-724f-52a4-8a56-afea21ad9841))
 (text "Piggyback board: supply pins and decoupling" (at 17.78 210.82 0) (effects (font (size 1.60 1.60) bold (color 80 80 80 1)) (justify left)) (uuid 15164f9c-42f1-5f1a-b675-cc36262fb377))
-(text "Four more SMD capacitors were added by hand on the solder side (at both GALs, at BU2 and at BU1)." (at 17.78 271.78 0) (effects (font (size 1.27 1.27) (color 80 80 80 1)) (justify left)) (uuid fb1f8ccd-3739-5517-9921-2f44db6b78b8))
+(text "Four additional SMD capacitors are fitted on the solder side (at both GALs, at BU2 and at BU1)." (at 17.78 271.78 0) (effects (font (size 1.27 1.27) (color 80 80 80 1)) (justify left)) (uuid fb1f8ccd-3739-5517-9921-2f44db6b78b8))
 (wire (pts (xy 30.48 33.02) (xy 33.02 33.02)) (stroke (width 0) (type default)) (uuid e4881fd2-6783-5420-a280-a0edde1eb843))
 (wire (pts (xy 30.48 35.56) (xy 33.02 35.56)) (stroke (width 0) (type default)) (uuid 5ab84597-e534-50bf-afe3-a14010336097))
 (wire (pts (xy 30.48 38.1) (xy 33.02 38.1)) (stroke (width 0) (type default)) (uuid f17aaf01-261e-5b40-b4cc-75c4d105a02c))

@@ -119,7 +119,7 @@ def read_netlists(files=None):
 # ---------------------------------------------------------------- Design
 class Design:
     """The netlist together with the pages and everything the pages need to know about each other."""
-    date, rev = "2026-12-22", "2"
+    date, rev = "2026-12-24", "3"
 
     def __init__(self):
         self.parts, order = read_netlists()

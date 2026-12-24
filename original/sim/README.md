@@ -38,7 +38,7 @@ and its mask, the bus time-out, the dual-port memory seen by the CPU and by anot
 and parity logic of their manuals, word input from 8 bit ports, CPU and disk controller working on both memories at the same time, the control inputs of tab. 7-3, HALT and reset during operation. In addition the tests watch all buses for two drivers fighting each other,
 the 50 ns set-up times on the system bus, and a list of forbidden signal combinations.
 
-## Results (2026-12-22)
+## Results (2026-12-22, repeated on 2026-12-24)
 
 **Functional tests:** 279 checks, 0 failures; no bus fights except the one a test provokes (write to the EPROM area), no set-up time violations. Some measured values:
 
@@ -61,7 +61,7 @@ the 50 ns set-up times on the system bus, and a list of forbidden signal combina
 | AHDS.23 `/TEST`, .24/.25 `QS1`/`QS0`, .31 `RQ/GT0` | only used by `WAIT`, the 8087 or a debugger |
 | AEBW.08 | stores `/BHE` in the latch, but the output is open (see below) |
 | ENBW.04 | `/LBC-MCE` only makes `/INTA-CYCLE` start one state earlier than `/LBC-INTA` |
-| EPROM pin 26 (4 sockets) | no function in a 2764; the model has X716-X719 (+5 V), the real card leaves X716 open (table 7-21, photo) |
+| EPROM pin 26 (4 sockets) | no function in a 2764; X716 is open in the factory setting |
 | DPBW.12 | `/SB-MODE-C`: always High for the local I/O addresses, which never use the system bus |
 | EDDS.15 | PC1 only leads to the unused wire-wrap pin X909 |
 | GLBO.06/.07 | RC network of the time-out |

@@ -1,11 +1,11 @@
-# A7100: self test ACT, memory layout and monitor (operating manual, pages 99–111)
+# A7100 - Self test ACT, memory layout and monitor
 
-Extract of "Betriebsdokumentation A 7100, Band 1 (Rechner und Geräte)", doc. no. 1.56.702001.5/53, sections 2.6 to 2.8.1.
-Source: photos of the book pages provided by Jens on 2026-12-22. They are not in the repository; they are in the shared
-project folder, `handbuch/a7100-betriebsdokumentation-bd1/page099.jpg` … `page111.jpg`.
+Valid for the A7100 with ROM V1.1. Source: "Betriebsdokumentation A 7100, Band 1 (Rechner und Geräte)", doc. no. 1.56.702001.5/53, sections 2.6 to 2.8.1 (p. 99–111).
 
-Notes marked **[ROM]** come from the disassembled ROM V1.1 ([sources](../roms/ROM_A7100/src/README.md)), notes marked
-**[check]** are apparent errors in the book.
+| Mark | Meaning |
+|---|---|
+| **[ROM]** | taken from the ROM V1.1 ([sources](../roms/ROM_A7100/src/README.md)) |
+| **[check]** | apparent error in the operating manual |
 
 ## Start
 
@@ -50,7 +50,7 @@ A dot means that a step passed, `?` in its place that it failed. The line ends w
 
 | Test | Dots |
 |---|---|
-| USART/TIMER | Book: 1 = timer 2 within tolerance, 2 = USART loop-back gives a valid status. **[ROM]** V1.1 prints them the other way round: 1 = USART, 2 = timer 2. So `? .` = USART bad, `. ?` = timer 2 bad. The training material of the A7150 (table 6.3.-3) has the order of the ROM. |
+| USART/TIMER | Operating manual: 1 = timer 2 within tolerance, 2 = USART loop-back gives a valid status. **[ROM]** V1.1 prints them the other way round: 1 = USART, 2 = timer 2. So `? .` = USART bad, `. ?` = timer 2 bad. The training material of the A7150 (table 6.3.-3) has the order of the ROM. |
 | KEYBOARD (K7637.9 or K7672) | 1 self test passed, 2 no undefined keyboard, 3 USART transmit buffer was free, 4 USART received characters, 5 sensible answers. The dialogue with each keyboard is in [a7100-system.md](a7100-system.md) |
 | ABS or KGS/ABG | no error of this kind: 1 internal ABG, 2 ABS/KGS EPROM, 3 internal ABS/KGS, 4 data on the interface, 5 ERR, 6 INT, 7 IBF, 8 OBF. These are bits 7 to 0 of the error byte that the card sends (KGS manual, p. 23) |
 | PIC | First the mask register is written and read back; a difference ends the test with `?`. 1 interrupt of timer 0 (IR2), 2 INT bit of ABS/KGS (status bit 2, polled), 3 interrupt IR7 after output of `*`, 4 key interrupt IR6. Without a key `?` appears, but the test is still GO. |
@@ -64,12 +64,11 @@ A dot means that a step passed, `?` in its place that it failed. The line ends w
 
 ### More RAM than the ACT allows
 
-The ACT knows at most 896K (1 × ZPS, 3 × OPS). What it does with RAM up to FFFFF, from the ROM sources and confirmed in the simulation
-(`cosim.py --ops 4`, 2026-12-22):
+The ACT supports at most 896K (1 × ZPS, 3 × OPS). With RAM up to FFFFF it behaves as follows **[ROM]**:
 
 1. The CPU never sees RAM at F8000–FFFFF: the PROM decoder selects the EPROM there and no system bus cycle takes place.
 2. `ram_init` stops at the ROM, so it finds 992K (end F800). The cells are tested and are good.
-3. USART/TIMER to ROMCHECKSUM end with GO. **RAM-TEST fails:** `ram_test` wants a multiple of 128K and a set of ZPS and OPS cards that
+3. USART/TIMER to ROMCHECKSUM end with GO. **RAM-TEST fails:** `ram_test` requires a multiple of 128K and a set of ZPS and OPS cards that
    gives this size. 992K is neither. The screen shows
 
    ```
@@ -81,11 +80,11 @@ The ACT knows at most 896K (1 × ZPS, 3 × OPS). What it does with RAM up to FFF
    ```
 
    There is no NOGO. PARITY-TEST, GENERAL and STORAGE-DEVICES do not run and nothing is booted; the monitor works.
-4. GENERAL would fail, too, at dot 4: it would read F8000, where the EPROM answers and no time-out comes (checked in the simulation by
-   setting the end of the RAM to F800 before this step: `GENERAL . . . ? . . . . .  NOGO`).
+4. GENERAL would fail as well, at dot 4: it would read F8000, where the EPROM answers and no time-out comes
+   (`GENERAL . . . ? . . . . .  NOGO`).
 
-So a memory card has to give 256K, 512K or 768K without a gap, with a ZPS from 20000 on, without a ZPS from 00000 on. According to the ROM sources it
-also needs a parity error register for every 256K, otherwise PARITY-TEST ends with NOGO (not simulated).
+A memory card must therefore provide 256K, 512K or 768K without a gap, with a ZPS from 20000 on, without a ZPS from 00000 on. It also needs a parity
+error register for every 256K, otherwise PARITY-TEST ends with NOGO.
 
 ## Operator control
 
@@ -122,9 +121,9 @@ monitor. With a negative result the message is `ACT COMPLETE ... NOGO AND EXIT T
 |---|---|
 | 00000–003FF | interrupt pointers (all point to monitor routines after the first run). **[ROM]** Only types 00–04 and 20–27 do |
 | 00400–00FFF | data of monitor and ACT; not allowed for other programs |
-| 01000–0103F | wake-up blocks for the KES. **[check]** the book says "64 Kbyte", the range is 64 bytes |
+| 01000–0103F | wake-up blocks for the KES. **[check]** the manual says "64 Kbyte", the range is 64 bytes |
 | 01040–XC7FF | user and system RAM |
-| XC800–XFFFF | buffer during booting, in the topmost RAM. **[check]** the book says 6 Kbyte, the range is 14 Kbyte |
+| XC800–XFFFF | buffer during booting, in the topmost RAM. **[check]** the manual says 6 Kbyte, the range is 14 Kbyte |
 | Y0000–F7FFF | no memory (Y = X + 1) |
 | F8000–FFFFF | EPROMs with monitor and ACT |
 
@@ -154,5 +153,5 @@ monitor. With a negative result the message is `ACT COMPLETE ... NOGO AND EXIT T
   is the address of the breakpoint, whose instruction has not been executed yet; the other breakpoints are deleted.
 - BREAK works through IR1. It needs an unmasked IR1, enabled CPU interrupts and an intact pointer and routine.
 
-The monitor commands themselves start in section 2.8 (page 111) and are not covered by the photos. See the
+The monitor commands (section 2.8 of the operating manual) are not described here. See the
 [ROM sources](../roms/ROM_A7100/src/README.md), files `mon_cmd.s` and `mon_comm.s`.

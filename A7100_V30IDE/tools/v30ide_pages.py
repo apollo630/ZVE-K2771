@@ -134,7 +134,7 @@ def changes(d):
     caps = [k for k in d.bypos if k.startswith("BC") and not k.startswith("BCN") and k not in ("BC18", "BC19")]
     for i, c in enumerate(caps):
         p.vert("%s.%s" % (c, "1" if d.bypos[c].pins["1"] == "+5V" else "2"), *((20 + 14 * i, 200) if i < 15 else (146 + 14 * (i - 15), 180)))
-    p.text(14, 214, "Four more SMD capacitors were added by hand on the solder side (at both GALs, at BU2 and at BU1).", 1.27)
+    p.text(14, 214, "Four additional SMD capacitors are fitted on the solder side (at both GALs, at BU2 and at BU1).", 1.27)
     return p
 
 
@@ -241,6 +241,6 @@ o.NOTES = (
     "Reading the pages",
     "Pages 2-16 are the pages of the original K2771.10 with the changes, pages 17-19 are new. Red frames: changed or added parts. Red wires: changed or added connections. List: page 17.",
     "A signal name in a frame continues on other pages: their numbers follow in brackets, then the contact of the connector. Designators with B: parts of the piggyback board.",
-    "Dashed orange lines: jumpers as set in the factory for the A7100, the modified card has the same (Jens). They are drawn only, not connected.",
+    "Dashed orange lines: jumpers as set in the factory for the A7100, the modified card has the same setting. They are drawn only, not connected.",
     "The connections come from the netlists of the original, netlist/zve-changes.txt and netlist/ide-board.net.txt; tools/check_v30ide.py compares them with this drawing.",
 )

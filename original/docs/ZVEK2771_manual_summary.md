@@ -1,9 +1,10 @@
-# ZVE K 2771 – Summary of the operating manual
+# ZVE K2771 - Summary of the operating manual
 
-Source: `ZVEK2771.pdf` in this repo (136 pages, 200 dpi scan, no text layer).
-"Module MMS 16 – ZVE K 2771 – Betriebsdokumentation", VEB Robotron-Elektronik Dresden, © 1986, doc. no. 1.56.700591.6/97.
-Read via OCR (tesseract, German) plus visual check of the table pages. Page numbers are PDF pages.
-Values marked "(?)" could not be read reliably in the scan. Signal names are kept exactly as in the manual (German abbreviations).
+Source: "Module MMS 16 – ZVE K 2771 – Betriebsdokumentation", VEB Robotron-Elektronik Dresden, 1986, doc. no. 1.56.700591.6/97 ([`ZVEK2771.pdf`](../ZVEK2771.pdf), 136 pages, German).
+Page numbers are PDF pages. Signal names are the ones of the manual (German abbreviations). The chips with position and wiring are in the
+[placement plan](K2771_placement_plan.pdf) and the [schematic](../schematics/K2771.10/kicad/README.md).
+
+Not included: the instruction list of the 8086 (appendix 1), the contents of the 74S571 (appendix 4) and the bit diagrams of chapter 7.6.
 
 ## 1. What the module is
 
@@ -83,7 +84,7 @@ Base address: FE000 (4×RF2), FC000 (4×RF3), F8000 (4×RF4). Two sockets high b
 24-pin EPROMs are inserted so that IC pin 12 sits on pin 14 of the 28-pin socket. Max. access time 390 ns.
 PROM size jumpers: decoder X720–X723 (A8/A7), local PROM X715–X719 (Tables 7-9, 7-10).
 
-PROM/ZPS decoder 74S571 (Y622): outputs O1 = /EN-EPROM, O2 = CS-EPROM, O3 = /ZPS-P (ZPS test), O4 = /ZPS. /ZPS ∧ AB(13) → /LB-ZPS-REQ. Contents (bit table) in Appendix 4, p. 133–135 (hard to read in the scan).
+PROM/ZPS decoder 74S571 (Y622): outputs O1 = /EN-EPROM, O2 = CS-EPROM, O3 = /ZPS-P (ZPS test), O4 = /ZPS. /ZPS ∧ AB(13) → /LB-ZPS-REQ. Contents: appendix 4, p. 133–135; as a file: [`prom_cwcl.hex`](../sim/prom_cwcl.hex).
 
 ## 6. I/O (p. 46–49, Tab. 3-9 to 3-11)
 
@@ -131,7 +132,7 @@ IFSS: 20 mA current loops (TGL 42886), opto-isolated, active/passive via jumpers
 | 2 | /MWTC | GND | /IOWC |
 | 3 | /BPRN | /BUSY | /INTA |
 | 4 | /BPRO | /CBRQ | /BREQ |
-| 5 | – | – | ALE |
+| 5 | /PFIN | – | ALE |
 | 6 | – | GND | – |
 | 7 | /INT0 | /INT1 | /INT2 |
 | 8 | /INT3 | /INT4 | /INT5 |
@@ -160,8 +161,7 @@ IFSS: 20 mA current loops (TGL 42886), opto-isolated, active/passive via jumpers
 | 31 | /DATB | /DATC | /DATD |
 | 32 | /DATE | GND | /DATF |
 
-The text additionally names /PFIN on X1:A05, /BCLK output X1:B01, /CBRQ X1:B04, /BPRO X1:A04, /CCLK X1:C26, ALE X1:C05, /INIT X1:C10.
-(Possible conflict with the table at A05/C26; check against the schematic.)
+/PFIN (A05) and ALE (C05) are connections of the card only; the backplane of the A7100 has no bus line there.
 
 **X2 – ZPS (dual-port memory) connector** (96-pin DIN 41612):
 
@@ -195,7 +195,7 @@ The text additionally names /PFIN on X1:A05, /BCLK output X1:B01, /CBRQ X1:B04, 
 | 26 | – | GND | – |
 | 27 | DB0 | DB1 | DB2 |
 | 28 | DB3 | DB4 | DB5 |
-| 29 | DB6 | GND(?) | DB7 |
+| 29 | DB6 | GND | DB7 |
 | 30 | DB8 | DB9 | DBA |
 | 31 | DBB | DBC | DBD |
 | 32 | DBE | GND | DBF |
@@ -208,7 +208,7 @@ The text additionally names /PFIN on X1:A05, /BCLK output X1:B01, /CBRQ X1:B04, 
 |---|---|---|
 | 1 | GND | TONE |
 | 2 | SET-DC-OFF | /AUX-RESET |
-| 3 | /S2L | /S1L |
+| 3 | /S2L (/ADV-IO-ADR) | /S1L |
 | 4 | /S0L | – |
 | 5 | /CTIME | /RDY2C |
 | 6 | CSYN | EFI |
@@ -268,17 +268,4 @@ Wire-wrap jumpers for A 7100 and IGT (Tab. 7-21, p. 81) – factory default:
 
 Further tables: CPU clock (7-4), timeout (7-5), PIT (7-6/7-7), bus clocks (7-8), arbiter mode X733–X739 (7-11), priority X736/X737, X808–X824 (7-12), IFSS (7-13), parallel port X729–X732 (7-14), interrupt matrix (7-15 to 7-20).
 
-A 7100 initialisation (p. 82–85): bit diagrams for USART mode/command, PIT (counter 2 mode 3, binary, LSB then MSB → 9600 Bd), PPI control word and PIC ICW1–ICW4/OCW1 (single PIC, not cascaded, types 32–39). The bit diagrams are partly illegible in the scan and are not reproduced here.
-
-## 12. What matters for the KiCad schematic (K2771.10)
-
-1. The full logic parts list (section 2) and connector pinouts X1–X5 (section 10) are reliable.
-2. The wire-wrap pin numbers X7xx/X8xx/X9xx and DIL switch S1 are parts in the schematic; Tab. 7-21 gives the default jumpers.
-3. The signal names in Appendix 3 (p. 128–131) are the same ones used in the scanned schematic (e.g. /LB-ADR, /PROM-IO-EN, /SB-RAM-MODE, LBC-DT/R, /CSC-DB, /CSC-SW, /DIR-SB-DA).
-4. Not in the manual: reference designators (D numbers) and exact gate-level wiring; these must come from the scans `schematics/K2771.10/scan/ZVE10_*.TIF`.
-
-## 13. Limitations of this summary
-
-- Appendix 1 (8086 instruction list, p. 89–118) only skimmed; not relevant for the schematic.
-- Appendix 4 (74S571 PROM contents) is poorly legible in the scan; better taken from a PROM dump if available.
-- Some bit diagrams in chapter 7.6 and tables with handwriting/noise are uncertain.
+A 7100 initialisation (p. 82–85): bit diagrams for USART mode/command, PIT (counter 2 mode 3, binary, LSB then MSB → 9600 Bd), PPI control word and PIC ICW1–ICW4/OCW1 (single PIC, not cascaded, types 32–39).

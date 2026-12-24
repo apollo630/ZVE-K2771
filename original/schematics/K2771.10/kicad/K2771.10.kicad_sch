@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid 24c73f28-b83b-5b0d-a360-f657d3b50210)
 (paper "A3")
-(title_block (title "ZVE K2771.10 - CPU card of the Robotron A7100") (date "2026-12-22") (rev "2") (company "VEB Robotron-Elektronik Dresden (original), redrawn from the scans") (comment 1 "PCB type 031-0350, drawing no. 1.31.035010.1/104") (comment 2 "Source: schematics/K2771.10/scan"))
+(title_block (title "ZVE K2771.10 - CPU card of the Robotron A7100") (date "2026-12-24") (rev "3") (company "VEB Robotron-Elektronik Dresden (original), redrawn from the scans") (comment 1 "PCB type 031-0350, drawing no. 1.31.035010.1/104") (comment 2 "Source: schematics/K2771.10/scan"))
 (lib_symbols)
 (sheet (at 20 32) (size 80 36) (fields_autoplaced) (stroke (width 0.25) (type solid)) (fill (color 0 0 0 0)) (uuid 0c365e46-95f4-51ec-9880-3709dd925fcc)
 (property "Sheetname" "Clock, reset and ready logic" (at 22 42.5 0) (effects (font (size 1.50 1.50) bold) (justify left)))

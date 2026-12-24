@@ -10,7 +10,7 @@ and as soon as a finding is established. Rules for this file:
 - **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -28,7 +28,8 @@ Last update: 2026-12-24 (ACT document is now a reference manual; changes on the 
 | Scans, title block, sheet structure, Robotron drawing conventions | [scan-analysis.md](../original/schematics/K2771.10/analysis/scan-analysis.md) |
 | Every chip with position, type and marking | [chip-placement.md](../original/schematics/K2771.10/analysis/chip-placement.md) |
 | **Placement plan** (PDF, 1:1): coordinates and how to use them, both sides with the scale, chips, wire-wrap pins, signal at every chip pin. Use its notation (`GNCW.8`, `X740`, `X2:A03`) to describe changes | [K2771_placement_plan.pdf](../original/docs/K2771_placement_plan.pdf), made by `tools/gen_placement_plan.py`; run it again after a change of the netlists |
-| KiCad schematic: pages, conventions, type codes, second source, **candidates for a continuity check** | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
+| KiCad schematic: pages, conventions, type codes | [kicad/README.md](../original/schematics/K2771.10/kicad/README.md) |
+| **Evidence behind the reference documents:** origin of the statements, checks, second source, photos, answers of Jens, **candidates for a continuity check** | [verification.md](verification.md) |
 | Logic simulation: use, results, limits, circuit findings | [sim/README.md](../original/sim/README.md), [coverage.txt](../original/sim/coverage.txt) |
 | Commented as86 sources of the A7100 ROM | [src/README.md](../original/roms/ROM_A7100/src/README.md) |
 | **Cards and slots of the machine of Jens**, checked against the manuals | [machine-configuration.md](../A7100_V30IDE/machine-configuration.md) |
@@ -46,7 +47,7 @@ Kept outside the repository, in the shared project folder:
 
 | File | Content |
 |---|---|
-| `bestueckung/ZVE-K2771_Bestueckungsplan.pdf` | German version of the placement plan |
+| `bestueckung/ZVE-K2771_Bestueckungsplan.pdf` | German version of the placement plan, made by `gen_placement_plan_de.py` in the same folder from the generator in the repository. Run it after every change of the plan |
 | `handbuch/ZVEK2771_OCR_roh.txt` | raw OCR text of `ZVEK2771.pdf` (German) |
 | `handbuch/a7100-betriebsdokumentation-bd1/pageNNN.jpg` | photos of the A7100 operating manual, p. 24–37, 67–73, 84, 99–111 |
 | `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). Of ABG and ASP only the technical data at the beginning have been read (2026-12-24) |
@@ -106,6 +107,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-24 | `ACT.md` and `ACT.pdf` are an official reference manual: no names of persons, no dates or results of tests. The results on the machine are in the [README of the ROM](../A7100_V30IDE/rom/v30ide/README.md#results-on-the-machine). |
 | 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [disk-images](../A7100_V30IDE/disk-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
 | 2026-12-24 | **Rule: date and status in the Markdown files are always up to date.** |
+| 2026-12-24 | **Rule: reference documents (PDF and Markdown) are written like official documents:** no names of persons, no test dates, no history, no results of single runs. Origin and checks go to [verification.md](verification.md) or to the README of the part. Reference documents are: the documents in `original/docs/`, `chip-placement.md`, the READMEs of both schematics, of the piggyback board and of the SRAM card, `zve-changes.md`, and the ACT manual. Plans, reviews, measurements and this file are working records and keep names and dates. |
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 
 ## 4. Hardware facts
@@ -131,7 +133,7 @@ CPU card:
 - **Printer port:** writing port B does not send a character. /STROBE is PC3 and is set by software (`mon_io.s`), so tests may write any value to port B.
 - **No vector on the bus = divide error:** in the second INTA cycle the CPU reads the inverted system bus until `/PIC-DEN` becomes active. If nobody drives it, the CPU reads 00 = type 0. On the
   A7100_V30IDE this came from an earlier IDE decoder (Jens, 2026-12-23), see the next point. At 15 MHz it can also come from the race above or from a cascade address (AD8–ADA) that reaches the latch too late;
-  [analysis](../A7100_V30IDE/zve-changes.md#divide-error-solved).
+  [analysis](verification.md#divide-error-solved).
 - **`/ADV-IO-ADR` is not an I/O address strobe:** it is the stored status `/S2` and also Low in interrupt acknowledge cycles, while the address lines float. An I/O decoder that uses it has to exclude these cycles, like DPBW does
   with `/INTA-CYCLE`.
 - `/BHE` is used without a latch. The board relies on the CPU keeping the `/BHE` level on pin 34 (status S7) in T2–T4,
@@ -173,7 +175,7 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
 - **ASP, V.24:** set to synchronous at the factory, a switch on the card changes it to asynchronous. Cards of the A7100 and the A7150 compared: [a7100-system.md](../original/docs/a7100-system.md#cards-of-the-a7100-and-the-a7150).
 - All jumpers of the modified card are in the original state (Jens, 2026-12-22).
 - **Modified ZVE checked with 34 photos (2026-12-24):** all changes agree with netlist and schematic; only the ends of `AB1`–`AB3` are hidden. The wire on the solder side is a repair of `AB1` (CGCL.10 to the via `DCDH`), not a change of the circuit.
-  Jens measured `AB1`. All nine electrolytic capacitors, five ceramic ones and S1 were replaced; the values fit. Open: R17, which sets the bus time-out together with C4 (now 1 µF), cannot be read on the photos. [Details](../A7100_V30IDE/zve-changes.md#check-with-the-photos-of-2026-12-24), [capacitors](../A7100_V30IDE/zve-changes.md#replaced-capacitors).
+  Jens measured `AB1`. All nine electrolytic capacitors, five ceramic ones and S1 were replaced; the values fit. Open: R17, which sets the bus time-out together with C4 (now 1 µF), cannot be read on the photos. [Details](verification.md#check-with-the-photos-of-2026-12-24), [capacitors](verification.md#replaced-capacitors).
 - The KES in slot 5 comes before the ZVE, but releases the bus after each cycle on request (ANYRQST).
 - **IR6 is wired for the keyboard:** K7637.9x only the receiver interrupt (as in `sim/jumpers_K2771.10.txt`), K7672 receiver OR
   transmitter interrupt (X830–X817, X840–X833, X801–X814). In the simulation ROM V1.1 does not see the operator's key in the PIC test
@@ -222,7 +224,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **SCP 1700 V2.2 and CP/K 86 V2.2 need a gap in the memory:** both test one word every 128K until one is missing, without a limit. With RAM at E0000 the segment wraps round to 0000 and the
   loop never ends. At most 896K are possible. Found in the code of the boot disks and reproduced in the simulation; patched disks boot there up to `DIR`, the patched SCP
   also on the real machine (Jens, 2026-12-23). Patch and hardware solution in
-  [sram/README.md](../A7100_V30IDE/sram/README.md#why-do-scp-1700-and-cpk-not-boot).
+  [sram/README.md](../A7100_V30IDE/sram/README.md#operation-with-scp-1700-and-cpk).
 - **SCP 1700 V2.2 boots only from F0 and F1:** its BIOS treats F2 and F3 as single-sided drives, so from there it looks for the directory in the wrong place (`SCP.SYS Not Found`). The Gotek of Jens
   is F3. Details and patch in [sram/README.md](../A7100_V30IDE/sram/README.md#scp-1700-v22-boots-only-from-f0-and-f1).
 - **SCP 1700 V2.2 at 15 MHz** (Jens, 2026-12-23, patched disk, started with the slow clock and switched in BASIC): BASIC runs 3.3 times faster (`FOR I=1 TO 20000:NEXT` 6 s instead of 20 s), reading works, writing works (`PIP TEST.CMD=PIP.CMD[V]`, the
@@ -263,7 +265,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 
 **Second source.** [Stefan311/MMS16-KiCad-Umsetzung](https://github.com/Stefan311/MMS16-KiCad-Umsetzung) was compared at commit `a8dd3cf`
 (1,555 pins). It has no licence file, so do not copy its files. Four errors on our side were corrected. The differences on
-the other side are listed in the [KiCad README](../original/schematics/K2771.10/kicad/README.md). A later check of its files added:
+the other side are listed in the [verification record](verification.md#second-source-the-schematic-and-layout-by-stefan311). A later check of its files added:
 
 - AHDS (8086): the library symbol has UCC on pin 11 instead of 40 and GND on 29 instead of 1 and 20, so the CPU has no supply
   in the layout.
@@ -362,12 +364,10 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 3. Which ROM version did A7100 machines with the keyboard K7672 have? With its interrupt wiring V1.1 misses the key in the PIC test. (The new ROM of the A7100_V30IDE switches the transmitter off while it waits, command 16H; then TxRDY stays Low
    and the key arrives.)
 4. No continuity check has been made on a real board. What to measure first:
-   [candidates](../original/schematics/K2771.10/kicad/README.md#candidates-for-a-continuity-check). Most doubtful is the position of R2 and R3 at the crystals.
+   [candidates](verification.md#candidates-for-a-continuity-check). Most doubtful is the position of R2 and R3 at the crystals.
 5. The analogue parts (IFSS current loop, crystals, RC networks) are only idealized in the simulation; values of discrete
    parts are not in the drawing. Their connections agree with the usual circuits (checked 2026-12-22).
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
 7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; of the manuals of ABG and ASP only the technical data have been read.
-8. To correct: `original/sim/jumpers_K2771.10.txt` still has X716-X719, so the generated schematic and the placement plan show it as a factory jumper. It is not in table 7-21
-   (found 2026-12-23). Without effect on the simulation, because a 2764 does not use pin 26. Remove the line, then generate both again and run `make test`.
-9. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.
+8. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.

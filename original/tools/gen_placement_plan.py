@@ -23,6 +23,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+from gen_kicad import LOOP_JUMPERS
 from parts import PARTS
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
@@ -182,7 +183,7 @@ for i in (1, 2, 3):
 # ---- drawing
 W, H = landscape(A4)
 cv = canvas.Canvas(OUT, pagesize=(W, H), invariant=1)
-cv.setTitle('ZVE K2771: Placement Plan and Coordinates')
+cv.setTitle('ZVE K2771: Placement Plan and Coordinate Reference')
 cv.setAuthor('ZVE-K2771 project')
 U = 1.27 * mm
 PAGE = dict(clock=2, cpu=3, address=4, databus=5, control=6, cycle=7, decoder=8, eprom=9,
@@ -500,40 +501,46 @@ def codeof(p): return enc(round(p[0])) + enc(round(p[1]))
 
 
 # ===== page 1
-head('ZVE K2771: Placement Plan and Coordinates',
-     'How to use it. Plans: pages 2 to 4. List: page 5. Wire-wrap pins: pages 6 and 7. Signals at all chip pins: from page 8.')
+head('ZVE K2771: Placement Plan and Coordinate Reference',
+     'CPU card of the Robotron A7100. Positions of the chips and wire-wrap pins, signals at all chip pins.')
 x = 12 * mm
 w = 128 * mm
 y = H - 25 * mm
+
+
 def sec(t, s, y): T(x, y, t, 'B', 9.5, BLU); return para(x, y - 13, s, w) - 6
 
 
-y = sec('1. What the code means', 'Each chip is named after its place on the circuit board. GNCW has two parts: GN = horizontal, CW = vertical. Look at the component side with X1 and X2 at the top.\nHorizontal counts from the right (CPU) to the left, vertical from the top (X1/X2) down.', y)
-y = sec('2. How to count', 'One unit is 1.27 mm, half the pin pitch. The second letter counts from A to X (24 steps), then the first one moves on: AA, AB … AX, BA, BB …\nGN = 6 × 24 + 13 = 157 units from the right, CW = 2 × 24 + 22 = 70 from the top.', y)
-y = sec(
-    '3. The scale is printed on the board',
-    'Light marks are printed on the right and lower edge, and also on the solder side. The tick in “D|B” is the start of a block, here DA. Then follow G, M and S, 6 units apart, with dots every 2 units.',
-    y)
-y = sec(
-    '4. Which pin sits at the coordinate',
-    'The code names the upper right pin, seen from the component side. Its number depends on the position of the notch, see the figure. Pin 1 is red and square in the plans.',
-    y)
-y = sec(
-    '5. How to describe a change',
-    'Chip and pin with a dot: GNCW.8 is pin 8 of the 74S08. Wire-wrap pins: X740. Connectors: X2:A03. Name points without a designator, such as vias, by coordinate and side: “via GJBS, solder side”.',
-    y)
-cv.setFillColor(C('#f2f5fa'))
-cv.setStrokeColor(BLU)
-cv.setLineWidth(.6)
-bh = 33 * mm
-cv.rect(x, y - bh + 8, w, bh, fill=1, stroke=1)
-T(x + 3 * mm, y - 3, 'Notation (made-up examples)', 'B', 8)
-for i, s in enumerate(['GNCW.8  track cut, component side', 'GNCW.8 – X2:A03  wire, solder side', 'FNCG  74LS74 removed, 74LS04 in a socket instead',
-                      'EODI.13 bent up, wire to CN1.5', 'X740 – X741  jumper removed', 'GVEK.3 – via GJBS  resistor 1 kΩ']):
-    T(x + 3 * mm, y - 16 - i * 12.5, s, 'M', 7.6)
+def table(rows, y, col, lh=11.5, first='S'):
+    # two columns, light lines between the rows
+    for i, (a, b) in enumerate(rows):
+        if i % 2 == 0:
+            cv.setFillColor(C('#f2f5fa'))
+            cv.rect(x, y - 3.2, w, lh, fill=1, stroke=0)
+        T(x + 1.5 * mm, y, a, first, 7.8)
+        T(x + col, y, b, 'S', 7.8)
+        y -= lh
+    return y - 7
+
+
+y = sec('1. Scope', 'This document applies to the ZVE K2771.10, K2771.30 and K2771.50. All three use the same circuit board (type 031-0350).', y)
+y = table([('Pages 2 to 4', 'component side (drawing and photo), solder side (photo)'),
+           ('Page 5', 'list of the chips'),
+           ('Pages 6 and 7', 'wire-wrap pins: position, coordinate, signal, factory jumpers'),
+           ('Pages 8 and 9', 'signals at the chip pins')], y + 3, 30 * mm)
+y = sec('2. Position code', 'The code of a chip is its position on the circuit board. GNCW consists of GN = horizontal and CW = vertical. The component side is the reference, with X1 and X2 at the top. The horizontal coordinate counts from right (CPU) to left, the vertical coordinate from top (X1, X2) to bottom.', y)
+y = sec('3. Units', 'One unit is 1.27 mm, half the pin pitch. The two letters form a number with the base 24, A = 0 to X = 23.\nGN = 6 × 24 + 13 = 157 units from the right, CW = 2 × 24 + 22 = 70 units from the top.', y)
+y = sec('4. Scale on the circuit board', 'The scale is printed on the right and on the lower edge, on both sides of the board. The line in “D|B” marks the start of a block (DA). The letters G, M and S follow at intervals of 6 units, with dots every 2 units.', y)
+y = sec('5. Reference pin', 'The code refers to the upper right pin of the chip, seen from the component side. The number of this pin depends on the position of the notch, see the figures. Pin 1 is red and square in the plans.', y)
+y = sec('6. Notation', 'Connection points are designated as follows:', y)
+y = table([('GNCW.8', 'pin 8 of the chip GNCW'),
+           ('X740', 'wire-wrap pin'),
+           ('X2:A03', 'connector X2, row A, contact 03'),
+           ('via GJBS, solder side', 'other point: coordinate and side of the board'),
+           ('GNCW.8 – X2:A03', 'connection between two points')], y + 3, 45 * mm, first='M')
 # figures right
 rx = 150 * mm
-T(rx, H - 25 * mm, 'Edge scale (right edge of the K2771.10, rotated)', 'B', 8)
+T(rx, H - 25 * mm, 'Scale on the circuit board (right edge, rotated)', 'B', 8)
 im = Image.open(R + 'pics/ZVE-K2771.10.JPG').convert('RGB').crop((3150, 1005, 3225, 1520)).rotate(90, expand=True)
 iw = 135 * mm
 ih = iw * im.height / im.width
@@ -546,9 +553,9 @@ for yy, lab in ((1024, 'CS'), (1116, 'DA'), (1208, 'DG'), (1302, 'DM'), (1397, '
     cv.setLineWidth(.8)
     cv.line(xx, iy - 1, xx, iy - 7)
     T(xx, iy - 14, lab, 'MB', 8, RED, 'c')
-T(rx, iy - 23, 'Red: meaning of the mark (vertical coordinate).', 'S', 7, GRY)
+T(rx, iy - 23, 'Red: vertical coordinate of the mark.', 'S', 7, GRY)
 yy = iy - 36
-T(rx, yy, 'Pin at the coordinate (blue circle), component side', 'B', 8)
+T(rx, yy, 'Reference pin (blue circle), component side', 'B', 8)
 
 
 class F(B):
@@ -581,19 +588,19 @@ def fig(c, cx, cy, u, cap, cap2, lbl):
     T((min(xs) + max(xs)) / 2, min(ys) - 30, cap2, 'S', 7, a='c')
 
 
-fig('GNCW', rx + 44 * mm, yy - 30, 8.2, 'Notch left: all other chips',
-    'Circle = pin 8, 9, 10 or 11 (half the pins + 1)', (1, 7, 8, 14))
-fig('DLDS', rx + 126 * mm, yy - 30, 6.2, 'Notch right: the large chips of',
-    'row DS (CPU, PIC, PPI, PIT, USART). Circle = pin 1', (1, 12, 13, 24))
+fig('GNCW', rx + 44 * mm, yy - 30, 8.2, 'Notch at the left: all other chips',
+    'Reference pin = half the number of pins + 1', (1, 7, 8, 14))
+fig('DLDS', rx + 126 * mm, yy - 30, 6.2, 'Notch at the right: large chips of row DS',
+    '(CPU, PIC, PPI, PIT, USART). Reference pin 1', (1, 12, 13, 24))
 yb = yy - 160
-fig('CWCL', rx + 27 * mm, yb, 7, 'Notch at the top: PROM CWCL, EPROMs', 'Circle = highest pin number (16 or 28)', (1, 8, 9, 16))
+fig('CWCL', rx + 27 * mm, yb, 7, 'Notch at the top: PROM CWCL, EPROMs', 'Reference pin 16 or 28 (highest number)', (1, 8, 9, 16))
 tx = rx + 62 * mm
 T(tx, yb + 2, 'Rows and columns', 'B', 8)
 yq = para(
     tx,
     yb -
     10,
-    'The small chips are in the rows AO, AW, BG, BO, BW, CG, CO and CW. Then follow CL (EPROMs, PROM), DI (8288, 8289, 74155), DS (large chips) and EK (interfaces).\nThe large chips, EPROMs, 8288 and 8289 have a pin pitch of 2.5 mm, not 2.54 mm. Some of their pins are up to about 1.5 units off the grid.',
+    'The small chips are in the rows AO, AW, BG, BO, BW, CG, CO and CW. Below them are the rows CL (EPROMs, PROM), DI (8288, 8289, 74155), DS (large chips) and EK (interfaces).\nThe large chips, EPROMs, 8288 and 8289 have a pin pitch of 2.5 mm, not 2.54 mm. Some of their pins are up to about 1.5 units off the grid.',
     iw -
     62 *
     mm,
@@ -604,7 +611,7 @@ para(
     tx,
     yq -
     16,
-    'There everything is mirrored: X1 is on the right, horizontal counts from left to right. The code stays the same. Page 4 shows it as you see it.',
+    'The solder side appears mirrored: X1 is at the right, and the horizontal coordinate counts from left to right. The codes are the same. Page 4 shows this view.',
     iw -
     62 *
     mm,
@@ -614,7 +621,7 @@ cv.showPage()
 # ===== page 2: 1:1
 head(
     'Placement plan, component side',
-    'Scale 1:1 if printed on A4 at 100 %. Red = pin 1, orange = wire-wrap pin, blue = coordinate scale. Small parts without a coordinate in the drawing (capacitors, resistors) are not shown.')
+    'Scale 1:1 when printed on A4 at 100 %. Red = pin 1, orange = wire-wrap pin, blue = coordinate scale. Capacitors and single resistors have no position code and are not shown.')
 ox = (W - 184 * U) / 2
 oy = 15 * mm
 b = B(ox, oy)
@@ -650,7 +657,7 @@ def photo(src, title, sub, mir):
 
 
 b = photo(rectify('ZVE-K2771.10.JPG', MAP_FRONT, True), 'Photo of the component side with coordinates',
-          'Original K2771.10, rectified to the grid of the scale. Tall parts and wires appear slightly shifted.', False)
+          'K2771.10, rectified to the coordinate grid. Tall parts and wires appear slightly shifted.', False)
 
 
 def tag(cx, cy, s, rot=False, z=7.5):
@@ -682,7 +689,7 @@ b = photo(
         MAP_BACK,
         False),
     'Photo of the solder side with coordinates',
-    'Photo of a K2771.50 (same circuit board), rectified. Seen as when the card is turned over: X1 right, X2 left. Red square = pin 1, yellow outline = chip on the other side.',
+    'K2771.50, same circuit board, rectified to the coordinate grid. View of the solder side: X1 at the right, X2 at the left. Red square = pin 1, yellow outline = chip on the component side.',
     True)
 for c in IC:
     P = chip_pins(c)
@@ -702,7 +709,7 @@ cv.showPage()
 # ===== page 5 list
 head(
     'List of the chips',
-    'D number and page refer to our KiCad schematic K2771.10.pdf. “Robotron” is the type code in the original drawing. Sorted by code.')
+    '“D no.” and “Page” refer to the schematic K2771.10.pdf, “Robotron” is the type code in the original drawing. Schematic page 16 (supply, unused gates) is not listed.')
 rows = [(c, CH[IC[c][0]], IC[c][0], *dn(c), SP.get(c, FN.get(IC[c][0], '')), codeof(chip_pins(c)[1])) for c in sorted(IC)]
 cw = [0, 15, 31, 46, 55, 75, 119]
 x0s = [12 * mm, 150 * mm]
@@ -724,12 +731,12 @@ for k in range(2):
             T(x + o * mm, y, r[j], 'S', 7)
         T(x + 55 * mm, y, ', '.join(map(str, sorted(r[4] - ({16} if len(r[4]) > 1 else set())))), 'S', 7)
         T(x + 119 * mm, y, r[6], 'M', 7)
-y = 11.3 * mm
-T(12 * mm, y, '* 8255: read as EDDS in the drawing, but its place on the board shows that it must be EODS. 8253 and 8251: no legible code in the drawing, DLDS and CFDS are determined from the photos.', 'S', 7)
-T(12 * mm, y - 9, 'Others: resistor networks CKCH (R101), DIAU (R102), GPES (R103), GLAW (R2), GPEV (R3). DIP switch S1 = DJCI. Optocouplers V101 = ASEJ, V102 = B?EJ (second letter not legible).', 'S', 7)
+y = 12.4 * mm
+T(12 * mm, y, '* Code determined from the position on the circuit board. The schematic designates the 8255 as EDDS; the original drawing has no legible code for the 8253 and the 8251.', 'S', 7)
+T(12 * mm, y - 9, 'Other parts: resistor networks CKCH (R101), DIAU (R102), GPES (R103), GLAW (R2), GPEV (R3). DIP switch S1 = DJCI. Optocouplers V101 = ASEJ, V102 = B?EJ (second letter not legible in the original drawing).', 'S', 7)
 cv.showPage()
 # ===== page 6 wire wrap
-head('Wire-wrap pins: position', 'Enlarged details of the component side, X1/X2 at the top. Positions from the manual (figure 7-1), the A7150 training material (p. 205) and the pads on the photo of the solder side.')
+head('Wire-wrap pins: position', 'Enlarged details of the component side, X1/X2 at the top. The codes at the edges of the details are the coordinates.')
 
 
 def det(title, x, y, h0, h1, v0, v1, u, ics=(), lab=True):
@@ -790,13 +797,15 @@ for h, n in ((43, 'W101'), (45, 'W102')):
 tx = 114 * mm
 ty = 54 * mm
 T(tx, ty, 'Notes', 'B', 9, BLU)
-para(tx, ty - 13, 'The pins are labelled without the X: 726 is X726, BK is BKEJ. X8 and X9 are at the left edge, pin 01 is at the upper right of each field.\nX8 has 16 rows of 3 pins, X847 does not exist. Figure 7-1 of the manual shows only 13 rows, which does not match the board.\nThe positions of the solder link W103 and of the small parts without a code are not determined. Describe them by a neighbour or by the coordinate.\nFactory jumpers for the A7100: see the next page.', 160 * mm)
+para(tx, ty - 13, 'The pins are labelled without the X: 726 is X726, BK is BKEJ. X8 and X9 are at the left edge, pin 01 is at the upper right of each field.\nX8 has 16 rows of 3 pins, X847 does not exist. Figure 7-1 of the manual shows only 13 rows, which does not agree with the circuit board.\nThe positions of the solder link W103 and of the small parts without a code are not specified.\nFactory jumpers for the A7100: page 7.', 160 * mm)
 cv.showPage()
 # ===== page 7 pins table
 head(
     'Wire-wrap pins: coordinate and signal',
-    'Jumper to = factory jumper for the A7100 (manual, table 7-21). Names with n_ or N and a number are internal nets of our schematic.')
+    'Jumper to = factory jumper for the A7100 (manual, table 7-21). Names with n_, or N and a number, are nets without a signal name in the original drawing.')
 J = {}
+for a, b in LOOP_JUMPERS:
+    J[a], J[b] = [b], [a]
 for l in open(R + 'sim/jumpers_K2771.10.txt'):
     m = re.match(r'(X\d+)\s+(X\d+)\s', l)
     if m:
@@ -834,7 +843,7 @@ def newp():
         cv.showPage()
     head(
         'Signals at the chip pins',
-        'Original state according to our schematic. “–” = not connected in the drawing. The supply pins +5V and GND are added. Names with n_ or N and a number are internal nets.')
+        'According to the schematic K2771.10.pdf. “–” or NC = not connected. Names with n_, or N and a number, are nets without a signal name in the original drawing.')
     state.update(c=0, y=H - 22 * mm)
 
 
