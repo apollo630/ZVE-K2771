@@ -14,6 +14,7 @@ cpu1:
         call    cpu_jumps
         call    cpu_strings
         call    cpu_modes
+        call    cpu_forms
         pop     dx
         dec     dx
         jne     cpu1

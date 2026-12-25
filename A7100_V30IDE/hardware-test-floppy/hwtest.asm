@@ -7,8 +7,8 @@
 ; - Nothing is written to a floppy or to an IDE device, except by test 15 after a question.
 ;
 ; Files: hwtest.asm (this file: start, commands, order of the tests), lib.asm (output, clock, time, interrupts), and the
-;   tests t_mem.asm (memory), t_cpu.asm (CPU), t_zve.asm (chips of the ZVE), t_asp.asm (ASP), t_kes.asm (disk controller),
-;   t_ide.asm (V30IDE), t_user.asm (screen and keyboard), then texts.asm and vars.asm.
+;   tests t_mem.asm (memory), t_cpu.asm, t_cpu2.asm (CPU), t_zve.asm (chips of the ZVE), t_asp.asm, t_sio.asm (ASP), t_kes.asm (disk controller),
+;   t_ide.asm (V30IDE), t_term.asm (terminal card), t_user.asm (keyboard), then texts.asm and vars.asm.
 ;
 ; Rules of this program:
 ; - Interrupts are disabled except inside the tests that need them.
@@ -697,10 +697,13 @@ include lib.asm
 include detect.asm
 include t_mem.asm
 include t_cpu.asm
+include t_cpu2.asm
 include t_zve.asm
 include t_asp.asm
+include t_sio.asm
 include t_kes.asm
 include t_ide.asm
+include t_term.asm
 include t_user.asm
 include texts.asm
 include vars.asm

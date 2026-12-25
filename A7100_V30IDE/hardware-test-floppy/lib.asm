@@ -632,8 +632,23 @@ remark:                             ; before another remark: new line if errors 
 
 newlrem:                            ; new line, then the column for remarks
         call    newline
+        push    ax
         mov     al,#COLREM
-        j       tab
+        call    tab
+        pop     ax
+        ret
+
+remark4:                            ; the same for tests with their own lines
+        cmp     word ptr errs,#0
+        jne     newline4
+        ret
+newline4:                           ; new line, column 4. Keeps all registers
+        call    newline
+        push    ax
+        mov     al,#4
+        call    tab
+        pop     ax
+        ret
 
 newline:
         push    ax

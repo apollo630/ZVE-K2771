@@ -105,10 +105,10 @@ mkdir -p build && cc -O2 -o build/emu emu.c
 It prints every line of the screen with the time in the simulated machine, and the last screen at the end. `./build/emu` without options lists all of them: clocks, images, keys, delays of KES, IDE devices and terminal card, logs of the KES
 commands, ports and tones.
 
-**Other set-ups:** `--ops N` with `--per` (OPS cards instead of the SRAM card), `--zps` (ZPS from 00000 to 1FFFF, only with `--ops`), `--asp`, `--plugs` (test plugs at the printer connector and the ASP), `--keyboard`, `--k7672-wiring`, `--8086`, `--no-ide`, `--no-kes`, `--no-kgs`.
+**Other set-ups:** `--ops N` with `--per` (OPS cards instead of the SRAM card), `--zps` (ZPS from 00000 to 1FFFF, only with `--ops`), `--asp`, `--plugs` (test plugs at the printer connector and the ASP), `--keyboard`, `--k7672-wiring`, `--8086`, `--no-ide`, `--no-kes`, `--no-kgs`, `--abs` (ABS instead of the KGS), `--fd-change N,SECOND` (floppy in drive N is changed at this time).
 
-**Faults** for tests of the ACT: RAM cell or address line (`--ram-fault`, `--ram-line`), wrong data at the fast clock (`--rom-slow`, `--ram-slow`, `--fast-only`), OPS without parity errors (`--bad-parity`), dead timer or interrupt line
-(`--pit-dead`, `--irq-dead`), accesses to the PIT that fail at the fast clock, one by one or at random (`--pit-lost`, `--pit-noise`), a timer that loses clocks (`--pit-slip`) or has a wrong bit when it is read (`--pit-bit`), unreadable cylinders and sectors (`--fd-bad`, `--ide-bad`), CF card as device 1 that is faulty or inserted and removed at given times (`--cf`, `--cf-in`, `--cf-out`), KES that reports an error in its diagnosis (`--bad-kes`), parts of the ASP (`--bad-asp`), soft reset by PA5 (`--restart`; used by the
+**Faults** for tests of the ACT: RAM cell or address line (`--ram-fault`, `--ram-line`), wrong data at the fast clock (`--rom-slow`, `--ram-slow`, `--fast-only`), OPS without parity errors (`--bad-parity`), wrong parity bit of one byte (`--parity-fault`), dead timer or interrupt line
+(`--pit-dead`, `--irq-dead`), accesses to the PIT that fail at the fast clock, one by one or at random (`--pit-lost`, `--pit-noise`), a timer that loses clocks (`--pit-slip`) or has a wrong bit when it is read (`--pit-bit`), unreadable cylinders and sectors (`--fd-bad`, `--ide-bad`), AFS without characters in its loop (`--bad-afs`), terminal card that reports errors (`--bad-terminal`), CF card as device 1 that is faulty or inserted and removed at given times (`--cf`, `--cf-in`, `--cf-out`), KES that reports an error in its diagnosis (`--bad-kes`), parts of the ASP (`--bad-asp`), soft reset by PA5 (`--restart`; used by the
 [CF test floppy](../cf-test-floppy/README.md)). The [tests of the new ROM](../rom/v30ide/README.md#tests) and of the [hardware test floppy](../hardware-test-floppy/README.md#tests-in-the-simulation) use them.
 
 | Part | Model |
@@ -117,11 +117,11 @@ commands, ports and tones.
 | wait states | EPROM and ports 1; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 or 4 in turn at 15 MHz ([above](#memory-accesses-run_mempy)) |
 | clock switch | bit 4 of port A of the PPI, as on the piggyback board. The time goes on correctly when the clock changes |
 | PIT, PIC, PPI, USART | what ACT, monitor and operating systems use, NMI, tone; keyboards K7637.9x and K7672, or none; BREAK |
-| terminal card KGS | text with the usual control sequences, answers to the status and identification requests, self test of 9 s. No graphics |
-| KES | wake-up block, CCB, CIB, IOPB, reset, interrupt; functions 00, 01, 03–06, 08, 0C (a few UA 880 instructions), 0E, 0F; four 5.25 inch drives with images in the formats of SCP/MUTOS (653312 bytes) and CP/K (816128 bytes). **Reads and seeks are much faster than on a real drive or Gotek** |
+| terminal card KGS or ABS | text with the control sequences for cursor, erasing, rolling, tabs and modes, VT52 mode, second character set (shown as `#`), answers to the status, position and identification requests, errors of wrong sequences in the status register, diagnosis data and test picture of the KGS, reset. Attributes are accepted but not shown. No graphics |
+| KES | wake-up block, CCB, CIB, IOPB, reset, interrupt; functions 00–08, 0C (complete UA 880 with CTC, and AFS in a loop), 0D, 0E, 0F; versions 1.0; four 5.25 inch drives with images in the formats of SCP/MUTOS (653312 bytes) and CP/K (816128 bytes). **Reads and seeks are much faster than on a real drive or Gotek** |
 | IDE | two devices with IDENTIFY and READ SECTORS, times after a reset, images as in the real machine |
 | RAM | 992 KByte as with the SRAM card, or 1 to 3 cards OPS with parity and PER, also with a ZPS and its control byte |
-| ASP | CTC with interrupts, SIO asynchronous without interrupts, PIO with the IFSP signals of the test plug, vectors for the PIC. Only what the hardware tests use |
+| ASP | CTC with interrupts, SIO asynchronous and synchronous with CRC, interrupts, control lines, external enable, PIO with the IFSP signals of the test plug, vectors for the PIC. Only what the hardware tests use |
 
 **Comparison with the machine of Jens (2026-12-23):**
 
@@ -141,6 +141,6 @@ the IDE boot loader and the MUTOS 1700 kernel until it starts its first program 
 
 `test_cpu.py` runs random instructions in `emu.c` and in Unicorn and compares registers, flags and memory: 0 differences in 2 × 30,000 instructions. Known differences between the 8086 and later CPUs are left out, clock counts cannot be compared.
 
-The models of ZPS, ASP and the test plugs were checked with the Robotron tests 07, 13, 1A and 1C of the LACS floppy for the A7150, which pass (2026-12-25).
+The models of ZPS, ASP and the test plugs were checked with the Robotron tests 07, 13, 1A, 1B and 1C of the LACS floppy for the A7150, the model of the KES with its tests 1E and 14 (with the KES port of the A7100). They pass (2026-12-25), 14 up to a part that belongs to the A7150.
 
-Not modelled: ABS, printer (it only takes the characters), 8087, second interrupt controller, writing to the IDE devices, the time that the KES takes from the system bus.
+Not modelled: printer (it only takes the characters), 8087, second interrupt controller, writing to the IDE devices, the time that the KES takes from the system bus.
