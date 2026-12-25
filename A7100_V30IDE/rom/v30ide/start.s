@@ -140,7 +140,10 @@ start_stack:
         xor     al,al                   ; test the CPU again, now the result can be stored
         mov     al,#0x40
         mul     al,al
-        jne     start_8086
+        je      start_v30
+        br      start_8086
+
+start_v30:
         mov     byte ptr [cpu_v30],#1
 
 ;------------------------------------------------------------------------------
@@ -160,6 +163,7 @@ start_basic:
         call    act_mhz
         mov     bx,#test_basic
         call    run_once
+        call    clock_report
         jnb     start_fast
         mov     byte ptr [act_total],#0
 
@@ -180,15 +184,26 @@ start_fast:
         movsw
         pop     ds
         callf   fast_ram,0
+        mov     byte ptr [clk_again],#0
         call    clock_eval              ; the result was measured in fast_code
+        cmp     byte ptr [fast_bad],#0  ; bad: the slow clock is back, so no other measurement is possible
+        jne     start_fast_measured
+        call    clock_check
+
+start_fast_measured:
         mov     [clk_fast],ax
         call    act_print
         .asciz  "CPU "
         call    act_mhz
         mov     bx,#test_fast
         call    run_once
+        call    clock_report
         jnb     start_cards
         mov     byte ptr [act_total],#0
+        mov     ax,[clk_fast]           ; not faster although the switch has changed: back to the slow position, so that
+        cmp     ax,#FAST_MIN            ; the other tests do not expect a fast clock
+        jnb     start_cards
+        call    clock_slow
         jmp     start_cards
 
 start_8086:
@@ -343,10 +358,17 @@ test_fast_clock:
         ret
 
 test_fast_measured:
+        cmp     word ptr [clk_fast],#FAST_MIN
+        jnb     test_fast_timers
         call    act_print
         .asciz  "EXPECTED AT LEAST "
         mov     ax,#FAST_MIN
         br      act_mhz
+
+test_fast_timers:                       ; the clock is right, but the timers disagree in all measurements
+        call    act_print
+        .asciz  "TIMERS DISAGREE"
+        ret
 
 test_fast_slow:
         popf

@@ -86,7 +86,9 @@ test_usart:
         call    act_dot
         cmp     byte ptr [clk_bad],#4   ; CF = 1 if timer 2 is good
         cmc
-        br      act_dot
+        call    act_dot
+        call    act_line_end
+        br      clock_report
 
 ;------------------------------------------------------------------------------
 ; Test KEYBOARD. Finds out which of two types is connected:

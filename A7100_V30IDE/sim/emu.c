@@ -32,6 +32,7 @@ static struct {
     int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget;
     double slow, fast;                  /* clocks in MHz */
     double seconds;                     /* limit */
+    double pit_noise;                       /* see --pit-noise */
     double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
     double kes_pulse;                   /* shortest reset pulse in ns */
     double ide_ready[2], kgs_start;
@@ -41,7 +42,7 @@ static struct {
     int bad_parity;                     /* fault: this OPS (from 1 on) does not report parity errors */
     long ram_fault, ide_bad;            /* faults: bit 0 of this RAM address is always 1; this sector cannot be read */
     int ram_line, fast_only;            /* fault: address line of the RAM that is always 0; both RAM faults only with the fast clock */
-    int kes, kgs, pit_dead, irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
+    int kes, kgs, pit_dead, pit_lost[3], irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
     int fd_bad, fd_bad_cyl;             /* fault: this drive cannot read from this cylinder on */
     i64 break_at;                       /* time when the BREAK key is pressed */
     int tone_log, restart;
@@ -50,7 +51,7 @@ static struct {
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
     .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
     .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1,
-    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .irq_dead = -1, .fd_bad = -1, .break_at = NEVER, .keys = "",
+    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .irq_dead = -1, .fd_bad = -1, .break_at = NEVER, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -731,8 +732,16 @@ static i64 pit_due = NEVER;
 static i64 ticks(int c) { return c == opt.pit_dead ? 0 : (i64)(now() / pit_ps[c]); }
 static u16 pit_value(int c) { return pit[c].start < 0 ? pit[c].init : (u16)(pit[c].init - (ticks(c) - pit[c].start)); }
 
+static int pit_loads[3];                /* values that were loaded at the fast clock, see --pit-lost */
+
+static int pit_noise(void) { return opt.pit_noise && fast && drand48() < opt.pit_noise; }
+
 static void pit_out(int c, u8 v)
 {
+    if (pit_noise()) {                  /* fault: half of the bad writes do not arrive, the others have a wrong bit */
+        if (drand48() < 0.5) return;
+        v ^= 1 << (int)(drand48() * 8);
+    }
     if (c == 3) {
         c = v >> 6;
         if (c == 3) return;
@@ -740,6 +749,10 @@ static void pit_out(int c, u8 v)
         pit[c].mode = v >> 1 & 7; pit[c].rw = v >> 4 & 3; pit[c].ff = pit[c].wff = pit[c].latched = 0; pit[c].start = -1;
         if (!c) { pit_due = NEVER; irq(2, pit[c].mode != 0); }
         return;
+    }
+    if (c == opt.pit_lost[0] && fast) {     /* fault: the byte does not arrive. All values are loaded with 2 bytes */
+        int load = pit_loads[c]++ / 2 + 1;
+        if (load >= opt.pit_lost[1] && load - opt.pit_lost[1] < opt.pit_lost[2]) return;
     }
     if (pit[c].rw == 3) {
         if (!pit[c].wff) { pit[c].init = (pit[c].init & 0xFF00) | v; pit[c].wff = 1; if (!pit[c].mode) pit[c].start = -1; return; }
@@ -753,7 +766,16 @@ static void pit_out(int c, u8 v)
     }
 }
 
+static u8 pit_read(int c);
+
 static u8 pit_in(int c)
+{
+    if (!pit_noise()) return pit_read(c);
+    if (drand48() < 0.3) return 0xFF;   /* fault: the PIT does not see this read */
+    return pit_read(c) ^ 1 << (int)(drand48() * 8);
+}
+
+static u8 pit_read(int c)
 {
     if (c == 3) return 0xFF;
     u16 v = pit[c].latched ? pit[c].latch : pit_value(c);
@@ -1444,6 +1466,8 @@ static void usage(void)
          "  --fast-only            these two faults only with the fast clock\n"
          "  --bad-parity N         fault: the N-th OPS reports no parity errors\n"
          "  --pit-dead N           fault: this counter of the PIT does not run; --irq-dead N: this interrupt line is broken\n"
+         "  --pit-lost C,N,M       fault: at the fast clock counter C does not get the values number N to N + M - 1 that are loaded\n"
+         "  --pit-noise P,SEED     fault: at the fast clock every access to the PIT fails with the probability P\n"
          "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
          "  --ide-bad N            fault: this sector cannot be read\n"
          "  --cf TYPE              fault: device 1 is ok, open, ff, memory, busy, abort, nodata, same, nolba, slowreg,\n"
@@ -1491,6 +1515,8 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--ram-fault")) { opt.ram_fault = strtol(v, 0, 0); i++; }
         else if (!strcmp(a, "--ram-line")) { opt.ram_line = atoi(v); i++; }
         else if (!strcmp(a, "--pit-dead")) { opt.pit_dead = atoi(v); i++; }
+        else if (!strcmp(a, "--pit-noise")) { long seed = 1; sscanf(v, "%lf,%ld", &opt.pit_noise, &seed); srand48(seed); i++; }
+        else if (!strcmp(a, "--pit-lost")) { if (sscanf(v, "%d,%d,%d", opt.pit_lost, opt.pit_lost + 1, opt.pit_lost + 2) != 3) usage(); i++; }
         else if (!strcmp(a, "--irq-dead")) { opt.irq_dead = atoi(v); i++; }
         else if (!strcmp(a, "--fd-bad")) { sscanf(v, "%d,%d", &opt.fd_bad, &opt.fd_bad_cyl); i++; }
         else if (!strcmp(a, "--ide-bad")) { opt.ide_bad = atol(v); i++; }

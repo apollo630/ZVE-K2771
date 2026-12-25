@@ -62,6 +62,7 @@ pic_wait_end:
 ;------------------------------------------------------------------------------
 test_pic:
         cli
+        mov     byte ptr [tmr_again],#0
         call    pic_init
         mov     al,#0xb9                ; mask register: write and read
         out     #PIC_DATA,al
@@ -88,7 +89,10 @@ pic_vector:
         stosw
         loop    pic_vector
 
-        ; Timer 0: interrupt after 514 ticks = 0.4 ms
+        ; Timer 0: interrupt after 514 ticks = 0.4 ms. Repeated after an error, see TIMER_REPEAT
+        mov     cx,#TIMER_REPEAT+1
+
+pic_timer:
         mov     al,#0x30
         out     #PIT_CTL,al
         mov     al,#0xfb                ; IR2
@@ -99,6 +103,12 @@ pic_vector:
         out     #PIT_CNT0,al
         mov     ax,#20
         call    pic_wait
+        jnb     pic_timer_dot
+        inc     byte ptr [tmr_again]    ; keeps CF
+        loop    pic_timer               ; keeps CF, too
+        dec     byte ptr [tmr_again]    ; the last one was no repetition
+
+pic_timer_dot:
         call    act_dot
 
         ; INT of the terminal card: it was set after the last character
@@ -159,6 +169,15 @@ pic_end:
         mov     al,#MASK_BREAK
         out     #PIC_DATA,al
         sti
+        call    act_line_end
+        cmp     byte ptr [tmr_again],#0
+        je      pic_end_ret
+        call    act_print
+        .asciz  "  TIMER INTERRUPT,"
+        mov     al,[tmr_again]
+        call    act_repetitions
+
+pic_end_ret:
         ret
 
 pic_routines:

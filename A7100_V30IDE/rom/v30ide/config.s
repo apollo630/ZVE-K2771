@@ -28,6 +28,13 @@ T_IDE_COMMAND = 10000           ; longest command of an IDE device
 T_IDE_BOOT = 5                  ; seconds before the automatic start from IDE
 
 ;------------------------------------------------------------------------------
+; Tests with the timers. The PIT works outside its data sheet at 15 MHz, so a single access can fail
+;------------------------------------------------------------------------------
+TIMER_REPEAT = 9                ; repetitions of a measurement or test with the timers after an error
+CLOCK_SETTLE = 0                ; wait after the switch to 15 MHz: 65536 turns of LOOP, about 0.1 s
+CLOCK_PAUSE = 0x2000            ; the same between two measurements: about 12 ms at 15 MHz
+
+;------------------------------------------------------------------------------
 ; Allowed CPU clocks, MHz * 100
 ;------------------------------------------------------------------------------
 SLOW_MIN = 330                  ; 3.6864 MHz with the V30IDE board, 4.9152 MHz with the original clock generator

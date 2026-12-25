@@ -66,9 +66,11 @@ test_rom_end:
 ; Dots: 1 to 3 timers 0 to 2 (1 also: clock of the CPU), 4 time-out of a memory access ("-" with 992 KByte of RAM,
 ; because there is no address without an answer), 5 time-out of an I/O access, 6 port A, 7 and 8 port B with 55 and AA,
 ; 9 port C
+; The checks 1 to 5 are repeated after an error, see TIMER_REPEAT
 ;------------------------------------------------------------------------------
 test_general:
         cli
+        mov     byte ptr [tmr_again],#0
         call    clock_measure
         call    usart_baud              ; clock_measure has used timer 2
         mov     bl,[clk_bad]
@@ -90,18 +92,36 @@ general_timer:
         jmp     general_io
 
 general_memory:
+        mov     cx,#TIMER_REPEAT+1
+
+general_memory_next:
         call    general_start
         mov     es,[act_ram_end]
         seg     es
         mov     al,[0]
         call    general_stop
+        jnb     general_memory_dot
+        inc     byte ptr [tmr_again]    ; keeps CF
+        loop    general_memory_next     ; keeps CF, too
+        dec     byte ptr [tmr_again]    ; the last one was no repetition
+
+general_memory_dot:
         call    act_dot
 
 general_io:
+        mov     cx,#TIMER_REPEAT+1
+
+general_io_next:
         call    general_start
         mov     dx,#0xffff
         in      al,dx
         call    general_stop
+        jnb     general_io_dot
+        inc     byte ptr [tmr_again]
+        loop    general_io_next
+        dec     byte ptr [tmr_again]
+
+general_io_dot:
         call    act_dot
 
         ; PPI
@@ -128,6 +148,16 @@ general_io:
         cmc
         call    act_dot
         sti
+        call    act_line_end
+        call    clock_report
+        cmp     byte ptr [tmr_again],#0
+        je      general_end
+        call    act_print
+        .asciz  "  TIME-OUT TEST,"
+        mov     al,[tmr_again]
+        call    act_repetitions
+
+general_end:
         ret
 
 general_port_b:                         ; write AL to port B and read it

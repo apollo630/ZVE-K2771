@@ -108,7 +108,7 @@ commands, ports and tones.
 **Other set-ups:** `--ops N` with `--per` (OPS cards instead of the SRAM card), `--keyboard`, `--k7672-wiring`, `--8086`, `--no-ide`, `--no-kes`, `--no-kgs`.
 
 **Faults** for tests of the ACT: RAM cell or address line (`--ram-fault`, `--ram-line`), wrong data at the fast clock (`--rom-slow`, `--ram-slow`, `--fast-only`), OPS without parity errors (`--bad-parity`), dead timer or interrupt line
-(`--pit-dead`, `--irq-dead`), unreadable cylinders and sectors (`--fd-bad`, `--ide-bad`), CF card as device 1 that is faulty or inserted and removed at given times (`--cf`, `--cf-in`, `--cf-out`), soft reset by PA5 (`--restart`; used by the
+(`--pit-dead`, `--irq-dead`), accesses to the PIT that fail at the fast clock, one by one or at random (`--pit-lost`, `--pit-noise`), unreadable cylinders and sectors (`--fd-bad`, `--ide-bad`), CF card as device 1 that is faulty or inserted and removed at given times (`--cf`, `--cf-in`, `--cf-out`), soft reset by PA5 (`--restart`; used by the
 [CF test floppy](../cf-test-floppy/README.md)). The [tests of the new ROM](../rom/v30ide/README.md#tests) use all of them.
 
 | Part | Model |

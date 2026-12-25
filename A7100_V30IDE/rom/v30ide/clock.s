@@ -11,6 +11,10 @@ clock_15mhz:
         in      al,#PPI_C
         mov     ah,al
         to_15mhz
+        push    cx
+        mov     cx,#CLOCK_SETTLE
+        call    clock_pause
+        pop     cx
         jmp     clock_nmi
 
 clock_slow:
@@ -42,12 +46,84 @@ clock_test:
 ; Measure the clock
 ; Out: AX = MHz * 100. [clk_bad] = timers that do not fit to the others, bit n = timer n
 ; clock_count measures, clock_eval calculates the result from [clk_ticks].
+; If the timers disagree, the measurement is repeated up to TIMER_REPEAT times: at 15 MHz the PIT works outside
+; its data sheet, and a single wrong access must not look like a defective timer. clock_report prints a message.
+; clock_check is the entry if the first measurement has been made already.
 ; 120,000 clocks * 1.2288 MHz * 100 = 225 * 65536, so MHz * 100 = 225 * 65536 / ticks.
 ; The timers 0 and 2 have the same frequency, timer 1 has one eighth of it. If one timer differs from both others,
 ; this one is bad.
 ;------------------------------------------------------------------------------
 clock_measure:
         call    clock_count
+
+clock_check:
+        mov     byte ptr [clk_again],#0
+
+clock_check_eval:
+        call    clock_eval
+        cmp     byte ptr [clk_bad],#0
+        je      clock_check_end
+        push    ax                      ; for the message
+        mov     ax,[clk_ticks]
+        mov     [clk_seen],ax
+        mov     ax,[clk_ticks+2]
+        mov     [clk_seen+2],ax
+        mov     ax,[clk_ticks+4]
+        mov     [clk_seen+4],ax
+        pop     ax
+        cmp     byte ptr [clk_again],#TIMER_REPEAT
+        jnb     clock_check_end
+        inc     byte ptr [clk_again]
+        mov     cx,#CLOCK_PAUSE
+        call    clock_pause
+        call    clock_count
+        jmp     clock_check_eval
+
+clock_check_end:
+        ret
+
+;------------------------------------------------------------------------------
+; Print a line if the last measurement had to be repeated, also if it was good in the end:
+; "  TIMERS DISAGREED (9830 1229 2100), REPETITIONS: 1"
+; The numbers are the ticks of the timers 0, 1 and 2 in the last measurement with a difference. The timers 0 and 2
+; should have the same value, timer 1 one eighth of it. Keeps all registers and flags.
+;------------------------------------------------------------------------------
+clock_report:
+        pushf                           ; the result of the test stays in CF
+        push    ax
+        cmp     byte ptr [clk_again],#0
+        je      clock_report_end
+        call    act_print
+        .asciz  "  TIMERS DISAGREED ("
+        mov     ax,[clk_seen]
+        call    act_dec
+        mov     al,#0x20
+        call    act_putc
+        mov     ax,[clk_seen+2]
+        call    act_dec
+        mov     al,#0x20
+        call    act_putc
+        mov     ax,[clk_seen+4]
+        call    act_dec
+        call    act_print
+        .asciz  "),"
+        mov     al,[clk_again]
+        call    act_repetitions
+
+clock_report_end:
+        pop     ax
+        popf
+        ret
+
+;------------------------------------------------------------------------------
+; Print " REPETITIONS: " and the number AL, new line. Changes AX
+;------------------------------------------------------------------------------
+act_repetitions:
+        call    act_print
+        .asciz  " REPETITIONS: "
+        mov     ah,#0
+        call    act_dec
+        br      act_newline
 
 clock_eval:
         push    bx
@@ -165,6 +241,8 @@ fast_code:
         or      bp,#1                   ; the clock did not change
 
 fast_switched:
+        mov     cx,#CLOCK_SETTLE
+        call    clock_pause
         call    clock_count
         mov     cx,#4                   ; EPROMs: 4 times the same sums as with the slow clock?
 
@@ -324,6 +402,13 @@ clock_shift:
         mov     dh,al
         neg     dx
         mov     di,dx
+        ret
+
+;------------------------------------------------------------------------------
+; Wait CX turns of LOOP, independent of the timers. 0 = 65536
+;------------------------------------------------------------------------------
+clock_pause:
+        loop    clock_pause
         ret
 
 ;------------------------------------------------------------------------------
