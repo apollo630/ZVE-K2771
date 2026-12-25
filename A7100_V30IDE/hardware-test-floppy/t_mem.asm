@@ -2,6 +2,8 @@
 ; Tests of the memory
 ; ---------------------------------------------------------------------------------------------------------------------
 
+MERRORS     =   8                   ; so many errors of a memory test are printed
+
 ; 00: data bus. A 1 and a 0 on every data line, at the begin of every 128 KByte. The inverted word goes over the bus
 ; between writing and reading, so an open line cannot keep the right value
 t_databus:
@@ -160,14 +162,16 @@ addrline9:
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; 02: march test of the memory from 20000 to the end. 03: the same below 20000
-; Six times through the whole memory: write; up: read, write inverted, two times; down: the same; read. This finds cells
-; that cannot change, influence other cells or are found at more than one address
+; B0: write. R1, R2: upwards, read, write inverted. R3, R4: the same downwards. This finds data bits that cannot change,
+; influence other cells or are found at more than one address. A byte and its inverted value have the same parity bit,
+; so R5 to R8 do the same for the parity bits (94, 6B: 0; A5, 5A: 1), R6 and R8 with byte accesses. R9: read
 ; ---------------------------------------------------------------------------------------------------------------------
 t_marchhigh:
         call    addrcheck
         jb      addrcheck9
         mov     ax,#FREESEG
         mov     bx,memtop
+        call    memrange
         call    go
         call    march
         br      memreport
@@ -175,6 +179,7 @@ t_marchhigh:
 t_marchlow:
         call    addrcheck
         jb      addrcheck9
+        call    lowrange
         mov     bx,#march
         br      lowtest
 
@@ -186,68 +191,214 @@ addrcheck:                          ; CF = 1: test 01 has found an error, do not
 addrcheck9:
         ret
 
-march:                              ; memory from segment AX to segment BX
-        mov     mstart,ax
-        mov     mend,bx
-        mov     word ptr mcount,#0
+march:                              ; memory from [mstart] to [mend]
+        call    meminit
+        mov     byte ptr mdots,#4
+        mov     byte ptr mphase,#0x30
         mov     si,#marchtab
 march1:
-        mov     bp,[si]             ; routine for a block of 16 KByte
+        mov     bp,[si]             ; routine for a block
         mov     bx,2[si]            ; expected word
         mov     dx,4[si]            ; new word
+        mov     al,6[si]
+        mov     mdown,al
         push    si
-        test    byte ptr 6[si],#1
-        jne     march4
-        mov     ax,mstart           ; up
-march2:
-        call    marchblock
-        add     ax,#0x0400
-        cmp     ax,mend
-        jb      march2
-        j       march6
-march4:
-        mov     ax,mend             ; down
-march5:
-        sub     ax,#0x0400
-        call    marchblock
-        cmp     ax,mstart
-        ja      march5
-march6:
-        cld
+        call    allblocks
         pop     si
-        cmp     byte ptr inlow,#0   ; no output while the variables of the monitor are not there
-        jne     march7
-        mov     al,#0x2e
-        call    putc
-march7:
+        mov     al,#0x42            ; "B0", "R1" ...
+        cmp     byte ptr mphase,#0x30
+        je      march2
+        mov     al,#0x52
+march2:
+        mov     ah,mphase
+        call    memlabel
+        inc     byte ptr mphase
         add     si,#8
         cmp     si,#marchtab9
         jb      march1
         ret
 
-marchblock:                         ; one block at segment AX
+lowrange:                           ; the range of the tests 03 and 05
+        xor     ax,ax
+        mov     bx,#0x2000
+
+memrange:                           ; set and print the range: segments AX to BX
+        mov     mstart,ax
+        mov     mend,bx
+        sub     bx,ax
+        mov     cl,#10
+        shr     bx,cl
+        mov     mblocks,bx
+        mov     al,pers
+        or      al,haszps
+        mov     hasparity,al
+        xor     dx,dx
+        mov     ax,mstart
+        or      ax,ax
+        jne     memrange1
+        cmp     byte ptr hasparity,#0
+        je      memrange1
+        mov     dl,#0x10            ; the first bytes are left out, see marchblock
+memrange1:
+        call    praddr
+        mov     ax,#txt_to
+        call    puts
+        mov     ax,mend
+        dec     ax
+        mov     dx,#15
+        br      praddr
+
+meminit:                            ; no errors yet, look for parity errors
+        xor     ax,ax
+        mov     mcount,ax
+        mov     mstored,ax
+        mov     mbits,ax
+        mov     mparity,ax
+        mov     parcount,ax
+        mov     mhigh,ax
+        mov     mhigh+2,ax
+        dec     ax
+        mov     mlow,ax
+        mov     mlow+2,ax
+        mov     al,hasparity
+        mov     parity,al
+        or      al,al
+        je      meminit1
+        mov     al,#2
+        mov     bx,#int_parity
+        call    setvec
+        call    perclear
+        call    zpsoff
+        mov     al,inlow
+meminit1:
+        mov     skiplow,al
+        cmp     byte ptr inlow,#0
+        jne     meminit9
+        call    newline4
+meminit9:
+        ret
+
+memlabel:                           ; print ">", AL and, if it is not 0, AH
+        cmp     byte ptr inlow,#0   ; no output while the variables of the monitor are not there
+        jne     memlabel9
+        push    ax
+        mov     al,#0x3e
+        call    putc
+        pop     ax
+        call    putc
+        mov     al,ah
+        or      al,al
+        je      memlabel9
+        call    putc
+memlabel9:
+        ret
+
+; The routine BP for all blocks of 16 KByte, with [mdots] dots on the screen. BX = expected word, DX = new word
+allblocks:
+        mov     word ptr mdotsum,#0
+        cmp     byte ptr mdown,#0
+        jne     allblocks2
+        mov     ax,mstart           ; up
+allblocks1:
+        call    marchblock
+        call    memdot
+        add     ax,#0x0400
+        cmp     ax,mend
+        jb      allblocks1
+        ret
+allblocks2:
+        mov     ax,mend             ; down
+allblocks3:
+        sub     ax,#0x0400
+        call    marchblock
+        call    memdot
+        cmp     ax,mstart
+        ja      allblocks3
+        ret
+
+memdot:
+        push    ax
+        mov     al,mdots
+        xor     ah,ah
+        add     ax,mdotsum
+        cmp     ax,mblocks
+        jb      memdot2
+        sub     ax,mblocks
+        cmp     byte ptr inlow,#0
+        jne     memdot2
+        push    ax
+        mov     al,#0x2e
+        call    putc
+        pop     ax
+memdot2:
+        mov     mdotsum,ax
+        pop     ax
+        ret
+
+; One block at segment AX. Routines: SI = begin, CX = number of words, DS = ES = segment. They keep BP and DX and load
+; every word or byte with LODS, so SI tells the address of an error. If there is parity, an error causes an NMI.
+; Therefore its vector stays (00008) and, with a ZPS, the control byte 00400: 00000 to 0000F and 00400, 00401 are left out
+marchblock:
         push    ax
         push    ds
         push    es
+        cmp     byte ptr parity,#0
+        je      marchbl1
+        push    ax
+        mov     al,#0x0f            ; PC7 = 1
+        out     #PPICTL,al
+        pop     ax
+marchbl1:
+        mov     cl,mdown
+        mov     ch,skiplow
         mov     ds,ax
         mov     es,ax
+        or      ax,ax
+        jne     marchbl2
+        or      ch,ch
+        jne     marchbl3
+marchbl2:
+        xor     si,si
         mov     cx,#0x2000
         call    bp
+        j       marchbl9
+marchbl3:
+        or      cl,cl
+        jne     marchbl4
+        call    marchlow1
+        call    marchlow2
+        j       marchbl9
+marchbl4:
+        call    marchlow2
+        call    marchlow1
+marchbl9:
+        cld
+        mov     al,#0x0e
+        out     #PPICTL,al
         pop     es
         pop     ds
         pop     ax
         ret
+marchlow1:
+        mov     si,#0x0010
+        mov     cx,#0x01f8
+        jmp     bp
+marchlow2:
+        mov     si,#0x0402
+        mov     cx,#0x1dff
+        jmp     bp
 
 mup_w:                              ; write DX
-        xor     di,di
+        cld
+        mov     di,si
         mov     ax,dx
         rep
         stosw
         ret
 
 mup_rw:                             ; up: read BX, write DX
-        xor     si,si
-        xor     di,di
+        cld
+        mov     di,si
 mup_rw1:
         lodsw
         cmp     ax,bx
@@ -263,101 +414,436 @@ mup_rw3:
 
 mdn_rw:                             ; down: read BX, write DX
         std
-        mov     si,#0x3ffe
+        add     si,cx
+        add     si,cx
+        dec     si
+        dec     si
         mov     di,si
         j       mup_rw1
 
-mup_r:                              ; read BX
-        xor     di,di
-        mov     ax,bx
-mup_r1:
-        repe
-        scasw
-        je      mup_r9
-        push    si
-        mov     si,di
-        mov     ax,-2[si]
-        call    memerror
-        pop     si
-        mov     ax,bx
-        or      cx,cx
-        jne     mup_r1
-mup_r9:
+mup_brw:                            ; up, bytes: read BL, write DL
+        cld
+        add     cx,cx
+        mov     di,si
+mup_brw1:
+        lodsb
+        cmp     al,bl
+        jne     mup_brw3
+mup_brw2:
+        mov     al,dl
+        stosb
+        loop    mup_brw1
         ret
+mup_brw3:
+        call    memerror
+        j       mup_brw2
 
-memerror:                           ; count an error at ES:DI-2 (up) or DI+2 (down). Keeps the first 3 for memreport.
-        push    si                  ; AX = read value, BX = expected value
-        push    di
-        push    dx
-        push    ds
-        mov     si,cs
-        mov     ds,si
-        mov     si,mcount
-        inc     word ptr mcount
-        jne     memerr1
-        dec     word ptr mcount
-memerr1:
-        cmp     si,#3
-        jnb     memerr9
+mdn_brw:                            ; down, bytes
+        std
+        add     cx,cx
+        add     si,cx
+        dec     si
+        mov     di,si
+        j       mup_brw1
+
+mup_r:                              ; read BX
+        cld
+mup_r1:
+        lodsw
+        cmp     ax,bx
+        jne     mup_r3
+mup_r2:
+        loop    mup_r1
+        ret
+mup_r3:
+        call    memerror
+        j       mup_r2
+
+; ---------------------------------------------------------------------------------------------------------------------
+; Errors of the tests 02 to 05. AX = read value (AL with the byte routines), BX = expected value, SI = address behind it.
+; memerror and int_parity keep all registers. memnote counts and keeps the first 8 errors: DI:SI = address, BX = expected,
+; DX = read, AX = 0. For a parity error AH = 80H + 1 (low byte) + 2 (high byte), + 40H: not while reading the tested
+; memory, AL = port of the error register, FF = ZPS, FE = no register shows an error
+; ---------------------------------------------------------------------------------------------------------------------
+memerror:
         push    ax
-        pushf                       ; direction?
-        pop     ax
-        cmp     bp,#mup_rw          ; there DI is still the address itself
-        je      memerr3
-        cmp     bp,#mdn_rw
-        je      memerr3
-        dec     di
-        dec     di
-memerr3:
-        pop     ax
+        push    bx
         push    cx
-        mov     cl,#3
-        shl     si,cl
+        push    dx
+        push    si
+        push    di
+        push    ds
+        mov     dx,ax
+        pushf
         pop     cx
-        mov     merrors[si],es
-        mov     merrors+2[si],di
-        mov     merrors+4[si],bx
-        mov     merrors+6[si],ax
-memerr9:
+        call    memaddr
+        jnb     memerr2
+        mov     dx,bx               ; byte: the other half of the word is right
+        jne     memerr1
+        mov     dl,al
+        j       memerr2
+memerr1:
+        mov     dh,al
+memerr2:
+        mov     di,ds
+        mov     ax,cs
+        mov     ds,ax
+        xor     ax,ax
+        call    memnote
         pop     ds
-        pop     dx
         pop     di
         pop     si
+        pop     dx
+        pop     cx
+        pop     bx
+        pop     ax
         ret
 
-memreport:                          ; print what memerror has collected
-        call    slow
-        mov     cx,mcount
-        jcxz    memrep9
-        mov     si,#merrors
-memrep1:
+memaddr:                            ; SI = address of the word before SI, CX = flags (direction), BP = routine
+        cmp     bp,#mup_brw         ; CF = 1: byte, ZF = 0: the high one
+        je      memaddr3
+        cmp     bp,#mdn_brw
+        je      memaddr3
+        dec     si
+        dec     si
+        test    ch,#4
+        je      memaddr1
+        add     si,#4
+memaddr1:
+        clc
+        ret
+memaddr3:
+        dec     si
+        test    ch,#4
+        je      memaddr4
+        inc     si
+        inc     si
+memaddr4:
+        mov     cx,si
+        and     si,#0xfffe
+        and     cl,#1
+        stc
+        ret
+
+memnote:
+        inc     word ptr mcount
+        jne     memnote1
+        dec     word ptr mcount
+memnote1:
+        test    ah,#0x40
+        jne     memnote5
+        cmp     di,mlow             ; lowest and highest address
+        ja      memnote3
+        jb      memnote2
+        cmp     si,mlow+2
+        jnb     memnote3
+memnote2:
+        mov     mlow,di
+        mov     mlow+2,si
+memnote3:
+        cmp     di,mhigh
+        jb      memnote5
+        ja      memnote4
+        cmp     si,mhigh+2
+        jb      memnote5
+memnote4:
+        mov     mhigh,di
+        mov     mhigh+2,si
+memnote5:
+        or      ah,ah
+        jne     memnote6
+        push    dx
+        xor     dx,bx
+        or      mbits,dx
+        pop     dx
+        j       memnote7
+memnote6:
+        or      mparity,ah
+memnote7:
+        cmp     word ptr mstored,#MERRORS*10
+        jnb     memnote9
+        push    bp
+        mov     bp,mstored
+        add     bp,#merrors         ; SS = DS
+        mov     [bp],di
+        mov     2[bp],si
+        mov     4[bp],bx
+        mov     6[bp],dx
+        mov     8[bp],ax
+        pop     bp
+        add     word ptr mstored,#10
+memnote9:
+        ret
+
+int_parity:                         ; NMI
+        push    ax
+        push    bx
         push    cx
-        les     di,[si+0]           ; offset and segment are stored the other way round
-        mov     ax,es
-        mov     es,di
-        mov     di,ax
-        mov     bx,4[si]
-        mov     cx,6[si]
-        mov     ax,#txt_ecell
-        call    faila
-        pop     cx
-        add     si,#8
-        cmp     si,#merrors+24
-        jnb     memrep3
-        loop    memrep1
-        j       memrep9
-memrep3:
-        dec     cx                  ; the others are only counted
-        add     errs,cx
-        jnb     memrep9
-        mov     word ptr errs,#0xffff
-memrep9:
+        push    dx
+        push    si
+        push    di
         push    ds
-        pop     es
+        mov     di,ds
+        mov     ax,cs
+        mov     ds,ax
+        mov     al,#0x0e
+        out     #PPICTL,al
+        push    bp
+        mov     bp,sp
+        mov     cx,20[bp]           ; flags
+        pop     bp
+        call    memaddr
+        push    bx
+        call    parfind
+        pop     bx
+        cmp     bp,#mup_w           ; these do not read
+        je      intpar1
+        cmp     bp,#keepwrite
+        jne     intpar2
+intpar1:
+        or      ah,#0x40
+intpar2:
+        call    memnote
+        inc     word ptr parcount
+        cmp     word ptr parcount,#500      ; an error in the program itself would never end
+        jb      intpar3
+        mov     byte ptr parity,#0
+        j       intpar4
+intpar3:
+        mov     al,#0x0f
+        out     #PPICTL,al
+intpar4:
+        pop     ds
+        pop     di
+        pop     si
+        pop     dx
+        pop     cx
+        pop     bx
+        pop     ax
+        iret
+
+parfind:                            ; AX = what memnote needs. Clears the error. Changes BX, CX, DX
+        xor     bx,bx
+parfind1:
+        call    perport
+        jb      parfind2
+        in      al,dx
+        and     al,#3
+        xor     al,#3
+        jne     parfind3
+parfind2:
+        inc     bx
+        cmp     bx,#4
+        jb      parfind1
+        mov     ax,#0x80fe
+        cmp     byte ptr haszps,#0
+        je      parfind9
+        in      al,#PPIA
+        and     al,#0xc0
+        cmp     al,#0xc0
+        mov     dl,al
+        mov     al,#0xfe
+        je      parfind9
+        mov     ax,#0x83ff
+        test    dl,#0x80            ; low byte
+        je      parfind4
+        and     ah,#0xfe
+parfind4:
+        test    dl,#0x40
+        je      parfind5
+        and     ah,#0xfd
+parfind5:
+        push    ax
+        call    zpsoff
+        pop     ax
+        ret
+parfind3:
+        mov     ah,al
+        or      ah,#0x80
+        mov     al,dl
+        call    perclear
+parfind9:
         ret
 
 ; ---------------------------------------------------------------------------------------------------------------------
-; Run the routine BX (AX = first segment, BX = last segment) for the memory from 00000 to 1FFFF
+; Table of the errors
+; ---------------------------------------------------------------------------------------------------------------------
+memreport:
+        push    ds
+        pop     es
+        call    slow
+        cmp     word ptr mcount,#0
+        jne     memrep1
+        ret
+memrep1:
+        call    newline
+        mov     ax,#txt_mhead
+        call    puts
+        mov     si,#merrors
+memrep2:
+        call    newline4
+        mov     bx,8[si]
+        test    bh,#0x40
+        jne     memrep3
+        mov     ax,[si]
+        mov     dx,2[si]
+        call    praddr
+        mov     al,#13
+        call    tab
+        mov     ax,4[si]
+        call    prhex
+memrep3:
+        mov     al,#23
+        call    tab
+        or      bh,bh
+        jne     memrep4
+        mov     ax,6[si]
+        call    prhex
+        mov     al,#29
+        call    tab
+        mov     ax,4[si]
+        xor     ax,6[si]
+        call    prbits
+        j       memrep7
+memrep4:
+        mov     al,#0x2d
+        call    putc
+        mov     al,#29
+        call    tab
+        mov     al,bh
+        call    prparity
+        mov     ax,#txt_pnone
+        cmp     bl,#0xfe
+        je      memrep5
+        mov     ax,#txt_pzps
+        cmp     bl,#0xff
+        je      memrep5
+        mov     ax,#txt_pport
+        call    puts
+        mov     al,bl
+        call    prbyte
+        j       memrep6
+memrep5:
+        call    puts
+memrep6:
+        test    bh,#0x40
+        je      memrep7
+        mov     ax,#txt_pprog
+        call    puts
+memrep7:
+        add     si,#10
+        mov     ax,si
+        sub     ax,#merrors
+        cmp     ax,mstored
+        blo     memrep2
+        mov     ax,mcount
+        add     errs,ax
+        jnb     memrep8
+        mov     word ptr errs,#0xffff
+memrep8:
+        cmp     ax,#1               ; all together
+        je      memrep12
+        cmp     word ptr mlow,#0xffff
+        je      memrep12
+        call    newline
+        mov     ax,#txt_mall
+        call    puts
+        mov     ax,mlow
+        mov     dx,mlow+2
+        call    praddr
+        mov     ax,#txt_to
+        call    puts
+        mov     ax,mhigh
+        mov     dx,mhigh+2
+        call    praddr
+        mov     al,#29
+        call    tab
+        mov     ax,mbits
+        or      ax,ax
+        je      memrep10
+        call    prbits
+memrep10:
+        mov     al,mparity
+        or      al,al
+        je      memrep12
+        cmp     word ptr mbits,#0
+        je      memrep11
+        push    ax
+        mov     ax,#txt_comma
+        call    puts
+        pop     ax
+memrep11:
+        call    prparity
+memrep12:
+        ret
+
+prparity:                           ; "PARITY LOW BYTE", AL = bits 0 and 1
+        push    ax
+        mov     ax,#txt_parity
+        call    puts
+        pop     ax
+        and     al,#3
+        je      prparity9
+        push    ax
+        cmp     al,#2
+        mov     ax,#txt_low
+        jb      prparity1
+        mov     ax,#txt_high
+        je      prparity1
+        mov     ax,#txt_lowhigh
+prparity1:
+        call    puts
+        pop     ax
+prparity9:
+        ret
+
+prbits:                             ; print AX as 4 x 4 binary digits
+        push    bx
+        push    cx
+        mov     bx,ax
+        mov     cx,#16
+prbits1:
+        mov     al,#0x30
+        shl     bx,#1
+        adc     al,#0
+        call    putc
+        dec     cx
+        je      prbits9
+        test    cl,#3
+        jne     prbits1
+        mov     al,#0x20
+        call    putc
+        j       prbits1
+prbits9:
+        pop     cx
+        pop     bx
+        ret
+
+praddr:                             ; print the address AX:DX with 5 digits. Changes AX, CX
+        push    bx
+        mov     cl,#4
+        rol     ax,cl
+        mov     bl,al
+        and     bl,#0x0f
+        and     al,#0xf0
+        add     ax,dx
+        adc     bl,#0
+        push    ax
+        mov     al,bl
+        and     al,#0x0f
+        add     al,#0x30
+        cmp     al,#0x3a
+        jb      praddr1
+        add     al,#7
+praddr1:
+        call    putc
+        pop     ax
+        call    prhex
+        pop     bx
+        ret
+
+; ---------------------------------------------------------------------------------------------------------------------
+; Run the routine BX for the memory from 00000 to 1FFFF
 ; The program moves to 20000, the lowest 64 KByte are saved at 30000. Nothing may use the ROM or its variables meanwhile
 ; ---------------------------------------------------------------------------------------------------------------------
 lowtest:
@@ -387,8 +873,6 @@ lowtest2:
         mov     ds,ax
         mov     es,ax
         mov     ss,ax
-        xor     ax,ax
-        mov     bx,#0x2000
         call    [lowrout]
         call    zpsoff              ; the test has written to the control byte of the ZPS
         xor     bx,bx
@@ -443,13 +927,15 @@ zpsoff1:                            ; a new parity needs two writes
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; 04: does the memory from 20000 on keep its data for 5 seconds? 05: the same below 20000
-; Every word gets the value offset XOR segment, after 5 seconds it is compared. Then the same with inverted values
+; Every word gets the value offset XOR segment XOR DX, after 5 seconds it is compared. Four times: DX = 0, FFFF (inverted),
+; 0101 (inverted parity bits), FEFE (both). B: written, W: waited, R: read
 ; ---------------------------------------------------------------------------------------------------------------------
 t_keephigh:
         call    addrcheck
         jb      keep9
         mov     ax,#FREESEG
         mov     bx,memtop
+        call    memrange
         call    go
         call    keep
         br      memreport
@@ -457,41 +943,50 @@ t_keephigh:
 t_keeplow:
         call    addrcheck
         jb      keep9
+        call    lowrange
         mov     bx,#keep
         br      lowtest
 keep9:
         ret
 
 keep:
-        mov     mstart,ax
-        mov     mend,bx
-        mov     word ptr mcount,#0
+        call    meminit
+        mov     byte ptr mdots,#2
+        mov     byte ptr mdown,#0
         xor     dx,dx
         call    keep1
         mov     dx,#0xffff
+        call    keep1
+        mov     dx,#0x0101
+        call    keep1
+        mov     dx,#0xfefe
 keep1:
-        mov     ax,mstart
         mov     bp,#keepwrite
+        call    allblocks
+        mov     ax,#0x0042
+        call    memlabel
+        mov     cx,#5
 keep2:
-        call    marchblock
-        add     ax,#0x0400
-        cmp     ax,mend
-        jb      keep2
-        mov     ax,#5000
+        mov     ax,#1000
         call    waitms
-        mov     ax,mstart
-        mov     bp,#keepread
+        cmp     byte ptr inlow,#0
+        jne     keep3
+        mov     al,#0x2e
+        call    putc
 keep3:
-        call    marchblock
-        add     ax,#0x0400
-        cmp     ax,mend
-        jb      keep3
-        ret
+        loop    keep2
+        mov     ax,#0x0057
+        call    memlabel
+        mov     bp,#keepread
+        call    allblocks
+        mov     ax,#0x0052
+        br      memlabel
 
 keepwrite:
-        mov     bx,ax
+        cld
+        mov     di,si
+        mov     bx,es
         xor     bx,dx
-        xor     di,di
 keepw1:
         mov     ax,di
         xor     ax,bx
@@ -500,15 +995,13 @@ keepw1:
         ret
 
 keepread:
-        mov     si,ax
-        xor     si,dx
-        xor     di,di
+        cld
+        mov     di,es
+        xor     di,dx
 keepr1:
-        mov     bx,di
-        xor     bx,si
-        mov     ax,[di]
-        inc     di
-        inc     di
+        mov     bx,si
+        xor     bx,di
+        lodsw
         cmp     ax,bx
         jne     keepr3
 keepr2:
@@ -744,7 +1237,9 @@ random9:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; 06: parity logic of the OPS cards. Two words of each card, one in each half, get wrong parity in the low, the high or
 ; both bytes. The parity error register (PER) must show it, and the NMI must come if PC7 = 1. With the right parity nothing
-; may happen. While a card writes wrong parity, no other memory access may happen, not even to the stack
+; may happen. While a card writes wrong parity, no other memory access may happen, not even to the stack.
+; First the PER of each card is searched and printed. The tests run twice: normally with odd parity, then the whole memory
+; of the cards is written again with even parity ([opsnorm] = 0), so that odd parity is the wrong one
 ; ---------------------------------------------------------------------------------------------------------------------
 t_opsparity:
         cmp     byte ptr pers,#0
@@ -756,120 +1251,227 @@ ops1:
         mov     al,#2
         mov     bx,#int_nmi
         call    setvec
-        mov     bp,#0x0fff          ; segment of the first test word: 0FFF0
-        cmp     byte ptr haszps,#0
-        je      ops2
-        mov     bp,#0x2fff
+        mov     bx,#opsmap
+        call    opscards
+        mov     bl,pers             ; as many registers as cards?
+        xor     cx,cx
 ops2:
-        mov     byte ptr card,#1
+        shr     bl,#1
+        adc     ch,cl
+        or      bl,bl
+        jne     ops2
+        mov     bl,card
+        dec     bx
+        xor     bh,bh
+        mov     cl,ch
+        mov     ch,bh
+        cmp     bx,cx
+        je      ops3
+        mov     ax,#txt_epers
+        call    fail2
 ops3:
-        mov     ax,bp               ; does the card exist?
-        add     ax,#0x3001
-        jb      ops9
-        cmp     ax,memtop
-        ja      ops9
-        call    opscard
-        inc     byte ptr card
-        add     bp,#0x4000
-        jnb     ops3
-ops9:
+        call    newline4
+        mov     ax,#txt_odd
+        call    puts
+        mov     bx,#opstest
+        call    opscards
+        call    remark4
+        mov     ax,#txt_even
+        call    puts
+        mov     al,#0
+        call    opsturn
+        mov     bx,#opstest
+        call    opscards
+        mov     al,#1
+
+opsturn:                            ; the memory of all cards gets the parity AL: 1 odd, 0 even. PC7 = 0: no NMI
+        cli
+        cld
+        mov     opsnorm,al
+        call    perclear
+        push    ds
+        mov     cx,memtop
+        mov     ax,#0x2000
+        cmp     byte ptr haszps,#0
+        jne     opsturn1
+        xor     ax,ax
+opsturn1:
+        mov     ds,ax               ; blocks of 16 KByte
+        mov     es,ax
+        push    cx
+        xor     si,si
+        mov     di,si
+        mov     cx,#0x2000
+        rep
+        movsw
+        pop     cx
+        add     ax,#0x0400
+        cmp     ax,cx
+        jb      opsturn1
+        pop     ds
+        push    ds
+        pop     es
         br      perclear
 
-opscard:                            ; card with the test words at BP:0 and BP+2000:0
-        mov     es,bp
-        xor     di,di
+opscards:                           ; call BX for each card with the test words at BP:0 and BP+2000:0
+        mov     bp,#0x0fff          ; segment of the first test word: 0FFF0
+        cmp     byte ptr haszps,#0
+        je      opscards1
+        mov     bp,#0x2fff
+opscards1:
+        mov     byte ptr card,#1
+opscards2:
+        mov     ax,bp               ; does the card exist?
+        sub     ax,#0x0fff
+        cmp     ax,memtop
+        jnb     opscards9
+        push    bx
+        push    bp
+        call    bx
+        pop     bp
+        pop     bx
+        inc     byte ptr card
+        add     bp,#0x4000
+        jnb     opscards2
+opscards9:
+        push    ds
+        pop     es
+        br      perclear
+
+opsmap:                             ; which PER belongs to the card? [cardport] = its number, FF = none
+        call    opscell
         seg     es
         mov     si,[di]             ; save the word
         mov     bx,#0x5aa5
-        call    opswrong            ; which PER belongs to the card?
+        call    opswrong
         seg     es
         mov     ax,[di]
         xor     bx,bx
         mov     bh,#0xff
-opscard1:
+opsmap1:
         push    bx
         xor     bh,bh
         call    perport
         pop     bx
-        jb      opscard2
+        jb      opsmap2
         in      al,dx
         cmp     al,#0x0f
-        je      opscard2
+        je      opsmap2
         cmp     bh,#0xff
-        jne     opscard8            ; two of them
         mov     bh,bl
-opscard2:
+        je      opsmap2
+        mov     bh,#0xfe            ; two of them
+opsmap2:
         inc     bl
         cmp     bl,#4
-        jb      opscard1
-        cmp     bh,#0xff
-        je      opscard8
-        push    bx
-        mov     bl,bh
-        xor     bh,bh
-        call    perport
-        pop     bx
-        push    dx
-        call    prcard              ; print "1:00 "
-        mov     al,dl
-        call    prbyte
-        mov     al,#0x20
-        call    putc
-        pop     dx
-        call    opsword
-        seg     es
-        mov     [di],si
-        mov     ax,bp
-        add     ax,#0x2000
-        mov     es,ax
-        call    opsword
-        push    ds
-        pop     es
-        ret
-opscard8:
+        jb      opsmap1
         call    perclear
         seg     es
         mov     [di],si
-        call    prcard              ; none or two of them
+        push    bx
+        call    newline4
+        mov     ax,#txt_opscard
+        call    puts
+        mov     al,card
+        add     al,#0x30
+        call    putc
+        mov     al,#0x20
+        call    putc
+        call    putc
+        mov     ax,bp               ; first and last address
+        sub     ax,#0x0fff
+        mov     bx,ax
+        xor     dx,dx
+        call    praddr
+        mov     ax,#txt_to
+        call    puts
+        mov     ax,bx
+        add     ax,#0x4000
+        jb      opsmap3
+        cmp     ax,memtop
+        jb      opsmap4
+opsmap3:
+        mov     ax,memtop
+opsmap4:
+        dec     ax
+        mov     dx,#15
+        call    praddr
+        mov     ax,#txt_opsport
+        call    puts
+        pop     bx
+        mov     cl,bh
+        xchg    bh,bl
+        xor     bh,bh
+        push    bx
+        mov     bl,card
+        mov     cardport-1[bx],cl
+        pop     bx
+        cmp     cl,#4
+        jnb     opsmap8
+        call    perport
+        mov     al,dl
+        br      prbyte
+opsmap8:
         mov     al,#0x3f
         call    putc
         mov     ax,#txt_eper
         br      error
 
-prcard:
-        call    remark
-        mov     al,card
-        add     al,#0x30
-        call    putc
-        mov     al,#0x3a
-        br      putc
+opscell:                            ; ES:DI = first test word
+        mov     es,bp
+        xor     di,di
+        ret
 
+opstest:
+        xor     bh,bh
+        mov     bl,card
+        mov     bl,cardport-1[bx]
+        cmp     bl,#4
+        jnb     opstest9
+        call    perport
+        call    opscell
+        call    opsword
+        mov     ax,bp
+        add     ax,#0x2000
+        cmp     ax,memtop
+        jnb     opstest9
+        mov     es,ax
 opsword:                            ; all tests with the word ES:0, PER = DX
+        seg     es
+        push    [di]
         mov     bx,#0x5aa5
         call    opstests
         mov     bx,#0x4aa4
+        call    opstests
+        seg     es
+        pop     [di]
+opstest9:
+        ret
+
 opstests:
         call    perclear
         seg     es
         mov     [di],bx
         mov     cl,#0x0f            ; no error with the right parity
         call    opsread
-        mov     al,#0               ; low byte. From here to the next change of the parity no other write access
+        mov     al,opsnorm          ; low byte. From here to the next change of the parity no other write access
+        xor     al,#1
         out     dx,al
         seg     es
         mov     [di],bl
-        inc     ax
+        xor     al,#1
         out     dx,al
         mov     cl,#0x0e
         call    opsread
         call    perclear
         seg     es
         mov     [di],bx
-        mov     al,#0               ; high byte
+        mov     al,opsnorm          ; high byte
+        xor     al,#1
         out     dx,al
         seg     es
         mov     1[di],bh
-        inc     ax
+        xor     al,#1
         out     dx,al
         mov     cl,#0x0d
         call    opsread
@@ -955,14 +1557,15 @@ opscompare9:
         ret
 
 opswrong:                           ; write BX to ES:DI with wrong parity, whatever the port of the card is
-        mov     al,#0
+        mov     al,opsnorm
+        xor     al,#1
         out     #0x00,al
         out     #0x02,al
         out     #0x40,al
         out     #0x42,al
         seg     es
         mov     [di],bx
-        inc     ax
+        xor     al,#1
         out     #0x00,al
         out     #0x02,al
         out     #0x40,al
@@ -978,7 +1581,7 @@ perclear:                           ; right parity, no errors
 perclear1:
         call    perport
         jb      perclear2
-        mov     al,#1
+        mov     al,opsnorm
         out     dx,al
 perclear2:
         inc     bx
@@ -1002,6 +1605,8 @@ int_nmi:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; 07: parity logic of the ZPS, the same with its control byte at 00400. The test word is 0FFF0
 ; Bits of the control byte: 0 even parity, 1 and 2 messages to port A (PA7 low byte, PA6 high byte), 3 NMI
+; The tests run with two patterns and both parities, for the second one the ZPS is written again with even parity
+; ([zpsnorm] = 1)
 ; ---------------------------------------------------------------------------------------------------------------------
 t_zpsparity:
         cmp     byte ptr haszps,#0
@@ -1020,19 +1625,59 @@ zps1:
         mov     di,#0xfff0
         seg     es
         push    [di]
-        mov     bx,#0x5aa5
-        call    zpsrow
-        mov     bx,#0x4aa4
-        call    zpsrow
-        mov     bx,#0x0400
-        xor     al,al
-        call    zpsoff1
+        call    newline4
+        mov     ax,#txt_odd
+        call    puts
+        call    zpsrows
+        call    remark4
+        mov     ax,#txt_even
+        call    puts
+        mov     al,#1
+        call    zpsturn
+        call    zpsrows
+        mov     al,#0
+        call    zpsturn
         seg     es
         pop     [di]
         push    ds
         pop     es
         br      zpsoff
 
+zpsturn:                            ; the ZPS gets the parity AL: 0 odd, 1 even. No messages, no NMI
+        cli
+        cld
+        mov     zpsnorm,al
+        push    ds
+        push    di
+        push    es
+        pop     ds
+        mov     si,#0x0400
+        mov     [si],al             ; from here to the end of REP nothing reads a parity error, the messages are off
+        mov     [si],al
+        mov     bx,#0x1000
+        call    zpsturn1
+        mov     ds,bx
+        mov     es,bx
+        call    zpsturn1
+        xor     ax,ax
+        mov     es,ax
+        pop     di
+        pop     ds
+        mov     al,#0
+        mov     si,#0x0400
+        br      zpsset
+zpsturn1:
+        xor     si,si
+        mov     di,si
+        mov     cx,#0x8000
+        rep
+        movsw
+        ret
+
+zpsrows:
+        mov     bx,#0x5aa5
+        call    zpsrow
+        mov     bx,#0x4aa4
 zpsrow:                             ; SI = number of the case. BX = pattern
         mov     si,#zpstab
 zpsrow1:
@@ -1047,7 +1692,9 @@ zpsrow1:
         mov     [di],bx             ; right parity
         mov     al,#0x0f            ; NMI possible
         out     #PPICTL,al
-        mov     ax,#0x0001
+        mov     ah,zpsnorm
+        mov     al,ah
+        xor     al,#1
         test    cl,#3
         je      zpsrow5
         test    cl,#1
@@ -1118,7 +1765,8 @@ zpsrow7:
 zpsrow9:
         ret
 
-zpsset:                             ; control byte = AL
+zpsset:                             ; control byte = AL, with the present parity. Changes AL
+        xor     al,zpsnorm
         seg     es
         mov     [si],al
         seg     es

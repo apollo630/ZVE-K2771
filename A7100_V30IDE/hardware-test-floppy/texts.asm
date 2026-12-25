@@ -113,7 +113,7 @@ n_ide:      .asciz  "IDE DEVICES"
 ; ---------------------------------------------------------------------------------------------------------------------
 txt_title:
         .byte   10,10
-        .ascii  "HARDWARE TEST A7100 AND A7100_V30IDE, V1.0, 2026-12-25"
+        .ascii  "HARDWARE TEST A7100 AND A7100_V30IDE, V1.1, 2026-12-25"
         .byte   10,10,0
 txt_cpu:
         .asciz  "CPU:    "
@@ -259,20 +259,65 @@ txt_cancel:
         .asciz  "CANCELLED"
 
 ; Remarks
-txt_withplug:
-        .asciz  "ALSO WITH PLUG"
+txt_spoll:
+        .asciz  "POLLING  "
+txt_sint:
+        .asciz  "INTERRUPTS  "
+txt_splug:
+        .asciz  "PLUG: POLLING  "
+txt_sauto:
+        .asciz  "ENABLE  "
+txt_sline:
+        .asciz  "LINES  "
+txt_ssync:
+        .asciz  "SYNC"
 txt_noplug:
         .asciz  "ONLY PARITY BIT"
 txt_retries:
         .asciz  " RETRIES"
+
+txt_odd:
+        .asciz  "ODD PARITY  "
+txt_even:
+        .asciz  "EVEN PARITY "
+txt_opscard:
+        .asciz  "OPS "
+txt_opsport:
+        .asciz  "  PORT "
 
 ; Errors
 txt_edata:
         .asciz  "WRONG DATA"
 txt_eaddr:
         .asciz  "ADDRESS LINE"
+txt_to:
+        .asciz  " TO "
+txt_mhead:
+        .asciz  "    ADDRESS  EXPECTED  READ  WRONG BITS"
+txt_mall:
+        .asciz  "    ALL: "
+txt_comma:
+        .asciz  ", "
+txt_parity:
+        .asciz  "PARITY"
+txt_low:
+        .asciz  " LOW BYTE"
+txt_high:
+        .asciz  " HIGH BYTE"
+txt_lowhigh:
+        .asciz  " BOTH BYTES"
+txt_pport:
+        .asciz  ", PORT "
+txt_pzps:
+        .asciz  ", ZPS"
+txt_pnone:
+        .asciz  ", NO ERROR REGISTER"
+txt_pprog:
+        .asciz  ", IN THE PROGRAM"
 txt_ecell:
         .asciz  "MEMORY"
+txt_epers:
+        .asciz  "NUMBER OF PARITY PORTS AND CARDS"
 txt_eper:
         .asciz  "NO ERROR REGISTER OR MORE THAN ONE BELONGS TO THIS CARD"
 txt_eperval:
@@ -297,6 +342,12 @@ txt_estring:
         .asciz  "STRING INSTRUCTIONS"
 txt_emode:
         .asciz  "ADDRESSING MODES"
+txt_econtrol:
+        .asciz  "JUMPS, CALLS, RETURNS"
+txt_estack:
+        .asciz  "STACK"
+txt_opcode:
+        .asciz  ", OPCODE"
 txt_eflags2:
         .asciz  "AN INTERRUPT DOES NOT RETURN THE FLAGS"
 txt_eint:
@@ -357,6 +408,24 @@ txt_chan:
         .ascii  ", CHANNEL "
 txt_chann:
         .asciz  "0"
+txt_esioord:
+        .asciz  "ORDER OF THE INTERRUPTS"
+txt_esion:
+        .asciz  "NUMBER OF INTERRUPTS"
+txt_esiodat2:
+        .asciz  "RECEIVED DATA"
+txt_esiorr:
+        .asciz  "ERROR BITS OF THE RECEIVER"
+txt_esioauto:
+        .asciz  "SENT WITHOUT ENABLE"
+txt_esioline:
+        .asciz  "INTERRUPTS, STATUS LINES"
+txt_esiocnt:
+        .asciz  "NUMBER OF CHARACTERS"
+txt_esiosum:
+        .asciz  "CHECKSUM"
+txt_esiocrc:
+        .asciz  "CRC"
 txt_esio:
         .asciz  "NO CHARACTER"
 txt_esiodata:
@@ -388,6 +457,55 @@ txt_ekesbuf:
         .asciz  "TRANSFER OF THE KES BUFFER"
 txt_ekesz80:
         .asciz  "PROGRAM FOR THE UA 880"
+txt_ekesall:
+        .asciz  "KES DIAGNOSIS: ALL TOGETHER"
+txt_ekesstat:
+        .asciz  "ERROR STATUS OF THE KES"
+txt_kesstat:
+        .asciz  "STATUS "
+txt_ekescount:
+        .asciz  "TRANSFER COUNTER OF THE KES"
+txt_ekesbad:
+        .asciz  "ERROR CODE FOR A WRONG TRANSFER"
+txt_ekesop:
+        .asciz  "UA 880, OPCODE"
+txt_ekeshalt:
+        .asciz  "HALT DOES NOT STOP THE UA 880"
+txt_ekesport:
+        .asciz  "TRANSFER TO A PORT OF THE KES"
+txt_ekesctcp:
+        .asciz  "CTC OF THE KES"
+txt_eportb:
+        .asciz  "PORT B OF THE PPI DURING A TRANSFER"
+txt_emask:
+        .asciz  "MASK OF THE PIC DURING A TRANSFER"
+txt_kesvers:                        ; four texts
+        .asciz  "FIRMWARE: KES "
+        .asciz  "CHANNEL 2 "
+        .asciz  "AFS "
+        .asciz  "AFP "
+txt_eafsreg:
+        .asciz  "AFS: REGISTER 2 OF THE SIO"
+txt_eafsdtr:
+        .asciz  "AFS: OUTPUT DTR"
+txt_eafsrx:
+        .asciz  "AFS: NO CHARACTER IN THE LOOP"
+txt_eafscrc:
+        .asciz  "AFS: CHECKSUM IN THE LOOP"
+txt_eseek:
+        .asciz  "MOVEMENT, STATUS"
+txt_eid:
+        .asciz  "SECTOR IDENTIFICATION, SECTOR AND HEAD"
+txt_efdbuf:
+        .asciz  "TRANSFER TO THE KES BUFFER, STATUS"
+txt_eformat:
+        .asciz  "FORMATTING, STATUS"
+txt_formatting:
+        .asciz  "FORMATTING "
+txt_door:
+        .asciz  "OPEN AND CLOSE THE DRIVE, OR PRESS A KEY"
+txt_edoor:
+        .asciz  "DRIVE NUMBER IN THE MESSAGE"
 txt_ekesint:
         .asciz  "NUMBER OF KES INTERRUPTS"
 txt_ekesdma:
@@ -409,7 +527,9 @@ txt_wdrive:
 txt_wsure:
         .ascii  "    THE CONTENTS ARE READ BEFORE AND WRITTEN BACK, BUT AN ERROR CAN DAMAGE THEM"
         .byte   10
-        .asciz  "    TYPE YES TO GO ON: "
+        .ascii  "    TYPE FORMAT TO ERASE THE WHOLE FLOPPY AND FORMAT IT FIRST"
+        .byte   10
+        .asciz  "    TYPE YES OR FORMAT TO GO ON: "
 txt_eslow:
         .asciz  "SLOW CLOCK IN 0.01 MHZ"
 txt_efast:
@@ -436,13 +556,200 @@ txt_clear:
 txt_csi:
         .byte   27
         .asciz  "["
+txt_right:                          ; 40 columns to the right
+        .byte   27
+        .asciz  "[40C"
+txt_dsr:
+        .byte   27
+        .asciz  "[5n"
+txt_cpr:
+        .byte   27
+        .asciz  "[6n"
+txt_osc:
+        .byte   27
+        .asciz  "]"
+txt_ris:
+        .byte   27
+        .asciz  "c"
+txt_pm:
+        .byte   27
+        .asciz  "^"
+txt_ident:
+        .byte   27
+        .asciz  "[?2;"
+txt_abs:
+        .asciz  "ABS "
+txt_kgs:
+        .asciz  "KGS "
+txt_1d:
+        .asciz  "1D  "
+txt_kgsrom:
+        .asciz  "ROM "
+txt_etstat:
+        .asciz  "STATUS OF THE TERMINAL CARD"
+txt_etself:
+        .asciz  "SELF-TEST OF THE TERMINAL CARD"
+txt_etdiagn:
+        .asciz  "NUMBER OF DIAGNOSIS BYTES"
+txt_etdiag:
+        .asciz  "DIAGNOSIS OF THE KGS, BITS"
+txt_etdiagb:
+        .asciz  "DIAGNOSIS OF THE KGS, BYTE AND CONTENTS"
+txt_ecursor:
+        .asciz  "POSITION OF THE CURSOR"
+txt_picture:
+        .asciz  "THE KGS SHOWS ITS TEST PICTURE FOR 20 S"
+txt_ttitle:
+        .byte   27
+        .ascii  "[7m TERMINAL CARD "
+        .byte   27
+        .asciz  "[0m"
+txt_attrs:
+        .ascii  "NORMAL "
+        .byte   27
+        .ascii  "[1mBRIGHT"
+        .byte   27
+        .ascii  "[22m "
+        .byte   27
+        .ascii  "[4mUNDERLINED"
+        .byte   27
+        .ascii  "[24m "
+        .byte   27
+        .ascii  "[5mBLINKING"
+        .byte   27
+        .ascii  "[25m "
+        .byte   27
+        .ascii  "[7mINVERSE"
+        .byte   27
+        .asciz  "[27m NORMAL"
+txt_question:
+        .byte   27
+        .ascii  "[25;1H"
+        .byte   27
+        .asciz  "[7m "
+txt_screen:
+        .ascii  ": IS THE PICTURE RIGHT? (Y/N, E = END) "
+        .byte   27
+        .asciz  "[0m"
+txt_s1:
+        .asciz  "BASIC FUNCTIONS"
+txt_s2:
+        .asciz  "FORMAT, CHARACTERS"
+txt_s3:
+        .asciz  "ROLLING"
+txt_s4:
+        .asciz  "CURSOR"
+txt_s5:
+        .asciz  "ATTRIBUTES, ERASE"
+txt_s6:
+        .asciz  "GEOMETRY"
+txt_s7:
+        .asciz  "MODE VT52"
+txt_good:
+        .asciz  "GOOD"
+txt_bad:
+        .asciz  "WRONG"
+txt_notdone:
+        .asciz  "NOT DONE"
+txt_hard:
+        .asciz  "    ROLLING BY WHOLE LINES "
+txt_soft:
+        .asciz  "    SMOOTH ROLLING "
+txt_softon:
+        .byte   27
+        .asciz  "[?4h"
+txt_softoff:
+        .byte   27
+        .asciz  "[?4l"
+txt_down:                           ; first line, roll down
+        .byte   27
+        .ascii  "[1;1H"
+        .byte   27
+        .asciz  "M    ROLLING DOWN "
+txt_vts:
+        .byte   27
+        .asciz  "J"
+txt_cross:
+        .byte   27
+        .ascii  "[1;5HTWO LINES OF STARS CROSS EACH OTHER. ALL POSITIONS WERE ALSO"
+        .byte   27
+        .asciz  "[2;5HREAD BACK, WRONG ONES ARE LISTED ABOVE"
+txt_erase:
+        .byte   27
+        .ascii  "[12;40H"
+        .byte   27
+        .ascii  "[KRIGHT SIDE ERASED"
+        .byte   27
+        .ascii  "[14;40H"
+        .byte   27
+        .ascii  "[1K"
+        .byte   27
+        .ascii  "[14;10HLEFT SIDE ERASED"
+        .byte   27
+        .ascii  "[16;40H"
+        .byte   27
+        .ascii  "[2K"
+        .byte   27
+        .ascii  "[16;10HWHOLE LINE ERASED"
+        .byte   27
+        .ascii  "[18;30;19;50 u"
+        .byte   27
+        .ascii  "[18;40HFROM HERE"
+        .byte   27
+        .ascii  "[19;10HTO THE COLUMN 50 OF THIS LINE"
+        .byte   27
+        .ascii  "[22;30H"
+        .byte   27
+        .asciz  "[JERASED TO THE END OF THE SCREEN"
+txt_vt52:
+        .byte   27
+        .ascii  "[?2l"
+        .byte   27
+        .ascii  "H"
+        .byte   27
+        .ascii  "J"
+        .byte   27
+        .ascii  "Y$*+"                ; line 5, column 11
+        .byte   27
+        .ascii  "A"
+        .byte   27
+        .ascii  "C1"
+        .byte   27
+        .ascii  "B"
+        .byte   27
+        .ascii  "C+"
+        .byte   27
+        .ascii  "B"
+        .byte   27
+        .ascii  "D"
+        .byte   27
+        .ascii  "D"
+        .byte   27
+        .ascii  "D2"
+        .byte   27
+        .ascii  "Y'*THE NUMBERS 1 AND 2 STAND ABOVE AND BELOW, BETWEEN TWO CROSSES"
+        .byte   27
+        .ascii  "Y)*THE REST OF THIS LINE IS ERASED ################"
+        .byte   27
+        .ascii  "Y)K"
+        .byte   27
+        .ascii  "K"
+        .byte   27
+        .ascii  "H"
+        .byte   27
+        .asciz  "ITHIS LINE WAS ROLLED IN AT THE TOP"
+txt_vt52id:
+        .byte   27
+        .asciz  "Z"
+txt_vt52end:
+        .byte   27
+        .asciz  "<"
+txt_inverse:
+        .byte   27
+        .asciz  "[7m"
 txt_normal:
         .byte   27
         .asciz  "[0m"
-txt_screen:
-        .asciz  "IS ALL OF THIS RIGHT, ALSO THE DIAGONAL OF STARS (Y/N)? "
-txt_escreen:
-        .asciz  "THE PICTURE IS WRONG"
 txt_keys:
         .asciz  "ESC TWICE ENDS"
 txt_ekey:

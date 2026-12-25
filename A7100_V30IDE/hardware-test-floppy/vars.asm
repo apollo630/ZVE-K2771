@@ -8,7 +8,11 @@ marchtab:                           ; routine, expected word, new word, 1 = from
         .word   mup_rw,0x5aa5,0xa55a,0
         .word   mdn_rw,0xa55a,0x5aa5,1
         .word   mdn_rw,0x5aa5,0xa55a,1
-        .word   mup_r,0xa55a,0,0
+        .word   mup_rw,0xa55a,0x9494,0
+        .word   mup_brw,0x9494,0xa5a5,0
+        .word   mdn_rw,0xa5a5,0x6b6b,1
+        .word   mdn_brw,0x6b6b,0x5a5a,1
+        .word   mup_r,0x5a5a,0,0
 marchtab9:
 bwtab:                              ; source, destination, 1 = bytes
         .word   0x40,0x80,0
@@ -27,6 +31,9 @@ zpstab:                             ; bytes with wrong parity (1 low, 2 high), c
         .byte   1,0x0e,0x40,1
         .byte   2,0x0e,0x80,1
         .byte   3,0x0e,0x00,1
+        .byte   1,0x08,0xc0,1
+        .byte   2,0x08,0xc0,1
+        .byte   3,0x08,0xc0,1
 zpstab9:
 printertab:                         ; data, status lines with the test plug
         .byte   0x55,0x0f, 0xaa,0x00, 0xee,0x0a, 0xbb,0x05
@@ -59,6 +66,8 @@ ispending: .byte 0                  ; 1: [pending] is a key that has not been us
 pending: .byte  0
 inlow:  .byte   0                   ; 1: the memory of the monitor is being tested, no output
 nmis:   .byte   0
+opsnorm: .byte  1                   ; value of the parity ports of the OPS cards outside of a test of wrong parity
+zpsnorm: .byte  0                   ; the same for bit 0 of the control byte of the ZPS
 addrbad: .byte  0                   ; 1: test 01 has found an error
 col:    .byte   0                   ; column on the screen
 width:  .byte   0
@@ -91,8 +100,10 @@ input       =   list+2*NTESTS+2     ; line from the keyboard
 results     =   input+64
 savebuf     =   results+64
 cpubuf      =   savebuf+64
-merrors     =   cpubuf+64           ; the first errors of a memory test: segment, offset, expected, read
-kerror      =   merrors+32          ; error status of the KES
+STRSRC      =   cpubuf              ; source and destination for the string instructions
+STRDST      =   cpubuf+32
+merrors     =   cpubuf+64           ; the first errors of a memory test: segment, offset, expected, read, kind (see memnote)
+kerror      =   merrors+80          ; error status of the KES
 inttab      =   kerror+16
 buffer1     =   inttab+768
 buffer2     =   buffer1+512
@@ -118,7 +129,7 @@ badints     =   words+38
 temp        =   words+40
 sum         =   words+42
 count       =   words+44
-mstart      =   words+46
+mstart      =   words+46            ; memory test: segments, number of blocks of 16 KByte
 mend        =   words+48
 mcount      =   words+50
 lowrout     =   words+52
@@ -129,7 +140,15 @@ cylinder    =   words+60
 retries     =   words+62
 errcount    =   words+64
 stuck       =   words+66            ; so many times has counter 1 had the same value
-bytes       =   words+68
+mblocks     =   words+68
+mdotsum     =   words+70
+mstored     =   words+72            ; length of the used part of merrors
+mbits       =   words+74            ; all wrong bits, all wrong parity bits
+mparity     =   words+76
+mlow        =   words+78            ; lowest and highest address with an error: segment, offset
+mhigh       =   words+82
+parcount    =   words+86            ; NMIs
+bytes       =   words+92            ; words+90: used by t_kes
 oldmask     =   bytes
 oldpc       =   bytes+1
 card        =   bytes+2
@@ -143,7 +162,15 @@ device      =   bytes+9
 lba         =   bytes+10
 cmdst       =   bytes+11
 cmder       =   bytes+12
-varsend     =   bytes+14
+mdots       =   bytes+13            ; dots for each phase
+mphase      =   bytes+14            ; number of the phase, ASCII
+mdown       =   bytes+15            ; 1: from the end to the begin
+hasparity   =   bytes+16            ; not 0: memory with parity
+parity      =   bytes+17            ; not 0: NMI for parity errors
+skiplow     =   bytes+18            ; not 0: leave out some addresses, see marchblock
+cardport    =   bytes+20            ; for each OPS: number of its parity port
+termtype    =   bytes+24            ; digit in the identification: 1 = ABS, 3 = KGS
+varsend     =   bytes+26
 IF varsend > 0xf800
 FAIL
 ENDIF

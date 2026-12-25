@@ -37,15 +37,18 @@ static struct {
     double kes_pulse;                   /* shortest reset pulse in ns */
     double ide_ready[2], kgs_start;
     int rom_waits, ram_waits;           /* wait states, ram_waits < 0: as on the card, depending on the clock */
-    int rom_slow, ram_slow;             /* faults: every n-th read of the EPROM or RAM at the fast clock is wrong */
+    int rom_slow, ram_slow;             /* faults: every n-th read of the EPROM or the RAM from 20000 on at the fast clock is wrong */
     int ops, per[4];                    /* number of OPS cards, 0 = SRAM card; PER of each card: 0 to 3 = port 00, 02, 40, 42 */
     int kes_bad;                        /* fault: the diagnostic function of the KES reports an error */
     int bad_parity;                     /* fault: this OPS (from 1 on) does not report parity errors */
-    long ram_fault, ide_bad;            /* faults: bit 0 of this RAM address is always 1; this sector cannot be read */
+    long ram_fault, parity_fault, ide_bad;      /* faults: bit 0 of this RAM address is always 1; its parity bit is always 1; this sector cannot be read */
     int ram_line, fast_only;            /* fault: address line of the RAM that is always 0; both RAM faults only with the fast clock */
     int zps, asp, plugs;                /* ZPS and ASP fitted; test plugs at the printer connector of the ZVE and at the ASP */
     int bad_asp;                        /* fault: 1 to 4 = channel of the CTC, 5 and 6 = channel of the SIO, 7 = PIO */
     int kes, kgs, pit_dead, pit_lost[3], pit_slip, pit_slip_at, pit_bit[2], irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
+    int abs, bad_terminal;              /* terminal card ABS in place of KGS and ABG; its tests report an error */
+    int bad_afs;                        /* fault: no characters in the loop of the AFS */
+    int fd_change; double fd_change_at; /* the floppy in this drive is changed at this second */
     int fd_bad, fd_bad_cyl;             /* fault: this drive cannot read from this cylinder on */
     i64 break_at;                       /* time when the BREAK key is pressed */
     int tone_log, restart;
@@ -54,7 +57,7 @@ static struct {
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
     .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
     .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1,
-    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .irq_dead = -1, .fd_bad = -1, .break_at = NEVER, .keys = "",
+    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .parity_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .irq_dead = -1, .fd_bad = -1, .fd_change = -1, .break_at = NEVER, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -218,6 +221,8 @@ static void ram_write(u32 a, u16 v, int word)
         int c = ops_card(a);
         parity[a] = c < 0 ? zps.ctl & 1 : ops.inv[c];
         if (word) parity[a | 1] = parity[a];
+        u32 f = opt.parity_fault;                                       /* the cell should store a 0 */
+        if ((f == a || (word && f == (a | 1))) && (__builtin_parity(mem[f]) ^ parity[f])) parity[f] ^= 1;
         if (c < 0 && a == 0x400) {
             zps.ctl = v & 15;
             if (!(v & 14)) zps.err = 0;
@@ -237,7 +242,7 @@ static u8 bad(u32 a, u8 v)              /* fault: wrong data at the fast clock *
 {
     if (fast && a >= ram_top && opt.rom_slow && ++reads_rom % opt.rom_slow == 0)
         return v ^ 0x10;
-    if (fast && a >= 0x10000 && a < ram_top && opt.ram_slow && ++reads_ram % opt.ram_slow == 0)
+    if (fast && a >= 0x20000 && a < ram_top && opt.ram_slow && ++reads_ram % opt.ram_slow == 0)
         return v ^ 0x01;
     return v;
 }
@@ -975,10 +980,11 @@ static void kb_run(void)
     if (kb.n) event_at(kb.next);
 }
 
-/* ------------------------------------------------------------------ terminal card KGS (same start dialogue as the ABS) */
-static struct { int step, in, ibf, obf, irq, err, last; i64 due, next; const char *answer; } kgs = { .in = -1, .ibf = 1, .obf = 1, .last = 0xFF, .answer = "" };
+/* ------------------------------------------------------------------ terminal card KGS or ABS (KGS manual, section 3.2 and annex 2) */
+static struct { int step, in, ibf, obf, irq, err, last, answer_n, answer_i, reset; i64 due, next; u8 answer[32]; } kgs = { .in = -1, .ibf = 1, .obf = 1, .last = 0xFF };
 static char line[256], page[25][81], said[256];
-static int col, row, esc, said_n;
+static int said_n;
+static struct { int col, row, esc, n, p[16], priv, space, vt52, wrap, pending, load, load_n, saved[2], shown; char tab[81], vtab[26]; } scr = { .shown = 1 };
 
 static void heard(int c)                /* compares the text on the screen with the next --on */
 {
@@ -989,20 +995,191 @@ static void heard(int c)                /* compares the text on the screen with 
     if (said_n >= n && !memcmp(said + said_n - n, on[on_i].text, n)) { on[on_i].seen = 1; said_n = 0; }
 }
 
-static void screen(int c)
+static void answer(const void *p, int n)
 {
-    if (esc) {                                                          /* control sequences are skipped */
-        if (esc == 2 && c == 'c') { kgs.answer = "\33[?2;1c"; kgs.next = now() + 2 * MS; event_at(kgs.next); }    /* identification, last digit assumed */
-        if (esc == 2 ? c >= '@' : c != '[') esc = 0; else esc = 2;
-        return;
+    memcpy(kgs.answer, p, n);
+    kgs.answer_n = n;
+    kgs.answer_i = 0;
+    kgs.next = now() + 2 * MS;
+    event_at(kgs.next);
+}
+
+static void erase(int r1, int c1, int r2, int c2)
+{
+    for (int i = r1 * 80 + c1; i <= r2 * 80 + c2; i++) page[i / 80][i % 80] = ' ';
+}
+
+static void screen_reset(void)
+{
+    memset(&scr, 0, sizeof scr);
+    scr.shown = 1;
+    for (int i = 0; i < 80; i += 8) scr.tab[i] = 1;
+    memset(scr.vtab, 1, 25);
+}
+
+static void roll(int up)
+{
+    if (up) { memmove(page[0], page[1], 24 * 81); memset(page[24], ' ', 80); }
+    else { memmove(page[1], page[0], 24 * 81); memset(page[0], ' ', 80); }
+}
+
+static void line_feed(void)
+{
+    if (!opt.quiet) { memcpy(line, page[scr.row], 80); line[80] = 0; for (int i = 79; i >= 0 && line[i] == ' '; i--) line[i] = 0; printf("%8.3f s | %s\n", now() / 1e12, line); fflush(stdout); }
+    if (scr.row == 24) roll(1); else scr.row++;
+}
+
+static void next_tab(int n)
+{
+    while (n--) for (scr.col++; scr.col < 79 && !scr.tab[scr.col]; scr.col++) ;
+    if (scr.col > 79) scr.col = 79;
+}
+
+static int clip(int v, int max) { return v < 0 ? 0 : v > max ? max : v; }
+
+static int sequence(int c)              /* end of ESC [ ... c. Returns 1 for an error */
+{
+    int n = scr.n + 1, *p = scr.p, p0 = p[0] ? p[0] : 1, bad = 0;
+    char t[32];
+    scr.pending = 0;
+    if (scr.space) {
+        if (c == 'u' && n <= 4) {
+            int r1 = clip((p[0] ? p[0] : 1) - 1, 24), c1 = clip((p[1] ? p[1] : 1) - 1, 79), r2 = clip((p[2] ? p[2] : 1) - 1, 24), c2 = clip((p[3] ? p[3] : 1) - 1, 79);
+            if (r2 * 80 + c2 < r1 * 80 + c1) r2 = 24, c2 = 79;
+            erase(r1, c1, r2, c2);
+        } else if (c == 'N') { memset(scr.tab, 0, 80); for (int i = 0; i < n; i++) scr.tab[clip((p[i] ? p[i] : 1) - 1, 79)] = 1; }
+        else return 1;
+        return 0;
     }
-    if (c == 27) esc = 1;
-    else if (c == 13) col = 0;
-    else if (c == 8) col -= col > 0;
-    else if (c == 10) {
-        if (!opt.quiet) { memcpy(line, page[row], 80); line[80] = 0; for (int i = 79; i >= 0 && line[i] == ' '; i--) line[i] = 0; printf("%8.3f s | %s\n", now() / 1e12, line); fflush(stdout); }
-        if (row == 24) { memmove(page[0], page[1], 24 * 81); memset(page[24], ' ', 80); } else row++;
-    } else if (c >= 32) { heard(c); page[row][col] = c; if (col < 79) col++; else printf("!!! line longer than 80 characters\n"); }
+    switch (c) {
+    case 'A': case 'k': scr.row = clip(scr.row - p0, 24); break;
+    case 'B': case 'e': scr.row = clip(scr.row + p0, 24); break;
+    case 'C': case 'a': scr.col = clip(scr.col + p0, 79); break;
+    case 'D': case 'j': scr.col = clip(scr.col - p0, 79); break;
+    case 'G': case '`': scr.col = clip(p0 - 1, 79); break;
+    case 'd': scr.row = clip(p0 - 1, 24); break;
+    case 'F': scr.row = clip(scr.row - p0, 24); scr.col = 0; break;
+    case 'E': scr.row = clip(scr.row + p0, 24); scr.col = 0; break;
+    case 'I': next_tab(p0); break;
+    case 'Z': while (p0--) for (scr.col--; scr.col > 0 && !scr.tab[scr.col]; scr.col--) ; if (scr.col < 0) scr.col = 0; break;
+    case 'Y': while (p0--) for (scr.row++; scr.row < 24 && !scr.vtab[scr.row]; scr.row++) ; if (scr.row > 24) scr.row = 24; break;
+    case 'H': case 'f': scr.row = clip(p0 - 1, 24); scr.col = clip((p[1] ? p[1] : 1) - 1, 79); break;
+    case 'K':
+        for (int i = 0; i < n; i++)
+            if (p[i] == 0) erase(scr.row, scr.col, scr.row, 79); else if (p[i] == 1) erase(scr.row, 0, scr.row, scr.col); else if (p[i] == 2) erase(scr.row, 0, scr.row, 79); else bad = 1;
+        break;
+    case 'J':
+        for (int i = 0; i < n; i++)
+            if (p[i] == 0) erase(scr.row, scr.col, 24, 79); else if (p[i] == 1) erase(0, 0, scr.row, scr.col); else if (p[i] == 2) erase(0, 0, 24, 79); else bad = 1;
+        break;
+    case 'g': case 'W':
+        for (int i = 0; i < n; i++) {
+            int v = p[i];
+            if (c == 'W') { if (v == 0) { scr.tab[scr.col] = 1; continue; } if (v == 1) { scr.vtab[scr.row] = 1; continue; } v -= 2; }
+            if (v == 0) scr.tab[scr.col] = 0; else if (v == 1) scr.vtab[scr.row] = 0;
+            else if (v == 2 || v == 3) memset(scr.tab, 0, 80); else if (v == 4) memset(scr.vtab, 0, 25); else bad = 1;
+        }
+        break;
+    case 'h': case 'l':
+        if (!scr.priv) return 1;
+        for (int i = 0; i < n; i++)
+            switch (p[i]) {
+            case 2: if (c == 'l') scr.vt52 = 1; else bad = 1; break;
+            case 7: scr.wrap = c == 'h'; break;
+            case 14: scr.shown = c == 'h'; break;
+            case 4: case 10: case 11: case 12: case 13: case 15: case 16: case 17: break;
+            default: bad = 1;
+            }
+        break;
+    case 'm':
+        for (int i = 0; i < n; i++) if (!strchr("\1\2\5\6\10\27\31\32\34", p[i] + 1)) bad = 1;     /* 0 1 4 5 7 22 24 25 27 */
+        break;
+    case 'n':
+        if (p[0] == 5) answer(opt.bad_terminal ? "\33[3n" : "\33[0n", 4);
+        else if (p[0] == 6) answer(t, sprintf(t, "\33[%02d;%02dR", scr.row + 1, scr.col + 1));
+        else bad = 1;
+        break;
+    case 'c': if (p[0]) return 1; answer(opt.abs ? "\33[?2;1c" : "\33[?2;3c", 7); break;
+    case 'p': case 's': break;
+    default: bad = 1;
+    }
+    return bad;
+}
+
+static int escape(int c)                /* second character of a sequence. Returns 1 for an error */
+{
+    scr.pending = 0;
+    if (scr.vt52) switch (c) {
+    case 'A': scr.row = clip(scr.row - 1, 24); return 0;
+    case 'B': scr.row = clip(scr.row + 1, 24); return 0;
+    case 'C': scr.col = clip(scr.col + 1, 79); return 0;
+    case 'D': scr.col = clip(scr.col - 1, 79); return 0;
+    case 'H': scr.row = scr.col = 0; return 0;
+    case 'I': if (scr.row) scr.row--; else roll(0); return 0;
+    case 'J': erase(scr.row, scr.col, 24, 79); return 0;
+    case 'K': erase(scr.row, scr.col, scr.row, 79); return 0;
+    case 'Y': scr.esc = 3; return 0;
+    case '<': scr.vt52 = 0; return 0;
+    case 'Z': answer("\33/Z", 3); return 0;
+    default: return 1;
+    }
+    switch (c) {
+    case '[': scr.esc = 2; scr.n = scr.priv = scr.space = 0; memset(scr.p, 0, sizeof scr.p); return 0;
+    case 'E': scr.col = 0; line_feed(); return 0;
+    case 'D': line_feed(); return 0;
+    case 'M': if (scr.row) scr.row--; else roll(0); return 0;
+    case 'H': scr.tab[scr.col] = 1; return 0;
+    case 'J': scr.vtab[scr.row] = 1; return 0;
+    case '7': scr.saved[0] = scr.row; scr.saved[1] = scr.col; return 0;
+    case '8': scr.row = scr.saved[0]; scr.col = scr.saved[1]; return 0;
+    case 'c': screen_reset(); erase(0, 0, 24, 79); kgs.due = now() + (opt.abs ? 3 : 11) * 1000 * MS; kgs.reset = 1; return 0;
+    case ']':
+        if (opt.abs) return 1;
+        answer("\17\100\100\0\0\0\0\0\0\0\0\100\3\377\377\22", 16);     /* after a software reset, no errors, ROM version 12H */
+        if (!kgs.reset) kgs.answer[1] = kgs.answer[2] = kgs.answer[11] = 0;
+        if (opt.bad_terminal) kgs.answer[2] |= 4, kgs.answer[7] = 0x10;
+        return 0;
+    case '^': if (opt.abs) return 1; kgs.due = now() + 20000 * MS; return 0;
+    }
+    return 1;
+}
+
+static int screen(int v)                /* returns 1 if the character ends a wrong sequence */
+{
+    int c = v & 0x7F;
+    if (scr.load) { scr.load = ++scr.load_n < 17; return 0; }           /* character code and 16 lines behind DLE */
+    if (c == 0x18) { scr.esc = 0; return 0; }
+    if (c == 27) { scr.esc = 1; return 0; }
+    if (scr.esc == 1) { scr.esc = 0; return escape(c); }
+    if (scr.esc == 2) {
+        if (c >= '0' && c <= '9') { scr.p[scr.n] = (scr.p[scr.n] * 10 + c - '0') % 100; return 0; }
+        if (c == ';') { if (scr.n < 15) scr.n++; return 0; }
+        if (c == '?') { scr.priv = 1; return 0; }
+        if (c == ' ') { scr.space = 1; return 0; }
+        scr.esc = 0;
+        return sequence(c);
+    }
+    if (scr.esc == 3) { scr.row = clip(c - 32, 24); scr.esc = 4; return 0; }
+    if (scr.esc == 4) { scr.col = clip(c - 32, 79); scr.esc = 0; return 0; }
+    switch (c) {
+    case 13: scr.col = 0; break;
+    case 8: scr.col -= scr.col > 0; break;
+    case 9: next_tab(1); break;
+    case 10: line_feed(); break;
+    case 11: for (scr.row++; scr.row < 24 && !scr.vtab[scr.row]; scr.row++) ; if (scr.row > 24) scr.row = 24; break;
+    case 16: scr.load = 1; scr.load_n = 0; return 0;
+    default:
+        if (c < 32 || c == 127) return 0;
+        if (scr.pending && scr.wrap) { scr.col = 0; line_feed(); scr.pending = 0; }
+        if (scr.pending) printf("!!! line longer than 80 characters\n");
+        heard(c);
+        page[scr.row][scr.col] = v & 0x80 ? '#' : c;                    /* second set: only a mark */
+        if (scr.col < 79) scr.col++;
+        else scr.pending = 1;
+        return 0;
+    }
+    scr.pending = 0;
+    return 0;
 }
 
 static void kgs_int(int on, int err) { kgs.irq = on; kgs.err = err; irq(7, on); }
@@ -1010,22 +1187,25 @@ static void kgs_int(int on, int err) { kgs.irq = on; kgs.err = err; irq(7, on); 
 static void kgs_run(void)
 {
     if (!opt.kgs) return;
-    if (*kgs.answer) {
-        if (!kgs.obf && now() >= kgs.next) { kgs.last = *kgs.answer++; kgs.obf = 1; kgs_int(1, 0); kgs.next = now() + 1 * MS; }
+    if (kgs.answer_i < kgs.answer_n) {
+        if (!kgs.obf && now() >= kgs.next) { kgs.last = kgs.answer[kgs.answer_i++]; kgs.obf = 1; kgs_int(1, 0); kgs.next = now() + 1 * MS; }
         event_at(kgs.next > now() ? kgs.next : now() + 100 * US);
+        if (kgs.due && kgs.due < now() + 100 * US) kgs.due = now() + 100 * US;    /* takes no character before the answer is fetched */
     }
     if (!kgs.due || now() < kgs.due) { if (kgs.due) event_at(kgs.due); return; }
     kgs.due = 0;
-    kgs.ibf = 0;
-    int v = kgs.in;
+    if (kgs.step == 5 && kgs.in < 0) { kgs.ibf = 0; kgs_int(1, 0); return; }              /* end of a long command */
+    int v = kgs.in, bad;
     kgs.in = -1;
     switch (kgs.step) {
     case 0: kgs.step = 1; break;
     case 1: if (v == 0xAA) { kgs.last = 0x55; kgs.obf = 1; kgs.step = 2; } break;
     case 2: if (v == 0x55) { kgs_int(1, 1); kgs.step = 3; } break;
-    case 4: kgs.last = 0; kgs.obf = 1; kgs.step = 5; last_output = now(); break;             /* error byte: no error */
-    case 5: if (v >= 0) { screen(v & 0x7F); kgs_int(1, 0); last_output = now(); } break;
+    case 4: kgs.last = 0; kgs.obf = 1; kgs.step = 5; last_output = now(); screen_reset(); break;     /* error byte: no error */
+    case 5: bad = screen(v); if (!kgs.due) kgs_int(1, bad); last_output = now(); break;
     }
+    kgs.ibf = kgs.due != 0;
+    if (kgs.due) event_at(kgs.due);
 }
 
 static void kgs_out(int data, u8 v)
@@ -1051,7 +1231,7 @@ static u8 kgs_in(int data)
 /* ------------------------------------------------------------------ KES K5170 with 5.25" drives (KES manual, section 3) */
 static struct floppy { u8 *d; long n; } fd[4], fd_change;
 static struct {
-    int phase, ca, ready, reset, ok, first;     /* phase: 0 idle, 1 start-up, 2 command runs, 3 BUSY, 4 interrupt, 5 drives, 6 first start */
+    int phase, ca, ready, reset, ok, first, seek;     /* phase: 0 idle, 1 start-up, 2 command runs, 3 BUSY, 4 interrupt, 5 drives, 6 first start */
     i64 due, reset_at;
     u32 ccb, cib;
     u8 status, mod, err[12], sram[0x10000], par[4][8], pos[4][2];
@@ -1061,6 +1241,21 @@ static struct {
 static u16 m16(u32 a) { return mem[a & 0xFFFFF] | mem[(a + 1) & 0xFFFFF] << 8; }
 static u32 far_ptr(u32 a) { return m16(a) + (m16(a + 2) << 4); }
 static void kes_at(double ms) { kes.due = now() + (i64)(ms * MS); event_at(kes.due); }
+
+#define KESBUF 0x1000000                /* address for kes_move: the buffer of the KES */
+
+static int kes_format(u32 iopb, int unit, u32 buf)      /* one track, the pattern has four bytes. The image keeps its number of bytes per track */
+{
+    int cyl = m16(iopb + 14), head = mem[iopb + 16], t0 = !cyl && !head, track = (fd[unit].n - 2048) / 159;
+    u8 *p = kes.par[unit];
+    int per = p[4], size = p[5] | p[6] << 8;
+    if (!fd[unit].d) return 0x4000;
+    if (!cyl && kes.mod & 0x80) { per = 16; size = head ? 256 : 128; }
+    if (head > 1 || cyl > 79 || per * size != (t0 ? 2048 : track)) return 0x1000;
+    long at = t0 ? 0 : 2048 + (cyl * 2 + head - 1L) * track;
+    for (int i = 0; i < per * size; i++) fd[unit].d[at + i] = mem[(buf + 1 + (i & 3)) & 0xFFFFF];
+    return 0;
+}
 
 static int kes_move(u32 iopb, int unit, u32 buf, u32 count, int write)  /* sectors; returns the error word (hard errors) */
 {
@@ -1077,6 +1272,11 @@ static int kes_move(u32 iopb, int unit, u32 buf, u32 count, int write)  /* secto
         if (size != (t0 ? 128 : sector) || mfm == t0 || sec < 1 || sec > (t0 ? 16 : track / sector) || head > 1 || cyl > 79) return 0x1000;
         long at = (t0 ? 0 : 2048 + (cyl * 2 + head - 1L) * track) + (sec - 1) * size;
         for (int i = 0; i < size && count; i++, count--, buf++) {
+            if (buf >= KESBUF) {
+                u8 *b = &kes.sram[buf - KESBUF + 0x2100];
+                if (write) fd[unit].d[at + i] = *b; else *b = fd[unit].d[at + i];
+                continue;
+            }
             u32 a = buf & 0xFFFFF;
             if (at + i >= fd[unit].n) continue;
             if (write) fd[unit].d[at + i] = mem[a]; else dma_write(a, fd[unit].d[at + i]);
@@ -1086,18 +1286,297 @@ static int kes_move(u32 iopb, int unit, u32 buf, u32 count, int write)  /* secto
     return 0;
 }
 
-static void kes_program(u16 pc)
+/* UA 880 (Z80) of the KES for the programs of function 0C: all documented instructions, no interrupts. 0000 to 1FFF PROM (empty here),
+   2000 to 3FFF RAM, C000 to FFFF 16 KByte of the system memory. Ports: 04 to 07 CTC, 90 to 93 SIO of the AFS (registers only) */
+static struct z80 {
+    u8 r[8], q[8], halt, i, ref, iff;   /* B C D E H L F A; q: second set */
+    u16 ix, iy, sp, pc;
+    u32 window;
+    long t;
+} z;
+static struct { u8 ctl, tc, next; } kes_ctc[4];
+static struct { u8 ptr, reg[8]; } afs_sio[2];
+static struct { u8 out, sent, sync, avail; } afs;       /* AFS: port 98, loop of channel A */
+
+enum { ZC = 1, ZN = 2, ZP = 4, ZH = 16, ZZ = 64, ZS = 128 };
+
+static u8 z_rd(u16 a)
 {
-    u8 a = 0, *m = kes.sram;
-    for (int n = 0; n < 1000; n++) {
-        u8 op = m[pc++];
-        if (op == 0x3E) a = m[pc++];                                    /* LD A,n */
-        else if (op == 0x2F) a = ~a;                                    /* CPL */
-        else if (op == 0x32) { m[m[pc] | m[(u16)(pc + 1)] << 8] = a; pc += 2; }         /* LD (nn),A */
-        else if (op == 0x3A) { a = m[m[pc] | m[(u16)(pc + 1)] << 8]; pc += 2; }         /* LD A,(nn) */
-        else if (op == 0xC9) return;                                    /* RET */
-        else if (op) { printf("!!! KES: instruction %02X at %04X is not simulated\n", op, pc - 1); return; }
+    z.t += 3;
+    return a >= 0xC000 ? mem[(z.window + (a & 0x3FFF)) & 0xFFFFF] : a >= 0x2000 && a < 0x4000 ? kes.sram[a] : 0;
+}
+
+static void z_wr(u16 a, u8 v)
+{
+    z.t += 3;
+    if (a >= 0xC000) dma_write((z.window + (a & 0x3FFF)) & 0xFFFFF, v);
+    else if (a >= 0x2000 && a < 0x4000) kes.sram[a] = v;
+}
+
+static u8 reversed(u8 v)                /* the SIO of the AFS sits on the data bus in reversed order: floppies send the highest bit first */
+{
+    v = v >> 4 | v << 4;
+    v = (v & 0xCC) >> 2 | (v & 0x33) << 2;
+    return (v & 0xAA) >> 1 | (v & 0x55) << 1;
+}
+
+static u8 kes_port_in(u8 p)
+{
+    if (p >= 4 && p < 8) return kes_ctc[p & 3].tc;
+    if (p >= 0x92 && p < 0x94) {             /* status of the SIO: transmitter empty, register 2 of channel B */
+        int c = p & 1, n = afs_sio[c].ptr;
+        afs_sio[c].ptr = 0;
+        if (!c && !n) return reversed(4 | (afs.avail && !opt.bad_afs));
+        return reversed(n == 2 ? (c ? afs_sio[1].reg[2] : 0) : n == 1 ? 1 : 4);
     }
+    if (p == 0x94) return 0xF7 | (afs_sio[1].reg[5] >> 7) << 3;         /* DTR of channel B */
+    return 0xFF;
+}
+
+static void kes_port_out(u8 p, u8 v)
+{
+    if (p >= 4 && p < 8) {
+        p &= 3;
+        if (kes_ctc[p].next) { kes_ctc[p].tc = v; kes_ctc[p].next = 0; }
+        else if (v & 1) { kes_ctc[p].ctl = v; kes_ctc[p].next = v >> 2 & 1; }
+    } else if (p == 0x90) afs.sent = v;
+    else if (p == 0x98) {                                               /* bit 0: clock for one character */
+        if (v & 1 && !(afs.out & 1)) { afs.avail |= afs.sync; afs.sync |= afs.sent == reversed(afs_sio[0].reg[7]) && afs_sio[0].reg[3] & 1; }
+        afs.out = v;
+    } else if (p >= 0x92 && p < 0x94) {
+        int c = p & 1, n = afs_sio[c].ptr;
+        v = reversed(v);
+        afs_sio[c].ptr = n ? 0 : v & 7;
+        if (n) afs_sio[c].reg[n] = v;
+        else if ((v & 0x38) == 0x18) { memset(&afs_sio[c], 0, sizeof afs_sio[c]); if (!c) afs.sync = afs.avail = 0; }
+    }
+}
+
+static u8 z_f(void) { return z_rd(z.pc++); }
+static u8 z_op(void) { z.t += 1; z.ref = (z.ref & 0x80) | ((z.ref + 1) & 0x7F); return z_f(); }
+static u16 z_f16(void) { u8 l = z_f(); return l | z_f() << 8; }
+static u16 z_rd16(u16 a) { u8 l = z_rd(a); return l | z_rd(a + 1) << 8; }
+static void z_wr16(u16 a, u16 v) { z_wr(a, v); z_wr(a + 1, v >> 8); }
+static void z_push(u16 v) { z.sp -= 2; z_wr16(z.sp, v); }
+static u16 z_pop(void) { u16 v = z_rd16(z.sp); z.sp += 2; return v; }
+static u16 z_rp(int n) { return z.r[2 * n] << 8 | z.r[2 * n + 1]; }
+static void z_srp(int n, u16 v) { z.r[2 * n] = v >> 8; z.r[2 * n + 1] = v; }
+static u8 z_szp(u8 v) { return (v & ZS) | (v ? 0 : ZZ) | (__builtin_parity(v) ? 0 : ZP); }
+#define ZF z.r[6]
+#define ZA z.r[7]
+#define ZAF ((u16)(ZA << 8 | ZF))
+#define ZHL z_rp(2)
+
+static void z_alu(int op, u8 v)         /* ADD ADC SUB SBC AND XOR OR CP */
+{
+    int c = (op == 1 || op == 3) && ZF & ZC, a = ZA, r;
+    switch (op) {
+    case 0: case 1:
+        r = a + v + c;
+        ZF = (r & ZS) | (r & 0xFF ? 0 : ZZ) | ((a ^ v ^ r) & ZH) | ((~(a ^ v) & (a ^ r)) >> 5 & ZP) | r >> 8;
+        ZA = r; return;
+    case 4: ZA &= v; ZF = z_szp(ZA) | ZH; return;
+    case 5: ZA ^= v; ZF = z_szp(ZA); return;
+    case 6: ZA |= v; ZF = z_szp(ZA); return;
+    }
+    r = a - v - c;
+    ZF = (r & ZS) | (r & 0xFF ? 0 : ZZ) | ((a ^ v ^ r) & ZH) | (((a ^ v) & (a ^ r)) >> 5 & ZP) | ZN | (r >> 8 & 1);
+    if (op != 7) ZA = r;
+}
+
+static u8 z_shift(int op, u8 v)
+{
+    int c = op & 1 ? v & 1 : v >> 7, old = ZF & ZC;
+    switch (op) {
+    case 0: v = v << 1 | c; break;
+    case 1: v = v >> 1 | c << 7; break;
+    case 2: v = v << 1 | old; break;
+    case 3: v = v >> 1 | old << 7; break;
+    case 4: v <<= 1; break;
+    case 5: v = (v & 0x80) | v >> 1; break;
+    case 6: v = v << 1 | 1; break;
+    default: v >>= 1;
+    }
+    ZF = z_szp(v) | c;
+    return v;
+}
+
+static int z_cond(int n) { static const u8 m[] = { ZZ, ZC, ZP, ZS }; return !(ZF & m[n >> 1]) == !(n & 1); }
+
+static u8 z_incdec(u8 v, int dec)
+{
+    u8 r = dec ? v - 1 : v + 1;
+    ZF = (ZF & ZC) | (r & ZS) | (r ? 0 : ZZ) | ((r ^ v) & ZH) | (dec ? ZN : 0) | (r == (dec ? 0x7F : 0x80) ? ZP : 0);
+    return r;
+}
+
+static void z_ed(void)
+{
+    u8 op = z_op();
+    int n = op >> 4 & 3, r = op >> 3 & 7;
+    u32 a = ZHL, b = n == 3 ? z.sp : z_rp(n), v;
+    if (op >= 0x40 && op < 0x80) switch (op & 7) {
+    case 0: v = kes_port_in(z.r[1]); if (r != 6) z.r[r] = v; ZF = (ZF & ZC) | z_szp(v); return;
+    case 1: kes_port_out(z.r[1], r == 6 ? 0 : z.r[r]); return;
+    case 2: z.t += 7;
+        if (op & 8) {
+            v = a + b + (ZF & ZC);
+            ZF = (v >> 8 & ZS) | (v & 0xFFFF ? 0 : ZZ) | ((a ^ b ^ v) >> 8 & ZH) | ((~(a ^ b) & (a ^ v)) >> 13 & ZP) | (v >> 16 & 1);
+        } else {
+            v = a - b - (ZF & ZC);
+            ZF = (v >> 8 & ZS) | (v & 0xFFFF ? 0 : ZZ) | ((a ^ b ^ v) >> 8 & ZH) | (((a ^ b) & (a ^ v)) >> 13 & ZP) | ZN | (v >> 16 & 1);
+        }
+        z_srp(2, v); return;
+    case 3: v = z_f16();
+        if (!(op & 8)) z_wr16(v, b); else if (n == 3) z.sp = z_rd16(v); else z_srp(n, z_rd16(v));
+        return;
+    case 4: if (op == 0x44) { v = ZA; ZA = 0; z_alu(2, v); return; } break;
+    case 5: z.pc = z_pop(); return;                                     /* RETI, RETN */
+    case 6: return;                                                     /* IM */
+    case 7:
+        if (op == 0x67 || op == 0x6F) {
+            v = z_rd(a); z.t += 4;
+            if (op == 0x67) { z_wr(a, v >> 4 | ZA << 4); ZA = (ZA & 0xF0) | (v & 15); }
+            else { z_wr(a, v << 4 | (ZA & 15)); ZA = (ZA & 0xF0) | v >> 4; }
+            ZF = (ZF & ZC) | z_szp(ZA);
+        } else if (op == 0x47) z.i = ZA;
+        else if (op == 0x4F) z.ref = ZA;
+        else if (op == 0x57 || op == 0x5F) { ZA = op == 0x57 ? z.i : z.ref; ZF = (ZF & ZC) | (ZA & ZS) | (ZA ? 0 : ZZ) | (z.iff ? ZP : 0); }
+        return;
+    }
+    if (op >= 0xA0 && op < 0xC0 && (op & 7) < 2) {                      /* LDI, CPI, LDD, CPD and with repetition */
+        int d = op & 8 ? -1 : 1;
+        u16 bc = z_rp(0) - 1;
+        u8 m = z_rd(a);
+        z.t += 5;
+        z_srp(0, bc); z_srp(2, a + d);
+        if (op & 1) {
+            u8 c = ZF & ZC;
+            z_alu(7, m);
+            ZF = (ZF & ~(ZC | ZP)) | c | (bc ? ZP : 0);
+            if (op & 16 && bc && !(ZF & ZZ)) { z.pc -= 2; z.t += 5; }
+        } else {
+            z_wr(z_rp(1), m); z_srp(1, z_rp(1) + d);
+            ZF = (ZF & (ZS | ZZ | ZC)) | (bc ? ZP : 0);
+            if (op & 16 && bc) { z.pc -= 2; z.t += 5; }
+        }
+        return;
+    }
+    if (op >= 0xA0 && op < 0xC0 && (op & 7) < 4) {                      /* INI, OUTI ... */
+        if (op & 1) kes_port_out(z.r[1], z_rd(a)); else z_wr(a, kes_port_in(z.r[1]));
+        z_srp(2, op & 8 ? a - 1 : a + 1);
+        z.r[0]--;
+        ZF = (ZF & ZC) | ZN | (z.r[0] ? 0 : ZZ);
+        if (op & 16 && z.r[0]) z.pc -= 2;
+        return;
+    }
+    printf("!!! KES: instruction ED %02X at %04X is not simulated\n", op, z.pc - 2);
+}
+
+static void z_step(void)
+{
+    u8 op = z_op();
+    u16 *ii = 0, hl, v;
+    u32 sum;
+    int d = 0;
+    while (op == 0xDD || op == 0xFD) { ii = op == 0xDD ? &z.ix : &z.iy; op = z_op(); }
+    if (op == 0xED) { z_ed(); return; }
+    int y = op >> 3 & 7, x = op & 7, n = op >> 4 & 3;
+    int indexed = ii && (op == 0xCB || op == 0x34 || op == 0x35 || op == 0x36 || ((op >= 0x40 && op < 0xC0) && op != 0x76 && (x == 6 || (op < 0x80 && y == 6))));
+    if (indexed) { d = (int8_t)z_f(); z.t += 5; }
+    hl = !ii ? ZHL : indexed ? *ii + d : *ii;                           /* address (HL), (IX+d), or the register pair itself */
+    if (op == 0xCB) {
+        op = indexed ? z_f() : z_op(); y = op >> 3 & 7; x = op & 7;
+        u8 m = x == 6 || ii ? z_rd(hl) : z.r[x];
+        if (op >> 6 == 1) { ZF = (ZF & ZC) | ZH | (m >> y & 1 ? 0 : ZZ | ZP) | (y == 7 && m >> 7 ? ZS : 0); return; }
+        m = op < 0x40 ? z_shift(y, m) : op < 0xC0 ? m & ~(1 << y) : m | 1 << y;
+        if (x == 6 || ii) z_wr(hl, m);
+        if (x != 6) z.r[x] = m;
+        return;
+    }
+#define ZGET(i) ((i) == 6 ? z_rd(hl) : ii && !indexed && ((i) == 4 || (i) == 5) ? (u8)((i) == 4 ? *ii >> 8 : *ii) : z.r[i])
+    if (op == 0x76) { z.halt = 1; return; }
+    if (op >= 0x40 && op < 0x80) { u8 m = ZGET(x == 6 ? 6 : x); if (y == 6) z_wr(hl, m); else z.r[y] = m; if (x == 6 && y != 6) z.r[y] = m; return; }
+    if (op >= 0x80 && op < 0xC0) { z_alu(y, ZGET(x)); return; }
+    if (op < 0x40) switch (x) {
+    case 0:
+        if (y == 1) { u8 t = ZA; ZA = z.q[7]; z.q[7] = t; t = ZF; ZF = z.q[6]; z.q[6] = t; }
+        else if (y) { d = (int8_t)z_f(); if (y == 2 ? --z.r[0] : y == 3 || z_cond(y - 4)) { z.pc += d; z.t += 5; } }
+        return;
+    case 1:
+        if (y & 1) {
+            v = n == 2 ? hl : n == 3 ? z.sp : z_rp(n);
+            sum = hl + v; z.t += 7;
+            ZF = (ZF & (ZS | ZZ | ZP)) | ((hl ^ v ^ sum) >> 8 & ZH) | sum >> 16;
+            if (ii) *ii = sum; else z_srp(2, sum);
+        } else { v = z_f16(); if (n == 3) z.sp = v; else if (n == 2 && ii) *ii = v; else z_srp(n, v); }
+        return;
+    case 2:
+        switch (y) {
+        case 0: case 2: z_wr(z_rp(n), ZA); return;
+        case 1: case 3: ZA = z_rd(z_rp(n)); return;
+        case 4: z_wr16(z_f16(), hl); return;
+        case 5: v = z_rd16(z_f16()); if (ii) *ii = v; else z_srp(2, v); return;
+        case 6: z_wr(z_f16(), ZA); return;
+        default: ZA = z_rd(z_f16()); return;
+        }
+    case 3:
+        d = y & 1 ? -1 : 1;
+        if (n == 3) z.sp += d; else if (n == 2 && ii) *ii += d; else z_srp(n, z_rp(n) + d);
+        z.t += 2;
+        return;
+    case 4: case 5: if (y == 6) z_wr(hl, z_incdec(z_rd(hl), x & 1)); else z.r[y] = z_incdec(z.r[y], x & 1); return;
+    case 6: v = z_f(); if (y == 6) z_wr(hl, v); else z.r[y] = v; return;
+    default:
+        switch (y) {
+        case 0: case 1: case 2: case 3: { u8 f = ZF & (ZS | ZZ | ZP); ZA = z_shift(y, ZA); ZF = f | (ZF & ZC); return; }
+        case 4: {
+            int c = ZF & ZC, h = ZF & ZH, k = 0, a = ZA;
+            if (h || (a & 15) > 9) k = 6;
+            if (c || a > 0x99) { k |= 0x60; c = 1; }
+            ZA = ZF & ZN ? a - k : a + k;
+            ZF = z_szp(ZA) | (ZF & ZN) | c | ((a ^ ZA) & ZH);
+            return; }
+        case 5: ZA = ~ZA; ZF |= ZH | ZN; return;
+        case 6: ZF = (ZF & (ZS | ZZ | ZP)) | ZC; return;
+        default: ZF = (ZF & (ZS | ZZ | ZP)) | (ZF & ZC ? ZH : ZC); return;
+        }
+    }
+    switch (x) {
+    case 0: if (z_cond(y)) z.pc = z_pop(); return;
+    case 1:
+        if (!(y & 1)) { v = z_pop(); if (n == 3) { ZA = v >> 8; ZF = v; } else if (n == 2 && ii) *ii = v; else z_srp(n, v); return; }
+        if (y == 1) z.pc = z_pop();
+        else if (y == 3) for (int i = 0; i < 6; i++) { u8 t = z.r[i]; z.r[i] = z.q[i]; z.q[i] = t; }
+        else if (y == 5) z.pc = hl;
+        else z.sp = hl;
+        return;
+    case 2: v = z_f16(); if (z_cond(y)) z.pc = v; return;
+    case 3:
+        switch (y) {
+        case 0: z.pc = z_f16(); return;
+        case 2: kes_port_out(z_f(), ZA); return;
+        case 3: ZA = kes_port_in(z_f()); return;
+        case 4: v = z_rd16(z.sp); z_wr16(z.sp, hl); if (ii) *ii = v; else z_srp(2, v); return;
+        case 5: v = ZHL; z_srp(2, z_rp(1)); z_srp(1, v); return;
+        default: z.iff = y & 1; return;                                 /* DI, EI */
+        }
+    case 4: v = z_f16(); if (z_cond(y)) { z_push(z.pc); z.pc = v; } return;
+    case 5: if (y & 1) { v = z_f16(); z_push(z.pc); z.pc = v; } else z_push(n == 3 ? ZAF : n == 2 && ii ? *ii : z_rp(n)); return;
+    case 6: z_alu(y, z_f()); return;
+    default: z_push(z.pc); z.pc = y * 8; return;
+    }
+}
+
+static double kes_program(u16 pc, u16 seg)      /* returns its time in ms, negative: it does not end */
+{
+    u32 a = ((u32)seg << 4) + pc;
+    memset(&z, 0, sizeof z);
+    if (seg) { z.window = a & 0xFC000; pc = 0xC000 | (a & 0x3FFF); }
+    z.pc = pc; z.iy = 0x3B2E; z.sp = 0x20F0;
+    z_push(0);                                                          /* RET leads to 0000: back to the firmware */
+    while (z.pc && !z.halt && z.t < 40000000) z_step();
+    return z.pc && (z.halt || z.t >= 40000000) ? -1 : z.t / 3686.4;
 }
 
 static void kes_command(void)
@@ -1111,20 +1590,22 @@ static void kes_command(void)
     if (opt.kes_log)
         printf("%8.3f s KES: function %02X unit %02X device %02X modifier %04X cylinder %d head %d sector %d count %u to %05X\n", now() / 1e12, func, unit, dev,
                m16(iopb + 12), m16(iopb + 14), mem[iopb + 16], mem[iopb + 17], count, buf);
+    if (func == 0 && u == 0 && (dev == 0xFF || dev == 3)) done = 0xFF10FF10;     /* versions of the firmware: KES 1.0, no second channel, AFS 1.0, no AFP */
     if (dev != 0 && dev != 1 && dev != 3) error = 0x0800;
     else switch (func) {
     case 0x00:
         for (int i = 0; i < 8; i++) kes.par[u][i] = mem[(buf + i) & 0xFFFFF];
-        done = 8;
+        if (u) done = 8;
         if (dev != 3 || !fd[u].d) { error = 0x4000; kes.par[u][4] = 0; }
         ms += 5;
         break;
     case 0x01: for (int i = 0; i < 12; i++) dma_write(buf + i, kes.err[i]); done = 12; break;
+    case 0x02: error = dev != 3 ? 0x4000 : kes_format(iopb, u, buf); ms += 400; break;
     case 0x03:                                                          /* sector ID at the present position */
         if (!fd[u].d) error = 0x4000;
         else if (!kes.pos[u][0] && !(kes.mod & 0x80) == !kes.pos[u][1]) error = 0x1000;
         else {
-            u8 id[5] = { kes.pos[u][0], 0, 1, kes.pos[u][1], !kes.pos[u][0] && !kes.pos[u][1] ? 0 : fd[u].n == 653312 ? 0x10 : 0x30 };
+            u8 id[5] = { kes.pos[u][0], 0, kes.pos[u][1], 1, !kes.pos[u][0] && !kes.pos[u][1] ? 0 : fd[u].n == 653312 ? 0x10 : 0x30 };
             for (int i = 0; i < 5; i++) dma_write(buf + i, id[i]);
             done = 5;
         }
@@ -1134,9 +1615,14 @@ static void kes_command(void)
         done = error ? 0 : count;
         ms += opt.kes_sector * (count / 128 + 1);
         break;
-    case 0x05: break;                                                   /* read without a transfer */
+    case 0x05: case 0x07:                                               /* between the drive and the buffer of the KES */
+        if (count > 0x1240) error = 0x0800; else error = dev != 3 ? 0x4000 : kes_move(iopb, u, KESBUF, count, func == 7);
+        done = error ? 0 : count;
+        ms += opt.kes_sector * (count / 128 + 1);
+        break;
     case 0x08:                                                          /* seek */
         kes.pos[u][0] = m16(iopb + 14);
+        if (fd[u].d && m16(iopb + 14) >= kes.par[u][0]) { kes.pos[u][0] = kes.par[u][0] - 1; error = 0x0080; }     /* end of the floppy */
         kes.pos[u][1] = mem[iopb + 16];
         if (!fd[u].d) error = 0x4000;
         break;
@@ -1148,16 +1634,31 @@ static void kes_command(void)
         }
         done = count;
         break;
-    case 0x0C:                                                          /* program for the UA 880: only a few instructions are known */
-        if (m16(iopb + 28) || m16(iopb + 26) < 0x2100 || m16(iopb + 26) > 0x333F) error = 0x0800;
-        else kes_program(m16(iopb + 26));
+    case 0x0C: {                                                        /* program for the UA 880, in the buffer or in the system memory */
+        double t;
+        if (!m16(iopb + 28) && (m16(iopb + 26) < 0x2100 || m16(iopb + 26) > 0x37CF)) { error = 0x0800; break; }
+        t = kes_program(m16(iopb + 26), m16(iopb + 28));
+        if (t < 0) { kes.phase = 7; return; }                           /* only a reset helps */
+        ms += t;
+        break; }
+    case 0x0D:                                                          /* between the system memory and a port */
+        if (!count || count > 16384) { error = 0x0800; break; }
+        for (u32 i = 0; i < count; i++)
+            if (mem[iopb + 16] & 0x80) kes_port_out(m16(iopb + 14), mem[(buf + i) & 0xFFFFF]); else dma_write(buf + i, kes_port_in(m16(iopb + 14)));
+        done = count;
         break;
-    case 0x0F: ms += 20; error = opt.kes_bad ? 0x0008 : 0; break;
+    case 0x0F:
+        ms += 20;
+        error = opt.kes_bad ? 0x0008 : 0;
+        if (mem[iopb + 13] & 1) done = 0xFF;                            /* one bit for each good ROM */
+        break;
     default: error = 0x0800;
     }
     if (func != 1) { memset(kes.err, 0, 12); kes.err[0] = error; kes.err[1] = error >> 8; }
     for (int i = 0; i < 4; i++) dma_write(iopb + 4 + i, done >> 8 * i);
-    kes.status = (func == 8 ? 3 : 1) | (dev ? 8 : 0) | u << 4 | (error ? 0xC0 : 0);
+    kes.seek = func == 8 && !(error & 0x4800) ? 0x0A | u << 4 | (error ? 0xC0 : 0) : 0;     /* a second message tells the end of the movement */
+    if (kes.seek) error = 0;
+    kes.status = 1 | (dev ? 8 : 0) | u << 4 | (error ? 0xC0 : 0);
     kes.phase = 2;
     kes_at(ms);
 }
@@ -1173,6 +1674,15 @@ static void kes_run(void)
             kes_at(opt.kes_first);
         } else if (kes.ccb) kes_command();
     }
+    if (opt.fd_change >= 0 && !kes.phase && kes.ccb) {                  /* message without a command */
+        if (now() < opt.fd_change_at * 1e12) event_at(opt.fd_change_at * 1e12);
+        else if (!mem[kes.cib + 3]) {
+            dma_write(kes.cib + 1, 0x0C | opt.fd_change << 4);
+            dma_write(kes.cib + 3, 0xFF);
+            opt.fd_change = -1;
+        } else event_at(now() + 1e9);
+    }
+    if (kes.phase == 7) return;
     if (!kes.phase || now() < kes.due) { if (kes.phase) event_at(kes.due); return; }
     switch (kes.phase) {
     case 1: kes.ready = 1; kes.phase = 0; break;
@@ -1184,7 +1694,19 @@ static void kes_run(void)
         kes_at(opt.kes_busy);
         return;
     case 3: dma_write(kes.ccb + 1, 0); kes.phase = 4; kes_at(opt.kes_int - opt.kes_busy); return;
-    case 4: if (!(kes.mod & 1)) { irq(5, 0); irq(5, 1); } kes.phase = 5; kes_at(opt.kes_poll); return;     /* asks the drives */
+    case 4:
+        if (!(kes.mod & 1)) { irq(5, 0); irq(5, 1); }
+        kes.phase = kes.seek ? 8 : 5;
+        kes_at(kes.seek ? 30 : opt.kes_poll);                           /* asks the drives */
+        return;
+    case 8:
+        if (mem[kes.cib + 3]) { kes_at(0.01); return; }
+        dma_write(kes.cib + 1, kes.seek);
+        dma_write(kes.cib + 3, 0xFF);
+        irq(5, 0); irq(5, 1);
+        kes.phase = 5;
+        kes_at(opt.kes_poll);
+        return;
     case 5: kes.phase = 0; break;
     case 6:
         kes.ccb = mem[0x1000] == 1 ? far_ptr(0x1002) : 0;
@@ -1356,10 +1878,11 @@ static u16 ide_data(int write, u16 v)
 /* ------------------------------------------------------------------ ASP K8071: serial and parallel interfaces (manual of the ASP)
    0300 and 0302: end of the interrupt lock (EI, RETI), 0304 test register, 0306 S1 to S5 of the IFSP, 0308 to 030E PIO,
    0310 to 0316 CTC, 0318 to 031E SIO: data and control of channel A (V.24) and B (IFSS). Clock 2.4576 MHz.
-   Only what the hardware test uses: CTC as timer, SIO asynchronous without interrupts, PIO with A as bit port. */
+   Only what the hardware tests use: CTC as timer, PIO with A as bit port, SIO asynchronous and monosynchronous with interrupts.
+   Test plug at the V.24: 103-104, 105-106, 108-109, 140-107, 141-142, 113-114-115, its clock switch in the position "synchron" then */
 static struct {
     struct { u8 ctl, tc, next, run, pend; i64 start, due; } ctc[4];
-    struct { u8 reg[8], ptr, rx, full, tx, busy; i64 due; } sio[2];
+    struct sio { u8 reg[8], ptr, rx[3], err[3], nrx, tx, txfull, busy, shift, kind, hunt, eom, brk, lines, latched, ext, txint, rxerr; u16 crc; i64 due; } sio[2];
     struct { u8 vec, mode, iomask, out, ie, mask, follow, ctl, pend, was; } pio[2];
     u8 te, s, vec, open;
 } asp;
@@ -1374,6 +1897,103 @@ static u8 asp_pio_a(void)               /* with the plug: A0-S0-D0-D4, A1-S1-D1-
     return a7 | p << 6 | (p | (asp.s >> 4 & 1)) << 4 | (((b | b >> 4 | (asp.s & 14)) & 15) | !a7);
 }
 
+enum { SH_DATA, SH_CRC1, SH_CRC2, SH_SYNC };
+
+static int sio_async(struct sio *q) { return q->reg[4] >> 2 & 3; }
+
+static u8 sio_lines(int c)              /* DCD bit 3, CTS bit 5 of the status */
+{
+    if (!opt.plugs) return 0;
+    if (c) return (asp.te & 4 ? 8 : 0) | (asp.te & 2 ? 0x20 : 0);
+    return (asp.sio[0].reg[5] & 0x80 ? 8 : 0) | (asp.sio[0].reg[5] & 2 ? 0x20 : 0);
+}
+
+static double sio_bit_ps(int c)
+{
+    static const int factor[] = { 1, 16, 32, 64 };
+    return asp_ctc_ps(1 + c) * factor[asp.sio[c].reg[4] >> 6] * (!c && opt.plugs ? 2 : 1);
+}
+
+static u16 sio_crc(u16 crc, u8 v)
+{
+    crc ^= v;
+    for (int i = 0; i < 8; i++) crc = crc >> 1 ^ (crc & 1 ? 0xA001 : 0);
+    return crc;
+}
+
+static u8 sio_status(int c)             /* external status: as it is now */
+{
+    struct sio *q = &asp.sio[c];
+    return sio_lines(c) | (q->hunt ? 0x10 : 0) | (q->eom ? 0x40 : 0) | (q->brk ? 0x80 : 0);
+}
+
+static void sio_ext(int c)              /* a change of the external status is kept until the program resets it */
+{
+    struct sio *q = &asp.sio[c];
+    if (q->ext || !(q->reg[1] & 1)) { if (!q->ext) q->latched = sio_status(c); return; }
+    if (sio_status(c) != q->latched) { q->latched = sio_status(c); q->ext = 1; }
+}
+
+static void sio_receive(int c, u8 v, int kind)
+{
+    struct sio *q = &asp.sio[c];
+    if (!(q->reg[3] & 1) || (q->reg[3] & 0x20 && !(sio_lines(c) & 8)) || opt.bad_asp == 5 + c) return;
+    if (!sio_async(q)) {
+        if (q->hunt) { if (v == q->reg[7]) q->hunt = 0; return; }
+        if (q->reg[3] & 2 && v == q->reg[6]) return;
+    }
+    (void)kind;
+    if (q->nrx == 3) { q->err[2] |= 0x20; return; }
+    q->err[q->nrx] = 0; q->rx[q->nrx++] = v;
+}
+
+static void sio_start(int c)            /* the shift register is empty: what comes next? */
+{
+    struct sio *q = &asp.sio[c];
+    if (q->busy || !(q->reg[5] & 8) || (q->reg[3] & 0x20 && !(sio_lines(c) & 0x20))) return;
+    if (sio_async(q)) {
+        if (!q->txfull) return;
+        q->shift = q->tx; q->txfull = 0; q->txint = 1; q->kind = SH_DATA;
+        q->due = now() + (i64)(sio_bit_ps(c) * (10 + (q->reg[4] & 1)));
+    } else {
+        if (!c && !opt.plugs) return;                                       /* no clock */
+        if (q->kind == SH_CRC1) { q->shift = q->crc >> 8; q->kind = SH_CRC2; }
+        else if (q->txfull) {
+            q->shift = q->tx; q->txfull = 0; q->txint = 1; q->kind = SH_DATA;
+            if (q->reg[5] & 1) q->crc = sio_crc(q->crc, q->shift);
+        } else if (!q->eom) { q->shift = q->crc; q->kind = SH_CRC1; q->eom = 1; }
+        else { if (q->kind == SH_CRC2) q->txint = 1; q->shift = q->reg[6]; q->kind = SH_SYNC; }
+        q->due = now() + (i64)(sio_bit_ps(c) * 8);
+    }
+    q->busy = 1;
+    event_at(q->due);
+}
+
+static int sio_pending(void)            /* number of the interrupt source: 0 channel A receiver, 1 transmitter, 2 status, 3 to 5 channel B. -1: none */
+{
+    for (int c = 0; c < 2; c++) {
+        struct sio *q = &asp.sio[c];
+        if (q->nrx && q->reg[1] & 0x18) return 3 * c;
+        if (q->txint && q->reg[1] & 2) return 3 * c + 1;
+        if (q->ext && q->reg[1] & 1) return 3 * c + 2;
+    }
+    return -1;
+}
+
+static void sio_run(void)
+{
+    for (int c = 0; c < 2; c++) {
+        struct sio *q = &asp.sio[c];
+        if (q->busy && now() < q->due) event_at(q->due);
+        else if (q->busy) {
+            q->busy = 0;
+            if (asp.te & 1 || opt.plugs) sio_receive(c, q->shift, q->kind);
+        }
+        sio_start(c);
+        sio_ext(c);
+    }
+}
+
 static void asp_run(void)
 {
     int pend = 0;
@@ -1385,12 +2005,8 @@ static void asp_run(void)
         if (asp.ctc[n].run && asp.ctc[n].ctl & 0x80) event_at(asp.ctc[n].due);
         pend |= asp.ctc[n].pend;
     }
-    for (int c = 0; c < 2; c++) {
-        if (!asp.sio[c].busy) continue;
-        if (now() < asp.sio[c].due) { event_at(asp.sio[c].due); continue; }
-        asp.sio[c].busy = 0;
-        if ((asp.te & 1 || opt.plugs) && asp.sio[c].reg[3] & 1 && opt.bad_asp != 5 + c) { asp.sio[c].rx = asp.sio[c].tx; asp.sio[c].full = 1; }
-    }
+    sio_run();
+    if (sio_pending() >= 0) pend = 1;
     u8 a = asp_pio_a() & ~asp.pio[0].mask & ~0x80;
     if (asp.pio[0].ie && a && !asp.pio[0].was) asp.pio[0].pend = 1;
     asp.pio[0].was = !!a;
@@ -1402,6 +2018,14 @@ static void asp_run(void)
 static int asp_vector(void)             /* the card shifts the vector by two bits; bits 7 and 6 are jumpers: 01 */
 {
     int v = 0xFF;
+    static const u8 code[] = { 6, 4, 5, 2, 0, 1 };
+    if ((v = sio_pending()) >= 0) {                                     /* the SIO keeps its request until the program serves it */
+        struct sio *q = &asp.sio[v / 3];
+        int special = v % 3 == 0 && q->err[0];
+        v = asp.sio[1].reg[1] & 4 ? (asp.sio[1].reg[2] & 0xF1) | (code[v] + special) << 1 : asp.sio[1].reg[2];
+        goto found;
+    }
+    v = 0xFF;
     for (int n = 3; n >= 0; n--) if (asp.ctc[n].pend) v = (asp.vec & 0xF8) | n << 1;
     if (v == 0xFF && asp.pio[0].pend) v = asp.pio[0].vec;
     for (int n = 0; n < 4; n++) if (asp.ctc[n].pend) { asp.ctc[n].pend = 0; goto found; }
@@ -1435,17 +2059,26 @@ static void asp_out(int r, u8 v)
             if (v & 2) asp.ctc[n].run = asp.ctc[n].pend = 0;
         }
     } else if (r < 14) {
-        if (asp.sio[c].reg[5] & 8) {
-            asp.sio[c].tx = v; asp.sio[c].busy = 1;
-            asp.sio[c].due = now() + (i64)(asp_ctc_ps(1 + c) * 16 * 11);
-        }
+        asp.sio[c].tx = v; asp.sio[c].txfull = 1; asp.sio[c].txint = 0;
     } else {
-        u8 p = asp.sio[c].ptr;
-        asp.sio[c].ptr = 0;
+        struct sio *q = &asp.sio[c];
+        u8 p = q->ptr;
+        q->ptr = 0;
         if (!p) {
-            asp.sio[c].ptr = v & 7;
-            if ((v & 0x38) == 0x18) { memset(asp.sio[c].reg, 0, 8); asp.sio[c].full = asp.sio[c].busy = 0; }
-        } else asp.sio[c].reg[p] = v;
+            q->ptr = v & 7;
+            switch (v >> 3 & 7) {
+            case 2: q->ext = 0; sio_ext(c); break;
+            case 3: p = q->reg[2]; memset(q, 0, sizeof *q); q->reg[2] = p; q->eom = 1;  /* the vector stays: a Robotron test relies on it */
+                q->kind = SH_SYNC; q->latched = sio_status(c); break;
+            case 5: q->txint = 0; break;
+            case 6: q->rxerr = 0; if (q->nrx) q->err[0] = 0; break;
+            }
+            if (v >> 6 == 2) q->crc = 0;
+            if (v >> 6 == 3) { q->eom = 0; if (!q->ext) q->latched &= ~0x40; }  /* only the end of a message is a change */
+        } else {
+            q->reg[p] = v;
+            if (p == 3 && v & 0x10) q->hunt = 1;
+        }
     }
     asp_run();
 }
@@ -1462,11 +2095,20 @@ static u8 asp_in(int r)
         i64 t = (i64)((now() - asp.ctc[n].start) / (asp_ctc_ps(n) / (tc ? tc : 256)));
         return tc - t % (tc ? tc : 256);
     }
-    if (r == 12 || r == 13) { asp.sio[c].full = 0; return asp.sio[c].rx; }
+    if (r == 12 || r == 13) {
+        struct sio *q = &asp.sio[c];
+        u8 v = q->rx[0];
+        if (q->nrx) { q->nrx--; memmove(q->rx, q->rx + 1, 2); memmove(q->err, q->err + 1, 2); }
+        asp_run();
+        return v;
+    }
     if (r >= 14) {
-        u8 p = asp.sio[c].ptr;
-        asp.sio[c].ptr = 0;
-        return p == 1 ? !asp.sio[c].busy : p == 2 ? asp.sio[1].reg[2] : asp.sio[c].full | (asp.sio[c].busy ? 0 : 4) | 0x28;
+        struct sio *q = &asp.sio[c];
+        u8 p = q->ptr;
+        q->ptr = 0;
+        if (p == 1) return (!sio_async(q) || (!q->busy && !q->txfull)) | (q->nrx ? q->err[0] : 0);
+        if (p == 2) return c ? asp.sio[1].reg[2] : 0;
+        return (q->nrx > 0) | (q->txfull || (q->busy && (q->kind == SH_CRC1 || q->kind == SH_CRC2)) ? 0 : 4) | (!c && sio_pending() >= 0 ? 2 : 0) | (q->reg[1] & 1 ? q->latched : sio_status(c));
     }
     return 0xFF;
 }
@@ -1663,7 +2305,9 @@ static void usage(void)
          "  --plugs                test plugs at the printer connector of the ZVE and at the interfaces of the ASP\n"
          "  --bad-asp N            fault: 1 to 4 = channel of the CTC, 5 and 6 = channel of the SIO, 7 = PIO\n"
          "  --bad-kes              fault: the diagnostic function of the KES reports an error\n"
-         "  --no-kgs --no-kes      no terminal card, no disk controller\n"
+         "  --abs                  terminal card ABS, otherwise KGS with ABG\n"
+        "  --bad-terminal         fault: the tests of the terminal card report an error\n"
+        "  --no-kgs --no-kes      no terminal card, no disk controller\n"
          "  --8086                 Intel 8086 instead of the V30 (flags of MUL, rough clock counts)\n"
          "  --slow --fast MHZ      CPU clocks\n"
          "  --seconds N            end of the run\n"
@@ -1680,6 +2324,7 @@ static void usage(void)
          "  --ram-waits N          wait states of the RAM (default: as measured and simulated for the clock)\n"
          "  --rom-slow --ram-slow N   fault: every N-th read at the fast clock gives wrong data\n"
          "  --ram-fault ADDRESS    fault: bit 0 of this byte is always 1; --ram-line N: address line N is always 0\n"
+         "  --parity-fault ADDRESS fault: the parity bit of this byte is always 1; only with --ops\n"
          "  --fast-only            these two faults only with the fast clock\n"
          "  --bad-parity N         fault: the N-th OPS reports no parity errors\n"
          "  --pit-dead N           fault: this counter of the PIT does not run; --irq-dead N: this interrupt line is broken\n"
@@ -1687,7 +2332,9 @@ static void usage(void)
          "  --pit-bit C,B,P        fault: with the probability P bit B is wrong when the value of counter C is latched\n"
          "  --pit-slip C,S         fault: counter C loses 1 of 100 clocks from S seconds after the start on\n"
          "  --pit-noise P,SEED     fault: at the fast clock every access to the PIT fails with the probability P\n"
-         "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
+         "  --fd-change N,SECOND   the floppy in drive N is changed: the KES sends its message\n"
+        "  --bad-afs              fault: no characters in the loop of the AFS\n"
+        "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
          "  --ide-bad N            fault: this sector cannot be read\n"
          "  --cf TYPE              fault: device 1 is ok, open, ff, memory, busy, abort, nodata, same, nolba, slowreg,\n"
          "                         slowdata, hangs, unseen or mute\n"
@@ -1732,6 +2379,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--per")) { sscanf(v, "%d,%d,%d", &opt.per[0], &opt.per[1], &opt.per[2]); for (int c = 0; c < 3; c++) opt.per[c] &= 3; i++; }
         else if (!strcmp(a, "--bad-parity")) { opt.bad_parity = atoi(v); i++; }
         else if (!strcmp(a, "--ram-fault")) { opt.ram_fault = strtol(v, 0, 0); i++; }
+        else if (!strcmp(a, "--parity-fault")) { opt.parity_fault = strtol(v, 0, 0); i++; }
         else if (!strcmp(a, "--ram-line")) { opt.ram_line = atoi(v); i++; }
         else if (!strcmp(a, "--pit-dead")) { opt.pit_dead = atoi(v); i++; }
         else if (!strcmp(a, "--pit-bit")) { if (sscanf(v, "%d,%d,%lf", opt.pit_bit, opt.pit_bit + 1, &opt.pit_bit_p) != 3) usage(); i++; }
@@ -1739,6 +2387,10 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--pit-noise")) { long seed = 1; sscanf(v, "%lf,%ld", &opt.pit_noise, &seed); srand48(seed); i++; }
         else if (!strcmp(a, "--pit-lost")) { if (sscanf(v, "%d,%d,%d", opt.pit_lost, opt.pit_lost + 1, opt.pit_lost + 2) != 3) usage(); i++; }
         else if (!strcmp(a, "--irq-dead")) { opt.irq_dead = atoi(v); i++; }
+        else if (!strcmp(a, "--bad-afs")) opt.bad_afs = 1;
+        else if (!strcmp(a, "--abs")) opt.abs = 1;
+        else if (!strcmp(a, "--bad-terminal")) opt.bad_terminal = 1;
+        else if (!strcmp(a, "--fd-change")) { sscanf(v, "%d,%lf", &opt.fd_change, &opt.fd_change_at); i++; }
         else if (!strcmp(a, "--fd-bad")) { sscanf(v, "%d,%d", &opt.fd_bad, &opt.fd_bad_cyl); i++; }
         else if (!strcmp(a, "--ide-bad")) { opt.ide_bad = atol(v); i++; }
         else if (!strcmp(a, "--cf")) {
@@ -1790,7 +2442,7 @@ int main(int argc, char **argv)
     if (on_i < on_n) printf("--- this text has not appeared: %s\n", on[on_i].text);
     printf("--- stopped at %.3f s: %s, %04X:%04X, %lld instructions, %s clock, commands lost by the KES: %d\n", now() / 1e12, why, s[CS], ip, (long long)insns,
            fast ? "fast" : "slow", kes.lost);
-    for (int i = 0; i <= row; i++) printf("|%s|\n", page[i]);
+    for (int i = 0; i <= scr.row; i++) printf("|%s|\n", page[i]);
     if (opt.dump) {
         FILE *f = fopen(opt.dump, "wb");
         if (!f || fwrite(mem, 1, 0x100000, f) != 0x100000) { perror(opt.dump); return 1; }
