@@ -42,7 +42,7 @@ Comparison in the simulation (`emu.c --pit-noise`): 40 starts for each row, at 1
 | 1 of 200 | 39 NOGO, 1 hangs or ends with a fatal error | 40 GO |
 | 1 of 50 | 40 NOGO | 40 GO |
 
-Also 864 starts with exactly one bad access, at each place in turn: V2.4 always starts the system, in 292 of them with a message.
+Also 864 starts with exactly one bad access, at each place in turn: V2.4 always starts the system, in 292 of them with a message. V2.5: the same with 1620 places, including the loading of the baud rate.
 
 **V2.5** was made on the same day, before V2.4 was put into EPROMs, because the error came back at the second cold start, so it is much more frequent than V2.4 expected. From 4 bad ones of 6 measurements at 15 MHz in two cold starts (the lines of the second one are not recorded in detail) follows roughly 3 % bad accesses. More repetitions cost nothing if there is no error, at most 5 s for a line if a timer is dead.
 V2.5 also checks timer 2 after it has been loaded for the baud rate of the keyboard; in V2.4 one lost access left the keyboard dead until RESET.
