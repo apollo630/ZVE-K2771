@@ -10,7 +10,7 @@ and as soon as a finding is established. Rules for this file:
 - **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-25 (comments of the three GAL sources and the text note in the KiCad schematic of the piggyback board corrected). Before: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -371,3 +371,5 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    it answers to `R`.
 7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; of the manuals of ABG and ASP only the technical data have been read.
 8. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.
+9. The PDF of the piggyback board schematic (`A7100_V30IDE/ide-board/kicad/a7100_v30ide.pdf`) still has the old text note. `kicad-cli` 7 cannot load the KiCad 5 file (tried 2026-12-25), so it has to be exported with KiCad 5. After that remove
+   the hint in the [README](../A7100_V30IDE/ide-board/README.md#function).
