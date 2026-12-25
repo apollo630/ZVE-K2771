@@ -1,4 +1,4 @@
-# A7100 Confidence Test (ACT) - Reference Manual
+# A7100 Confidence Test (ACT) and Monitor Commands - Reference Manual
 
 ROM of the CPU card ZVE K2771.10 with the V30IDE board
 
@@ -7,13 +7,13 @@ ROM of the CPU card ZVE K2771.10 with the V30IDE board
 | ROM | version V2.3 with monitor V1.4 |
 | CPU card | ZVE K2771.10 with NEC V30 and V30IDE board (clock 3.69 and 15 MHz, IDE interface) |
 | Memory | card without parity with up to 1 MiB, or 1 to 3 cards OPS K3571 |
-| Terminal card | ABS K7071, or KGS K7070 with or without ABG K7072 |
+| Terminal card | ABS K7071, or KGS K7070 with ABG K7072 |
 | Disk controller | KES K5170, and up to two IDE devices |
 | Keyboard | K7637.9x or K7672 |
 
-The ACT is the self test of the ROM. It runs after every RESET, checks the CPU card, the memory, the terminal card, the keyboard and the disk controllers, and then starts the operating system. This manual describes every test, every sign and message on the screen, the error signals, and the limits of the tests.
+The ACT is the self test of the ROM. It runs after every RESET, checks the CPU card, the memory, the terminal card, the keyboard and the disk controllers, and then starts the operating system. This manual describes every test, every sign and message on the screen, the error signals, and the limits of the tests. [Chapter 8](#8-new-monitor-commands) describes the monitor commands that are new or changed compared with the original ROM V1.1.
 
-The monitor commands, booting, and the source files of the ROM are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
+The source files of the ROM are described in the [README of the ROM](../README.md), the ACT of the original ROM V1.1 in [a7100-act-monitor.md](../../../../original/docs/a7100-act-monitor.md).
 
 **Conventions.** Addresses, ports and data are hexadecimal, for example 5AA5. K = 1024 bytes, MiB = 1,048,576 bytes. Times are typical values. The *RAM floppy* is a floppy that loads the ROM into the RAM and runs it there without a change of the EPROMs; what is different then is in [section 1.7](#17-operation-from-the-ram-floppy).
 
@@ -301,7 +301,7 @@ An OPS stores a parity bit for every byte. If it does not fit when the byte is r
 
 `ABS or KGS/ABG . . . . . . . .`
 
-Terminal card ABS, or KGS with or without the graphics card ABG. Status port 0200: OBF = the card has sent a byte, IBF = the card has not taken the last byte yet, INT, ERR. Data port 0202.
+Terminal card ABS, or KGS with the graphics card ABG. Status port 0200: OBF = the card has sent a byte, IBF = the card has not taken the last byte yet, INT, ERR. Data port 0202.
 
 First the ROM waits up to 20 s until the card has finished its own self test (IBF = 0). Then follows the dialogue that the KGS manual describes in section 3.2.2; every step of the card may take 200 ms:
 
@@ -312,7 +312,7 @@ First the ROM waits up to 20 s until the card has finished its own self test (IB
 
 | Sign | `?` means |
 |---|---|
-| 1 | graphics card ABG, reported by the card |
+| 1 | graphics card ABG is missing or defective, reported by the KGS |
 | 2 | sum of the EPROMs of the card, reported by the card |
 | 3 | self test of the terminal card, reported by the card |
 | 4 | wrong data between CPU and card |
@@ -320,6 +320,8 @@ First the ROM waits up to 20 s until the card has finished its own self test (IB
 | 6 | signal INT |
 | 7 | signal IBF |
 | 8 | signal OBF |
+
+The KGS tests the ABG only if its switch S3/4 is OFF (factory setting). With S3/4 ON sign 1 is always `.`, even if the ABG is missing. The KGS needs the ABG for the picture and for scrolling, therefore operation without an ABG is not supported.
 
 With wrong data or a bad IBF nothing could be read on the screen. So these errors give a [fatal error](#3-fatal-errors) with tones, and `?` in sign 4 or 7 appears only in special cases.
 
@@ -585,3 +587,56 @@ After the RAM test all cells from 01000 on contain 5AA5, except those used later
 | KES: error codes on the screen | the same, with `FF` for no answer or no code |
 | floppy drives: only the result | also the name of the disk, or `NO BOOT LABEL`. A disk without a label is skipped when booting |
 | no IDE | `IDE`, `:I0:`, `:I1:` |
+
+## 8. New monitor commands
+
+Monitor V1.4 has all commands of the monitor V1.1 of the original ROM. The commands `Q` and `OFF` are new, and `B` has been extended by the IDE devices. All other commands are unchanged. Every command ends with RETURN, small and capital letters have the same effect.
+
+| Command | Function | Compared with V1.1 |
+|---|---|---|
+| `Q`, `QS`, `QF` | show the CPU clock, switch it to slow or fast | new |
+| `OFF` | switch the computer off | new |
+| `B` | boot from a floppy or an IDE device | extended |
+
+### 8.1 Q: CPU clock
+
+| Input | Effect |
+|---|---|
+| `Q` | measures the CPU clock and shows it, for example `15.00 MHz` |
+| `QS` | switches to the slow clock (S = slow) and shows it: `3.69 MHz` |
+| `QF` | switches to the fast clock (F = fast) and shows it: `15.00 MHz` |
+
+The value is measured with the timers, it is not a constant. The selected clock remains active until the next `QS`, `QF` or RESET, also for a system that is booted with `B`: `QS` followed by `B` boots with the slow clock.
+
+Any other character after `Q` gives `Syntax Error`. With an 8086 as CPU the command is not available, the monitor reports `Bad Command`.
+
+### 8.2 OFF: switch the computer off
+
+| Input | Effect |
+|---|---|
+| `OFF` | sets the signal SET-DC-OFF (port CC, bit 5). The main power supply switches off, the auxiliary supply stays on |
+
+The command has the same effect as `O CC,20`. It is executed at once, without a query. Data in the RAM is lost, and open files of an operating system are not closed.
+
+Only `OFF` alone in the line switches the computer off. `O` is still the output command: `OFF,20` writes 20 to port FF, and `O FF` without data gives `Syntax Error`.
+
+### 8.3 B: boot
+
+| Input | Boots |
+|---|---|
+| `B` | the first floppy with a boot label in `:F0:` to `:F3:`, else from the IDE devices `:I0:` and `:I1:`. There is no countdown as after the ACT |
+| `B NAME` | the same with another file: the loader of a floppy gets the name as its parameter, from an IDE device the ROM loads `/name` |
+| `B :F3:` or `B :F3:NAME` | only from this floppy drive (`:F0:` to `:F3:`), also without a boot label |
+| `B :I1:` or `B :I1:NAME` | only from this IDE device (`:I0:` = master, `:I1:` = slave) |
+
+From an IDE device the ROM loads a kernel from the root directory of a V7 file system, in the first partition or on the whole device. Without a name it loads `/mutos`. The name has at most 14 characters and is converted to small letters.
+
+| Message | Meaning |
+|---|---|
+| `BOOTING FROM :I0: /mutos ... OK` | the kernel is loaded and is started |
+| `NOT READY` | no floppy or no IDE device |
+| `NO FILE SYSTEM` | no V7 file system on the IDE device |
+| `FILE NOT FOUND` | the file is not in the root directory |
+| `FILE IS NOT A KERNEL` | the file has no valid program header |
+| `READ ERROR` | the medium cannot be read |
+| `UNKNOWN DEVICE` | the device name is not one of `:F0:` to `:F3:`, `:I0:`, `:I1:` |

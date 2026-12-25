@@ -5,7 +5,7 @@ ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, request
 **State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **Next: the EPROMs.** Not yet tested there, see [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
-**Every step of the self test, every sign and message: [doc/ACT.md](doc/ACT.md)**, also as [PDF](doc/ACT-V2.3.pdf).
+**Every step of the self test, every sign and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.3.pdf).
 
 Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has proven itself, keep the EPROMs with the [patched ROM](../README.md).
 
@@ -219,10 +219,10 @@ sudo apt install bin86 python3 make gcc
 make            # build/v30ide.rom and the images of the four EPROMs
 make test       # about 2 minutes
 make floppy     # build/v30ide-ram.img, the test floppy
-make doc        # doc/ACT-V2.3.pdf, the version comes from title.s; needs the Python package markdown and Chromium
+make doc        # doc/ACT-Monitor-V2.3.pdf, the version comes from title.s; needs the Python package markdown and Chromium
 ```
 
-For a new version change version and date in `title.s` and the document [doc/ACT.md](doc/ACT.md), then `make doc`. The version is part of the name of the PDF, so change the link at the top of this page, too. The document is an official reference manual (Jens, 2026-12-24): no names of persons, no dates or results of tests, no history. Results belong [here](#results-on-the-machine). The last two words of the EPROM pairs are set by `rom_image.py`: the sum of every EPROM ends with 00, so the ACT can name a bad one, and the check word is calculated like in the original ROM.
+For a new version change version and date in `title.s` and the document [doc/ACT-Monitor.md](doc/ACT-Monitor.md), then `make doc`. The version is part of the name of the PDF, so change the link at the top of this page, too. The document is an official reference manual (Jens, 2026-12-24): no names of persons, no dates or results of tests, no history. Results belong [here](#results-on-the-machine). The last two words of the EPROM pairs are set by `rom_image.py`: the sum of every EPROM ends with 00, so the ACT can name a bad one, and the check word is calculated like in the original ROM.
 
 ## Tests
 

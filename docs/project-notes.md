@@ -71,7 +71,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
-| New ROM for the A7100_V30IDE | V2.3 (2026-12-24) written, 95 cases and 400 starts with random delays pass in the simulation. V2.2 and V2.3 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK, `OFF`; SCP and MUTOS started from F3 with V2.0. **Next: the EPROMs, not yet tested there**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
+| New ROM for the A7100_V30IDE | V2.3 (2026-12-24) written, 95 cases and 400 starts with random delays pass in the simulation. V2.2 and V2.3 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK, `OFF`; SCP and MUTOS started from F3 with V2.0. **Next: the EPROMs, not yet tested there**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test and the new monitor commands: [ACT-Monitor.md](../A7100_V30IDE/rom/v30ide/doc/ACT-Monitor.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -104,7 +104,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-24 | New ROM V2.1: sizes in MiB; the CPU clock is always the measured one, no fixed value; 1 s more for BREAK after the tone (3 s); 5 s instead of 3 s before booting from IDE; the monitor gets an own version number (V1.2), because three parts of it are changed. |
 | 2026-12-24 | New ROM V2.2: the monitor command for the clock is `Q` (quartz) instead of `K`: `Q` shows it, `QS` slow, `QF` fast. `C` is taken by the compare command of the original. Monitor version V1.3. |
 | 2026-12-24 | New ROM V2.3: monitor command `OFF` switches the computer off, like `O CC,20`. Monitor version V1.4. |
-| 2026-12-24 | `ACT.md` and its PDF are an official reference manual: no names of persons, no dates or results of tests. The name of the PDF contains the version of the ROM: `ACT-V2.3.pdf`. The results on the machine are in the [README of the ROM](../A7100_V30IDE/rom/v30ide/README.md#results-on-the-machine). |
+| 2026-12-24 | The ACT manual (`ACT-Monitor.md`) and its PDF are an official reference manual: no names of persons, no dates or results of tests. The name of the PDF contains the version of the ROM: `ACT-Monitor-V2.3.pdf` (until 2026-12-25 `ACT-V2.3.pdf`; since then with a chapter about the new monitor commands, wish of Jens). The results on the machine are in the [README of the ROM](../A7100_V30IDE/rom/v30ide/README.md#results-on-the-machine). |
 | 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [disk-images](../A7100_V30IDE/disk-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
 | 2026-12-24 | **Rule: date and status in the Markdown files are always up to date.** |
 | 2026-12-24 | **Rule: reference documents (PDF and Markdown) are written like official documents:** no names of persons, no test dates, no history, no results of single runs. Origin and checks go to [verification.md](verification.md) or to the README of the part. Reference documents are: the documents in `original/docs/`, `chip-placement.md`, the READMEs of both schematics, of the piggyback board and of the SRAM card, `zve-changes.md`, and the ACT manual. Plans, reviews, measurements and this file are working records and keep names and dates. |
@@ -174,7 +174,7 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
   The KGS manual contradicts itself: p. 20 and 54 agree with the ROM, the table on p. 52 has it the wrong way round.
   The ABG also makes the NMI of the KGS at the end of each picture (ABG manual, 2.2.5), and the firmware scrolls only in this NMI (0CE4, 0D90). Without an ABG the first line feed in line 25 waits for ever, the KGS soon takes
   no more characters (IBF stays 1): the ACT ends with fatal error 4 (V2.3 after 3 s, original about 1 s), the monitor hangs (original: `put_abs_wait` has no time-out). A good ACT run of V2.3 has 22 lines and fits just before that.
-  So "KGS with or without ABG" in the ACT manual is misleading: a usable terminal needs both cards.
+  A usable terminal needs both cards. The ACT manual said "with or without ABG" until 2026-12-25, corrected.
 - Slots: the operating manual (tab. 1.7.-3) allows three set-ups. Graphics: 7 ABG, 6 KGS, 5 KES, 3 ZVE, 2 OPS. Characters: 6 ABS,
   5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
   ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
