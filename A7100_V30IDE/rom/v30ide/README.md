@@ -2,7 +2,7 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-25): V2.5 is complete and passes all [tests in the simulation](#tests), it has not run on the machine yet.** It repeats timer checks that fail at 15 MHz, see [changes in V2.4 and V2.5](#changes-in-v24-and-v25). **On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **V2.3 is in the EPROMs since 2026-12-25:** a timer error at the very first power-on, then four starts without an error, and the same error at the next cold start, see [results with the EPROMs](#results-with-the-eproms). V2.4 ran from the test floppy on the same day, all tests GO. Next: V2.5 from the test floppy during a cold start, then in the EPROMs. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
+**State (2026-12-25): V2.5 is complete and passes all [tests in the simulation](#tests), it has not run on the machine yet.** It repeats timer checks that fail at 15 MHz, see [changes in V2.4 and V2.5](#changes-in-v24-and-v25). **On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **V2.3 is in the EPROMs since 2026-12-25:** a timer error at the very first power-on, then four starts without an error, the same error at the next cold start, and a good start after 10 minutes without power, see [results with the EPROMs](#results-with-the-eproms). V2.4 ran from the test floppy on the same day, all tests GO. Next: V2.5 from the test floppy during a cold start, then in the EPROMs. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
 **Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.5.pdf).
@@ -44,7 +44,7 @@ Comparison in the simulation (`emu.c --pit-noise`): 40 starts for each row, at 1
 
 Also 864 starts with exactly one bad access, at each place in turn: V2.4 always starts the system, in 292 of them with a message. V2.5: the same with 1620 places, including the loading of the baud rate.
 
-**V2.5** was made on the same day, before V2.4 was put into EPROMs, because the error came back at the second cold start, so it is much more frequent than V2.4 expected. From 4 bad ones of 6 measurements at 15 MHz in two cold starts (the lines of the second one are not recorded in detail) follows roughly 3 % bad accesses. More repetitions cost nothing if there is no error, at most 5 s for a line if a timer is dead.
+**V2.5** was made on the same day, before V2.4 was put into EPROMs, because the error came back at the second cold start, so it is much more frequent than V2.4 expected. From 4 bad ones of 6 measurements at 15 MHz in two cold starts (the lines of the second one are not recorded in detail) follows roughly 3 % bad accesses, if failing accesses are the cause (this is in doubt, see the correction in [results with the EPROMs](#results-with-the-eproms)). More repetitions cost nothing if there is no error, at most 5 s for a line if a timer is dead.
 V2.5 also checks timer 2 after it has been loaded for the baud rate of the keyboard; in V2.4 one lost access left the keyboard dead until RESET.
 
 | Accesses that fail | V2.4 | V2.5 |
@@ -337,7 +337,9 @@ V2.3, 2026-12-25, reported by Jens with two photos.
 
 The card was cold at this start (Jens).
 
-**Second cold start** (2026-12-25, about 17:15): the same error again (Jens, no photo; it is not known if `USART/TIMER` was GO again). So it must be expected at every cold start with V2.3, not only once. **If it happens again with V2.3:** RESET, or `QF` and `B` in the monitor. [V2.4](#changes-in-v24-and-v25) repeats the measurement; V2.5 is the version to use.
+**Second cold start** (2026-12-25, about 17:15): the same error again (Jens, no photo; it is not known if `USART/TIMER` was GO again). Before both bad starts the machine was off for 20 to 30 minutes. After 10 minutes there was no error (17:38, photo).
+
+**Correction (2026-12-25):** the [timer test floppy](../../timer-test-floppy/README.md#results-of-version-10) found no failing access at 15 MHz, but timers that do not always agree when they count, also with the slow clock. So the cause given above is probably wrong or not the only one; it is still open. **If it happens again with V2.3:** RESET, or `QF` and `B` in the monitor. [V2.4](#changes-in-v24-and-v25) repeats the measurement; V2.5 is the version to use.
 
 ### First test on the machine
 

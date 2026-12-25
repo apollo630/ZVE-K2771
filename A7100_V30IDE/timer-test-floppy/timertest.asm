@@ -1,12 +1,13 @@
 ; Timer test floppy for the A7100_V30IDE
 ;
 ; Description:
-; - Starts from a floppy drive like an operating system, tests the timer chip (PIT 8253) again and again with the slow
-;   clock and at 15 MHz, and returns to the monitor after 2 minutes. RESET stops it earlier.
-; - Purpose: find out why the self test reports a timer error after a cold start. Does a single access fail (writing or
-;   reading), or does a timer count wrong? Which timer? Only at 15 MHz? Does the error vanish while the card gets warm?
-; - Every row of the table is one round of tests, one round starts every 15 s. README.md in this folder explains it.
-; - Nothing is written to a floppy or to an IDE device.
+; - Starts from a floppy drive like an operating system, compares the three timers of the PIT 8253 again and again, and
+;   returns to the monitor after about 75 s. RESET stops it earlier.
+; - Purpose: find out why the self test sometimes reports a timer error after a cold start. Version 1.0 has shown on
+;   2026-12-25 that writing and reading work at both clocks, but that the timers do not always agree. This version shows
+;   how large the differences are, and if they are only there for one moment (wrong value read) or stay (wrong count).
+; - One run: start all timers, then read them 9 times at intervals of about 1 ms. 250 runs for each row of the table.
+; - README.md in this folder explains the output. Nothing is written to a floppy or to an IDE device.
 ;
 ; Assembler: as86 (Ubuntu package bin86). Build: ./build.sh
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -26,15 +27,18 @@ CNT0        =   0xd0                ; 1.2288 MHz. Timer 1: port D2, 153.6 kHz. T
 CNT2        =   0xd4
 PITCTL      =   0xd6
 
-ROUNDS      =   8                   ; rows of the table
-ACCESSES    =   999                 ; tests of the access in one round, for each timer and clock
-COUNTS      =   250                 ; tests of counting in one round, for each clock
-REST        =   24                  ; see round_wait
-LIM0S       =   96                  ; largest difference between the written number and the value, ticks (simulation: 48 and 40)
-LIM0F       =   96
-LIM1S       =   12                  ; timer 1 (simulation: 6 and 5)
-LIM1F       =   12
-EXAMPLES    =   4                   ; errors that are shown with their values
+ROUNDS      =   5                   ; rounds of 3 rows
+RUNS        =   250                 ; runs for each row
+SAMPLES     =   9                   ; the last one is only used to judge the one before
+RUNSIZE     =   SAMPLES*6           ; bytes of one run: 9 times the timers 0, 1, 2
+LIMIT2      =   3                   ; allowed difference between the timers 2 and 0: two unrelated clocks, +/- 1 or 2
+LIMIT1      =   12                  ; timer 1 has steps of 8
+REST        =   16                  ; see round_wait
+
+; Memory behind the program
+samples     =   0x2000              ; RUNS * RUNSIZE bytes
+firsts      =   0x6000              ; RUNS words
+histogram   =   0x6400              ; 1024 words: errors with the size -512 to 511
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; First record (256 bytes). The ROM calls it with the unit (8 to 11 = F0 to F3) on the stack.
@@ -110,46 +114,30 @@ main:
         call    puts
 
 round:
-        mov     di,#errors          ; no errors in this round
-        mov     cx,#18
-        xor     ax,ax
-        rep
-        stosw
-
-        mov     word ptr clk,#0
-        call    test_access
-        call    test_count
-        mov     word ptr clk,#2
-        call    test_access
-        call    test_count
-
+        mov     word ptr way,#0
+round_way:
+        call    measure
         mov     ax,rounds           ; start of the round in seconds
         mov     cx,#15
         mul     cx
-        mov     cx,#0x0300
+        mov     cx,#3
         call    prword
-        mov     bx,#errors
-        mov     bp,#totals
-round_number:
-        mov     ax,[bx]
-        seg     ds
-        add     [bp],ax
-        mov     cx,#0x0400
-        push    bx
-        call    prword
-        pop     bx
-        inc     bp
-        inc     bp
-        inc     bx
-        inc     bx
-        cmp     bx,#errors+18       ; a blank between the two clocks
-        jne     round_same
-        mov     al,#0x20
-        call    putc
-round_same:
-        cmp     bx,#errors+36
-        jb      round_number
+        mov     al,#4
+        call    tab
+        mov     bx,way
+        mov     ax,txt_ways[bx]
+        call    puts
+        mov     word ptr pair,#0
+        mov     al,#10
+        call    judge
+        mov     word ptr pair,#2
+        mov     al,#44
+        call    judge
         call    newline
+        inc     word ptr way
+        inc     word ptr way
+        cmp     word ptr way,#6
+        jb      round_way
 
         inc     word ptr rounds
         cmp     word ptr rounds,#ROUNDS
@@ -164,49 +152,56 @@ round_wait1:
         br      round
 
 ; ---------------------------------------------------------------------------------------------------------------------
-; Result: totals, one line for each clock, values of the first errors
+; The first run with an error for each of the three ways: size of the difference in all samples, values of the timers
 ; ---------------------------------------------------------------------------------------------------------------------
 result:
-        mov     ax,#txt_sum
+        mov     word ptr way,#0
+result_way:
+        call    example
+        cmp     word ptr [di],#0
+        je      result_next
+        push    di
+        mov     bx,way
+        mov     ax,txt_ways[bx]
         call    puts
-        mov     bx,#totals
-        call    judge
-        mov     ax,#txt_sum15
-        call    puts
-        mov     bx,#totals+18
-        call    judge
-
-        mov     si,#examples
-        mov     cx,used
-        jcxz    exit
-        push    cx
-        mov     ax,#txt_examples
-        call    puts
-        pop     cx
-result_example:
-        push    cx
-        lodsw                       ; clock
+        mov     al,#7
+        call    tab
+        pop     si
+        lodsw                       ; pair + 1
         mov     bx,ax
-        mov     ax,txt_clocks[bx]
+        dec     bx
+        mov     ax,txt_pairs[bx]
         call    puts
-        lodsw                       ; timer
-        add     al,#0x30
-        call    putc
-        mov     ax,#txt_written
-        call    puts
+        mov     cx,#SAMPLES
+result_value:
         lodsw
-        call    prhex
-        mov     ax,#txt_read
-        call    puts
-        lodsw
-        call    prhex
-        mov     ax,#txt_again
-        call    puts
-        lodsw
-        call    prhex
-        call    newline
+        push    cx
+        mov     cx,#5
+        call    print
         pop     cx
-        loop    result_example
+        loop    result_value
+        mov     ax,#txt_at
+        call    puts
+        lodsw
+        mov     cx,#1
+        call    print
+        mov     al,#0x3a
+        call    putc
+        mov     cx,#3
+result_raw:
+        mov     al,#0x20
+        call    putc
+        lodsw
+        push    cx
+        call    prhex
+        pop     cx
+        loop    result_raw
+        call    newline
+result_next:
+        inc     word ptr way
+        inc     word ptr way
+        cmp     word ptr way,#6
+        jb      result_way
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Back to the monitor through the vector of INT 3, as the IDE boot loader does it
@@ -249,275 +244,307 @@ exit_slow:
         retf
 
 ; ---------------------------------------------------------------------------------------------------------------------
-; Print the judgement for the nine numbers at BX: write, read, count for the timers 0, 1, 2
+; 250 runs. [way] = 0: everything with the slow clock. 2: everything at 15 MHz, as in the ROM. 4: the waits at 15 MHz,
+; all accesses to the timers with the slow clock
 ; ---------------------------------------------------------------------------------------------------------------------
-judge:
-        mov     ax,[bx]             ; accesses
-        or      ax,2[bx]
-        or      ax,4[bx]
-        or      ax,6[bx]
-        or      ax,8[bx]
-        or      ax,10[bx]
-        mov     dx,12[bx]           ; counting
-        or      dx,14[bx]
-        or      dx,16[bx]
-        mov     bx,ax
-        or      bx,dx
-        mov     cx,#txt_good
-        je      judge_print
-        mov     cx,#txt_access
-        or      dx,dx
-        je      judge_print
-        mov     cx,#txt_count
-        or      ax,ax
-        je      judge_print
-        mov     cx,#txt_both
-judge_print:
-        mov     ax,cx
-        br      puts
-
-; ---------------------------------------------------------------------------------------------------------------------
-; Test of the access with the clock under test: load a timer with changing numbers, keep the value, read it at once.
-; It must be a little smaller than the number. If not, the timer is read once more with the slow clock: if this value
-; is right, the reading was wrong, otherwise the writing.
-; ---------------------------------------------------------------------------------------------------------------------
-test_access:
-        mov     word ptr timer,#0
-access_timer:
-        mov     cx,#ACCESSES
-        call    go
-access_next:
-        mov     ax,#0x9e37          ; another number each time
-        mul     cx
-        or      ax,#0x0400
-        mov     bx,ax               ; BX = number
-        mov     si,timer
-        mov     ah,ctl[si]          ; AH = mode word without the mode
-        mov     dx,si
-        shl     dx,#1
-        add     dx,#CNT0            ; DX = port of the timer
-        mov     al,ah
+measure:
+        mov     di,#samples
+        mov     word ptr runs,#RUNS
+        mov     word ptr clk,#0
+        cmp     word ptr way,#2
+        jne     measure_run
+        mov     word ptr clk,#2
+        call    go                  ; stays on
+measure_run:
+        mov     dx,#CNT0
+        xor     si,si
+measure_mode:
+        mov     al,ctl[si]
         or      al,#0x30            ; mode 0, low and high byte
         out     #PITCTL,al
         call    pause
-        mov     al,bl
+        inc     si
+        cmp     si,#3
+        jb      measure_mode
+measure_start:
+        xor     al,al               ; from 0 = 65536 downwards
         out     dx,al
         call    pause
-        mov     al,bh
         out     dx,al
-        mov     di,cx
-        mov     si,clk
-        mov     cx,settle[si]
-access_wait:                        ; the 8253 shows the new number only after one or two periods of its clock
-        loop    access_wait
-        mov     cx,di
-        call    latch               ; AX = value
-        mov     di,bx
-        sub     di,ax
-        mov     si,timer            ; largest difference for this timer and clock
-        add     si,si
-        add     si,si
-        add     si,clk
-        cmp     di,limits[si]
-        ja      access_bad
-access_good:
-        loop    access_next
+        call    pause
+        inc     dx
+        inc     dx
+        cmp     dx,#CNT2
+        jbe     measure_start
+        mov     bp,#SAMPLES
+measure_sample:
+        mov     bx,way
+        mov     cx,waits[bx]        ; about 1 ms
+        cmp     bx,#4
+        je      measure_mixed
+measure_wait:
+        loop    measure_wait
+        j       measure_read
+measure_mixed:
+        mov     word ptr clk,#2
+        call    go
+measure_wait2:
+        loop    measure_wait2
         call    slow
-        inc     word ptr timer
-        cmp     word ptr timer,#3
-        jb      access_timer
+measure_read:
+        xor     si,si
+measure_latch:
+        mov     al,ctl[si]          ; keep the values of all timers for reading
+        out     #PITCTL,al
+        call    pause
+        inc     si
+        cmp     si,#3
+        jb      measure_latch
+        mov     dx,#CNT0
+measure_get:
+        in      al,dx
+        mov     ah,al
+        call    pause
+        in      al,dx
+        call    pause
+        xchg    al,ah
+        stosw
+        inc     dx
+        inc     dx
+        cmp     dx,#CNT2
+        jbe     measure_get
+        dec     bp
+        jne     measure_sample
+        dec     word ptr runs
+        jne     measure_run
+        br      slow
+
+; ---------------------------------------------------------------------------------------------------------------------
+; Judge the runs for one pair of timers and print the result. AL = column. [pair] = 0: timers 2 and 0, 2: 1 and 0
+; The usual difference is the median of the first samples. A sample is wrong if it differs by more than the limit:
+;   START  from the first sample on
+;   JUMP   only in this sample, the next one is right again: a wrong value was read
+;   STEP   from this sample on: a timer has lost or gained clocks
+; ---------------------------------------------------------------------------------------------------------------------
+judge:
+        push    ax
+        mov     di,#histogram
+        mov     cx,#1024
+        xor     ax,ax
+        rep
+        stosw
+        mov     counts,ax
+        mov     counts+2,ax
+        mov     counts+4,ax
+        mov     usual,ax
+        mov     level,ax
+
+        mov     si,#samples         ; first samples, sorted while they are inserted
+        mov     bx,#firsts
+judge_first:
+        call    delta
+        mov     di,bx
+judge_sort:
+        cmp     di,#firsts
+        je      judge_insert
+        mov     dx,-2[di]
+        cmp     dx,ax
+        jle     judge_insert
+        mov     [di],dx
+        dec     di
+        dec     di
+        j       judge_sort
+judge_insert:
+        mov     [di],ax
+        inc     bx
+        inc     bx
+        add     si,#RUNSIZE
+        cmp     bx,#firsts+2*RUNS
+        jb      judge_first
+        mov     ax,firsts+RUNS/2*2
+        mov     usual,ax
+
+        mov     si,#samples
+judge_run:
+        mov     word ptr level,#0
+        mov     word ptr number,#0
+judge_sample:
+        call    delta               ; AX = difference to the expected value
+        call    wrong
+        jnb     judge_next
+        mov     bx,ax               ; BX = size of the error
+        add     si,#6
+        call    delta
+        sub     si,#6
+        mov     di,#2               ; JUMP: the next sample is right
+        call    wrong
+        jnb     judge_count
+        mov     di,#0               ; START
+        cmp     word ptr number,#0
+        je      judge_level
+        mov     di,#4               ; STEP
+judge_level:
+        add     level,bx
+judge_count:
+        inc     word ptr counts[di]
+        call    keep
+        cmp     bx,#-512
+        jge     judge_low
+        mov     bx,#-512
+judge_low:
+        cmp     bx,#511
+        jle     judge_high
+        mov     bx,#511
+judge_high:
+        shl     bx,#1
+        inc     word ptr histogram+1024[bx]
+judge_next:
+        add     si,#6
+        inc     word ptr number
+        cmp     word ptr number,#SAMPLES-1
+        jb      judge_sample
+        add     si,#6               ; the last sample
+        cmp     si,#samples+RUNS*RUNSIZE
+        jb      judge_run
+
+        pop     ax                  ; print the three numbers and the two most frequent sizes
+        push    ax
+        call    tab
+        mov     ax,counts
+        mov     cx,#5
+        call    prword
+        mov     ax,counts+2
+        mov     cx,#5
+        call    prword
+        mov     ax,counts+4
+        mov     cx,#5
+        call    prword
+        pop     ax
+        add     al,#16
+        call    often
+        add     al,#9
+often:                              ; print the most frequent size at column AL and remove it. Keeps AX
+        push    ax
+        call    tab
+        xor     dx,dx               ; DX = number, DI = place
+        mov     si,#histogram
+often_next:
+        lodsw
+        cmp     ax,dx
+        jbe     often_less
+        mov     dx,ax
+        mov     di,si
+often_less:
+        cmp     si,#histogram+2048
+        jb      often_next
+        or      dx,dx
+        je      often_end
+        dec     di
+        dec     di
+        mov     word ptr [di],#0
+        mov     ax,di
+        sub     ax,#histogram+1024
+        sar     ax,#1
+        push    dx
+        jle     often_sign
+        push    ax
+        mov     al,#0x2b
+        call    putc
+        pop     ax
+often_sign:
+        mov     cx,#1
+        call    print
+        mov     al,#0x2a
+        call    putc
+        pop     ax
+        mov     cx,#1
+        call    prword
+often_end:
+        pop     ax
         ret
 
-access_bad:
-        mov     value,ax
-        call    slow
-        mov     si,timer
-        mov     ah,ctl[si]
-        call    latch
-        mov     value2,ax
-        mov     bp,#3               ; index of the error: 3 to 5 = reading, 0 to 2 = writing
-        call    access_near
-        jb      access_count
-        xchg    al,ah               ; a lost read exchanges the two bytes of all following ones
-        call    access_near
-        jb      access_count
-        xor     bp,bp
-access_count:
-        add     bp,timer
-        call    count_error
-        mov     ax,used             ; keep the values of the first errors
-        cmp     ax,#EXAMPLES
-        jnb     access_kept
-        inc     word ptr used
-        mov     si,cx
-        mov     dx,#10
-        mul     dx
-        mov     cx,si
+; Difference of the sample at SI for [pair], without the usual one and [level]. The timers count down. Changes AX, DX
+delta:
+        mov     ax,[si]             ; timer 0
+        mov     dx,4[si]            ; timer 2
+        cmp     word ptr pair,#0
+        je      delta_pair
+        mov     dx,2[si]            ; timer 1 has one eighth of the frequency
+        shl     dx,#1
+        shl     dx,#1
+        shl     dx,#1
+delta_pair:
+        sub     ax,dx
+        sub     ax,usual
+        sub     ax,level
+        ret
+
+; CF = 1: AX is larger than the limit for [pair]. Changes DX
+wrong:
+        mov     dx,#LIMIT2
+        cmp     word ptr pair,#0
+        je      wrong_pair
+        mov     dx,#LIMIT1
+wrong_pair:
+        push    ax
+        or      ax,ax
+        jns     wrong_compare
+        neg     ax
+wrong_compare:
+        cmp     dx,ax
+        pop     ax
+        ret
+
+; DI = place of the example for [way]: pair + 1 (0 = no example), 9 differences, number of the wrong sample, 3 values
+example:
+        mov     ax,way
+        mov     cx,#14
+        mul     cx
         mov     di,ax
         add     di,#examples
-        mov     ax,clk
-        stosw
-        mov     ax,timer
-        stosw
-        mov     ax,bx
-        stosw
-        mov     ax,value
-        stosw
-        mov     ax,value2
-        stosw
-access_kept:
-        call    go
-        br      access_good
+        ret
 
-access_near:                        ; CF = 1: AX is the number BX or up to 1FF smaller
+; Keep the run with the wrong sample at SI if it is the first one for [way]. Keeps BX and SI
+keep:
         push    bx
-        sub     bx,ax
-        cmp     bx,#0x0200
-        pop     bx
-        ret
-
-; AH = number of the timer * 40H, DX = its port. Out: AX = its value
-latch:
-        mov     al,ah
-        out     #PITCTL,al
-        call    pause
-        in      al,dx
-        mov     ah,al
-        call    pause
-        in      al,dx
-        xchg    al,ah
-        ret
-
-; ---------------------------------------------------------------------------------------------------------------------
-; One more error with the index BP (0 to 8) for the clock under test
-; ---------------------------------------------------------------------------------------------------------------------
-count_error:
         push    si
-        mov     si,bp
-        add     si,si
-        cmp     word ptr clk,#0
-        je      count_error1
-        add     si,#18
-count_error1:
-        inc     word ptr errors[si]
-        pop     si
-        ret
-
-; ---------------------------------------------------------------------------------------------------------------------
-; Test of counting: all accesses to the timers with the slow clock, in between a wait with the clock under test. The
-; differences between a long and a short wait must agree: timer 0 = timer 2 = 8 * timer 1
-; ---------------------------------------------------------------------------------------------------------------------
-test_count:
-        mov     cx,#COUNTS
-count_next:
-        push    cx
-        mov     cx,#16              ; short wait
-        call    count_run
-        mov     ax,ticks
-        mov     ticks0,ax
-        mov     ax,ticks+2
-        mov     ticks0+2,ax
-        mov     ax,ticks+4
-        mov     ticks0+4,ax
-        mov     si,clk
-        mov     cx,long[si]         ; long wait: about 9 ms
-        call    count_run
-        mov     ax,ticks0           ; the timers count down
-        sub     ax,ticks            ; AX, BX, DX = ticks of the timers 0, 1 and 2, all in 1/1.2288 us
-        mov     bx,ticks0+2
-        sub     bx,ticks+2
-        shl     bx,#1
-        shl     bx,#1
-        shl     bx,#1
-        mov     dx,ticks0+4
-        sub     dx,ticks+4
-        xor     si,si               ; differences: bit 0 = 0-1, bit 1 = 0-2, bit 2 = 1-2
-        mov     di,ax
-        sub     di,bx
-        add     di,#24
-        cmp     di,#48
-        jbe     count_02
-        or      si,#1
-count_02:
-        mov     di,ax
-        sub     di,dx
-        add     di,#6
-        cmp     di,#12
-        jbe     count_12
-        or      si,#2
-count_12:
-        mov     di,bx
-        sub     di,dx
-        add     di,#24
-        cmp     di,#48
-        jbe     count_judge
-        or      si,#4
-count_judge:
-        mov     al,verdict[si]      ; bad timers
-        mov     bp,#6
-count_bit:
-        shr     al,#1
-        jnb     count_bit1
-        call    count_error
-count_bit1:
-        inc     bp
-        cmp     bp,#9
-        jb      count_bit
-        pop     cx
-        dec     cx
-        je      count_end
-        br      count_next
-count_end:
-        ret
-
-; Start all timers, wait CX turns of LOOP with the clock under test, [ticks] = values of the timers
-count_run:
-        mov     dx,#CNT0
-        xor     si,si
-count_mode:
-        mov     al,ctl[si]
-        or      al,#0x30
-        out     #PITCTL,al
-        call    pause
-        inc     si
-        cmp     si,#3
-        jb      count_mode
-count_start:
-        xor     al,al
-        out     dx,al
-        call    pause
-        out     dx,al
-        call    pause
-        inc     dx
-        inc     dx
-        cmp     dx,#CNT2
-        jbe     count_start
-        call    go
-count_wait:
-        loop    count_wait
-        call    slow
-        xor     si,si
-count_latch:
-        mov     al,ctl[si]
-        out     #PITCTL,al
-        call    pause
-        inc     si
-        cmp     si,#3
-        jb      count_latch
-        mov     dx,#CNT0
-        mov     di,#ticks
-count_read:
-        in      al,dx
-        mov     ah,al
-        call    pause
-        in      al,dx
-        call    pause
-        xchg    al,ah
+        push    level
+        call    example
+        cmp     word ptr [di],#0
+        jne     keep_end
+        mov     ax,pair
+        inc     ax
         stosw
-        inc     dx
-        inc     dx
-        cmp     dx,#CNT2
-        jbe     count_read
+        mov     word ptr level,#0
+        push    si
+        mov     ax,number
+        mov     cx,#6
+        mul     cx
+        sub     si,ax
+        mov     cx,#SAMPLES
+keep_next:
+        call    delta
+        cmp     ax,#999             ; no more than 3 digits, otherwise the line is too long
+        jle     keep_low
+        mov     ax,#999
+keep_low:
+        cmp     ax,#-999
+        jge     keep_high
+        mov     ax,#-999
+keep_high:
+        stosw
+        add     si,#6
+        loop    keep_next
+        pop     si
+        mov     ax,number
+        stosw
+        movsw
+        movsw
+        movsw
+keep_end:
+        pop     level
+        pop     si
+        pop     bx
         ret
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -574,13 +601,27 @@ pause:                              ; pause between two accesses to a chip: CALL
 putc:
         push    ax
         call    #CO_SEG:#CO_OFF     ; takes the character from the stack, keeps all registers
+        inc     byte ptr col
         ret
 
 newline:
         mov     al,#13
         call    putc
         mov     al,#10
-        br      putc
+        call    putc
+        mov     byte ptr col,#0
+        ret
+
+tab:                                ; print blanks up to column AL
+        cmp     col,al
+        jnb     tab_end
+        push    ax
+        mov     al,#0x20
+        call    putc
+        pop     ax
+        j       tab
+tab_end:
+        ret
 
 puts:                               ; print the text AX, its end is 0. 10 = new line
         push    si
@@ -600,12 +641,20 @@ puts9:
         pop     si
         ret
 
-prword:                             ; print AX as a decimal number. CH = width, filled with blanks
-        mov     bx,#10
-        mov     cl,ch
-        mov     ch,#0
-        mov     di,#numend
+print:                              ; print AX as a decimal number with a sign. CX = width, filled with blanks
+        mov     byte ptr minus,#0
+        or      ax,ax
+        jns     prword1
+        neg     ax
+        inc     byte ptr minus
+        j       prword1
+prword:                             ; the same without a sign
+        mov     byte ptr minus,#0
 prword1:
+        push    di
+        mov     bx,#10
+        mov     di,#numend
+prword2:
         xor     dx,dx
         div     bx
         add     dl,#0x30
@@ -613,17 +662,24 @@ prword1:
         mov     [di],dl
         dec     cx
         or      ax,ax
-        jne     prword1
-prword2:
+        jne     prword2
+        cmp     byte ptr minus,#0
+        je      prword3
+        dec     di
+        mov     byte ptr [di],#0x2d
+        dec     cx
+prword3:
         or      cx,cx
-        jle     prword3
+        jle     prword4
         dec     di
         mov     byte ptr [di],#0x20
         dec     cx
-        j       prword2
-prword3:
+        j       prword3
+prword4:
         mov     ax,di
-        br      puts
+        call    puts
+        pop     di
+        ret
 
 prhex:                              ; print AX as 4 hexadecimal digits
         mov     cx,#4
@@ -648,80 +704,62 @@ prhex2:
 ; Texts and data
 ; ---------------------------------------------------------------------------------------------------------------------
 txt_title:
-        .ascii  "TIMER TEST 1.0 FOR THE A7100_V30IDE: ERRORS OF THE TIMERS 0, 1, 2"
+        .ascii  "TIMER TEST 1.1 FOR THE A7100_V30IDE: DO THE TIMERS 0, 1, 2 AGREE? STOP = RESET"
         .byte   10
-        .ascii  "EACH ROW: 999 TESTS OF WRITE + READ FOR EACH TIMER, 250 OF COUNT. STOP = RESET"
-        .byte   13
+        .ascii  "250 RUNS IN EACH ROW. NUMBER OF ERRORS, THEN SIZE*NUMBER, SIZE IN 1/1.2288 us"
         .byte   10
-        .ascii  "    ------------ SLOW CLOCK ------------ -------------- 15 MHz --------------"
+        .ascii  "          TIMER 2 AGAINST 0                 TIMER 1 AGAINST 0"
         .byte   10
-        .ascii  " s     WRITE       READ        COUNT        WRITE       READ        COUNT"
-        .byte   10
-        .ascii  "      0   1   2   0   1   2   0   1   2    0   1   2   0   1   2   0   1   2"
+        .ascii  "  s       START JUMP STEP                   START JUMP STEP"
         .byte   10,0
-txt_sum:
-        .asciz  ">>> SLOW CLOCK: "
-txt_sum15:
-        .asciz  ">>> 15 MHz:     "
-txt_good:
-        .ascii  "NO ERRORS"
-        .byte   10,0
-txt_access:
-        .ascii  "ACCESSES FAIL, COUNTING IS GOOD"
-        .byte   10,0
-txt_count:
-        .ascii  "TIMERS COUNT WRONG, ACCESSES ARE GOOD"
-        .byte   10,0
-txt_both:
-        .ascii  "ACCESSES FAIL AND TIMERS COUNT WRONG"
-        .byte   10,0
-txt_examples:
-        .ascii  "FIRST ACCESS ERRORS:"
-        .byte   10,0
-txt_clocks:
-        .word   txt_slow,txt_fast
+txt_ways:
+        .word   txt_slow,txt_fast,txt_mixed
 txt_slow:
-        .asciz  "SLOW,   TIMER "
+        .asciz  "SLOW"
 txt_fast:
-        .asciz  "15 MHz, TIMER "
-txt_written:
-        .asciz  ": WRITTEN "
-txt_read:
-        .asciz  ", READ "
-txt_again:
-        .asciz  ", AGAIN WITH THE SLOW CLOCK "
+        .asciz  "15MHz"
+txt_mixed:
+        .asciz  "MIXED"
+txt_pairs:
+        .word   txt_pair2,txt_pair1
+txt_pair2:
+        .asciz  "2-0"
+txt_pair1:
+        .asciz  "1-0"
+txt_at:
+        .asciz  "  AT "
 
 ctl:    .byte   0,0x40,0x80         ; mode words of the timers
-verdict:
-        .byte   0,0,5,1,0,2,4,7     ; differences 0-1, 0-2, 1-2 -> bad timers, bit n = timer n (5: 0 or 2, not clear)
         .even
-limits:                             ; largest difference between the written number and the value: slow, fast
-        .word   LIM0S,LIM0F         ; timer 0
-        .word   LIM1S,LIM1F
-        .word   LIM0S,LIM0F
-long:   .word   2000,6300           ; the same for 9 ms
-settle: .word   5,14                ; turns of LOOP for about 20 us: slow, fast
-clk:    .word   0                   ; clock under test: 0 slow, 2 fast
-timer:  .word   0
+waits:  .word   230,715,715         ; turns of LOOP for about 1 ms: slow, 15 MHz, mixed
+clk:    .word   0                   ; clock for "go": 0 slow, 2 fast
 rounds: .word   0
-used:   .word   0                   ; number of examples
+examples:
+        .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0
 isfast: .byte   1                   ; 1: the fast clock may be on
 oldclk: .byte   0
-totals: .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        .blkb   6                   ; digits of a number
+col:    .byte   0                   ; column on the screen
+minus:  .byte   0
+        .blkb   8                   ; digits of a number
 numend: .byte   0
 progend:
+IF * > 0x1f00
+FAIL
+ENDIF
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Variables without a value at the start, behind the end of the file
 ; ---------------------------------------------------------------------------------------------------------------------
-errors      =   (progend+15)/16*16  ; slow and fast: write, read, count for the timers 0, 1, 2
-examples    =   errors+36           ; clock, timer, number, value, value with the slow clock
-value       =   examples+10*EXAMPLES
-value2      =   value+2
-ticks       =   value+4
-ticks0      =   value+10
-oldss       =   value+16
-oldsp       =   value+18
-oldfl       =   value+20
-oldmask     =   value+22
+way         =   (progend+15)/16*16
+runs        =   way+2
+pair        =   way+4
+counts      =   way+6               ; START, JUMP, STEP
+usual       =   way+12              ; median of the first samples
+level       =   way+14              ; size of the errors that stay
+number      =   way+16              ; number of the sample
+oldss       =   way+18
+oldsp       =   way+20
+oldfl       =   way+22
+oldmask     =   way+24
