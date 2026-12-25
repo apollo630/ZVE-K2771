@@ -270,6 +270,7 @@ start_screen:
 
 start_show:
         call    init_hw                 ; interfaces as for the monitor
+        call    usart_baud              ; once more, with a check
         call    log_show                ; all messages up to here
         br      act_main
 

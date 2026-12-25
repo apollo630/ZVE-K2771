@@ -1,6 +1,6 @@
 # New ROM for the A7100_V30IDE: investigation, decisions and plan
 
-Requested by Jens on 2026-12-23. **State (2026-12-25): V2.3 is in the EPROMs of the machine. V2.4 (timer checks are repeated) passes all tests in the simulation and has not run on the machine yet. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
+Requested by Jens on 2026-12-23. **State (2026-12-25): V2.3 is in the EPROMs of the machine. V2.5 (timer checks are repeated) passes all tests in the simulation and has not run on the machine yet. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
 Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/README.md), **[K]** KES manual, **[H]** measured on the machine of Jens with the [measuring floppy](../measure-floppy/README.md#results-on-the-machine),
 **[M]** MUTOS 1700: kernel on the boot floppy of Jens and its KES driver (examined, not in the repository), **[R]** simulation, mostly [`emu.c`](../sim/README.md#fast-simulation-emuc), **[C]** calculation or conclusion.
 
@@ -186,7 +186,7 @@ as soon as the reset ends. But then there is no way back if a part fails.
 |---|---|---|
 | D71011C-10 (clock generator) | 15 MHz | 10 MHz |
 | 8288, two pieces | period 67 ns | 100 ns |
-| 8259A, 8255A, 8253, 8251A | `/RD` 200 ns, `/WR` 133 ns [R] | 8259A 235 and 290 ns, 8255A-5 300 ns for both, the others similar (from memory) |
+| 8259A, 8255A, 8253, 8251A | `/RD` 200 ns, `/WR` 133 ns [R] | 8259A 235 and 290 ns, 8255A-5 300 ns for both (from memory), 8253-5 300 ns for both (data sheet), 8251A similar (from memory) |
 | 8251A, clock input | 7.5 MHz | about 3 MHz (from memory) |
 | ROM chips | 100 ns needed [R] | 150 ns |
 | SRAM card | reports ready before its data are valid | works because of the wait states, see [memory-timing.md](../memory-timing.md#outside-the-data-sheets-at-15-mhz) |
@@ -239,8 +239,8 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 1. [Measuring floppy](../measure-floppy/README.md). Done, the cause of the floppy problem is proven.
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
 3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The present patched ROM stays as it is. `make` compares the monitor byte for byte with the original.
-4. Tests in the simulation: 108 cases (V2.4), among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
-5. Test on the machine: from the test floppy in the RAM done on 2026-12-23 and 24 up to V2.3, [all tests GO](v30ide/README.md#results-on-the-machine). In the EPROMs since 2026-12-25, [first results](v30ide/README.md#results-with-the-eproms). **Open:** V2.4 on the machine, the remaining [steps with the EPROMs](v30ide/README.md#first-test-on-the-machine).
+4. Tests in the simulation: 110 cases (V2.5), among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
+5. Test on the machine: from the test floppy in the RAM done on 2026-12-23 and 24 up to V2.3, [all tests GO](v30ide/README.md#results-on-the-machine). In the EPROMs since 2026-12-25, [first results](v30ide/README.md#results-with-the-eproms). **Open:** V2.5 on the machine, the remaining [steps with the EPROMs](v30ide/README.md#first-test-on-the-machine).
 
 ## Differences from the plan
 

@@ -92,7 +92,7 @@ general_timer:
         jmp     general_io
 
 general_memory:
-        mov     cx,#TIMER_REPEAT+1
+        call    timer_tries
 
 general_memory_next:
         call    general_start
@@ -109,7 +109,7 @@ general_memory_dot:
         call    act_dot
 
 general_io:
-        mov     cx,#TIMER_REPEAT+1
+        call    timer_tries
 
 general_io_next:
         call    general_start
