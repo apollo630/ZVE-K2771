@@ -113,7 +113,7 @@ n_ide:      .asciz  "IDE DEVICES"
 ; ---------------------------------------------------------------------------------------------------------------------
 txt_title:
         .byte   10,10
-        .ascii  "HARDWARE TEST A7100 AND A7100_V30IDE, V1.1, 2026-12-25"
+        .ascii  "HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25"
         .byte   10,10,0
 txt_cpu:
         .asciz  "CPU:    "

@@ -2,9 +2,9 @@
 
 A collection of 33 tests for the hardware of an A7100, in the style of the Robotron test floppy "LACS". It starts from a floppy drive without an operating system and **runs on an original A7100** (8086, memory cards OPS, with or without ZPS and ASP) **and on the A7100_V30IDE** (V30, SRAM card, IDE, clock switch).
 
-**State (2026-12-25): version 1.1. All tests pass in the [simulation](#tests-in-the-simulation) of both computers. No version has run on a real machine yet**, so an error there can still be an error of the program. Test 16 (8087) has never run against an 8087, because the simulation has none.
+**State (2026-12-25): version 1.2. All tests pass in the [simulation](#tests-in-the-simulation) of both computers. Version 1.1 ran on the A7100_V30IDE and showed [two errors of the program](#results-on-the-machine-version-11), which are corrected; version 1.2 has not run on a machine yet.** Nothing has run on an original A7100 so far. Test 16 (8087) has never run against an 8087, because the simulation has none.
 
-**Use, all tests, messages and test plugs: [reference manual](doc/Hardware-Test.md) ([PDF](doc/Hardware-Test-V1.1.pdf)).** What it looks like: [simulation-output.txt](simulation-output.txt).
+**Use, all tests, messages and test plugs: [reference manual](doc/Hardware-Test.md) ([PDF](doc/Hardware-Test-V1.2.pdf)).** What it looks like: [simulation-output.txt](simulation-output.txt).
 
 **Why:** the LACS floppy for the A7100 (Robotron number 1.56.703000.0) has not been found. The one for the A7150 also runs on an A7100, but reports errors where the hardware differs: [comparison](#lacs). This program follows the description of the 23 tests in the A7100 documentation (wish of Jens: rebuild all of them, and add tests for V30 and IDE). It is new and contains no Robotron code.
 
@@ -26,7 +26,32 @@ A collection of 33 tests for the hardware of an A7100, in the style of the Robot
 
 Nothing is written to floppies or IDE devices, except by test 15 after a question.
 
-## Changes in version 1.1
+## Results on the machine (version 1.1)
+
+First run by Jens on 2026-12-25 (ZVE with V30, KGS and ABG, KES, ASP, no OPS), photos of the screen. `CPU`, `MEMORY` (992 KBYTE WITHOUT PARITY) and `FOUND` were right.
+
+| Test | Result |
+|---|---|
+| 08, 09, 0A to 0F, 12, 1A, 1B, 1C, 30 to 33 | `PASSED` with both clocks. Clocks 3.69 and 15.00 MHz, bus time-out 10.6 and 10.7 ms |
+| 07, 16 | `SKIPPED`, no ZPS and no 8087 |
+| 1E | `PASSED` with both clocks, 1.1 ms, `KES 1.0 CHANNEL 2 - AFS 1.8 AFP -` |
+| 1D, 21 | **the computer hangs**, no key works. Error of the program |
+| 14 | `F3 CYLINDER ... HEAD 1 SECTOR IDENTIFICATION, SECTOR AND HEAD 0600` on every cylinder that was checked, `FAILED (12)`. Error of the program: cylinder and sector are right, only the side is 0. Reading of both sides had no errors |
+| 00 to 06 | not on the photos |
+| 34, 13, 15, 22 | not run yet |
+
+**Cause of the hang:** the KGS sends the first character of an answer only after the CPU has cleared INT of the request in the status register, also if the CPU does not use INT (KGS manual, "Behandlung der Bits INT und ERR"; the firmware waits in a loop at 063D). Version 1.1 did not clear it. So the KGS waited for the CPU and took no more characters, and the output routine of the ROM waited for the KGS without a limit. The tests before 1D ask the card for nothing.
+The real firmware also showed a second error: after `ESC c` and `ESC ^` the KGS takes the last character at once, so "character taken" does not mean that the reset or the test picture has ended. Version 1.2 sends `CAN` and waits for its INT.
+
+**Cause in test 14:** function 08 (seek) with head 1 does not select the side, so function 03, which reads at the present position, reads side 0 (conclusion from the 12 messages, not from the firmware). The Robotron test only checks side 0, version 1.2 does the same. Both sides are still checked by reading them.
+
+Both errors stayed hidden because the simulation was more tolerant than the cards. With the [real firmware of the KGS](../sim/README.md#fast-simulation-emuc) and the corrected model of the KES it now shows the same picture with version 1.1: hang in 1D and 21, `FAILED (12)` in 14.
+
+## Changes
+
+**Version 1.2:** INT cleared for every answer of the terminal card (1D, 21), end of reset and test picture found with `CAN`, sector identification only on side 0 (14).
+
+**Version 1.1:**
 
 | Test | New |
 |---|---|
@@ -54,9 +79,10 @@ The connections are in the [manual](doc/Hardware-Test.md#3-test-plugs). Their so
 
 ## Tests in the simulation
 
-`test_hwtest.py` runs 55 cases in the [fast simulation](../sim/README.md#fast-simulation-emuc) (needs `build.sh` here and `make` in `../rom/v30ide`), last on 2026-12-25 without an error:
+`test_hwtest.py` runs 58 cases in the [fast simulation](../sim/README.md#fast-simulation-emuc) (needs `build.sh` here and `make` in `../rom/v30ide`), last on 2026-12-25 without an error:
 
 - **good computers:** A7100_V30IDE with the patched and the new ROM; A7100 with the original ROM, 8086 and three OPS, with KGS or ABS, with one OPS at port 42, with ZPS, two OPS and ASP
+- **real firmware of the KGS:** all tests, and 1D and 21 alone
 - **faults:** RAM cell, parity bit, address lines, RAM and ROM too slow for 15 MHz, OPS without parity errors, dead counters, rare errors of the 8253, broken interrupt lines, KES diagnosis, AFS, terminal card, unreadable floppy and IDE sectors, slow or missing IDE devices, every channel of the ASP
 
 Each fault must be reported by the right test. The simulation models of KES, ZPS, ASP and test plugs were checked with the Robotron tests 07, 13, 1A, 1B, 1C and 1E, which also pass there.

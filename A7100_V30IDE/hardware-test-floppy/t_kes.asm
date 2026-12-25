@@ -1271,8 +1271,8 @@ fdseek4:
 fdseek9:
         ret
 
-; Cylinder 0, the last one, one behind it: that has to be an error. Then the identification of a sector on some cylinders on both
-; sides. CF = 1: no answer
+; Cylinder 0, the last one, one behind it: that has to be an error. Then the identification of a sector on some cylinders, only on
+; side 0: a seek does not select the side, so function 03 after it reads side 0 even with head 1 in the IOPB. CF = 1: no answer
 fdseeks:
         mov     byte ptr head,#0
         mov     byte ptr IHEAD,#0
@@ -1309,16 +1309,13 @@ fdseeks4:
         call    fdid
         pop     si
         jb      fdseeks9
-        xor     byte ptr head,#1
-        je      fdseeks4
-        sub     si,#2               ; the same cylinder with head 1
         j       fdseeks4
 fdseeks6:
         j       fdbuffer
 fdseeks9:
         ret
 
-fdid:                               ; read and check the identification of a sector: cylinder (word), head, sector, format
+fdid:                               ; read and check the identification of a sector on side 0: cylinder (word), head, sector, format
         mov     al,head
         mov     IHEAD,al
         mov     ax,cylinder

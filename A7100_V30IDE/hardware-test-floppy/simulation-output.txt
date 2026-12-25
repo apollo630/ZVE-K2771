@@ -1,4 +1,4 @@
-HARDWARE TEST A7100 AND A7100_V30IDE, V1.1, 2026-12-25
+HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
 Output in the simulation (sim/emu.c), not of a real computer. Seconds since the computer was switched on, screen.
 Made by simulation_output.py. Blinking, bright, inverse and underlined text is not shown, # is a character of the second set.
 
@@ -7,7 +7,7 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 1. Standard A7100: 8086, 3 memory cards OPS, KGS, KES, ASP. All tests
 ====================================================================================================
 
-  28.969 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.1, 2026-12-25
+  28.969 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
   28.970 s |
   29.055 s | CPU:    8086, 4.92 MHZ, NO 8087
   29.300 s | MEMORY: 768 KBYTE, OPS WITH THE PARITY PORTS 00 02 40
@@ -54,12 +54,12 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
  196.579 s | 1B  ASP SERIAL INTERFACES
  197.371 s |     POLLING  INTERRUPTS                                         PASSED
  197.431 s | 1C  ASP PARALLEL INTERFACE                ONLY PARITY BIT       PASSED
- 197.648 s | 1D  TERMINAL CARD ABS, KGS                KGS ROM 12            PASSED
- 197.786 s | 1E  DISK CONTROLLER KES                   1.2 MS
- 205.113 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
- 207.787 s | 14  READ FLOPPIES                         F3                    PASSED
- 207.829 s | 34  IDE DEVICES                           NO IDE INTERFACE      SKIPPED
- 207.856 s | PASSES: 1  TESTS: 24  FAILED: 0  SKIPPED: 5
+ 197.647 s | 1D  TERMINAL CARD ABS, KGS                KGS ROM 11            PASSED
+ 197.785 s | 1E  DISK CONTROLLER KES                   1.2 MS
+ 205.149 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
+ 207.438 s | 14  READ FLOPPIES                         F3                    PASSED
+ 207.480 s | 34  IDE DEVICES                           NO IDE INTERFACE      SKIPPED
+ 207.507 s | PASSES: 1  TESTS: 24  FAILED: 0  SKIPPED: 5
 
 
 ====================================================================================================
@@ -68,34 +68,34 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 
   34.157 s | TEST>T 1D
   37.526 s |
-  37.540 s |  TERMINAL CARD
-  37.585 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
-  37.632 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
-  37.676 s | ###############################################################################
-  37.724 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
-  37.725 s |
-  37.767 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
-  37.793 s | PASSES: 1  TESTS: 1  FAILED: 0  SKIPPED: 0
+  37.539 s |  TERMINAL CARD
+  37.584 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
+  37.631 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  37.675 s | ###############################################################################
+  37.723 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
+  37.724 s |
+  37.766 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
+  37.792 s | PASSES: 1  TESTS: 1  FAILED: 0  SKIPPED: 0
 
 
 ====================================================================================================
 3. A7100_V30IDE: V30, 992 KByte without parity, KGS, KES, ASP, two IDE devices. All tests
 ====================================================================================================
 
-  14.387 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.1, 2026-12-25
+  14.386 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
   14.388 s |
   14.443 s | CPU:    V30, 3.69 AND 15.00 MHZ, NO 8087
   14.508 s | MEMORY: 992 KBYTE WITHOUT PARITY
   14.536 s | FOUND:  ABS OR KGS  KES  ASP  IDE INTERFACE
-  14.538 s |
+  14.537 s |
   14.583 s | T        ALL TESTS         T 02 0A  THESE TESTS       L  LIST OF THE TESTS
-  14.623 s | R        ALL, REPEATED     R 02 0A  THESE, REPEATED   S  SUMMARY
+  14.622 s | R        ALL, REPEATED     R 02 0A  THESE, REPEATED   S  SUMMARY
   14.663 s | C S/F/B  CLOCK SLOW, FAST, BOTH     H  STOP AFTER AN ERROR ON/OFF
   14.707 s | I        CONFIGURATION     ?  THIS HELP      E  END, BACK TO THE MONITOR
   14.730 s | ANY KEY STOPS AFTER THE PRESENT TEST
   14.731 s |
-  18.008 s | TEST>T
-  18.062 s | 00  DATA BUS                        SLOW                        PASSED
+  18.007 s | TEST>T
+  18.061 s | 00  DATA BUS                        SLOW                        PASSED
   18.110 s | 00  DATA BUS                        FAST                        PASSED
   18.161 s | 01  ADDRESS BUS                     SLOW                        PASSED
   18.209 s | 01  ADDRESS BUS                     FAST                        PASSED
@@ -106,17 +106,17 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
  105.581 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
  105.624 s |                                                                 PASSED
  115.637 s | 03  MEMORY BELOW 20000              SLOW  00000 TO 1FFFF        PASSED
- 119.117 s | 03  MEMORY BELOW 20000              FAST  00000 TO 1FFFF        PASSED
+ 119.116 s | 03  MEMORY BELOW 20000              FAST  00000 TO 1FFFF        PASSED
  119.152 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO F7FFF
  179.628 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
  179.671 s |                                                                 PASSED
  206.115 s | 05  MEMORY KEEPS DATA BELOW 20000         00000 TO 1FFFF        PASSED
  206.161 s | 06  PARITY LOGIC OF THE OPS         SLOW  NO OPS                SKIPPED
- 206.207 s | 07  PARITY LOGIC OF THE ZPS         SLOW  NO ZPS                SKIPPED
- 206.284 s | 08  BYTE AND WORD ACCESSES          SLOW                        PASSED
- 206.340 s | 08  BYTE AND WORD ACCESSES          FAST                        PASSED
+ 206.206 s | 07  PARITY LOGIC OF THE ZPS         SLOW  NO ZPS                SKIPPED
+ 206.283 s | 08  BYTE AND WORD ACCESSES          SLOW                        PASSED
+ 206.339 s | 08  BYTE AND WORD ACCESSES          FAST                        PASSED
  211.997 s | 09  CPU INSTRUCTIONS                SLOW                        PASSED
- 213.997 s | 09  CPU INSTRUCTIONS                FAST                        PASSED
+ 213.996 s | 09  CPU INSTRUCTIONS                FAST                        PASSED
  214.049 s | 30  V30 INSTRUCTIONS                SLOW                        PASSED
  214.097 s | 30  V30 INSTRUCTIONS                FAST                        PASSED
  214.335 s | 31  CLOCK SWITCH                          3.69 AND 15.00 MHZ    PASSED
@@ -127,10 +127,10 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
  215.337 s | 0C  SOFTWARE INTERRUPTS, TRAPS      SLOW                        PASSED
  215.394 s | 0C  SOFTWARE INTERRUPTS, TRAPS      FAST                        PASSED
  216.328 s | 0D  ROM CHECKSUM                    SLOW                        PASSED
- 216.669 s | 0D  ROM CHECKSUM                    FAST                        PASSED
+ 216.668 s | 0D  ROM CHECKSUM                    FAST                        PASSED
  216.734 s | 0E  BUS TIME-OUT                    SLOW  10.0 MS               PASSED
  216.800 s | 0E  BUS TIME-OUT                    FAST  10.0 MS               PASSED
- 216.853 s | 0F  PARALLEL INTERFACE 8255         SLOW                        PASSED
+ 216.852 s | 0F  PARALLEL INTERFACE 8255         SLOW                        PASSED
  216.900 s | 0F  PARALLEL INTERFACE 8255         FAST                        PASSED
  217.306 s | 12  KEYBOARD INTERFACE 8251         SLOW                        PASSED
  217.723 s | 12  KEYBOARD INTERFACE 8251         FAST                        PASSED
@@ -138,8 +138,8 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
  222.843 s | 32  CHIP REGISTERS, 20000 TIMES     FAST                        PASSED
  230.765 s | 33  BLOCK MOVES                     SLOW                        PASSED
  233.548 s | 33  BLOCK MOVES                     FAST                        PASSED
- 233.595 s | 16  ARITHMETIC PROCESSOR 8087       SLOW  NO 8087               SKIPPED
- 233.924 s | 1A  ASP COUNTERS                    SLOW                        PASSED
+ 233.594 s | 16  ARITHMETIC PROCESSOR 8087       SLOW  NO 8087               SKIPPED
+ 233.923 s | 1A  ASP COUNTERS                    SLOW                        PASSED
  234.197 s | 1A  ASP COUNTERS                    FAST                        PASSED
  234.224 s | 1B  ASP SERIAL INTERFACES           SLOW
  235.002 s |     POLLING  INTERRUPTS                                         PASSED
@@ -147,31 +147,31 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
  235.828 s |     POLLING  INTERRUPTS                                         PASSED
  235.891 s | 1C  ASP PARALLEL INTERFACE          SLOW  ONLY PARITY BIT       PASSED
  235.943 s | 1C  ASP PARALLEL INTERFACE          FAST  ONLY PARITY BIT       PASSED
- 236.162 s | 1D  TERMINAL CARD ABS, KGS          SLOW  KGS ROM 12            PASSED
- 236.377 s | 1D  TERMINAL CARD ABS, KGS          FAST  KGS ROM 12            PASSED
+ 236.162 s | 1D  TERMINAL CARD ABS, KGS          SLOW  KGS ROM 11            PASSED
+ 236.377 s | 1D  TERMINAL CARD ABS, KGS          FAST  KGS ROM 11            PASSED
  236.517 s | 1E  DISK CONTROLLER KES             SLOW  1.1 MS
- 243.763 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
- 243.903 s | 1E  DISK CONTROLLER KES             FAST  1.1 MS
- 249.237 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
- 251.912 s | 14  READ FLOPPIES                         F3                    PASSED
- 253.280 s | 34  IDE DEVICES                           D0 D1                 PASSED
- 253.309 s | PASSES: 1  TESTS: 47  FAILED: 0  SKIPPED: 3
+ 243.800 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
+ 243.940 s | 1E  DISK CONTROLLER KES             FAST  1.1 MS
+ 249.310 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
+ 251.601 s | 14  READ FLOPPIES                         F3                    PASSED
+ 252.969 s | 34  IDE DEVICES                           D0 D1                 PASSED
+ 252.998 s | PASSES: 1  TESTS: 47  FAILED: 0  SKIPPED: 3
 
 
 ====================================================================================================
 4. Tests with test plugs
 ====================================================================================================
 
-  22.156 s | TEST>T 1B 1C 13
+  22.155 s | TEST>T 1B 1C 13
   22.607 s | 1B  ASP SERIAL INTERFACES           SLOW  TEST PLUG FITTED (Y/N)? Y
   22.634 s |
   25.074 s |     POLLING  INTERRUPTS  PLUG: POLLING  ENABLE  LINES  SYNC     PASSED
   25.101 s | 1B  ASP SERIAL INTERFACES           FAST
   27.451 s |     POLLING  INTERRUPTS  PLUG: POLLING  ENABLE  LINES  SYNC     PASSED
-  27.903 s | 1C  ASP PARALLEL INTERFACE          SLOW  TEST PLUG FITTED (Y/N)? Y
+  27.902 s | 1C  ASP PARALLEL INTERFACE          SLOW  TEST PLUG FITTED (Y/N)? Y
   27.994 s |                                                                 PASSED
   28.070 s | 1C  ASP PARALLEL INTERFACE          FAST                        PASSED
-  28.522 s | 13  PRINTER INTERFACE WITH PLUG     SLOW  TEST PLUG FITTED (Y/N)? Y
+  28.521 s | 13  PRINTER INTERFACE WITH PLUG     SLOW  TEST PLUG FITTED (Y/N)? Y
   28.574 s |                                                                 PASSED
   28.623 s | 13  PRINTER INTERFACE WITH PLUG     FAST                        PASSED
   28.650 s | PASSES: 1  TESTS: 6  FAILED: 0  SKIPPED: 0
@@ -183,7 +183,7 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 
   19.404 s | TEST>T 15
   19.430 s | 15  WRITE TO A FLOPPY
-  24.661 s |     WRITE TO DRIVE F (0 TO 3) 1
+  24.660 s |     WRITE TO DRIVE F (0 TO 3) 1
   24.709 s |     THE CONTENTS ARE READ BEFORE AND WRITTEN BACK, BUT AN ERROR CAN DAMAGE THEM
   24.747 s |     TYPE FORMAT TO ERASE THE WHOLE FLOPPY AND FORMAT IT FIRST
   30.343 s |     TYPE YES OR FORMAT TO GO ON: FORMAT
@@ -198,26 +198,26 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 ====================================================================================================
 
   19.390 s | TEST>T 1D
-  30.776 s |
-  30.791 s |  TERMINAL CARD
+  30.775 s |
+  30.790 s |  TERMINAL CARD
   30.839 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
   30.890 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
-  30.933 s | ###############################################################################
+  30.932 s | ###############################################################################
   30.984 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
-  30.986 s |
+  30.985 s |
   31.010 s | THE KGS SHOWS ITS TEST PICTURE FOR 20 S
-  51.013 s |
-  51.058 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
+  51.012 s |
+  51.057 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
   62.438 s |
   62.454 s |  TERMINAL CARD
   62.506 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
   62.561 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
   62.604 s | ###############################################################################
-  62.659 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
-  62.660 s |
+  62.660 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
+  62.661 s |
   62.687 s | THE KGS SHOWS ITS TEST PICTURE FOR 20 S
-  82.689 s |
-  82.736 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
+  82.690 s |
+  82.737 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
   82.764 s | PASSES: 1  TESTS: 2  FAILED: 0  SKIPPED: 0
 
 
@@ -488,36 +488,36 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 ====================================================================================================
 
   36.549 s | TEST>T 02 04 33
-  36.585 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
- 101.502 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+  36.584 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
+ 101.501 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
  101.526 s |     ADDRESS  EXPECTED  READ  WRONG BITS
- 101.557 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 101.556 s |     45678    A55A      A55B  0000 0000 0000 0001
  101.587 s |     45678    A55A      A55B  0000 0000 0000 0001
  101.617 s |     45678    A55A      A55B  0000 0000 0000 0001
- 101.648 s |     45678    9494      9495  0000 0000 0000 0001
+ 101.647 s |     45678    9494      9495  0000 0000 0000 0001
  101.678 s |     45678    5A5A      5A5B  0000 0000 0000 0001
- 101.726 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (5)
+ 101.725 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (5)
  101.761 s | 02  MEMORY FROM 20000               FAST  20000 TO F7FFF
  124.100 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
  124.125 s |     ADDRESS  EXPECTED  READ  WRONG BITS
  124.155 s |     45678    A55A      A55B  0000 0000 0000 0001
- 124.186 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 124.185 s |     45678    A55A      A55B  0000 0000 0000 0001
  124.216 s |     45678    A55A      A55B  0000 0000 0000 0001
  124.246 s |     45678    9494      9495  0000 0000 0000 0001
- 124.277 s |     45678    5A5A      5A5B  0000 0000 0000 0001
+ 124.276 s |     45678    5A5A      5A5B  0000 0000 0000 0001
  124.324 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (5)
- 124.360 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO F7FFF
- 184.835 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
+ 124.359 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO F7FFF
+ 184.834 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
  184.859 s |     ADDRESS  EXPECTED  READ  WRONG BITS
- 184.890 s |     45678    5278      5279  0000 0000 0000 0001
+ 184.889 s |     45678    5278      5279  0000 0000 0000 0001
  184.920 s |     45678    AC86      AC87  0000 0000 0000 0001
- 184.968 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (2)
+ 184.967 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (2)
  192.259 s | 33  BLOCK MOVES                     SLOW
  192.919 s |     MEMORY AT E000:5678, EXPECTED 8792, READ 8793               FAILED (1)
  195.488 s | 33  BLOCK MOVES                     FAST
  195.733 s |     MEMORY AT E000:5678, EXPECTED 8792, READ 8793               FAILED (1)
  195.760 s | PASSES: 1  TESTS: 5  FAILED: 5  SKIPPED: 0
- 195.788 s | TESTS WITH ERRORS SINCE THE START: 02 04 33
+ 195.787 s | TESTS WITH ERRORS SINCE THE START: 02 04 33
 
 
 ====================================================================================================
@@ -583,18 +583,18 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
   24.847 s | TEST>C S
   24.855 s | CLOCK: SLOW
   29.514 s | TEST>T 1E
-  29.654 s | 1E  DISK CONTROLLER KES             SLOW  1.1 MS
+  29.653 s | 1E  DISK CONTROLLER KES             SLOW  1.1 MS
   29.706 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -
   29.736 s |     KES DIAGNOSIS: ROM, EXPECTED 0000, READ 0008
   29.788 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
   29.818 s |     KES DIAGNOSIS: RAM, EXPECTED 0000, READ 0008
   29.870 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
   29.901 s |     KES DIAGNOSIS: CTC, EXPECTED 0000, READ 0008
-  29.953 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
+  29.952 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
   29.983 s |     KES DIAGNOSIS: DMA, EXPECTED 0000, READ 0008
-  36.961 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00                  FAILED (6)
-  36.988 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
-  37.012 s | TESTS WITH ERRORS SINCE THE START: 1E
+  36.996 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00                  FAILED (6)
+  37.024 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
+  37.047 s | TESTS WITH ERRORS SINCE THE START: 1E
 
 
 ====================================================================================================
@@ -602,11 +602,11 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 ====================================================================================================
 
   19.404 s | TEST>T 14
-  22.091 s | 14  READ FLOPPIES                         F1
-  22.241 s |     F1 CYLINDER 20 HEAD 0 READ ERROR 1000
-  22.392 s |     F1 CYLINDER 20 HEAD 1 READ ERROR 1000
-  22.543 s |     F1 CYLINDER 21 HEAD 0 READ ERROR 1000
-  22.586 s |     F1 CYLINDER 21 HEAD 1 READ ERROR 1000
-  30.017 s |                                           F3                    FAILED (4)
-  30.044 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
-  30.068 s | TESTS WITH ERRORS SINCE THE START: 14
+  21.707 s | 14  READ FLOPPIES                         F1
+  21.857 s |     F1 CYLINDER 20 HEAD 0 READ ERROR 1000
+  22.008 s |     F1 CYLINDER 20 HEAD 1 READ ERROR 1000
+  22.159 s |     F1 CYLINDER 21 HEAD 0 READ ERROR 1000
+  22.202 s |     F1 CYLINDER 21 HEAD 1 READ ERROR 1000
+  29.249 s |                                           F3                    FAILED (4)
+  29.277 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
+  29.300 s | TESTS WITH ERRORS SINCE THE START: 14

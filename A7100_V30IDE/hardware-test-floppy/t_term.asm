@@ -242,26 +242,38 @@ termdiag8:
 termreset:                          ; ESC c: the card tests itself again, the screen is dark for some seconds
         mov     ax,#txt_ris
         call    termraw
-        jnb     termrst1
+        jnb     termwait
         br      termno
-termrst1:
-        mov     cx,#40              ; 20 s
-termrst2:
+termwait:                           ; wait up to 60 s until the card works again. It takes the last character of a long command at once,
+        mov     ax,#100             ; so STATIN = 0 does not tell that it is ready. CAN has no effect: INT after it does. CF = 1: no answer
+        call    waitms
+        call    termclear
+        mov     cx,#120
+termwait1:
         push    cx
-        mov     ax,#500
-        call    setlimit
-termrst3:
         mov     dx,#TERM
         in      al,dx
         test    al,#STATIN
-        je      termrst4
+        jne     termwait2           ; the last CAN still waits
+        mov     dx,#TERM+2
+        mov     al,#0x18
+        out     dx,al
+termwait2:
+        mov     ax,#500
+        call    setlimit
+termwait3:
+        mov     dx,#TERM
+        in      al,dx
+        test    al,#STATINT
+        jne     termwait4
         call    over
-        jnb     termrst3
+        jnb     termwait3
         pop     cx
-        loop    termrst2
+        loop    termwait1
         br      termno
-termrst4:
+termwait4:
         pop     cx
+        call    termclear
         clc
         ret
 
@@ -272,7 +284,7 @@ termpicture:                        ; KGS: ESC ^ shows the test picture for abou
         call    newline
         mov     ax,#txt_pm
         call    termraw
-        j       termrst1
+        j       termwait
 
 pattern:                            ; four lines: characters, inverse, second set, attributes
         call    newline
@@ -445,18 +457,26 @@ termraw1:
 termraw9:
         ret
 
+; The card does not send the first character of an answer before the CPU has cleared INT of the request, also if the CPU does not
+; use INT at all. The time when INT appears is not known, so it is cleared whenever it is active
 termget:                            ; AL = character of the card. CF = 1: none in 500 ms
         mov     ax,#500
         call    setlimit
 termget1:
         mov     dx,#TERM
         in      al,dx
-        test    al,#STATOUT
-        jne     termget2
+        mov     ah,al
+        test    ah,#STATINT
+        je      termget2
+        xor     al,al
+        out     dx,al
+termget2:
+        test    ah,#STATOUT
+        jne     termget3
         call    over
         jnb     termget1
         ret
-termget2:
+termget3:
         mov     dx,#TERM+2
         in      al,dx
         clc

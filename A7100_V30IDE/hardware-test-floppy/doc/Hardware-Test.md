@@ -4,7 +4,7 @@ Program HWTEST for the A7100 and the A7100_V30IDE
 
 | Subject | Valid for |
 |---|---|
-| Program | version V1.1 |
+| Program | version V1.2 |
 | CPU card | ZVE K2771.10 with 8086 (4.92 MHz), or with V30IDE board (NEC V30, 3.69 and 15 MHz) |
 | Memory | 1 to 3 cards OPS K3571, also with ZPS, or a memory card without parity with up to 1 MiB |
 | Terminal card | ABS K7071, or KGS K7070 with ABG K7072 |
@@ -32,7 +32,7 @@ The floppy has 80 cylinders, two sides and 653,312 bytes: track 0 on side 0 with
 3. The program shows its version and what it has found, then the prompt `TEST>`.
 
 ```
-HARDWARE TEST A7100 AND A7100_V30IDE, V1.1, 2026-12-25
+HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
 
 CPU:    8086, 4.92 MHZ, NO 8087
 MEMORY: 768 KBYTE, OPS WITH THE PARITY PORTS 00 02 40
@@ -300,7 +300,7 @@ The tests use the port addresses and the interrupt level 3 of the standard setti
 | interrupt at level 7 | `NO INTERRUPT 7 (TERMINAL CARD)` |
 | KGS only: its diagnosis data | `DIAGNOSIS OF THE KGS, BITS`: bit 0 ROM, 1 RAM, 2 RAM of the ABG, 3 counter chip, 4 serial chip, 5 tests broken off. `DIAGNOSIS OF THE KGS, BYTE AND CONTENTS`: high byte number of the byte, low byte its contents |
 
-If 1D is the only test in the command (`T 1D`), and no error was found so far, the card is also reset. It tests itself again, during this time the screen is dark (ABS about 3 s, KGS about 11 s). Then a second character set is loaded, four lines with characters and attributes are shown, and a KGS shows its test picture for 20 s.
+If 1D is the only test in the command (`T 1D`), and no error was found so far, the card is also reset. It tests itself again, during this time the screen is dark (ABS about 3 s, KGS about 11 s). Then a second character set is loaded, four lines with characters and attributes are shown, and a KGS shows its test picture for up to 20 s. The test waits up to 60 s for the card, then it reports that the card does not answer.
 
 ### 2.8 Tests of the disk controller and the drives
 
@@ -323,7 +323,7 @@ If 1D is the only test in the command (`T 1D`), and no error was found so far, t
 | `UA 880, OPCODE` | wrong result of this instruction |
 | `PORT B OF THE PPI DURING A TRANSFER`, `MASK OF THE PIC DURING A TRANSFER`, `THE CPU COPIES WRONG DATA DURING A TRANSFER OF THE KES` | the controller disturbs the CPU on the bus |
 
-**14 READ FLOPPIES.** The test finds all drives with a readable floppy; the remark shows their names, for example `F1 F3`. It knows the formats with 16 × 256, 5 × 1024 and 8 or 9 × 512 bytes per track, 80 cylinders and two sides. At first the card AFS is tested: register, control line, characters and checksum in a loop. Then for each drive: movement to the first and the last cylinder and to one that does not exist, identification of sectors, transfers to the buffer of the controller, and reading. `T` reads every fourth cylinder, `T 14` all of them.
+**14 READ FLOPPIES.** The test finds all drives with a readable floppy; the remark shows their names, for example `F1 F3`. It knows the formats with 16 × 256, 5 × 1024 and 8 or 9 × 512 bytes per track, 80 cylinders and two sides. At first the card AFS is tested: register, control line, characters and checksum in a loop. Then for each drive: movement to the first and the last cylinder and to one that does not exist, identification of sectors on side 0, transfers to the buffer of the controller, and reading. `T` reads every fourth cylinder, `T 14` all of them.
 
 An access is repeated up to twice. If this was necessary, the remark shows the number of `RETRIES`. After four errors the test goes on with the next drive.
 

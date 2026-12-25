@@ -47,6 +47,8 @@ static struct {
     int zps, asp, plugs;                /* ZPS and ASP fitted; test plugs at the printer connector of the ZVE and at the ASP */
     int bad_asp;                        /* fault: 1 to 4 = channel of the CTC, 5 and 6 = channel of the SIO, 7 = PIO */
     int kes, kgs, pit_dead, pit_lost[3], pit_slip, pit_slip_at, pit_bit[2], irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
+    int kgs_rom;                        /* firmware of the KGS instead of the model */
+    const char *kgs_picture;
     int abs, bad_terminal;              /* terminal card ABS in place of KGS and ABG; its tests report an error */
     int bad_afs;                        /* fault: no characters in the loop of the AFS */
     int fd_change; double fd_change_at; /* the floppy in this drive is changed at this second */
@@ -994,7 +996,7 @@ static void kb_run(void)
 }
 
 /* ------------------------------------------------------------------ terminal card KGS or ABS (KGS manual, section 3.2 and annex 2) */
-static struct { int step, in, ibf, obf, irq, err, last, answer_n, answer_i, reset; i64 due, next; u8 answer[32]; } kgs = { .in = -1, .ibf = 1, .obf = 1, .last = 0xFF };
+static struct { int step, in, ibf, obf, irq, err, last, answer_n, answer_i, reset, late; i64 due, next, until; u8 answer[32]; } kgs = { .in = -1, .ibf = 1, .obf = 1, .last = 0xFF };
 static char line[256], page[25][81], said[256];
 static int said_n;
 static struct { int col, row, esc, n, p[16], priv, space, vt52, wrap, pending, load, load_n, saved[2], shown; char tab[81], vtab[26]; } scr = { .shown = 1 };
@@ -1145,14 +1147,14 @@ static int escape(int c)                /* second character of a sequence. Retur
     case 'J': scr.vtab[scr.row] = 1; return 0;
     case '7': scr.saved[0] = scr.row; scr.saved[1] = scr.col; return 0;
     case '8': scr.row = scr.saved[0]; scr.col = scr.saved[1]; return 0;
-    case 'c': screen_reset(); erase(0, 0, 24, 79); kgs.due = now() + (opt.abs ? 3 : 11) * 1000 * MS; kgs.reset = 1; return 0;
+    case 'c': screen_reset(); erase(0, 0, 24, 79); kgs.until = now() + (opt.abs ? 3 : 11) * 1000 * MS; kgs.reset = 1; return 0;
     case ']':
         if (opt.abs) return 1;
-        answer("\17\100\100\0\0\0\0\0\0\0\0\100\3\377\377\22", 16);     /* after a software reset, no errors, ROM version 12H */
+        answer("\17\100\100\0\0\0\0\0\0\0\0\100\3\377\377\21", 16);     /* after a software reset, no errors, last byte 11H */
         if (!kgs.reset) kgs.answer[1] = kgs.answer[2] = kgs.answer[11] = 0;
         if (opt.bad_terminal) kgs.answer[2] |= 4, kgs.answer[7] = 0x10;
         return 0;
-    case '^': if (opt.abs) return 1; kgs.due = now() + 20000 * MS; return 0;
+    case '^': if (opt.abs) return 1; kgs.until = now() + 20000 * MS; kgs.late = 1; return 0;
     }
     return 1;
 }
@@ -1195,19 +1197,23 @@ static int screen(int v)                /* returns 1 if the character ends a wro
     return 0;
 }
 
+static void kfw_sync(void);
+
 static void kgs_int(int on, int err) { kgs.irq = on; kgs.err = err; irq(7, on); }
 
 static void kgs_run(void)
 {
     if (!opt.kgs) return;
+    if (opt.kgs_rom) { kfw_sync(); event_at(now() + 50 * US); return; }
     if (kgs.answer_i < kgs.answer_n) {
-        if (!kgs.obf && now() >= kgs.next) { kgs.last = kgs.answer[kgs.answer_i++]; kgs.obf = 1; kgs_int(1, 0); kgs.next = now() + 1 * MS; }
+        if (!kgs.answer_i && kgs.irq) kgs.next = now() + 20 * US;      /* the firmware waits until the CPU has cleared INT of the request, whatever its interrupts do */
+        else if (!kgs.obf && now() >= kgs.next) { kgs.last = kgs.answer[kgs.answer_i++]; kgs.obf = 1; kgs_int(1, 0); kgs.next = now() + 1 * MS; }
         event_at(kgs.next > now() ? kgs.next : now() + 100 * US);
         if (kgs.due && kgs.due < now() + 100 * US) kgs.due = now() + 100 * US;    /* takes no character before the answer is fetched */
     }
     if (!kgs.due || now() < kgs.due) { if (kgs.due) event_at(kgs.due); return; }
     kgs.due = 0;
-    if (kgs.step == 5 && kgs.in < 0) { kgs.ibf = 0; kgs_int(1, 0); return; }              /* end of a long command */
+    if (kgs.step == 5 && kgs.in < 0) { kgs.late = 0; kgs_int(1, 0); return; }             /* end of the test picture */
     int v = kgs.in, bad;
     kgs.in = -1;
     switch (kgs.step) {
@@ -1215,14 +1221,18 @@ static void kgs_run(void)
     case 1: if (v == 0xAA) { kgs.last = 0x55; kgs.obf = 1; kgs.step = 2; } break;
     case 2: if (v == 0x55) { kgs_int(1, 1); kgs.step = 3; } break;
     case 4: kgs.last = 0; kgs.obf = 1; kgs.step = 5; last_output = now(); screen_reset(); break;     /* error byte: no error */
-    case 5: bad = screen(v); if (!kgs.due) kgs_int(1, bad); last_output = now(); break;
+    case 5:                                                             /* it takes the character first: IBF = 0 also during a long command */
+        bad = screen(v); last_output = now();
+        if (kgs.late) kgs.due = kgs.until; else kgs_int(1, bad);
+        break;
     }
-    kgs.ibf = kgs.due != 0;
+    kgs.ibf = 0;
     if (kgs.due) event_at(kgs.due);
 }
 
 static void kgs_out(int data, u8 v)
 {
+    if (opt.kgs_rom) kfw_sync();
     if (!data) {
         kgs_int(0, 0);
         if (kgs.step == 3) { kgs.step = 4; kgs.due = now() + 20 * US; event_at(kgs.due); }
@@ -1231,12 +1241,15 @@ static void kgs_out(int data, u8 v)
     if (kgs.ibf) printf("!!! terminal: character %02X while IBF = 1\n", v);
     kgs.in = v;
     kgs.ibf = 1;
+    if (opt.kgs_rom) { if (kgs.step == 5) { screen(v); kgs.answer_n = 0; kgs.due = 0; last_output = now(); } return; }    /* the text for the output of this program */
     kgs.due = now() + (kgs.step == 5 ? 300 * US : 20 * US);
+    if (kgs.due < kgs.until) kgs.due = kgs.until;
     event_at(kgs.due);
 }
 
 static u8 kgs_in(int data)
 {
+    if (opt.kgs_rom) kfw_sync();
     if (data) { kgs.obf = 0; return kgs.last; }
     return kgs.obf | kgs.ibf << 1 | kgs.irq << 2 | kgs.err << 7;
 }
@@ -1300,9 +1313,10 @@ static int kes_move(u32 iopb, int unit, u32 buf, u32 count, int write)  /* secto
 }
 
 /* UA 880 (Z80) of the KES for the programs of function 0C: all documented instructions, no interrupts. 0000 to 1FFF PROM (empty here),
-   2000 to 3FFF RAM, C000 to FFFF 16 KByte of the system memory. Ports: 04 to 07 CTC, 90 to 93 SIO of the AFS (registers only) */
+   2000 to 3FFF RAM, C000 to FFFF 16 KByte of the system memory. Ports: 04 to 07 CTC, 90 to 93 SIO of the AFS (registers only).
+   The same code runs the firmware of the KGS (--kgs-rom), then on_kgs is 1 */
 static struct z80 {
-    u8 r[8], q[8], halt, i, ref, iff;   /* B C D E H L F A; q: second set */
+    u8 r[8], q[8], halt, i, ref, iff, iff2, ei; /* B C D E H L F A; q: second set */
     u16 ix, iy, sp, pc;
     u32 window;
     long t;
@@ -1313,15 +1327,21 @@ static struct { u8 out, sent, sync, avail; } afs;       /* AFS: port 98, loop of
 
 enum { ZC = 1, ZN = 2, ZP = 4, ZH = 16, ZZ = 64, ZS = 128 };
 
+static int on_kgs;
+static u8 kfw_rd(u16 a), kfw_in(u8 p);
+static void kfw_wr(u16 a, u8 v), kfw_out(u8 p, u8 v);
+
 static u8 z_rd(u16 a)
 {
     z.t += 3;
+    if (on_kgs) return kfw_rd(a);
     return a >= 0xC000 ? mem[(z.window + (a & 0x3FFF)) & 0xFFFFF] : a >= 0x2000 && a < 0x4000 ? kes.sram[a] : 0;
 }
 
 static void z_wr(u16 a, u8 v)
 {
     z.t += 3;
+    if (on_kgs) { kfw_wr(a, v); return; }
     if (a >= 0xC000) dma_write((z.window + (a & 0x3FFF)) & 0xFFFFF, v);
     else if (a >= 0x2000 && a < 0x4000) kes.sram[a] = v;
 }
@@ -1335,6 +1355,7 @@ static u8 reversed(u8 v)                /* the SIO of the AFS sits on the data b
 
 static u8 kes_port_in(u8 p)
 {
+    if (on_kgs) return kfw_in(p);
     if (p >= 4 && p < 8) return kes_ctc[p & 3].tc;
     if (p >= 0x92 && p < 0x94) {             /* status of the SIO: transmitter empty, register 2 of channel B */
         int c = p & 1, n = afs_sio[c].ptr;
@@ -1348,6 +1369,7 @@ static u8 kes_port_in(u8 p)
 
 static void kes_port_out(u8 p, u8 v)
 {
+    if (on_kgs) { kfw_out(p, v); return; }
     if (p >= 4 && p < 8) {
         p &= 3;
         if (kes_ctc[p].next) { kes_ctc[p].tc = v; kes_ctc[p].next = 0; }
@@ -1444,7 +1466,7 @@ static void z_ed(void)
         if (!(op & 8)) z_wr16(v, b); else if (n == 3) z.sp = z_rd16(v); else z_srp(n, z_rd16(v));
         return;
     case 4: if (op == 0x44) { v = ZA; ZA = 0; z_alu(2, v); return; } break;
-    case 5: z.pc = z_pop(); return;                                     /* RETI, RETN */
+    case 5: z.pc = z_pop(); z.iff = z.iff2; return;                     /* RETI, RETN */
     case 6: return;                                                     /* IM */
     case 7:
         if (op == 0x67 || op == 0x6F) {
@@ -1483,7 +1505,7 @@ static void z_ed(void)
         if (op & 16 && z.r[0]) z.pc -= 2;
         return;
     }
-    printf("!!! KES: instruction ED %02X at %04X is not simulated\n", op, z.pc - 2);
+    printf("!!! %s: instruction ED %02X at %04X is not simulated\n", on_kgs ? "KGS" : "KES", op, z.pc - 2);
 }
 
 static void z_step(void)
@@ -1514,7 +1536,7 @@ static void z_step(void)
     if (op < 0x40) switch (x) {
     case 0:
         if (y == 1) { u8 t = ZA; ZA = z.q[7]; z.q[7] = t; t = ZF; ZF = z.q[6]; z.q[6] = t; }
-        else if (y) { d = (int8_t)z_f(); if (y == 2 ? --z.r[0] : y == 3 || z_cond(y - 4)) { z.pc += d; z.t += 5; } }
+        else if (y) { d = (int8_t)z_f(); z.t += y == 2; if (y == 2 ? --z.r[0] : y == 3 || z_cond(y - 4)) { z.pc += d; z.t += 5; } }
         return;
     case 1:
         if (y & 1) {
@@ -1572,13 +1594,117 @@ static void z_step(void)
         case 3: ZA = kes_port_in(z_f()); return;
         case 4: v = z_rd16(z.sp); z_wr16(z.sp, hl); if (ii) *ii = v; else z_srp(2, v); return;
         case 5: v = ZHL; z_srp(2, z_rp(1)); z_srp(1, v); return;
-        default: z.iff = y & 1; return;                                 /* DI, EI */
+        default: z.iff = z.iff2 = y & 1; z.ei = 1; return;              /* DI, EI: no interrupt before the next instruction */
         }
     case 4: v = z_f16(); if (z_cond(y)) { z_push(z.pc); z.pc = v; } return;
     case 5: if (y & 1) { v = z_f16(); z_push(z.pc); z.pc = v; } else z_push(n == 3 ? ZAF : n == 2 && ii ? *ii : z_rp(n)); return;
     case 6: z_alu(y, z_f()); return;
     default: z_push(z.pc); z.pc = y * 8; return;
     }
+}
+
+/* Real firmware of the KGS (--kgs-rom, KGS manual, section 3.1): RAM 0000 to FFFF, the ROM covers its beginning until the firmware
+   activates DTR of the SIO, channel B. Port 15 puts the memory of the ABG to 8000: bits 0 and 1 first plane and its bank, 2 and 3
+   second plane. The ABG makes an NMI after each picture when RTS of channel B is active. The SIO returns what it sends (diagnosis) */
+#define KFW_CLOCK 4                     /* MHz */
+static struct {
+    struct z80 z;
+    u8 ram[0x10000], plane[4][0x8000], select, wr5, ptr, fifo[2][4], n[2];
+    struct { u8 ctl, tc, next; long due; } ctc[4];
+    u8 vector;
+    long nmi;
+    u8 rom[0x2000];
+} kfw;
+
+static u8 kfw_rd(u16 a)
+{
+    if (a >= 0x8000 && kfw.select & 5) return kfw.plane[kfw.select & 1 ? kfw.select >> 1 & 1 : 2 + (kfw.select >> 3 & 1)][a & 0x7FFF];
+    if (a >= 0x2000 || kfw.wr5 & 0x80) return kfw.ram[a];
+    z.t++;                                                              /* one wait state */
+    return kfw.rom[a];
+}
+
+static void kfw_wr(u16 a, u8 v)
+{
+    if (a >= 0x8000 && kfw.select & 5) {
+        if (kfw.select & 1) kfw.plane[kfw.select >> 1 & 1][a & 0x7FFF] = v;
+        if (kfw.select & 4) kfw.plane[2 + (kfw.select >> 3 & 1)][a & 0x7FFF] = v;
+    } else kfw.ram[a] = v;
+}
+
+static u8 kfw_in(u8 p)
+{
+    u8 v;
+    z.t += 4;
+    switch (p) {
+    case 0x08: case 0x0A:
+        p = p >> 1 & 1; v = kfw.fifo[p][0];
+        if (kfw.n[p]) memmove(kfw.fifo[p], kfw.fifo[p] + 1, 3), kfw.n[p]--;
+        return v;
+    case 0x10: kgs.ibf = 0; return kgs.in;
+    case 0x12: return kgs.obf | kgs.ibf << 1 | kgs.irq << 2 | kgs.err << 7;
+    case 0x13: kgs_int(1, kgs.err); return 0xFF;
+    case 0x14: kgs.err = 1; return 0xFF;
+    case 0x16: return 0x07;                                             /* switches: ABG with test, start with the system */
+    case 0x17: return 0x00;
+    }
+    return 0xFF;
+}
+
+static void kfw_out(u8 p, u8 v)
+{
+    z.t += 4;
+    switch (p) {
+    case 0: case 1: case 2: case 3:
+        if (kfw.ctc[p].next) { kfw.ctc[p].tc = v; kfw.ctc[p].next = 0; kfw.ctc[p].due = z.t + (v ? v : 256) * (kfw.ctc[p].ctl & 0x20 ? 256 : 16); }
+        else if (v & 1) { kfw.ctc[p].ctl = v; kfw.ctc[p].next = v >> 2 & 1; }
+        else if (!p) kfw.vector = v & 0xF8;
+        return;
+    case 0x08: case 0x0A: p = p >> 1 & 1; if (kfw.n[p] < 4) kfw.fifo[p][kfw.n[p]++] = v; return;
+    case 0x0B: if (kfw.ptr) { if (kfw.ptr == 5) kfw.wr5 = v; kfw.ptr = 0; } else kfw.ptr = v & 7; return;
+    case 0x11: kgs.last = v; kgs.obf = 1; return;
+    case 0x13: kgs_int(1, kgs.err); return;
+    case 0x14: kgs.err = 1; return;
+    case 0x15: kfw.select = v & 15; return;
+    }
+}
+
+static void kfw_sync(void)
+{
+    static int busy;
+    long until = now() / (MS / 1000) * KFW_CLOCK;
+    if (busy) return;
+    busy = 1;
+    struct z80 kes_z = z;
+    z = kfw.z;
+    on_kgs = 1;
+    while (z.t < until) {
+        if (z.t >= kfw.nmi) {
+            kfw.nmi += 20000 * KFW_CLOCK;
+            if (kfw.wr5 & 2) { z.iff = 0; z_push(z.pc); z.pc = 0x66; }
+        }
+        for (int i = 0; i < 4 && z.iff && !z.ei; i++) if ((kfw.ctc[i].ctl & 0xC0) == 0x80 && kfw.ctc[i].tc && z.t >= kfw.ctc[i].due) {
+            kfw.ctc[i].due += (kfw.ctc[i].tc ? kfw.ctc[i].tc : 256) * 16;
+            z.iff = z.iff2 = 0; z.t += 7;
+            z_push(z.pc); z.pc = z_rd16(z.i << 8 | kfw.vector | i << 1);
+        }
+        z.ei = 0;
+        z_step();
+        if (kgs.step < 5 && z.pc == 0x5E1) { kgs.step = 5; last_output = now(); screen_reset(); }     /* its loop for characters */
+    }
+    kfw.z = z;
+    z = kes_z;
+    on_kgs = busy = 0;
+}
+
+static void kfw_picture(const char *name)       /* 640 x 400 points, first plane, as PBM */
+{
+    FILE *f = fopen(name, "wb");
+    if (!f) { perror(name); return; }
+    fprintf(f, "P4\n640 400\n");
+    int start = kfw.ram[0x2802] == 0xFE ? 0 : kfw.ram[0x2809] | kfw.ram[0x280A] << 8;
+    for (int i = 0; i < 32000; i++) fputc(kfw.plane[kfw.ram[0x2802] != 0xFE][(start + i) & 0x7FFF], f);
+    fclose(f);
 }
 
 static double kes_program(u16 pc, u16 seg)      /* returns its time in ms, negative: it does not end */
@@ -1614,11 +1740,11 @@ static void kes_command(void)
         break;
     case 0x01: for (int i = 0; i < 12; i++) dma_write(buf + i, kes.err[i]); done = 12; break;
     case 0x02: error = dev != 3 ? 0x4000 : kes_format(iopb, u, buf); ms += 400; break;
-    case 0x03:                                                          /* sector ID at the present position */
+    case 0x03:                                                          /* sector ID at the present cylinder. Seen on a machine: always side 0 after a seek with head 1 */
         if (!fd[u].d) error = 0x4000;
         else if (!kes.pos[u][0] && !(kes.mod & 0x80) == !kes.pos[u][1]) error = 0x1000;
         else {
-            u8 id[5] = { kes.pos[u][0], 0, kes.pos[u][1], 1, !kes.pos[u][0] && !kes.pos[u][1] ? 0 : fd[u].n == 653312 ? 0x10 : 0x30 };
+            u8 id[5] = { kes.pos[u][0], 0, 0, 1, !kes.pos[u][0] && !kes.pos[u][1] ? 0 : fd[u].n == 653312 ? 0x10 : 0x30 };
             for (int i = 0; i < 5; i++) dma_write(buf + i, id[i]);
             done = 5;
         }
@@ -2319,6 +2445,8 @@ static void usage(void)
          "  --bad-asp N            fault: 1 to 4 = channel of the CTC, 5 and 6 = channel of the SIO, 7 = PIO\n"
          "  --bad-kes              fault: the diagnostic function of the KES reports an error\n"
          "  --abs                  terminal card ABS, otherwise KGS with ABG\n"
+         "  --kgs-rom FILE         run the firmware of the KGS (8 KByte) in place of the built-in model of the card\n"
+         "  --kgs-picture FILE     with --kgs-rom: write the picture at the end as PBM, 640 x 400\n"
         "  --bad-terminal         fault: the tests of the terminal card report an error\n"
         "  --no-kgs --no-kes      no terminal card, no disk controller\n"
          "  --8086                 Intel 8086 instead of the V30 (flags of MUL, rough clock counts)\n"
@@ -2379,6 +2507,8 @@ int main(int argc, char **argv)
             if (!strcmp(a, num[k].name)) { *num[k].to = atof(v); i++; break; }
         if (k < sizeof num / sizeof *num) continue;
         if (!strcmp(a, "--rom")) { load(v, &rom, &n); i++; }
+        else if (!strcmp(a, "--kgs-rom")) { u8 *k; long kn; load(v, &k, &kn); if (kn != 8192) usage(); memcpy(kfw.rom, k, 8192); opt.kgs_rom = 1; i++; }
+        else if (!strcmp(a, "--kgs-picture")) { opt.kgs_picture = v; i++; }
         else if (!strncmp(a, "--fd", 4) && a[4] >= '0' && a[4] < '4') { load(v, &fd[a[4] - '0'].d, &fd[a[4] - '0'].n); i++; }
         else if (!strncmp(a, "--hd", 4) && (a[4] == '0' || a[4] == '1')) { if (!strcmp(v, "none")) hd[a[4] - '0'].fitted = 0; else load(v, &hd[a[4] - '0'].d, &hd[a[4] - '0'].n); i++; }
         else if (!strcmp(a, "--change")) { if (strcmp(v, "none")) load(v, &fd_change.d, &fd_change.n); i++; }
@@ -2460,6 +2590,7 @@ int main(int argc, char **argv)
     printf("--- stopped at %.3f s: %s, %04X:%04X, %lld instructions, %s clock, commands lost by the KES: %d\n", now() / 1e12, why, s[CS], ip, (long long)insns,
            fast ? "fast" : "slow", kes.lost);
     for (int i = 0; i <= scr.row; i++) printf("|%s|\n", page[i]);
+    if (opt.kgs_picture) kfw_picture(opt.kgs_picture);
     if (opt.dump) {
         FILE *f = fopen(opt.dump, "wb");
         if (!f || fwrite(mem, 1, 0x100000, f) != 0x100000) { perror(opt.dump); return 1; }
