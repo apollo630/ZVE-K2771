@@ -50,7 +50,7 @@ Kept outside the repository, in the shared project folder:
 | `bestueckung/ZVE-K2771_Bestueckungsplan.pdf` | German version of the placement plan, made by `gen_placement_plan_de.py` in the same folder from the generator in the repository. Run it after every change of the plan |
 | `handbuch/ZVEK2771_OCR_roh.txt` | raw OCR text of `ZVEK2771.pdf` (German) |
 | `handbuch/a7100-betriebsdokumentation-bd1/pageNNN.jpg` | photos of the A7100 operating manual, p. 24–37, 67–73, 84, 99–111 |
-| `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). Of ABG and ASP only the technical data at the beginning have been read (2026-12-24) |
+| `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). Of the ASP only the technical data at the beginning have been read (2026-12-24), of the ABG also registers, interrupts and settings (2026-12-25) |
 | `handbuch/ocr/{kes,zps,ops,abs,kgs}.txt` | raw OCR text of these manuals (German, many errors; good for finding pages) |
 | `handbuch/a7100-a7150-buch/page015.jpg` | p. 15 of the book "Die Arbeitsplatzcomputer A 7100 und A 7150": which card versions belong to which computer, V.24 setting of the ASP |
 | `A7100_V30IDE/machine-photos/` | uncropped photos of front board, front slots and backplane (2026-12-24) |
@@ -71,7 +71,7 @@ Kept outside the repository, in the shared project folder:
 | Simulation of the board | 279 checks pass, 831 of 876 IC connections confirmed |
 | Sources of the A7100 ROM | done, `make` rebuilds the ROM byte-identical (PR 4) |
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
-| New ROM for the A7100_V30IDE | V2.3 (2026-12-24) written, 95 cases and 400 starts with random delays pass in the simulation. V2.2 and V2.3 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK, `OFF`; SCP and MUTOS started from F3 with V2.0. **Next: the EPROMs, not yet tested there**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test: [ACT.md](../A7100_V30IDE/rom/v30ide/doc/ACT.md) |
+| New ROM for the A7100_V30IDE | V2.3 (2026-12-24) written, 95 cases and 400 starts with random delays pass in the simulation. V2.2 and V2.3 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK, `OFF`; SCP and MUTOS started from F3 with V2.0. **Next: the EPROMs, not yet tested there**, see [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test and the new monitor commands: [ACT-Monitor.md](../A7100_V30IDE/rom/v30ide/doc/ACT-Monitor.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
 
 ## 3. Decisions by Jens
@@ -104,7 +104,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-24 | New ROM V2.1: sizes in MiB; the CPU clock is always the measured one, no fixed value; 1 s more for BREAK after the tone (3 s); 5 s instead of 3 s before booting from IDE; the monitor gets an own version number (V1.2), because three parts of it are changed. |
 | 2026-12-24 | New ROM V2.2: the monitor command for the clock is `Q` (quartz) instead of `K`: `Q` shows it, `QS` slow, `QF` fast. `C` is taken by the compare command of the original. Monitor version V1.3. |
 | 2026-12-24 | New ROM V2.3: monitor command `OFF` switches the computer off, like `O CC,20`. Monitor version V1.4. |
-| 2026-12-24 | `ACT.md` and its PDF are an official reference manual: no names of persons, no dates or results of tests. The name of the PDF contains the version of the ROM: `ACT-V2.3.pdf`. The results on the machine are in the [README of the ROM](../A7100_V30IDE/rom/v30ide/README.md#results-on-the-machine). |
+| 2026-12-24 | The ACT manual (`ACT-Monitor.md`) and its PDF are an official reference manual: no names of persons, no dates or results of tests. The name of the PDF contains the version of the ROM: `ACT-Monitor-V2.3.pdf` (until 2026-12-25 `ACT-V2.3.pdf`; since then with a chapter about the new monitor commands, wish of Jens). The results on the machine are in the [README of the ROM](../A7100_V30IDE/rom/v30ide/README.md#results-on-the-machine). |
 | 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [disk-images](../A7100_V30IDE/disk-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
 | 2026-12-24 | **Rule: date and status in the Markdown files are always up to date.** |
 | 2026-12-24 | **Rule: reference documents (PDF and Markdown) are written like official documents:** no names of persons, no test dates, no history, no results of single runs. Origin and checks go to [verification.md](verification.md) or to the README of the part. Reference documents are: the documents in `original/docs/`, `chip-placement.md`, the READMEs of both schematics, of the piggyback board and of the SRAM card, `zve-changes.md`, and the ACT manual. Plans, reviews, measurements and this file are working records and keep names and dates. |
@@ -151,6 +151,10 @@ CPU card:
 - **Do not write to F8000–FFFFF:** the EPROM selects `/PCS0`, `/PCS1` do not depend on read or write, and /CE and /OE of the sockets are joined. During a
   write the EPROM and the CPU drive the local data bus against each other for about 0.8 µs (from the netlist and the simulation, not measured).
   The write does not reach the system bus.
+- **Ready of the EPROM (netlist, 2026-12-24):** it depends on the address only, not on read or write, and always gives one wait state. Path: /EN-EPROM (CWCL.12) and
+  N567 (FNCO.6 = NAND of /ALE, /PROM-LOCK, AB13) → N568 (DPCO.4), which also enables `/PCS0` and `/PCS1` (ENCO) → N569 (GNCG.2); N569 and /IO-AACK → `/PROM-IO` (GNCW.11) →
+  gated with T2 (FNAO, FNBG) → RDY1. The manual lists an early acknowledge for PROM reads (OCR: "PROMSAACK"); that this is N569 is an inference. The net has no name in
+  Stefan311's board file either; its connections are the same, only FNCO pins 3 and 4 (inputs of the same gate) are swapped. `/RDY1C` at X4:A07 seems to be an input for more wait states from outside, not worked out.
 - **EPROM sockets:** pins 1 and 27 of all four are at +5 V, pin 26 only leads to the wire-wrap pin X716 (netlist). **X716 is not wired** (corrected 2026-12-23): it is not in table 7-21, and bare on `original/pics/ZVE-K2771.10_ROM_section.JPG`, where only X715-X717 is wired. An 8 KByte chip does not use pin 26, but in a 27C128, 27C256 or 27C512 it is A13 and would be open. These need a wire X716-X719 (+5 V). **X718 directly beside X716 is +12 V** and destroys modern chips. Pin positions: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#eproms-at-15-mhz).
   At 15 MHz the EPROMs need an access time of 100 ns or less, one wait state at every clock ([simulation](../A7100_V30IDE/sim/README.md#eprom-and-ports-of-the-board-run_localpy); the number of wait states agrees with a loop timed on the machine).
   The A7100_V30IDE has AT28C64-15PC (EEPROM, 150 ns, date code 1909; Jens, 2026-12-24, from chips with the same date code; "120 ns" in older notes was wrong). At 15 MHz they work without errors (measured 2026-12-23), but outside their data sheet.
@@ -165,6 +169,12 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
 - The bus pins of X1 (77 contacts) and all pins of the interrupt wire-wrap field in the operating manual agree with the netlist
   (checked 2026-12-22). The A7150 training material confirms independently: all 124 wire-wrap pins, X1, X3, X5, the port bits of the PPI
   and the wiring list of the card. One open point: a third input of the interrupt OR gate, see section 9.
+- **KGS without ABG (2026-12-25; manuals and reading of the KGS ROM, neither simulated nor tried on a machine):** the video output is on the ABG, so there is no picture. Switch S3/4 of the KGS decides about the test of the ABG:
+  OFF (factory setting) = with test, so a missing ABG must give `?` in the first sign of `ABS or KGS/ABG` and NOGO, not a fatal error; ON = no test, the line gets GO. ROM 0276: bit 2 of port 16 = 0 skips the test.
+  The KGS manual contradicts itself: p. 20 and 54 agree with the ROM, the table on p. 52 has it the wrong way round.
+  The ABG also makes the NMI of the KGS at the end of each picture (ABG manual, 2.2.5), and the firmware scrolls only in this NMI (0CE4, 0D90). Without an ABG the first line feed in line 25 waits for ever, the KGS soon takes
+  no more characters (IBF stays 1): the ACT ends with fatal error 4 (V2.3 after 3 s, original about 1 s), the monitor hangs (original: `put_abs_wait` has no time-out). A good ACT run of V2.3 has 22 lines and fits just before that.
+  A usable terminal needs both cards. The ACT manual said "with or without ABG" until 2026-12-25, corrected.
 - Slots: the operating manual (tab. 1.7.-3) allows three set-ups. Graphics: 7 ABG, 6 KGS, 5 KES, 3 ZVE, 2 OPS. Characters: 6 ABS,
   5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
   ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
@@ -227,6 +237,11 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   [sram/README.md](../A7100_V30IDE/sram/README.md#operation-with-scp-1700-and-cpk).
 - **SCP 1700 V2.2 boots only from F0 and F1:** its BIOS treats F2 and F3 as single-sided drives, so from there it looks for the directory in the wrong place (`SCP.SYS Not Found`). The Gotek of Jens
   is F3. Details and patch in [sram/README.md](../A7100_V30IDE/sram/README.md#scp-1700-v22-boots-only-from-f0-and-f1).
+- **Another SCP disk, "SCP1700/MIKROS-86 DL 3.2 (A7100/A7150)", generated 16-MAR-88 (examined 2026-12-25, image not in the repository):** the label is the one of a program file (first byte 01, flags 0F, block size 256), so ROM V2.3
+  shows `SCP OR CP/K` and GO. Simulated: with 1 MiB it stops for ever at `Loading SCP.SYS ....`, the same RAM search as in V2.2 (offsets 187E in the loader, 43A79 in `SCP.SYS`). With 512K or 768K on OPS cards it starts from F0 and F1 up to `A>`,
+  from F2 and F3 it ends with `SCP.SYS Not Found`.
+- **Limit of the fast simulation (`emu.c`), found with this disk:** its PIC interrupts directly behind the `OUT` that clears a mask bit. The loader of the disk needs one more instruction there (0600:15F3; its interrupt routine uses DX), otherwise it writes 00 to the mask
+  and the run ends with `*INT on PIC Level 07`. The results above come from a copy with this delay; `emu.c` itself is unchanged. With the slow clock `SCP.SYS` then waits for an answer of the terminal card that the simulation does not give.
 - **SCP 1700 V2.2 at 15 MHz** (Jens, 2026-12-23, patched disk, started with the slow clock and switched in BASIC): BASIC runs 3.3 times faster (`FOR I=1 TO 20000:NEXT` 6 s instead of 20 s), reading works, writing works (`PIP TEST.CMD=PIP.CMD[V]`, the
   image was compared: file correct, only its 4 blocks and one directory sector changed). SCP has its own KES driver that works with interrupts; only its loader uses the driver of the ROM. It changes port C only with single-bit commands, so the clock
   switch at PA4 keeps its level.
@@ -317,6 +332,10 @@ For the present machine: SanDisk cards. For the reimplementation: separate chann
 The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel from the IDE device. It starts completely in the simulation with the patched ROM. Its one relevant bug: the i-node of the kernel must be below 2017.
 **New ROM** (requested by Jens on 2026-12-23): [use, structure and tests](../A7100_V30IDE/rom/v30ide/README.md); wishes, decisions and findings are in [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md). State:
 - V2.3 passes all tests in the simulation and runs on the machine from a [floppy that starts it in the RAM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram) (2026-12-24). Next: Jens programs the EPROMs, only once, because every change stresses the board. Until then the patched ROM is fitted.
+- Known flaw of V2.3, only cosmetic (simulated 2026-12-24 with `emu.c --slow 4.9152 --fast 4.9152`): if the clock switch has no effect, the ACT later prints
+  `4.92 MHz IS TOO FAST FOR THIS TEST, STAYING AT 4.92 MHz`. Known and accepted, stays as it is (decision of Jens, 2026-12-24).
+- Monitor syntax (simulated 2026-12-24): the space after the command letter is optional, `OCC,20` = `O CC,20`, also in the original ROM. In V2.3 only `OFF` alone switches the computer off;
+  `OFF,20` and `O FF,20` write to port FF as before.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
 - **Medium without MBR:** the ROM boots from the first partition or from a file system on the whole device. Found on 2026-12-24: with a rest of an old MBR (signature 55 AA) V2.0 looked only in the partition; V2.1 then tries the whole device.
@@ -369,7 +388,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    parts are not in the drawing. Their connections agree with the usual circuits (checked 2026-12-22).
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
-7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; of the manuals of ABG and ASP only the technical data have been read.
+7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the ASP manual has been read only in its technical data, the ABG manual in parts.
 8. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.
 9. The PDF of the piggyback board schematic (`A7100_V30IDE/ide-board/kicad/a7100_v30ide.pdf`) still has the old text note. `kicad-cli` 7 cannot load the KiCad 5 file (tried 2026-12-25), so it has to be exported with KiCad 5. After that remove
    the hint in the [README](../A7100_V30IDE/ide-board/README.md#function).
