@@ -5,7 +5,7 @@ ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, request
 **State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **Next: the EPROMs.** Not yet tested there, see [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
-**Every step of the self test, every sign and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.3.pdf).
+**Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.3.pdf).
 
 Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has proven itself, keep the EPROMs with the [patched ROM](../README.md).
 
@@ -269,7 +269,7 @@ Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Got
 | Test | Version | Result |
 |---|---|---|
 | ACT, several starts | all | all lines GO. 3.69 and 15.00 MHz measured, 960K tested, KES with all 7 steps |
-| Signs `-` | all | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
+| Symbols `-` | all | as expected: 8 for the terminal card (test floppy), 1 in GENERAL (no free address) |
 | IDE devices | all | `PQI IDE DiskOnModule, 125 MiB` and `SanDisk SDCFH-128, 122 MiB` (V2.2, photo; the versions before V2.1 showed the same numbers as MB) |
 | MUTOS disk in F3 | V2.0 | `mutosbdisk`, `BOOTING FROM :F3:` |
 | Test floppy still in F3 | before | `NO BOOT LABEL`, not started again |
