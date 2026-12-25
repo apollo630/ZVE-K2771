@@ -83,15 +83,15 @@ IDE registers (`/CS1FX` = AB5, `/CS3FX` = AB4, DA0–DA2 = AB1–AB3), only even
 
 ## Connection to the ZVE
 
-`CN3` (bus connector). The photo [`ZVE-K2771.10 - IDE.JPG`](../pics/ZVE-K2771.10%20-%20IDE.JPG) shows the solder points, except AB4 and AB5.
+`CN3` (bus connector):
 
 | Signal | Solder point |
 |---|---|
-| DB0–DB7 | BGAW (8286) pins 1–8; also EPROM CGCL |
+| DB0–DB7 | BGAW (8286) pins 1–8 |
 | DB8–DB15 (`DBF`) | AEBG (8286) pins 1–8 |
-| AB1–AB3 | BGBW (8282) pins 18, 17, 16; also EPROM CGCL pins 10, 9, 8 |
-| ABC–ABF | AEBO (8282) pins 15–12; also CIBG pins 5–8, CMBW pins 6, 5, 3, 2, CWCL pins 5, 6, 7, 4 |
-| AB4, AB5 | BGBW pins 15, 14; also EPROM CGCL pins 7, 6 |
+| AB1–AB3 | BGBW (8282) pins 18, 17, 16 |
+| ABC–ABF | AEBO (8282) pins 15–12 |
+| AB4, AB5 | BGBW (8282) pins 15, 14 |
 | GND | BGAO.10, BGAW.10 and BMBG.7 |
 
 `CN1` (control connector):
