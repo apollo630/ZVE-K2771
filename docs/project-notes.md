@@ -10,7 +10,7 @@ and as soon as a finding is established. Rules for this file:
 - **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-25 (KGS without ABG, manual for ACT and monitor commands, a second SCP disk; 2026-12-24: reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -237,6 +237,11 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
   [sram/README.md](../A7100_V30IDE/sram/README.md#operation-with-scp-1700-and-cpk).
 - **SCP 1700 V2.2 boots only from F0 and F1:** its BIOS treats F2 and F3 as single-sided drives, so from there it looks for the directory in the wrong place (`SCP.SYS Not Found`). The Gotek of Jens
   is F3. Details and patch in [sram/README.md](../A7100_V30IDE/sram/README.md#scp-1700-v22-boots-only-from-f0-and-f1).
+- **Another SCP disk, "SCP1700/MIKROS-86 DL 3.2 (A7100/A7150)", generated 16-MAR-88 (examined 2026-12-25, image not in the repository):** the label is the one of a program file (first byte 01, flags 0F, block size 256), so ROM V2.3
+  shows `SCP OR CP/K` and GO. Simulated: with 1 MiB it stops for ever at `Loading SCP.SYS ....`, the same RAM search as in V2.2 (offsets 187E in the loader, 43A79 in `SCP.SYS`). With 512K or 768K on OPS cards it starts from F0 and F1 up to `A>`,
+  from F2 and F3 it ends with `SCP.SYS Not Found`.
+- **Limit of the fast simulation (`emu.c`), found with this disk:** its PIC interrupts directly behind the `OUT` that clears a mask bit. The loader of the disk needs one more instruction there (0600:15F3; its interrupt routine uses DX), otherwise it writes 00 to the mask
+  and the run ends with `*INT on PIC Level 07`. The results above come from a copy with this delay; `emu.c` itself is unchanged. With the slow clock `SCP.SYS` then waits for an answer of the terminal card that the simulation does not give.
 - **SCP 1700 V2.2 at 15 MHz** (Jens, 2026-12-23, patched disk, started with the slow clock and switched in BASIC): BASIC runs 3.3 times faster (`FOR I=1 TO 20000:NEXT` 6 s instead of 20 s), reading works, writing works (`PIP TEST.CMD=PIP.CMD[V]`, the
   image was compared: file correct, only its 4 blocks and one directory sector changed). SCP has its own KES driver that works with interrupts; only its loader uses the driver of the ROM. It changes port C only with single-bit commands, so the clock
   switch at PA4 keeps its level.
