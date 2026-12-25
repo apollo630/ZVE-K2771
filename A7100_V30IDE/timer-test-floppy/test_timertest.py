@@ -16,15 +16,16 @@ WAYS = ["SLOW", "15MHz", "MIXED"]
 ALL = set(WAYS)
 
 # Name, ROM, options, then for the timers 2-0 and 1-0: rows (ways) in which START, JUMP, STEP must have errors; the others
-# must have none. None = not checked. At last a size that must be under the most frequent ones
+# must have none. None = not checked. At last a size (regular expression) that must be under the most frequent ones. The sizes of
+# timer 1 vary by a few units, and which one is the most frequent depends on the moment of every reading
 NOTHING = [set(), set(), set()]
 CASES = [
     ("good timers, new ROM", NEW, "", NOTHING, NOTHING, None),
     ("good timers, patched ROM", OLD, "", NOTHING, NOTHING, None),
-    ("timer 2: bit 5 is wrong in 1 of 100 readings", NEW, "--pit-bit 2,5,0.01", [None, ALL, None], NOTHING, "-32*"),
-    ("timer 1: bit 3 is wrong in 1 of 100 readings", NEW, "--pit-bit 1,3,0.01", NOTHING, [None, ALL, None], "+64*"),
-    ("timer 2 loses 1 of 100 clocks", NEW, "--pit-slip 2,14", [None, set(), ALL], NOTHING, "-15*"),
-    ("timer 1 loses 1 of 100 clocks", NEW, "--pit-slip 1,14", NOTHING, [None, None, ALL], "-17*"),
+    ("timer 2: bit 5 is wrong in 1 of 100 readings", NEW, "--pit-bit 2,5,0.01", [None, ALL, None], NOTHING, r"-32\*"),
+    ("timer 1: bit 3 is wrong in 1 of 100 readings", NEW, "--pit-bit 1,3,0.01", NOTHING, [None, ALL, None], r"[+-]6[0-8]\*"),
+    ("timer 2 loses 1 of 100 clocks", NEW, "--pit-slip 2,14", [None, set(), ALL], NOTHING, r"-15\*"),
+    ("timer 1 loses 1 of 100 clocks", NEW, "--pit-slip 1,14", NOTHING, [None, None, ALL], r"-17\*"),
     ("1 of 100 accesses fails at 15 MHz", NEW, "--pit-noise 0.01,3", 3 * [{"15MHz"}], 3 * [{"15MHz"}], None),
 ]
 
@@ -45,7 +46,7 @@ def run(case):
         ways = {row[1] for row in rows if row[2][n]}
         if expected is not None and ways != expected:
             bad.append("%s %s: errors in %s" % (["2-0", "1-0"][n // 3], ["START", "JUMP", "STEP"][n % 3], sorted(ways)))
-    if size and not any(size in row[3] for row in rows):
+    if size and not any(re.search(size, row[3]) for row in rows):
         bad.append("no size " + size)
     examples = re.findall(r"^\|(SLOW|15MHz|MIXED) +[12]-0(?: +-?\d+){9}  AT \d:(?: [0-9A-F]{4}){3} *\|$", text, re.M)
     if set(examples) != {row[1] for row in rows if any(row[2])}:
