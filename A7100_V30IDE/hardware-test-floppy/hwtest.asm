@@ -551,6 +551,7 @@ testend:
         mov     ds,ax
         mov     es,ax
         mov     sp,testsp
+        mov     byte ptr keepfast,#0
         call    slow
         call    vecrestore
         call    picsingle

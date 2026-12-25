@@ -22,7 +22,7 @@ SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
 OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
 
-START = ["A C T - A7100 CONFIDENCE TEST, V2.4 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+START = ["A C T - A7100 CONFIDENCE TEST, V2.5 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
 SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "RAM <= 992K . . . . . . . . GO"]
 SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
@@ -39,7 +39,7 @@ SLOW = "AT 3.69 MHz "
 FAST_ONLY = "15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
 DEVICES = "--hd0 {ide} --hd1 none "
 
-RAM_COPY = ["LOADING ................ OK", "V2.4 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
+RAM_COPY = ["LOADING ................ OK", "V2.5 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
             "ABS or KGS/ABG - - - - - - - - GO", "PIC . . *. ?. GO", "ROMCHECKSUM . GO", "KES . . . . . . . GO"]
 
 CASES = [
@@ -135,23 +135,25 @@ CASES = [
     ("keyboard reports an error", "--keyboard k7672-bad", ["KEYBOARD ? . . . . NOGO"] + NOGO),
     ("no keyboard", "--keyboard none", ["KEYBOARD ? ? . ? ? NOGO"] + NOGO),
     # Other chips and cards
-    ("timer 0 defective", "--pit-dead 0", ["CPU 3.69 MHz . . ? . NEC V30 NOGO", "PIC ? . *. ?. NOGO"] + NOGO),
+    ("timer 0 defective", "--pit-dead 0 --idle 12", ["CPU 3.69 MHz . . ? . NEC V30 NOGO", "PIC ? . *. ?. NOGO"] + NOGO),
     ("timer 1 defective", "--pit-dead 1 --log-tone --seconds 20", ["(HALT:", "!tone", "!A C T -"]),
     ("timer 2 defective", "--pit-dead 2 --log-tone --seconds 20", ["(HALT:", "!tone", "!A C T -"]),
     ("timer 0 not loaded once, CPU", "--pit-lost 0,2,1 --hd0 {ide}", START[1:3] + ["TIMERS DISAGREED (61", "USART/TIMER . . GO", KERNEL, "!NOGO"]),
     ("timer 1 not loaded once, CPU", "--pit-lost 1,1,1 --hd0 {ide}", START[1:3] + ["REPETITIONS: 1", KERNEL, "!NOGO"]),
     ("timer 2 not loaded 9 times, CPU", "--pit-lost 2,1,9 --hd0 {ide}", START[1:3] + ["REPETITIONS: 5", KERNEL, "!NOGO"]),
     ("timer 2 not loaded once, USART", "--pit-lost 2,3,1 --hd0 {ide}", START + ["!NOGO"]),
-    ("timer 2 not loaded once, GENERAL", "--pit-lost 2,8,1 --hd0 {ide}", ["GENERAL . . . - . . . . . GO", "TIMERS DISAGREED (", KERNEL, "!NOGO"]),
+    ("timer 2 not loaded once, GENERAL", "--pit-lost 2,10,1 --hd0 {ide}", ["GENERAL . . . - . . . . . GO", "TIMERS DISAGREED (", KERNEL, "!NOGO"]),
     ("timer 0 not loaded, PIC and GENERAL", "--pit-lost 0,5,2 --hd0 {ide}", ["PIC . . *. ?. GO", "TIMER INTERRUPT, REPETITIONS: 2", "GENERAL", KERNEL, "!NOGO"]),
     ("timer 0 not loaded once, time-out", "--pit-lost 0,8,1 --hd0 {ide}", ["GENERAL . . . - . . . . . GO", "TIME-OUT TEST, REPETITIONS: 1", KERNEL, "!NOGO", "!DISAGREE"]),
-    ("timer 0 fails always at 15 MHz", "--pit-lost 0,1,1000000", ["CPU 15.00 MHz . ? . . . TIMERS DISAGREE NOGO", "REPETITIONS: 9", "USART/TIMER . . GO", "PIC ? . *. ?. NOGO", SLOW + ". . *. ?. GO", FAST_ONLY,
+    ("timer 0 fails always at 15 MHz", "--pit-lost 0,1,1000000", ["CPU 15.00 MHz . ? . . . TIMERS DISAGREE NOGO", "REPETITIONS: 99", "USART/TIMER . . GO", "PIC ? . *. ?. NOGO", SLOW + ". . *. ?. GO", FAST_ONLY,
                                                                       "GENERAL . . . - . . . . . GO"] + NOGO + ["!EXPECTED"]),
     ("2 of 100 accesses to the PIT fail", "--pit-noise 0.02,1 --hd0 {ide}", ["CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "REPETITIONS: ", KERNEL, "!NOGO"]),
+    ("1 of 10 accesses to the PIT fails", "--pit-noise 0.1,3 --hd0 {ide}", ["CLOCK SWITCHED GO", "GENERAL . . . - . . . . . GO", "REPETITIONS: ", KERNEL, "!NOGO"]),
+    ("timer 2 not loaded for the baud rate", "--pit-lost 2,5,3 --hd0 {ide}", ["KEYBOARD . . . . . GO", KERNEL, "!NOGO"]),
     ("1 of 200 accesses to the PIT fails", "--pit-noise 0.005,2 --hd0 {ide}", ["CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", KERNEL, "!NOGO"]),
     ("1 of 1000 accesses to the PIT fails", "--pit-noise 0.001,3 --fd3 {floppy}", ["CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "BLOCKS GOOD", "!NOGO"]),
     ("longest text with a defective timer", "--ops 3 --per 1,1,1 --ram-fault 0x70000 --keyboard none --pit-dead 0 --idle 12",
-     3 * ["REPETITIONS: 9"] + ["KEYBOARD ? ? . ? ? NOGO", "RAM-TEST", "PARITY-TEST"] + 2 * (3 * ["OPS PER 02 . . GO"] + ["TWO OPS CARDS"]) + SCREEN + NOGO),
+     ["REPETITIONS: 9"] + 2 * ["REPETITIONS: 99"] + ["KEYBOARD ? ? . ? ? NOGO", "RAM-TEST", "PARITY-TEST"] + 2 * (3 * ["OPS PER 02 . . GO"] + ["TWO OPS CARDS"]) + SCREEN + NOGO),
     ("no terminal card", "--no-kgs --log-tone --seconds 50", ["(tone: 32 beeps", "(HALT:", "!A C T -"]),
     ("terminal card with a long self test", "--kgs-start 18000 --hd0 {ide}", SCREEN + [KERNEL, "!NOGO"]),
     ("no interrupts of the terminal card", "--irq-dead 7", ["PIC . . *? ?. NOGO"] + NOGO),

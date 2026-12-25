@@ -9,6 +9,7 @@ t_timer:
         mov     ax,#txt_mhz
         call    puts
         call    go
+        mov     byte ptr keepfast,#1        ; the counters themselves are tested here
         mov     cx,#5
 timer1:
         push    cx
@@ -17,9 +18,11 @@ timer1:
         call    pause
         xor     al,al
         out     #CNT2,al
-        call    t0start
         call    tstart
+        call    t0start
         out     #CNT2,al
+        call    elapsed
+        mov     word ptr since,#0
         xor     cx,cx               ; a counter that does not count must not stop the test
 timer2:
         call    elapsed
@@ -60,7 +63,7 @@ timer4:
 timer5:
         pop     cx
         loop    timer1
-        j       baud
+        j       slowbaud
 timer6:
         mov     ax,#txt_ecnt0
         call    error
@@ -77,6 +80,11 @@ t2get:
         xchg    al,ah
         neg     ax
         ret
+
+slowbaud:                           ; the same with the slow clock, because at 15 MHz the PIT can miss a byte
+        call    slow
+        call    baud
+        br      go
 
 baud:                               ; clock of the USART: 153.6 kHz, 9600 baud
         mov     al,#0xb6
@@ -338,7 +346,7 @@ ppicheck9:
 ; ---------------------------------------------------------------------------------------------------------------------
 t_usart:
         call    go
-        call    baud
+        call    slowbaud
         mov     al,#0x37
         call    usartinit
         in      al,#USARTD
@@ -393,9 +401,10 @@ usart8:
         call    error
 usart9:
         call    picsingle
+        call    slow
+        call    baud
         mov     al,#0x17
         call    usartinit
-        call    slow
         mov     ax,#1000            ; the loop interrupts the line to the keyboard. A K7637 starts again and reports 11H
         call    setlimit
 usart10:
@@ -470,6 +479,7 @@ t_printer:
         ret
 printer1:
         call    go
+        mov     byte ptr keepfast,#1        ; a clock switch would reset port C
         call    ppimode
         mov     bx,#3
         mov     si,#2               ; /OBF = 1, no interrupt request

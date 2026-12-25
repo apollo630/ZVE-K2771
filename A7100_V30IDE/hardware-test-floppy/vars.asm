@@ -53,6 +53,8 @@ repeat: .byte   0
 stopped: .byte  0
 single: .byte   0                   ; 1: tests selected by their numbers
 plug:   .byte   0
+keepfast: .byte 0                   ; 1: do not switch the clock to measure the time
+timefast: .byte 0
 ispending: .byte 0                  ; 1: [pending] is a key that has not been used yet
 pending: .byte  0
 inlow:  .byte   0                   ; 1: the memory of the monitor is being tested, no output

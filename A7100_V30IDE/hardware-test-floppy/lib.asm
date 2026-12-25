@@ -150,8 +150,13 @@ t0get:
         neg     ax
         ret
 
-tstart:
+tstart:                             ; look if the counter runs, because at 15 MHz the PIT can miss a byte
         push    ax
+        push    bx
+        push    cx
+        call    timeslow
+        mov     cx,#5
+tstart1:
         mov     al,#0x70
         out     #PITCTL,al
         call    pause
@@ -159,16 +164,67 @@ tstart:
         out     #CNT1,al
         call    pause
         out     #CNT1,al
+        call    pause
+        call    t1get
+        mov     lasttime,ax
+        push    cx
+        mov     cx,#100
+tstart2:
+        call    t1get
+        cmp     ax,lasttime
+        jne     tstart3             ; CX is not 0
+        loop    tstart2
+tstart3:
+        mov     bx,cx
+        pop     cx
+        or      bx,bx
+        jne     tstart4
+        loop    tstart1
+tstart4:
+        xor     ax,ax
+        mov     since,ax
+        mov     since+2,ax
+        mov     stuck,ax
+        pop     cx
+        pop     bx
         pop     ax
-        mov     word ptr since,#0
-        mov     word ptr since+2,#0
-        mov     word ptr lasttime,#0
-        mov     word ptr stuck,#0
+        j       timego
+
+timeslow:                           ; the time is measured with the slow clock, so that errors of the PIT at 15 MHz do not
+        push    ax                  ; look like errors of another part. [keepfast] = 1: not in this test
+        mov     al,isfast
+        and     al,keepfast
+        xor     al,isfast
+        mov     timefast,al
+        pop     ax
+        je      timego9
+        br      slow
+timego:
+        cmp     byte ptr timefast,#0
+        je      timego9
+        br      go
+timego9:
         ret
 
-elapsed:
+t1get:                              ; AX = counter 1, counted from 0 upwards. Two reads have to agree: a wrong one at
+        push    bx                  ; 15 MHz would end a time limit much too early
+        push    cx
+        mov     cx,#10
+        call    t1get2
+t1get1:
+        mov     bx,ax
+        call    t1get2
         push    ax
-        push    bx
+        sub     ax,bx
+        cmp     ax,#50              ; at most 0.3 ms between them
+        pop     ax
+        jb      t1get9
+        loop    t1get1
+t1get9:
+        pop     cx
+        pop     bx
+        ret
+t1get2:
         mov     al,#0x40
         out     #PITCTL,al
         call    pause
@@ -178,6 +234,13 @@ elapsed:
         in      al,#CNT1
         xchg    al,ah
         neg     ax
+        ret
+
+elapsed:
+        call    timeslow
+        push    ax
+        push    bx
+        call    t1get
         mov     bx,ax
         inc     word ptr stuck
         sub     ax,lasttime
@@ -189,7 +252,7 @@ elapsed1:
         adc     word ptr since+2,#0
         pop     bx
         pop     ax
-        ret
+        j       timego
 
 setlimit:
         push    ax
@@ -200,7 +263,7 @@ setlimit:
         mov     limit+2,dx
         pop     dx
         pop     ax
-        j       tstart
+        br      tstart
 
 over:
         call    elapsed

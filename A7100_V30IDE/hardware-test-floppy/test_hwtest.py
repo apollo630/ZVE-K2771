@@ -57,6 +57,7 @@ CASES = [                                           # name, options, start from 
     ("ROM too slow", IDE + "--rom-slow 5000", 0, "~T 0D_", ["0D .*SLOW +PASSED", "CHECKSUM", "FAILED"]),
     ("OPS without errors", STD + "--ops 3 --bad-parity 2", 1, "~T 06_", [r"1:00 2:\?", "NO ERROR REGISTER", "3:40"]),
     ("PIT, rare errors", IDE + "--pit-noise 0.0001", 0, "~T 32_", ["32 .*SLOW +PASSED", "COUNTER 0, EXPECTED", "FAILED"]),
+    ("PIT errors do not disturb others", IDE + "--asp --pit-noise 0.001,1", 0, "~C F_~T 12 1A 1D 1E 34_", ok("12 1A 1D 1E", "F") + ["34 .*PASSED"]),
     ("counter 0 dead", NEW + "--pit-dead 0", 1, "~T 0A 0B_", ["COUNTER 0 OR 1", "NO INTERRUPT 2"]),
     ("counter 1 dead", IDE + "--pit-dead 1", 1, "~T 0A 0B 12 1E_", ["COUNTER 1", "0B .*PASSED", "1E .*FAST .*PASSED"]),
     ("no interrupt 2", NEW + "--irq-dead 2", 1, "~T 0B_", ["NO INTERRUPT 2"]),

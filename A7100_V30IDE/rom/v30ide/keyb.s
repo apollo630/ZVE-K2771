@@ -4,9 +4,17 @@
 
 ;------------------------------------------------------------------------------
 ; Timer 2 as clock of the USART: 9600 baud * 16
+; At 15 MHz a single access to the PIT can fail, and the keyboard would be dead until the next RESET. So the timer is
+; read 16 times after loading: it counts down from 8. If more than 2 values are higher, it is loaded again (a single
+; read can fail, too).
 ;------------------------------------------------------------------------------
 usart_baud:
         push    ax
+        push    bx
+        push    cx
+        mov     bl,#TIMER_REPEAT+1
+
+usart_baud_load:
         mov     al,#0xb6                ; mode 3, low and high byte
         out     #PIT_CTL,al
         pause
@@ -15,6 +23,31 @@ usart_baud:
         pause
         xor     al,al
         out     #PIT_CNT2,al
+        pause                           ; the first value is loaded with the next clock
+        mov     bh,#0                   ; number of good values
+        mov     cx,#16
+
+usart_baud_look:
+        mov     al,#0x80                ; keep the value for reading
+        out     #PIT_CTL,al
+        pause
+        in      al,#PIT_CNT2
+        mov     ah,al
+        pause
+        in      al,#PIT_CNT2
+        xchg    al,ah
+        cmp     ax,#9
+        adc     bh,#0                   ; 0 to 8: CF = 1
+        pause
+        loop    usart_baud_look
+        cmp     bh,#14
+        jnb     usart_baud_end
+        dec     bl
+        jne     usart_baud_load
+
+usart_baud_end:
+        pop     cx
+        pop     bx
         pop     ax
         ret
 

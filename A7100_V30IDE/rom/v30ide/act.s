@@ -88,6 +88,7 @@ act_exit_ready:
         push    ds
         pop     es
         call    init_hw
+        call    usart_baud              ; once more, with a check
         call    per_clear
 
 nmi_enable:                             ; PC7 = 1: allow the NMI (parity errors of the OPS)
