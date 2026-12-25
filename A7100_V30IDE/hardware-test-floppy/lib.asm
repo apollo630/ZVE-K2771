@@ -150,7 +150,7 @@ t0get:
         neg     ax
         ret
 
-tstart:                             ; look if the counter runs, because at 15 MHz the PIT can miss a byte
+tstart:                             ; look if the counter runs, because at 15 MHz the PIT could miss a byte
         push    ax
         push    bx
         push    cx

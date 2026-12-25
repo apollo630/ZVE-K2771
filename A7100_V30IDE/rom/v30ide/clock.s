@@ -337,6 +337,9 @@ fast_end:
 ; shifts by 55; everything else (loop, wait states, time to start and stop the timers) is the same in both runs.
 ; Not for the 8086: it needs 4 clocks per bit, and the timers would overflow.
 ; Timer 2 is the baud rate generator: usart_init has to follow.
+; Each timer is latched and read before the next one is latched. The 8253 on the card holds only one value at a time: if
+; several timers are latched together, only the first one stands still, and the others can be wrong by 256 ticks and more.
+; The delay between the timers is the same in both runs.
 ;------------------------------------------------------------------------------
 clock_count:
         mov     cl,#55
@@ -385,13 +388,7 @@ clock_shift:
         shr     ax,cl
         dec     dx
         jne     clock_shift
-        xor     al,al                   ; keep the values of all timers for reading
-        out     #PIT_CTL,al
-        pause
-        mov     al,#0x40
-        out     #PIT_CTL,al
-        pause
-        mov     al,#0x80
+        xor     al,al                   ; keep the value of timer 0 for reading
         out     #PIT_CTL,al
         pause
         in      al,#PIT_CNT0
@@ -401,6 +398,9 @@ clock_shift:
         mov     bh,al
         neg     bx
         pause
+        mov     al,#0x40                ; timer 1
+        out     #PIT_CTL,al
+        pause
         in      al,#PIT_CNT1
         mov     dl,al
         pause
@@ -408,6 +408,9 @@ clock_shift:
         mov     dh,al
         neg     dx
         mov     si,dx
+        pause
+        mov     al,#0x80                ; timer 2
+        out     #PIT_CTL,al
         pause
         in      al,#PIT_CNT2
         mov     dl,al

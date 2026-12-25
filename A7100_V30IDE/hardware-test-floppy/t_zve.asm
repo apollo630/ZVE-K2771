@@ -81,7 +81,7 @@ t2get:
         neg     ax
         ret
 
-slowbaud:                           ; the same with the slow clock, because at 15 MHz the PIT can miss a byte
+slowbaud:                           ; the same with the slow clock, because at 15 MHz the PIT could miss a byte
         call    slow
         call    baud
         br      go

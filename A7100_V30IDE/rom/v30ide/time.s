@@ -7,7 +7,7 @@
 ; There is only one time limit. A routine that waits or prints ends the limit of its caller.
 ; time_set always starts the timer again, because init_hw and other programs stop it. The output of the timer is not
 ; connected, so this disturbs nobody.
-; At 15 MHz the PIT works outside its data sheet, so a single access can fail. Without a check a lost value would stop
+; At 15 MHz the PIT works outside its data sheet, so a single access could fail. Without a check a lost value would stop
 ; the timer, and the computer would wait for ever; a wrong value would shorten a time limit by 427 ms. So
 ; time_start looks if the timer runs, and time_over starts it again if its values cannot be right.
 ; All routines keep the registers that they do not return, and work with every value of DS.

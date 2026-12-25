@@ -48,7 +48,7 @@ The connections are in the [manual](doc/Hardware-Test.md#3-test-plugs). Their so
 
 - The boot record loads the program to 10000 with the floppy driver of the ROM. The screen output also uses the ROM; everything else, also the access to the KES, is part of the program.
 - The clock switch (bit 4 of port A of the PPI) is only used if the IDE interface answers. The screen is always used with the slow clock.
-- Every wait has a time limit, measured with counter 1 of the 8253. It is read with the slow clock, so rare errors of the 8253 at 15 MHz ([known problem](../rom/v30ide/README.md#results-with-the-eproms)) make only the tests 0A, 0B and 32 fail. If the counter stands still, the waits end early instead of never; then test 1E can fail, too.
+- Every wait has a time limit, measured with counter 1 of the 8253. It is read with the slow clock, so errors of the 8253 at 15 MHz, where it works outside its data sheet, make only the tests 0A, 0B and 32 fail. If the counter stands still, the waits end early instead of never; then test 1E can fail, too. Such errors have not been seen on the machine: the timer error of the ROM V2.3 had [another cause](../timer-test-floppy/README.md#cause), the order of the accesses. This floppy always latches one counter and reads it at once, which is right.
 - The ROM V1.1 enables the NMI with each character it prints. The program disables it again, because the tests 03 and 05 also change the control byte of the ZPS and the vector of the NMI.
 - The program needs a working CPU, ROM, ABS or KGS, keyboard, floppy drive and memory from 00000 to 1FFFF. Without them the self test of the ROM ([ACT](../rom/v30ide/doc/ACT-Monitor.md)) is the tool.
 
