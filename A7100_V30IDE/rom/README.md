@@ -125,7 +125,7 @@ Runs of `cosim.py`: the instructions run on the simulated **original** ZVE with 
 | patched | ZPS and two OPS, ABS | all tests as with the original, GO |
 | patched, but bytes 4B8A and 4C6B as in the original | 1 MiB on the system bus, KGS | GENERAL `. . . ? . . . . ?` NOGO: exactly the two patched dots fail |
 
-The second run agrees with the [photo](../pics/IMG_20231231_161250_769.jpg) of the real machine from `RAM-TEST` to `:F3:`, except for the drives without a diskette. [P]
+The second run agrees with the [photo](../sram/pics/IMG_20231022_174628_436.jpg) of the real machine from `RAM-TEST` to `:F3:`, except for the drives without a diskette. [P]
 
 ```
 cd original/sim
