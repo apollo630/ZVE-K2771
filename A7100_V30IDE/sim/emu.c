@@ -873,7 +873,7 @@ static u8 ppi_in(int p)
     case 0:
         if (!(ppi.mode & 0x10)) return ppi.a;
         return (opt.plugs ? (ppi.b & 1) | (ppi.b >> 1 & 2) | (ppi.b >> 2 & 4) | (ppi.b >> 3 & 8) : 15) | (fast ? 0 : 0x10)
-            | (zps.ctl & 2 && zps.ctl & 4 ? (~zps.err & 3) << 6 : 0xC0);
+            | (zps.ctl & 2 && zps.ctl & 4 ? (zps.err & 1 ? 0 : 0x80) | (zps.err & 2 ? 0 : 0x40) : 0xC0);
     case 1: return ppi.b;
     case 2: return ppi.mode & 4 ? (ppi.c & 0xFC) | ppi.obf | ppi.intr : ppi.c;
     default: return 0xFF;
@@ -882,7 +882,7 @@ static u8 ppi_in(int p)
 
 /* ------------------------------------------------------------------ USART 8251A and keyboard */
 enum { K7637, K7672, K7672_BAD, NO_KEYBOARD };
-static struct { u8 cmd, data, rdy, brk; int phase; i64 tx_end; } us;
+static struct { u8 cmd, data, rdy, brk, loop; int phase; i64 tx_end; } us;
 static struct { u8 c[256], got[4]; int n; i64 next, brk_end; } kb = { .brk_end = NEVER };
 static const char *keys;
 static struct { const char *text, *keys; int seen; } on[64];            /* --on: keys that are typed after a text has appeared */
@@ -926,14 +926,14 @@ static void break_key(int on)           /* the line stays Low: a character 00, t
 static void usart_out(int ctl, u8 v)
 {
     if (!ctl) {
-        if (us.cmd & 0x20) { us.data = v; us.rdy = 0; }                 /* test loop, character not used */
+        if (us.cmd & 0x20) { us.data = v; us.rdy = 0; us.loop = 1; event_at(now() + 1146 * US); }       /* test loop: comes back */
         else kb_command(v);
         us.tx_end = now() + 1146 * US;
         return;
     }
     if (us.phase == 0) { us.phase = 1; return; }                        /* mode */
     int reset = v & 0x40;                                               /* internal reset, switches all outputs off */
-    if (reset) us.phase = us.rdy = v = 0;
+    if (reset) us.phase = us.rdy = us.loop = v = 0;
     if (us.cmd & 0x20 && !(v & 0x20) && opt.keyboard == K7637) kb_send((const u8 *)"\xff\x11", 2, 3 * MS);
     us.cmd = v;
     usart_irq(0);
@@ -947,6 +947,10 @@ static u8 usart_in(int ctl)
 
 static void kb_run(void)
 {
+    if (us.loop) {
+        if (now() < us.tx_end) event_at(us.tx_end);
+        else { us.loop = 0; if (us.cmd & 4 && us.cmd & 0x20) { us.rdy = 1; usart_irq(1); } }
+    }
     if (now() >= opt.break_at) { opt.break_at = NEVER; kb.brk_end = now() + 300 * MS; break_key(1); }
     if (now() >= kb.brk_end) { kb.brk_end = NEVER; break_key(0); }
     event_at(opt.break_at < kb.brk_end ? opt.break_at : kb.brk_end);
@@ -975,7 +979,7 @@ static void heard(int c)                /* compares the text on the screen with 
 static void screen(int c)
 {
     if (esc) {                                                          /* control sequences are skipped */
-        if (esc == 2 && c == 'c') { kgs.answer = "\33[?2;1c"; kgs.next = now() + 2 * MS; }    /* identification, last digit assumed */
+        if (esc == 2 && c == 'c') { kgs.answer = "\33[?2;1c"; kgs.next = now() + 2 * MS; event_at(kgs.next); }    /* identification, last digit assumed */
         if (esc == 2 ? c >= '@' : c != '[') esc = 0; else esc = 2;
         return;
     }
