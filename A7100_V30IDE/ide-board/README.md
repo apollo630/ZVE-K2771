@@ -89,7 +89,7 @@ IDE registers (`/CS1FX` = AB5, `/CS3FX` = AB4, DA0–DA2 = AB1–AB3), only even
 |---|---|
 | DB0–DB7 | BGAW (8286) pins 1–8 |
 | DB8–DB15 (`DBF`) | AEBG (8286) pins 1–8 |
-| AB1–AB3 | nets `AB1`–`AB3`, available at BGBW (8282) pins 18, 17, 16 |
+| AB1–AB3 | BGBW (8282) pins 18, 17, 16 |
 | ABC–ABF | AEBO (8282) pins 15–12 |
 | AB4, AB5 | BGBW (8282) pins 15, 14 |
 | GND | BGAO.10, BGAW.10 and BMBG.7 |

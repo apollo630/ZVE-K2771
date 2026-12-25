@@ -198,7 +198,7 @@ The full-size photos are in the shared project folder, not here. "Seen" means th
 | CN3 DB8–DBF | seen: AEBG pins 1–8 |
 | CN3 ABC–ABF | seen: AEBO pins 15, 14, 13, 12 |
 | CN3 AB4, AB5 | two wires at BGBW pins 15 and 14, the ends are partly hidden |
-| CN3 AB1–AB3 | **not visible**, hidden by plug and wires. The nets are at BGBW pins 18–16 [N], the solder points are not confirmed |
+| CN3 AB1–AB3 | **not visible**, hidden by plug and wires. BGBW pins 18, 17, 16, marked by Jens on 2026-12-25 [J], agrees with the netlist [N] |
 | CN3 GND (pins 1–3) | seen: three blue wires at BGAO.10, BGAW.10 and BMBG.7, all of them GND |
 | CN1 GND, +5 V | seen: three blue wires, one at EODI.10 (GND), two at the pads of a ceramic capacitor left of DNDI (`EHDM`, `EHDO`). Which of the two is +5 V cannot be seen |
 
@@ -350,7 +350,7 @@ The jumpers of the modified card have the factory setting (Jens, 2026-12-22). Th
 - **Switching by hand:** `Clock_Speed_Switch.txt` of Jens (2026-12-23), values seen on the machine, compared with the GAL source, the netlist and the ROM. The text calls the step `O C8,0` the switch to 15 MHz; it is not needed.
   `No device ready` after switching: Jens, 2026-12-23. BASIC under SCP 1700: Jens, 2026-12-23. The 1.3 kΩ for R3 in the text are wrong, it has 1.5 kΩ as in the schematic (Jens, 2026-12-23).
 - **Earlier version of the decoder:** it used `/ADV-IO-ADR` and answered some INTA cycles, which gave a divide error (Jens, 2026-12-23), see section 4.
-- **Connection to the ZVE:** the solder points of CN3 come from the [photos of 2026-12-24](#check-with-the-photos-of-2026-12-24) and agree with the netlist of the original. The points of AB1–AB3 are not visible there: that BGBW pins 18–16 carry these nets is certain from the netlist, that the wires are soldered there is open. An older marked photo was partly wrong and is not used as a source any more (Jens, 2026-12-25).
+- **Connection to the ZVE:** the solder points of CN3 come from the [photos of 2026-12-24](#check-with-the-photos-of-2026-12-24) and agree with the netlist of the original. The points of AB1–AB3 are not visible there; Jens marked them on 2026-12-25: BGBW pins 18, 17, 16, also in agreement with the netlist. An older marked photo was partly wrong and is not used as a source any more (Jens, 2026-12-25).
   CN1 confirmed by Jens on 2026-12-22.
 - The IDE registers are derived from the GAL equations.
 
