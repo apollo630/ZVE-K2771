@@ -2,10 +2,11 @@
 ;
 ; Description:
 ; - Starts from a floppy drive like an operating system, compares the three timers of the PIT 8253 again and again, and
-;   returns to the monitor after about 75 s. RESET stops it earlier.
-; - Purpose: find out why the self test sometimes reports a timer error after a cold start. Version 1.0 has shown on
-;   2026-12-25 that writing and reading work at both clocks, but that the timers do not always agree. This version shows
-;   how large the differences are, and if they are only there for one moment (wrong value read) or stay (wrong count).
+;   returns to the monitor after about 60 s. RESET stops it earlier.
+; - Purpose: show that the timer error of the self test comes from the order of the accesses. Version 1.1 has shown on
+;   2026-12-25 that the timers count correctly, but that the PIT on the card holds only one value at a time. This version
+;   compares two ways to read the timers: ALL = latch all three timers, then read them (ROM V2.3 to V2.5), and
+;   ONE = latch and read one timer after the other (since ROM V2.6).
 ; - One run: start all timers, then read them 9 times at intervals of about 1 ms. 250 runs for each row of the table.
 ; - README.md in this folder explains the output. Nothing is written to a floppy or to an IDE device.
 ;
@@ -27,7 +28,7 @@ CNT0        =   0xd0                ; 1.2288 MHz. Timer 1: port D2, 153.6 kHz. T
 CNT2        =   0xd4
 PITCTL      =   0xd6
 
-ROUNDS      =   5                   ; rounds of 3 rows
+ROUNDS      =   3                   ; rounds of 4 rows
 RUNS        =   250                 ; runs for each row
 SAMPLES     =   9                   ; the last one is only used to judge the one before
 RUNSIZE     =   SAMPLES*6           ; bytes of one run: 9 times the timers 0, 1, 2
@@ -118,7 +119,7 @@ round:
 round_way:
         call    measure
         mov     ax,rounds           ; start of the round in seconds
-        mov     cx,#15
+        mov     cx,#20
         mul     cx
         mov     cx,#3
         call    prword
@@ -128,31 +129,31 @@ round_way:
         mov     ax,txt_ways[bx]
         call    puts
         mov     word ptr pair,#0
-        mov     al,#10
+        mov     al,#13
         call    judge
         mov     word ptr pair,#2
-        mov     al,#44
+        mov     al,#46
         call    judge
         call    newline
         inc     word ptr way
         inc     word ptr way
-        cmp     word ptr way,#6
+        cmp     word ptr way,#8
         jb      round_way
 
         inc     word ptr rounds
         cmp     word ptr rounds,#ROUNDS
         jnb     result
-        mov     dx,#REST            ; rest of the 15 s: turns of 65536 LOOP with the slow clock, 0.284 s each
+        mov     dx,#REST            ; rest of the 20 s: turns of 65536 LOOP with the slow clock, 0.284 s each
 round_wait:
         xor     cx,cx
 round_wait1:
         loop    round_wait1
         dec     dx
         jne     round_wait
-        br      round
+        j       round
 
 ; ---------------------------------------------------------------------------------------------------------------------
-; The first run with an error for each of the three ways: size of the difference in all samples, values of the timers
+; The first run with an error for each of the four rows: size of the difference in all samples, values of the timers
 ; ---------------------------------------------------------------------------------------------------------------------
 result:
         mov     word ptr way,#0
@@ -164,7 +165,7 @@ result_way:
         mov     bx,way
         mov     ax,txt_ways[bx]
         call    puts
-        mov     al,#7
+        mov     al,#10
         call    tab
         pop     si
         lodsw                       ; pair + 1
@@ -200,8 +201,19 @@ result_raw:
 result_next:
         inc     word ptr way
         inc     word ptr way
-        cmp     word ptr way,#6
+        cmp     word ptr way,#8
         jb      result_way
+        mov     ax,#txt_all         ; all errors of both ways to read the timers
+        call    puts
+        mov     ax,totals
+        mov     cx,#1
+        call    prword
+        mov     ax,#txt_one
+        call    puts
+        mov     ax,totals+2
+        mov     cx,#1
+        call    prword
+        call    newline
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Back to the monitor through the vector of INT 3, as the IDE boot loader does it
@@ -244,15 +256,15 @@ exit_slow:
         retf
 
 ; ---------------------------------------------------------------------------------------------------------------------
-; 250 runs. [way] = 0: everything with the slow clock. 2: everything at 15 MHz, as in the ROM. 4: the waits at 15 MHz,
-; all accesses to the timers with the slow clock
+; 250 runs. [way] = 0 and 2: latch all timers, then read them. 4 and 6: latch and read one timer after the other.
+; 0 and 4: slow clock, 2 and 6: 15 MHz
 ; ---------------------------------------------------------------------------------------------------------------------
 measure:
         mov     di,#samples
         mov     word ptr runs,#RUNS
         mov     word ptr clk,#0
-        cmp     word ptr way,#2
-        jne     measure_run
+        test    byte ptr way,#2
+        je      measure_run
         mov     word ptr clk,#2
         call    go                  ; stays on
 measure_run:
@@ -280,19 +292,11 @@ measure_start:
 measure_sample:
         mov     bx,way
         mov     cx,waits[bx]        ; about 1 ms
-        cmp     bx,#4
-        je      measure_mixed
 measure_wait:
         loop    measure_wait
-        j       measure_read
-measure_mixed:
-        mov     word ptr clk,#2
-        call    go
-measure_wait2:
-        loop    measure_wait2
-        call    slow
-measure_read:
         xor     si,si
+        cmp     bx,#4
+        jnb     measure_one
 measure_latch:
         mov     al,ctl[si]          ; keep the values of all timers for reading
         out     #PITCTL,al
@@ -313,10 +317,32 @@ measure_get:
         inc     dx
         cmp     dx,#CNT2
         jbe     measure_get
+        j       measure_next
+measure_one:
+        mov     dx,#CNT0
+measure_one_timer:
+        mov     al,ctl[si]          ; keep the value of this timer and read it at once
+        out     #PITCTL,al
+        call    pause
+        in      al,dx
+        mov     ah,al
+        call    pause
+        in      al,dx
+        call    pause
+        xchg    al,ah
+        stosw
+        inc     dx
+        inc     dx
+        inc     si
+        cmp     si,#3
+        jb      measure_one_timer
+measure_next:
         dec     bp
         jne     measure_sample
         dec     word ptr runs
-        jne     measure_run
+        je      measure_end
+        br      measure_run
+measure_end:
         br      slow
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -407,6 +433,13 @@ judge_next:
         cmp     si,#samples+RUNS*RUNSIZE
         jb      judge_run
 
+        mov     ax,counts
+        add     ax,counts+2
+        add     ax,counts+4
+        mov     bx,way
+        shr     bx,#1
+        and     bl,#2
+        add     totals[bx],ax
         pop     ax                  ; print the three numbers and the two most frequent sizes
         push    ax
         call    tab
@@ -704,22 +737,26 @@ prhex2:
 ; Texts and data
 ; ---------------------------------------------------------------------------------------------------------------------
 txt_title:
-        .ascii  "TIMER TEST 1.1 FOR THE A7100_V30IDE: DO THE TIMERS 0, 1, 2 AGREE? STOP = RESET"
+        .ascii  "TIMER TEST 1.2 FOR THE A7100_V30IDE: READING THE TIMERS 0, 1, 2. STOP = RESET"
+        .byte   10
+        .ascii  "ALL = LATCH ALL TIMERS, THEN READ THEM. ONE = LATCH AND READ ONE BY ONE"
         .byte   10
         .ascii  "250 RUNS IN EACH ROW. NUMBER OF ERRORS, THEN SIZE*NUMBER, SIZE IN 1/1.2288 us"
         .byte   10
-        .ascii  "          TIMER 2 AGAINST 0                 TIMER 1 AGAINST 0"
+        .ascii  "             TIMER 2 AGAINST 0                TIMER 1 AGAINST 0"
         .byte   10
-        .ascii  "  s       START JUMP STEP                   START JUMP STEP"
+        .ascii  "  s          START JUMP STEP                  START JUMP STEP"
         .byte   10,0
 txt_ways:
-        .word   txt_slow,txt_fast,txt_mixed
-txt_slow:
-        .asciz  "SLOW"
-txt_fast:
-        .asciz  "15MHz"
-txt_mixed:
-        .asciz  "MIXED"
+        .word   txt_all_slow,txt_all_fast,txt_one_slow,txt_one_fast
+txt_all_slow:
+        .asciz  "ALL SLOW"
+txt_all_fast:
+        .asciz  "ALL 15MHz"
+txt_one_slow:
+        .asciz  "ONE SLOW"
+txt_one_fast:
+        .asciz  "ONE 15MHz"
 txt_pairs:
         .word   txt_pair2,txt_pair1
 txt_pair2:
@@ -727,14 +764,20 @@ txt_pair2:
 txt_pair1:
         .asciz  "1-0"
 txt_at:
-        .asciz  "  AT "
+        .asciz  " AT "
+txt_all:
+        .asciz  ">>> ERRORS WITH ALL: "
+txt_one:
+        .asciz  ", WITH ONE: "
 
 ctl:    .byte   0,0x40,0x80         ; mode words of the timers
         .even
-waits:  .word   230,715,715         ; turns of LOOP for about 1 ms: slow, 15 MHz, mixed
+waits:  .word   230,715,230,715     ; turns of LOOP for about 1 ms
 clk:    .word   0                   ; clock for "go": 0 slow, 2 fast
 rounds: .word   0
+totals: .word   0,0                 ; errors with ALL and ONE
 examples:
+        .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0
         .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0
         .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0
         .word   0,0,0,0,0,0,0,0,0,0,0,0,0,0

@@ -32,7 +32,8 @@ static struct {
     int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget;
     double slow, fast;                  /* clocks in MHz */
     double seconds;                     /* limit */
-    double pit_noise, pit_bit_p;            /* see --pit-noise, --pit-bit */
+    double pit_noise, pit_bit_p, ram_mix;   /* see --pit-noise, --pit-bit, --ram-mix */
+    int pit_latches;                        /* see --pit-latches */
     double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
     double kes_pulse;                   /* shortest reset pulse in ns */
     double ide_ready[2], kgs_start;
@@ -57,7 +58,7 @@ static struct {
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
     .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
     .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1,
-    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .parity_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .irq_dead = -1, .fd_bad = -1, .fd_change = -1, .break_at = NEVER, .keys = "",
+    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .parity_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .pit_latches = 1, .ram_mix = 0.5, .irq_dead = -1, .fd_bad = -1, .fd_change = -1, .break_at = NEVER, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -115,7 +116,8 @@ static i64 q[6], room, busfree;         /* prefetch queue: time when each byte a
 static int qh, qn, mc;                  /* mc: data cycles of this instruction, as in the clock tables */
 static i64 opcode;                      /* time when the CPU took the first byte of the instruction */
 static u16 qip;
-static unsigned toggle, reads_rom, reads_ram;
+static double mix;                      /* SRAM card at 15 MHz: 3 or 4 wait states, see --ram-mix */
+static unsigned reads_rom, reads_ram;
 
 static int waits(u32 a)
 {
@@ -128,7 +130,11 @@ static int waits(u32 a)
         return f < 5 ? 1 : 6;
     if (opt.ops)                        /* 466 to 490 ns */
         return f < 5 ? 3 : 10;
-    return f < 5 ? 1 : f < 12.5 ? 2 : f < 14 ? 3 : 3 + (toggle++ & 1);
+    if (f < 14) return f < 5 ? 1 : f < 12.5 ? 2 : 3;
+    mix += opt.ram_mix;
+    if (mix < 1) return 3;
+    mix -= 1;
+    return 4;
 }
 
 static void fetch(i64 at)
@@ -775,7 +781,9 @@ static void pic_out(int a, u8 v)
 
 /* ------------------------------------------------------------------ PIT 8253 */
 static struct { u8 mode, rw, latched, ff, wff; u16 init, latch; i64 start; } pit[3];
-static const double pit_ps[3] = { 1e6 / 1.2288, 1e6 / 0.1536, 1e6 / 1.2288 };
+#define PIT_MHZ (1.2288 * 1.00002)       /* the CPU has its own crystal, two crystals are never exactly equal */
+static const double pit_ps[3] = { 1e6 / PIT_MHZ, 8e6 / PIT_MHZ, 1e6 / PIT_MHZ };
+#define PIT_STROBE 2                    /* clocks before the end of a read cycle in which a count changes the value, see pit_read */
 static i64 pit_due = NEVER;
 
 static i64 ticks(int c)
@@ -807,7 +815,7 @@ static void pit_out(int c, u8 v)
     if (c == 3) {
         c = v >> 6;
         if (c == 3) return;
-        if (!(v & 0x30)) { if (!pit[c].latched) { pit[c].latch = pit_value(c); pit[c].latched = 1; if (c == opt.pit_bit[0] && drand48() < opt.pit_bit_p) pit[c].latch ^= 1 << opt.pit_bit[1]; } return; }
+        if (!(v & 0x30)) { if (!pit[c].latched && (opt.pit_latches == 3 || !(pit[0].latched | pit[1].latched | pit[2].latched))) { pit[c].latch = pit_value(c); pit[c].latched = 1; if (c == opt.pit_bit[0] && drand48() < opt.pit_bit_p) pit[c].latch ^= 1 << opt.pit_bit[1]; } return; }
         pit[c].mode = v >> 1 & 7; pit[c].rw = v >> 4 & 3; pit[c].ff = pit[c].wff = pit[c].latched = 0; pit[c].start = -1;
         if (!c) { pit_due = NEVER; irq(2, pit[c].mode != 0); }
         return;
@@ -837,10 +845,15 @@ static u8 pit_in(int c)
     return pit_read(c) ^ 1 << (int)(drand48() * 8);
 }
 
+/* The M5L8253P-5 on the card holds only one value at a time (timer test floppy, 2026-12-25): if a second counter is latched
+   before the first one has been read, the command has no effect, and the second counter is read while it counts. Then the high
+   byte is newer than the low byte, and if it counts during a read pulse, all bits are 0 that are 0 in the old or in the new value */
 static u8 pit_read(int c)
 {
     if (c == 3) return 0xFF;
     u16 v = pit[c].latched ? pit[c].latch : pit_value(c);
+    if (!pit[c].latched && opt.pit_latches == 1 && pit[c].start >= 0 && (pit[c].mode & 3) < 2 && c != opt.pit_dead && c != opt.pit_slip)
+        v &= pit[c].init - ((i64)((now() - PIT_STROBE * period) / pit_ps[c]) - pit[c].start);
     if (pit[c].rw != 3) { pit[c].latched = 0; return pit[c].rw == 1 ? v : v >> 8; }
     pit[c].ff ^= 1;
     if (pit[c].ff) return v;
@@ -2321,6 +2334,7 @@ static void usage(void)
          "  --kes-forget           start commands that come while the KES is busy are lost\n"
          "  --ide-ready0 --ide-ready1 MS   time from the end of the IDE reset to BSY = 0\n"
          "  --kgs-start MS         self test of the terminal card\n"
+         "  --ram-mix P            SRAM card at 15 MHz: part of the accesses with 4 wait states instead of 3, 0 to 1 (default 0.5)\n"
          "  --ram-waits N          wait states of the RAM (default: as measured and simulated for the clock)\n"
          "  --rom-slow --ram-slow N   fault: every N-th read at the fast clock gives wrong data\n"
          "  --ram-fault ADDRESS    fault: bit 0 of this byte is always 1; --ram-line N: address line N is always 0\n"
@@ -2329,6 +2343,7 @@ static void usage(void)
          "  --bad-parity N         fault: the N-th OPS reports no parity errors\n"
          "  --pit-dead N           fault: this counter of the PIT does not run; --irq-dead N: this interrupt line is broken\n"
          "  --pit-lost C,N,M       fault: at the fast clock counter C does not get the values number N to N + M - 1 that are loaded\n"
+         "  --pit-latches 3        the PIT holds the values of all three counters at once, like an 82C54 (default 1: only one, as on the card)\n"
          "  --pit-bit C,B,P        fault: with the probability P bit B is wrong when the value of counter C is latched\n"
          "  --pit-slip C,S         fault: counter C loses 1 of 100 clocks from S seconds after the start on\n"
          "  --pit-noise P,SEED     fault: at the fast clock every access to the PIT fails with the probability P\n"
@@ -2412,6 +2427,8 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--idle")) { opt.idle_stop = atoi(v); i++; }
         else if (!strcmp(a, "--rom-slow")) { opt.rom_slow = atoi(v); i++; }
         else if (!strcmp(a, "--ram-slow")) { opt.ram_slow = atoi(v); i++; }
+        else if (!strcmp(a, "--ram-mix")) { opt.ram_mix = atof(v); i++; }
+        else if (!strcmp(a, "--pit-latches")) { opt.pit_latches = atoi(v); i++; }
         else if (!strcmp(a, "--ram-waits")) { opt.ram_waits = atoi(v); i++; }
         else if (!strcmp(a, "--log-io")) { opt.io_log = atoi(v); i++; }
         else if (!strcmp(a, "--dump")) { opt.dump = v; i++; }

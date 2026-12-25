@@ -4,7 +4,7 @@
 
 ;------------------------------------------------------------------------------
 ; Timer 2 as clock of the USART: 9600 baud * 16
-; At 15 MHz a single access to the PIT can fail, and the keyboard would be dead until the next RESET. So the timer is
+; At 15 MHz a single access to the PIT could fail, and the keyboard would be dead until the next RESET. So the timer is
 ; read 16 times after loading: it counts down from 8. If more than 2 values are higher, it is loaded again (a single
 ; read can fail, too).
 ;------------------------------------------------------------------------------

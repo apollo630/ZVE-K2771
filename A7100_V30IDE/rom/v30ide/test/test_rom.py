@@ -22,7 +22,7 @@ SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
 OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
 
-START = ["A C T - A7100 CONFIDENCE TEST, V2.5 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+START = ["A C T - A7100 CONFIDENCE TEST, V2.6 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
 SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "RAM <= 992K . . . . . . . . GO"]
 SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
@@ -39,7 +39,7 @@ SLOW = "AT 3.69 MHz "
 FAST_ONLY = "15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
 DEVICES = "--hd0 {ide} --hd1 none "
 
-RAM_COPY = ["LOADING ................ OK", "V2.5 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
+RAM_COPY = ["LOADING ................ OK", "V2.6 V30IDE FROM RAM 20", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "KEYBOARD . . . . . GO", "RAM-TEST TOTAL MEMORY = 960K",
             "ABS or KGS/ABG - - - - - - - - GO", "PIC . . *. ?. GO", "ROMCHECKSUM . GO", "KES . . . . . . . GO"]
 
 CASES = [
@@ -147,6 +147,9 @@ CASES = [
     ("timer 0 not loaded once, time-out", "--pit-lost 0,8,1 --hd0 {ide}", ["GENERAL . . . - . . . . . GO", "TIME-OUT TEST, REPETITIONS: 1", KERNEL, "!NOGO", "!DISAGREE"]),
     ("timer 0 fails always at 15 MHz", "--pit-lost 0,1,1000000", ["CPU 15.00 MHz . ? . . . TIMERS DISAGREE NOGO", "REPETITIONS: 99", "USART/TIMER . . GO", "PIC ? . *. ?. NOGO", SLOW + ". . *. ?. GO", FAST_ONLY,
                                                                       "GENERAL . . . - . . . . . GO"] + NOGO + ["!EXPECTED"]),
+    # The PIT holds only one value at a time. V2.3 reported a timer error with these mixtures of 3 and 4 wait states
+    ("moment of the timer error of V2.3, 1", "--ram-mix 0.6125 --hd0 {ide}", ["CLOCK SWITCHED GO", "GENERAL . . . - . . . . . GO", KERNEL, "!NOGO", "!DISAGREED"]),
+    ("moment of the timer error of V2.3, 2", "--ram-mix 0.6875 --hd0 {ide}", ["CLOCK SWITCHED GO", "GENERAL . . . - . . . . . GO", KERNEL, "!NOGO", "!DISAGREED"]),
     ("2 of 100 accesses to the PIT fail", "--pit-noise 0.02,1 --hd0 {ide}", ["CPU 15.00 MHz . . . . . CLOCK SWITCHED GO", "REPETITIONS: ", KERNEL, "!NOGO"]),
     ("1 of 10 accesses to the PIT fails", "--pit-noise 0.1,3 --hd0 {ide}", ["CLOCK SWITCHED GO", "GENERAL . . . - . . . . . GO", "REPETITIONS: ", KERNEL, "!NOGO"]),
     ("timer 2 not loaded for the baud rate", "--pit-lost 2,5,3 --hd0 {ide}", ["KEYBOARD . . . . . GO", KERNEL, "!NOGO"]),
@@ -182,7 +185,7 @@ def random_cases(number, seed):
     for number in range(number):
         busy = ms(-3, 0)
         request = float(rnd.choice([ms(-3, 0), rnd.uniform(0.2, 0.7)]))     # the second range hits the start of the interrupt test
-        options = ["--slow", "%.4f" % rnd.choice([3.6864, 3.6864, 4.9152, rnd.uniform(3.4, 5.3)]), "--fast", "%.4f" % rnd.choice([15, 15, 15, 12, rnd.uniform(8, 16.3)]),
+        options = ["--slow", "%.4f" % rnd.choice([3.6864, 3.6864, 4.9152, rnd.uniform(3.4, 5.3)]), "--fast", "%.4f" % rnd.choice([15, 15, 15, 12, rnd.uniform(8, 16.3)]), "--ram-mix", "%.4f" % rnd.random(),
                    "--kes-start", ms(-2, 2.5), "--kes-first", ms(-2, 1.5), "--kes-busy", busy, "--kes-int", "%.4f" % (float(busy) + request), "--kes-op", ms(-1, 2),
                    "--kes-poll", ms(-2, 1), "--kes-sector", ms(-1, 1), "--ide-ready0", ms(-1, 3), "--ide-ready1", ms(-1, 3), "--kgs-start", "%.0f" % rnd.uniform(500, 19000)]
         options += rnd.choice([["--keyboard", "k7637"], ["--keyboard", "k7672"], ["--keyboard", "k7672", "--k7672-wiring"]])
@@ -201,7 +204,7 @@ def random_cases(number, seed):
         key = rnd.choice(["", "", "T", "?", "c"])
         if key:
             options += ["--keys", key]
-        yield "random %d: %s" % (number, " ".join(options)), " ".join(options + ["--seconds", "200", "--idle", "10"]), [MONITOR[0] if key == "c" else end, "!NOGO"]
+        yield "random %d: %s" % (number, " ".join(options)), " ".join(options + ["--seconds", "200", "--idle", "10"]), [MONITOR[0] if key == "c" else end, "!NOGO", "!DISAGREED"]
 
 
 def make_images():

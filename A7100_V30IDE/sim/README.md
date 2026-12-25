@@ -114,9 +114,10 @@ commands, ports and tones.
 | Part | Model |
 |---|---|
 | CPU | V30 or 8086, instruction by instruction. V30: clock counts of the data sheet, prefetch queue, wait states. 8086: rough clock counts |
-| wait states | EPROM and ports 1; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 or 4 in turn at 15 MHz ([above](#memory-accesses-run_mempy)) |
+| wait states | EPROM and ports 1; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 or 4 in turn at 15 MHz ([above](#memory-accesses-run_mempy)). `--ram-mix P` changes the part with 4, which moves the moments of all accesses a little |
 | clock switch | bit 4 of port A of the PPI, as on the piggyback board. The time goes on correctly when the clock changes |
-| PIT, PIC, PPI, USART | what ACT, monitor and operating systems use, NMI, tone; keyboards K7637.9x and K7672, or none; BREAK |
+| PIT | 1.2288 MHz and 153.6 kHz, 20 ppm more than the nominal value, because the CPU has another crystal. **Holds only one latched value at a time, as the M5L8253P-5 on the card** ([measured](../timer-test-floppy/README.md#cause)): a counter that is read without a latched value can be wrong at a carry and while it counts. `--pit-latches 3`: holds all three, like an 82C54 |
+| PIC, PPI, USART | what ACT, monitor and operating systems use, NMI, tone; keyboards K7637.9x and K7672, or none; BREAK |
 | terminal card KGS or ABS | text with the control sequences for cursor, erasing, rolling, tabs and modes, VT52 mode, second character set (shown as `#`), answers to the status, position and identification requests, errors of wrong sequences in the status register, diagnosis data and test picture of the KGS, reset. Attributes are accepted but not shown. No graphics |
 | KES | wake-up block, CCB, CIB, IOPB, reset, interrupt; functions 00–08, 0C (complete UA 880 with CTC, and AFS in a loop), 0D, 0E, 0F; versions 1.0; four 5.25 inch drives with images in the formats of SCP/MUTOS (653312 bytes) and CP/K (816128 bytes). **Reads and seeks are much faster than on a real drive or Gotek** |
 | IDE | two devices with IDENTIFY and READ SECTORS, times after a reset, images as in the real machine |

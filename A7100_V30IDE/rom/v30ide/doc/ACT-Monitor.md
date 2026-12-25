@@ -4,7 +4,7 @@ ROM of the CPU card ZVE K2771.10 with the V30IDE board
 
 | Subject | Valid for |
 |---|---|
-| ROM | version V2.5 with monitor V1.4 |
+| ROM | version V2.6 with monitor V1.4 |
 | CPU card | ZVE K2771.10 with NEC V30 and V30IDE board (clock 3.69 and 15 MHz, IDE interface) |
 | Memory | memory card without parity with up to 1 MiB, or 1 to 3 cards OPS K3571 |
 | Terminal card | ABS K7071, or KGS K7070 with ABG K7072 |
@@ -24,7 +24,7 @@ The source files of the ROM are described in the [README of the ROM](../README.m
 ### 1.1 Screen after a successful test
 
 ```
-A C T - A7100 CONFIDENCE TEST, V2.5 V30IDE VERSION, 2026-12-25
+A C T - A7100 CONFIDENCE TEST, V2.6 V30IDE VERSION, 2026-12-25
  TEST:                                                        STATUS:
 CPU 3.69 MHz   . . . .      NEC V30                             GO
 CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -134,7 +134,7 @@ RAM-TEST                    TOTAL MEMORY = 992K
   15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz
 ```
 
-**Repetition of the timer tests.** At 15 MHz the read and write pulses for the port chips are very short. So a single access to the timer chip PIT 8253 can fail although the chip is good. Therefore every check that uses the timers is repeated with the same clock if it fails: up to 99 times at 15 MHz, up to 9 times with the slow clock. If one repetition passes, the check has passed, the result is `GO`, and the system is started as usual. An additional line below the test says that this has happened:
+**Repetition of the timer tests.** At 15 MHz the read and write pulses for the port chips are very short. So a single access to the timer chip PIT 8253 could fail although the chip is good. Therefore every check that uses the timers is repeated with the same clock if it fails: up to 99 times at 15 MHz, up to 9 times with the slow clock. If one repetition passes, the check has passed, the result is `GO`, and the system is started as usual. An additional line below the test says that this has happened:
 
 | Message | Lines | Meaning |
 |---|---|---|
@@ -163,7 +163,7 @@ The last line shows the result and what the computer does next.
 
 A floppy disk that cannot be read gives `NOGO` in the line of its drive, but it does not change the result of the ACT.
 
-The monitor starts with the message `MONITOR  A 7100, V1.4`. V1.4 is the version of the monitor, V2.5 the version of the complete ROM.
+The monitor starts with the message `MONITOR  A 7100, V1.4`. V1.4 is the version of the monitor, V2.6 the version of the complete ROM.
 
 ### 1.6 Keys
 
@@ -183,7 +183,7 @@ The *RAM floppy* is a boot floppy that contains a copy of the ROM. It loads the 
 
 | Subject | Difference |
 |---|---|
-| Title | It contains `V2.5 V30IDE FROM RAM` instead of `V2.5 V30IDE VERSION`. |
+| Title | It contains `V2.6 V30IDE FROM RAM` instead of `V2.6 V30IDE VERSION`. |
 | RAM-TEST | The copy of the ROM occupies the RAM from F0000 to F7FFF. This part is not tested, so the screen shows `960K` instead of `992K`. |
 | ABS or KGS/ABG | All 8 symbols are `-`. The terminal card can be tested only once after a RESET, and the ROM in the EPROMs has done this before the floppy was started. |
 | ROMCHECKSUM and the lines `CPU` | They test the EPROMs on the CPU card, not the copy in the RAM. The copy is checked by the program that loads it. |
@@ -207,7 +207,7 @@ These tests run directly after RESET with the slow clock. They have no line of t
 4. **Interrupt controller.** The PIC 8259A is set up, and all interrupts are switched off.
 5. **Clock and timers.** The ROM measures the clock of the CPU with the three timers of the PIT 8253, see below. An error of timer 1 or timer 2 is a fatal error: timer 1 is needed for all waiting times, and timer 2 for the connection to the keyboard.
 
-**How the clock is measured.** The CPU executes the same short program twice. In the first run it shifts a register 600 times by 55 bits, in the second run 600 times by 255 bits. The second run takes exactly 120,000 clocks more. Everything else, for example the time for the memory accesses, is the same in both runs and cancels out. All three timers measure the time of both runs.
+**How the clock is measured.** The CPU executes the same short program twice. In the first run it shifts a register 600 times by 55 bits, in the second run 600 times by 255 bits. The second run takes exactly 120,000 clocks more. Everything else, for example the time for the memory accesses, is the same in both runs and cancels out. All three timers measure the time of both runs. At the end of a run the ROM latches the value of one timer and reads it before it latches the next one, because the PIT 8253 holds only one latched value at a time. The short delays between the timers are also the same in both runs.
 
 - Clock in MHz = 120,000 / (time of the second run − time of the first run, in µs). The times of timer 2 are used, or those of timer 0 if timer 2 is defective.
 - The three timers must give the same time, apart from small tolerances: timers 0 and 2 count with 1.2288 MHz and may differ by 6 counts. Timer 1 counts with 153.6 kHz, so it is less precise. It may differ from the others by 5 of its own counts.
@@ -629,7 +629,7 @@ The result `GO` means that the computer can boot, and that the memory, the chips
 |---|---|
 | `CPU 15.00 MHz  . . ? ? .` and `STAYING AT 3.69 MHz` | The EPROMs are too slow for 15 MHz. Use faster ones. |
 | `CPU 3.69 MHz   . . . ?` and `ROMCHECKSUM    ?   EPROM nnn` | The EPROM with this number is defective, wrongly programmed, in the wrong socket, or has a bad contact. |
-| `TIMERS DISAGREED`, `TIMER INTERRUPT` or `TIME-OUT TEST` with `REPETITIONS`, but `GO` | A single access to the timer chip PIT 8253 has failed at 15 MHz and was repeated. Harmless if it is rare. |
+| `TIMERS DISAGREED`, `TIMER INTERRUPT` or `TIME-OUT TEST` with `REPETITIONS`, but `GO` | A check with the timer chip PIT 8253 has failed at first, for example because of a single bad access, and was repeated with success. Harmless if it is rare. |
 | `CPU 15.00 MHz  . ? . . .` with `TIMERS DISAGREE` | The timer chip PIT 8253 does not work at 15 MHz or is defective. |
 | `CPU 3.69 MHz   . ? . . .` with `EXPECTED AT LEAST 7.50 MHz` | The clock switch on the V30IDE board or its fast oscillator. |
 | `RAM <= …` with one `?` | A memory chip is defective or has a bad contact. The line `FIRST ERROR` shows the address and the byte. |
@@ -695,9 +695,9 @@ After the RAM test the memory from 01000 on contains the value 5AA5, except for 
 
 ## 7. Differences from the ACT of the original ROM V1.1
 
-| Subject | Original V1.1 | V2.5 |
+| Subject | Original V1.1 | V2.6 |
 |---|---|---|
-| Title | `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.5, `V30IDE VERSION` and the date |
+| Title | `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.6, `V30IDE VERSION` and the date |
 | CPU | no line | two lines `CPU` with the type of the CPU, the measured clock and the test at 15 MHz |
 | Times | waiting loops, which are correct for one clock only | all times are measured with a timer. A check of the timers that fails is repeated at once, every other test that fails with the slow clock |
 | Type of memory | the cards ZPS and OPS are required. With 992 K without parity the ACT ends with `ABORTED` | memory without parity is allowed (`RAM <= 992K`). The ZPS is not supported |
