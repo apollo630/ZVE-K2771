@@ -4,7 +4,7 @@ ROM of the CPU card ZVE K2771.10 with the V30IDE board
 
 | Subject | Valid for |
 |---|---|
-| ROM | version V2.3 with monitor V1.4 |
+| ROM | version V2.4 with monitor V1.4 |
 | CPU card | ZVE K2771.10 with NEC V30 and V30IDE board (clock 3.69 and 15 MHz, IDE interface) |
 | Memory | memory card without parity with up to 1 MiB, or 1 to 3 cards OPS K3571 |
 | Terminal card | ABS K7071, or KGS K7070 with ABG K7072 |
@@ -24,7 +24,7 @@ The source files of the ROM are described in the [README of the ROM](../README.m
 ### 1.1 Screen after a successful test
 
 ```
-A C T - A7100 CONFIDENCE TEST, V2.3 V30IDE VERSION, 2026-12-24
+A C T - A7100 CONFIDENCE TEST, V2.4 V30IDE VERSION, 2026-12-25
  TEST:                                                        STATUS:
 CPU 3.69 MHz   . . . .      NEC V30                             GO
 CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -98,21 +98,21 @@ The table shows a start without errors at 15 MHz with 992 K of RAM and a KGS.
 | Seconds after RESET | What happens | Lines on the screen |
 |---|---|---|
 | 0 | Tests with the slow clock (3.69 MHz): type of the CPU, first 4 K of the RAM, interrupt controller, clock and timers, check sum of the EPROMs | stored: title, `CPU 3.69 MHz` |
-| about 0.6 | A program in the RAM switches to 15 MHz and tests whether the CPU card works with this clock. If it does, 15 MHz stays on | stored: `CPU 15.00 MHz` |
-| until 2.7 | Wait of 2 s until the keyboard and the cards are ready, then the tests of the USART and the keyboard | stored: `USART/TIMER`, `KEYBOARD` |
-| 2.7–3.3 | Long tone. From now on the key BREAK is accepted, see [Keys](#16-keys) | |
-| 3.3–6.3 | Time for the operator to press BREAK | |
-| 6.4 | Short tone, then the ROM looks for the memory and tests it. With OPS cards the parity test follows | stored: `RAM-TEST`, `PARITY-TEST` |
-| 9.2 | Short tone: the memory tests are finished | |
-| 9.4 | The terminal card is ready (a KGS needs about 9 s). It is tested, then all stored lines appear at once | all lines up to `ABS or KGS/ABG` |
-| 9.6–12.7 | PIC test. It includes 3 s in which the operator can press a key | `PIC` |
-| 12.8 | EPROMs, timers, time-out circuit, ports | `ROMCHECKSUM`, `GENERAL` |
-| 12.8–13.2 | Disk controller, floppy drives, IDE devices | `STORAGE-DEVICES` |
-| 13.4 | Result, then the operating system or the monitor starts | |
+| about 0.6 | A program in the RAM switches to 15 MHz, waits 0.1 s, and tests whether the CPU card works with this clock. If it does, 15 MHz stays on | stored: `CPU 15.00 MHz` |
+| until 2.9 | Wait of 2 s until the keyboard and the cards are ready, then the tests of the USART and the keyboard | stored: `USART/TIMER`, `KEYBOARD` |
+| 2.9–3.5 | Long tone. From now on the key BREAK is accepted, see [Keys](#16-keys) | |
+| 3.5–6.5 | Time for the operator to press BREAK | |
+| 6.6 | Short tone, then the ROM looks for the memory and tests it. With OPS cards the parity test follows | stored: `RAM-TEST`, `PARITY-TEST` |
+| 9.4 | Short tone: the memory tests are finished | |
+| 9.5 | The terminal card is ready (a KGS needs about 9 s). It is tested, then all stored lines appear at once | all lines up to `ABS or KGS/ABG` |
+| 9.7–12.8 | PIC test. It includes 3 s in which the operator can press a key | `PIC` |
+| 12.9 | EPROMs, timers, time-out circuit, ports | `ROMCHECKSUM`, `GENERAL` |
+| 13.0–13.3 | Disk controller, floppy drives, IDE devices | `STORAGE-DEVICES` |
+| 13.5 | Result, then the operating system or the monitor starts | |
 
 The ACT takes longer if there is a disk in a floppy drive, or if a test fails and is repeated.
 
-**Why the first lines appear late.** The terminal card needs about 9 s for its own self test and cannot show anything before. The ROM stores its lines in the RAM (00C50–00EFF) until then and prints them together. So the screen shows all lines in the order in which the tests were made. The memory for the lines is large enough for the longest case: 3 OPS cards, and all tests fail and are repeated.
+**Why the first lines appear late.** The terminal card needs about 9 s for its own self test and cannot show anything before. The ROM stores its lines in the RAM (00C70–00EFF) until then and prints them together. So the screen shows all lines in the order in which the tests were made. The memory for the lines is large enough for the longest case: 3 OPS cards, and all tests fail and are repeated.
 
 ### 1.4 What happens when a test fails
 
@@ -134,6 +134,18 @@ RAM-TEST                    TOTAL MEMORY = 992K
   15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz
 ```
 
+**Repetition of the timer tests.** At 15 MHz the read and write pulses for the port chips are very short. So a single access to the timer chip PIT 8253 can fail although the chip is good. Therefore every check that uses the timers is repeated up to 9 times with the same clock if it fails. If one repetition passes, the check has passed, the result is `GO`, and the system is started as usual. An additional line below the test says that this has happened:
+
+| Message | Lines | Meaning |
+|---|---|---|
+| `TIMERS DISAGREED (9830 1229 14023), REPETITIONS: 1` | `CPU`, `USART/TIMER`, `GENERAL` | The three timers did not give the same time when the clock was measured, see [How the clock is measured](#21-tests-before-the-first-line). The numbers in brackets are the counts of the timers 0, 1 and 2 in the last bad measurement. Timers 0 and 2 should have the same number, timer 1 one eighth of it. At 15 MHz the correct numbers are 9830, 1229 and 9830. In this example timer 2 was wrong. |
+| `TIMER INTERRUPT, REPETITIONS: 1` | `PIC` | The interrupt of timer 0 did not come at first (check 1). |
+| `TIME-OUT TEST, REPETITIONS: 1` | `GENERAL` | The measured time of the time-out was wrong at first (check 4 or 5). |
+
+`REPETITIONS: 1` means that the first repetition was good. If all 9 repetitions fail, the check has failed, and the line ends with `NOGO`. A message that appears now and then is harmless. If it appears at every start, the timer chip should be examined.
+
+The time limits of the ROM are protected in a similar way: the ROM starts timer 1 again if it has stopped or gives an impossible value. There is no message for this.
+
 Some errors are so serious that the ACT cannot continue. They are signalled with tones and lamps, see [Fatal errors](#3-fatal-errors).
 
 ### 1.5 Result of the ACT
@@ -151,7 +163,7 @@ The last line shows the result and what the computer does next.
 
 A floppy disk that cannot be read gives `NOGO` in the line of its drive, but it does not change the result of the ACT.
 
-The monitor starts with the message `MONITOR  A 7100, V1.4`. V1.4 is the version of the monitor, V2.3 the version of the complete ROM.
+The monitor starts with the message `MONITOR  A 7100, V1.4`. V1.4 is the version of the monitor, V2.4 the version of the complete ROM.
 
 ### 1.6 Keys
 
@@ -171,7 +183,7 @@ The *RAM floppy* is a boot floppy that contains a copy of the ROM. It loads the 
 
 | Subject | Difference |
 |---|---|
-| Title | It contains `V2.3 V30IDE FROM RAM` instead of `V2.3 V30IDE VERSION`. |
+| Title | It contains `V2.4 V30IDE FROM RAM` instead of `V2.4 V30IDE VERSION`. |
 | RAM-TEST | The copy of the ROM occupies the RAM from F0000 to F7FFF. This part is not tested, so the screen shows `960K` instead of `992K`. |
 | ABS or KGS/ABG | All 8 symbols are `-`. The terminal card can be tested only once after a RESET, and the ROM in the EPROMs has done this before the floppy was started. |
 | ROMCHECKSUM and the lines `CPU` | They test the EPROMs on the CPU card, not the copy in the RAM. The copy is checked by the program that loads it. |
@@ -199,7 +211,7 @@ These tests run directly after RESET with the slow clock. They have no line of t
 
 - Clock in MHz = 120,000 / (time of the second run − time of the first run, in µs). The times of timer 2 are used, or those of timer 0 if timer 2 is defective.
 - The three timers must give the same time, apart from small tolerances: timers 0 and 2 count with 1.2288 MHz and may differ by 6 counts. Timer 1 counts with 153.6 kHz, so it is less precise. It may differ from the others by 5 of its own counts.
-- If one timer differs from the two others, this timer is reported as defective.
+- If one timer differs from the two others, the measurement is repeated up to 9 times, see [What happens when a test fails](#14-what-happens-when-a-test-fails). If the difference remains, this timer is reported as defective.
 - All three timers get their clock from the same crystal. If the frequency of this crystal is wrong, the timers still agree with each other, but the measured clock of the CPU is wrong.
 
 ### 2.2 CPU, slow clock
@@ -221,12 +233,12 @@ For the next test the ROM keeps the check sums of the four single EPROMs.
 
 `CPU 15.00 MHz  . . . . .    CLOCK SWITCHED`
 
-This test decides whether the CPU continues at 15 MHz. The EPROMs could be too slow for this clock, and then the CPU would read wrong instructions from them. Therefore the ROM copies the test program to the RAM and runs it there. The clock is switched with bit 4 of port A of the PPI (0 = 15 MHz, 1 = slow clock).
+This test decides whether the CPU continues at 15 MHz. The EPROMs could be too slow for this clock, and then the CPU would read wrong instructions from them. Therefore the ROM copies the test program to the RAM and runs it there. The program waits 0.1 s after the switch before it starts with the checks. The clock is switched with bit 4 of port A of the PPI (0 = 15 MHz, 1 = slow clock).
 
 | Check | What is tested | `?` means |
 |---|---|---|
 | 1 | The switch bit of port A changes from 1 to 0. | The PPI or the clock switch on the V30IDE board is defective. |
-| 2 | The measured clock is at least 7.50 MHz, and the three timers agree. | If the line begins with a clock below 7.50 MHz: the clock has not changed although the switch bit has, or the oscillator for the fast clock has a wrong frequency. If the clock in the line is correct: one timer does not agree with the others. |
+| 2 | The measured clock is at least 7.50 MHz, and the three timers agree. | The text on the right shows the reason. `EXPECTED AT LEAST 7.50 MHz`: the clock has not changed although the switch bit has, or the oscillator for the fast clock has a wrong frequency. `TIMERS DISAGREE`: the clock is correct, but one timer does not agree with the others. |
 | 3 | The four EPROMs are read 4 times. Each time their check sums are the same as with the slow clock. | An EPROM is too slow for 15 MHz. |
 | 4 | 64 blocks of 256 bytes (every second one) are copied from the EPROMs to the RAM and compared with the EPROMs. | The EPROMs or the RAM are too slow for 15 MHz. |
 | 5 | 256 different values are written to the mask register of the PIC and to port B of the PPI, and read back. | The PIC or the PPI is too slow for 15 MHz. |
@@ -237,7 +249,8 @@ The line begins with the clock that was measured after switching. If the clock h
 |---|---|
 | `CLOCK SWITCHED` | All checks have passed. The CPU continues at 15 MHz. |
 | `STAYING AT 3.69 MHz` | At least one of the checks 1, 3, 4 and 5 has failed. The CPU goes back to the slow clock and stays there for the rest of the ACT. |
-| `EXPECTED AT LEAST 7.50 MHz` | Only check 2 has failed. The text is the same if the clock is correct and only the timers disagree. The switch stays in the position for the fast clock. |
+| `EXPECTED AT LEAST 7.50 MHz` | Only check 2 has failed, because the clock is too slow. The switch goes back to the position for the slow clock. |
+| `TIMERS DISAGREE` | Only check 2 has failed, because the timers have not agreed in any of the 10 measurements. The CPU continues at 15 MHz. |
 
 If the RAM is much too slow for 15 MHz, the test program itself crashes. Then the computer stops here, without a tone and without a message.
 
@@ -616,7 +629,9 @@ The result `GO` means that the computer can boot, and that the memory, the chips
 |---|---|
 | `CPU 15.00 MHz  . . ? ? .` and `STAYING AT 3.69 MHz` | The EPROMs are too slow for 15 MHz. Use faster ones. |
 | `CPU 3.69 MHz   . . . ?` and `ROMCHECKSUM    ?   EPROM nnn` | The EPROM with this number is defective, wrongly programmed, in the wrong socket, or has a bad contact. |
-| `CPU 15.00 MHz  . ? . . .`, or `GENERAL` with `?` in check 1, 2 or 3 only at 15 MHz | One timer of the PIT 8253 has given a wrong value. If this happens rarely, single accesses to the PIT fail at 15 MHz. Press RESET, or switch to the fast clock with `QF` and boot with `B`. |
+| `TIMERS DISAGREED`, `TIMER INTERRUPT` or `TIME-OUT TEST` with `REPETITIONS`, but `GO` | A single access to the timer chip PIT 8253 has failed at 15 MHz and was repeated. Harmless if it is rare. |
+| `CPU 15.00 MHz  . ? . . .` with `TIMERS DISAGREE` | The timer chip PIT 8253 does not work at 15 MHz or is defective. |
+| `CPU 3.69 MHz   . ? . . .` with `EXPECTED AT LEAST 7.50 MHz` | The clock switch on the V30IDE board or its fast oscillator. |
 | `RAM <= …` with one `?` | A memory chip is defective or has a bad contact. The line `FIRST ERROR` shows the address and the byte. |
 | `RAM <= …` with many `?` | An address or data line is defective, or the supply voltage of the memory card is bad. If the test passes `AT 3.69 MHz`, the memory is too slow. |
 | `TOTAL MEMORY` is smaller than expected | The memory does not answer from this address on. For example, `TOTAL MEMORY = 512K` means that nothing was found at 80000. |
@@ -631,10 +646,13 @@ The result `GO` means that the computer can boot, and that the memory, the chips
 
 ## 6. Limits and constants
 
-This chapter lists the time limits, the ports and the RAM that the ACT uses. All times are measured with timer 1, so they do not depend on the clock of the CPU. The names are the ones used in the source file `config.s`.
+This chapter lists the time limits, the ports and the RAM that the ACT uses. All times that begin with `T_` are measured with timer 1, so they do not depend on the clock of the CPU. The names are the ones used in the source file `config.s`.
 
 | Name | Value | Use |
 |---|---|---|
+| `TIMER_REPEAT` | 9 | repetitions of a check with the timers after an error |
+| `CLOCK_SETTLE` | 0.1 s | wait after the switch to 15 MHz (counted instructions, not a timer) |
+| `CLOCK_PAUSE` | 12 ms | wait between two measurements of the clock (counted, too) |
 | `T_CARDS` | 2 s | wait after RESET until the keyboard and the cards are ready |
 | `T_TONE`, `T_BREAK` | 0.6 s, 3 s | length of the long tone, then time to press BREAK |
 | `T_SCREEN` | 20 s | the terminal card must become ready |
@@ -666,9 +684,9 @@ This chapter lists the time limits, the ports and the RAM that the ACT uses. All
 |---|---|
 | 00000–003FF | interrupt vectors |
 | 00428–00944 | variables of the monitor and the KES driver |
-| 00A50–00AAF | variables of the ACT |
-| 00AB0–00C4F | copy of the program that tests 15 MHz |
-| 00C50–00EFF | stored lines until the screen works |
+| 00A50–00AB7 | variables of the ACT |
+| 00AB8–00C6F | copy of the program that tests 15 MHz |
+| 00C70–00EFF | stored lines until the screen works |
 | 00F00–00FFF | stack |
 | 01000–0303F | control blocks and buffers of the KES test |
 | last 6 K of the RAM | buffer for the data of IDENTIFY and for booting |
@@ -677,11 +695,11 @@ After the RAM test the memory from 01000 on contains the value 5AA5, except for 
 
 ## 7. Differences from the ACT of the original ROM V1.1
 
-| Subject | Original V1.1 | V2.3 |
+| Subject | Original V1.1 | V2.4 |
 |---|---|---|
-| Title | `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.3, `V30IDE VERSION` and the date |
+| Title | `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.4, `V30IDE VERSION` and the date |
 | CPU | no line | two lines `CPU` with the type of the CPU, the measured clock and the test at 15 MHz |
-| Times | waiting loops, which are correct for one clock only | all times are measured with a timer. A test that fails is repeated with the slow clock |
+| Times | waiting loops, which are correct for one clock only | all times are measured with a timer. A check of the timers that fails is repeated at once, every other test that fails with the slow clock |
 | Type of memory | the cards ZPS and OPS are required. With 992 K without parity the ACT ends with `ABORTED` | memory without parity is allowed (`RAM <= 992K`). The ZPS is not supported |
 | RAM-TEST | one value and its inverse | also different values, fast copies and single bytes. The address and the values of the first error are shown |
 | ROMCHECKSUM | only good or bad | also the number of the defective EPROM |

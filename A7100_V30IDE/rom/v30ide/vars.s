@@ -71,17 +71,22 @@ kes_codes = 0x0a88              ; error codes of the self test of the KES, 6 wor
 ide_state = 0x0a94              ; bit 0, 1: IDE device 0, 1 present
 ide_unit = 0x0a95               ; IDE device of the running command, 0 or 1
 boot_auto = 0x0a96              ; 1 = automatic start by the ACT
+time_still = 0x0a97             ; time.s: number of looks at timer 1 without a change
 boot_name = 0x0a98              ; name of the kernel, 14 characters in lower case, unused ones are 0
 ops_per = 0x0aa6                ; parity test: number of the PER of the cards 1 to 3, FF = unknown
 
 boot_param = 0x0aaa             ; far pointer to the parameter of the boot command
 
-fast_ram = 0x0ab0               ; clock.s: copy of fast_code, which checks EPROMs and RAM at 15 MHz
-log_buf = 0x0c50                ; text of the ACT until the terminal card is ready
+clk_seen = 0x0ab0               ; ticks of the last measurement in which the timers disagreed, 3 words like clk_ticks
+clk_again = 0x0ab6              ; number of repetitions of the last measurement
+tmr_again = 0x0ab7              ; the same for the other tests with timer 0: interrupt, time-out
+
+fast_ram = 0x0ab8               ; clock.s: copy of fast_code, which checks EPROMs and RAM at 15 MHz
+log_buf = 0x0c70                ; text of the ACT until the terminal card is ready
 log_end = 0x0f00
 act_stack = 0x1000              ; top of the stack of the ACT, down to 0F00
 
-; Boot loader for the IDE devices, at the place of fast_ram
+; Boot loader for the IDE devices, at the place of clk_seen and fast_ram
 ldr_base = 0x0ab0               ; first sector of the file system, 32 bits
 ldr_inode = 0x0ab4              ; mode (type of the file), size (high word first) and block numbers from the i-node
 ldr_size = 0x0ab6
