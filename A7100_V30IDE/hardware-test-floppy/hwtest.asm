@@ -321,11 +321,20 @@ cmd_summary:
         mov     si,#tests
         mov     di,#stats
         mov     cx,#NTESTS
+        mov     bl,#20              ; lines until the screen is full
 cmd_sum1:
         push    cx
         mov     ax,[di]
         or      ax,ax
         je      cmd_sum2
+        dec     bl
+        jne     cmd_sum11
+        mov     bl,#20
+        call    newline
+        mov     ax,#txt_more
+        call    puts
+        call    waitkey
+cmd_sum11:
         call    newline
         mov     al,[si]
         call    prbyte
@@ -459,7 +468,28 @@ total:                              ; print the number of runs and errors
         call    puts
         mov     ax,skipped
         mov     cx,#0x0100
-        br      prword
+        call    prword
+        mov     ax,#txt_failedtests ; numbers of the tests with errors, because the lines have left the screen
+        mov     si,#tests
+        mov     di,#stats
+        mov     cx,#NTESTS
+total1:
+        cmp     word ptr 2[di],#0
+        je      total2
+        or      ax,ax
+        je      total11
+        call    puts                ; once
+total11:
+        mov     al,#0x20
+        call    putc
+        mov     al,[si]
+        call    prbyte
+        xor     ax,ax
+total2:
+        add     si,#TESTSIZE
+        add     di,#8
+        loop    total1
+        ret
 
 findtest:                           ; AL = number -> SI = entry in the table. CF = 1: there is none
         push    cx

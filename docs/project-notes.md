@@ -10,7 +10,7 @@ and as soon as a finding is established. Rules for this file:
 - **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-25 (new ROM V2.5 repeats timer checks that fail, not yet on the machine; V2.3 is in the EPROMs, timer error at both cold starts; ACT manual reworded completely to make it easier to understand; comments of the three GAL sources and the text note in the KiCad schematic of the piggyback board corrected; Jens removed 16 photos from `A7100_V30IDE/pics/` and `A7100_V30IDE/sram/pics/`, links adapted; one of them had partly wrong marks for the solder points of CN3, so older pictures with such marks are no source; solder points of AB1–AB3 confirmed by Jens: BGBW pins 18, 17, 16). Before: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-25 (own hardware test floppy, search for the LACS floppy of the A7100, its documentation read; new ROM V2.5 repeats timer checks that fail, not yet on the machine; V2.3 is in the EPROMs, timer error at both cold starts; ACT manual reworded completely to make it easier to understand; comments of the three GAL sources and the text note in the KiCad schematic of the piggyback board corrected; Jens removed 16 photos from `A7100_V30IDE/pics/` and `A7100_V30IDE/sram/pics/`, links adapted; one of them had partly wrong marks for the solder points of CN3, so older pictures with such marks are no source; solder points of AB1–AB3 confirmed by Jens: BGBW pins 18, 17, 16). Before: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -40,6 +40,7 @@ Last update: 2026-12-25 (new ROM V2.5 repeats timer checks that fail, not yet on
 | Clean reimplementation: three possibilities, what each one needs | [reimplementation.md](reimplementation.md) |
 | Findings and decisions behind the new ROM: why the floppy driver fails at 15 MHz, tests that depend on the clock, booting from IDE, **can the machine run at 15 MHz only** | [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md) |
 | Measurements on the machine at both clocks: KES, port chips, EPROMs, RAM, IDE devices; start floppy that boots systems at 15 MHz | [measure-floppy/README.md](../A7100_V30IDE/measure-floppy/README.md) |
+| **Hardware tests for a standard A7100 and the A7100_V30IDE** (own floppy like LACS): commands, tests, test plugs | [hardware-test-floppy/README.md](../A7100_V30IDE/hardware-test-floppy/README.md) |
 | Fast simulation of the modified machine (V30, clock switch, IDE, KES): runs ROM, SCP 1700, CP/K and the start of MUTOS in less than a second | [sim/README.md](../A7100_V30IDE/sim/README.md#fast-simulation-emuc) |
 | 1 MiB SRAM card: design data, function, **why SCP 1700 and CP/K do not boot** | [sram/README.md](../A7100_V30IDE/sram/README.md) |
 
@@ -58,6 +59,7 @@ Kept outside the repository, in the shared project folder:
 | `handbuch/tastaturen/` | keyboards: manual and circuit diagram of the K7637, manuals of the K7632/34/35/36, circuit diagram of the K7670/71/72, photos of a K7637.91 and a K7672 |
 | `A7150-Unterrichtsmaterial-Techniker.pdf` | training material for the A7150, 418 pages, no text layer. Hardware chapters and ACT were compared on 2026-12-22; the parts on printers, operating systems and programming were not read |
 | `handbuch/ocr/a7150-training/NNN.txt` | raw OCR text of its hardware chapters, NNN = PDF page |
+| `LACS/` | Robotron test floppy LACS for the A7150 (from Jens, third-party software, **not for the repository**): original image, and `LACS-7150-KES0100.img` with the KES port of the A7100. The documentation "Fehlerortung" (four PDFs from Jens) stays out of the repository, too |
 | `A7100_SRAM/boot-disks-patched/` | patched SCP 1700 and CP/K disk images for 1 MiB (third-party software, not for the public repository) |
 | `A7100_V30IDE/zve-photos-2026-12-24/`, `IMG_20261224_*.jpg` | 34 full-size photos of the modified ZVE without the piggyback board: 16 in the folder, 18 in the root |
 | `A7100_SRAM/sim-boot/` | patch for `original/sim` that boots a disk image (more functions of the KES model, INT instructions, keys), experimental, with a README |
@@ -73,6 +75,7 @@ Kept outside the repository, in the shared project folder:
 | Schematic of the A7100_V30IDE | done, 19 pages, changes marked in red, see [README](../A7100_V30IDE/schematic/README.md) |
 | New ROM for the A7100_V30IDE | V2.5 (2026-12-25) written, 110 cases and 400 starts with random delays pass in the simulation, not yet run on the machine. V2.2 and V2.3 ran on the machine from the test floppy on 2026-12-24: all tests GO, start from IDE, clock commands, BREAK, `OFF`; SCP and MUTOS started from F3 with V2.0. **V2.3 is in the EPROMs since 2026-12-25:** a timer error at both cold starts, four good starts between them ([results](../A7100_V30IDE/rom/v30ide/README.md#results-with-the-eproms)). V2.4 ran from the test floppy, all tests GO. Next: V2.5 from the test floppy during a cold start, then into the EPROMs, and the remaining [steps](../A7100_V30IDE/rom/v30ide/README.md#first-test-on-the-machine). All details of the self test and the new monitor commands: [ACT-Monitor.md](../A7100_V30IDE/rom/v30ide/doc/ACT-Monitor.md) |
 | Simulation of the complete A7100 (ZPS, 2 × OPS, KES with 4 drives, ABS or KGS) | done; the self test ends with GO at the monitor prompt, same screen as in the operating manual. See [sim/README.md](../original/sim/README.md) |
+| Hardware test floppy (wish of Jens, 2026-12-25) | version 1.0 with 33 tests, 47 cases pass in the simulation, not yet run on a machine. See [README](../A7100_V30IDE/hardware-test-floppy/README.md) |
 
 ## 3. Decisions by Jens
 
@@ -261,6 +264,16 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **Word input from an 8 bit port:** high byte 00 over the system bus, FF from a local port (edv-aspekte p. 13; the simulation agrees).
 - **A7150:** uses other addresses (KES 004A) and another interrupt wiring (IR4 at `INTOR`). Do not use its tables for the A7100.
 
+**Diagnosis and ASP** (2026-12-25, from the documentation "Fehlerortung" of the A7100, 1986, and the code of the LACS floppy; tried only in the simulation):
+
+- **KES:** a wake-up block whose first byte is not 01 is ignored, `BUSY` keeps its value. Function 0F runs diagnostic programs, selected in the high byte of the modifier: 01 PROM, 04 RAM, 08 CTC, 10 DMA. Function 0E moves data between the system and the buffer of the
+  KES (from 2100H; address in bytes 14–15 of the IOPB, byte 16: 00 = from the KES, FF = to the KES). Function 0C starts a UA 880 program in that buffer (address in bytes 26–27), which ends with `RET`.
+- **ZPS control byte 00400:** bit 0 = even parity (for the test), bits 1 and 2 = errors to PA7 (low byte) and PA6 (high byte), bit 3 = NMI. Bits 1 to 3 = 0 clear the error. A program that writes over 00400 changes the parity mode.
+- **ASP:** the PIC needs cascade mode (ICW1 11H, ICW3 08H); the card gives the vector of its chip divided by 4, plus 40H. After an interrupt it needs a write to 0302 (RETI). Clock of the CTC 2.4576 MHz. PIO port A: bit 7 = `S0`
+  (0 = on), bit 6 = odd parity of the data, can be tested without a plug. For the serial tests of Robotron the clock switch of S2 is on "synchron".
+- **ROM V1.1 and NMI:** its character output sets PC7 = 1 every time, so the NMI is on again after every printed character. A program that does not want it has to clear PC7 after each output (found in the simulation).
+  The output also reads the keyboard; a key pressed before is lost for the program unless it reads the USART first.
+
 ## 5. Errors found in documents
 
 | Document | Error |
@@ -349,6 +362,8 @@ The [boot floppy](../A7100_V30IDE/boot-floppy/README.md) loads the MUTOS kernel 
   `OFF,20` and `O FF,20` write to port FF as before.
 - [Measuring floppy](../A7100_V30IDE/measure-floppy/README.md): done. The floppy driver of the ROM fails at 15 MHz only because it waits 1.08 ms for the KES, which needs 1.10 ms after a reset. All parts of the ZVE and both IDE devices work at 15 MHz without errors.
 - [Fast simulation](../A7100_V30IDE/sim/README.md#fast-simulation-emuc): done and adjusted to the measurements.
+- **LACS** (question of Jens, 2026-12-25): his floppy of the A7150 starts on the A7100; most errors in his log come from differences of the hardware, [list](../A7100_V30IDE/hardware-test-floppy/README.md#lacs). The PDFs he sent are the documentation of the A7100 version.
+  With the KES port changed from 004A to 0100 in three places, test 1E gets much further in the simulation (not tried on the machine). Start of LACS there: BREAK, then `B :F3:TEST` in the monitor. **Open:** first run of the own [hardware test floppy](../A7100_V30IDE/hardware-test-floppy/README.md) on the machine.
 - **Medium without MBR:** the ROM boots from the first partition or from a file system on the whole device. Found on 2026-12-24: with a rest of an old MBR (signature 55 AA) V2.0 looked only in the partition; V2.1 then tries the whole device.
 - **15 MHz only** (question of Jens): possible, only the present ROM needs the slow clock. Recommendation: one clock on a new board; on the present card the new ROM switches at once and keeps the slow clock as a safety net. Accepted by Jens for the new ROM.
 - **SCP 1700 and MUTOS start at 15 MHz on the machine** (Jens, 2026-12-23), with the present ROM and a [start floppy](../A7100_V30IDE/measure-floppy/README.md#start-floppy-for-15-mhz). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
@@ -364,6 +379,8 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 - `make test` in `sim/` does nothing if the netlists did not change. After a change in `tools/gen_kicad.py` use `make -B`.
 - **Better scans do not exist.** The scans come from decayed microfiches (Jens). Web search on 2026-12-21: tiffe.de has the
   same files only.
+- **The LACS floppy for the A7100 was not found** (web search 2026-12-25: tiffe.de, robotrontechnik.de with its forum). Its number is 1.56.703000.0. Only archives for the A7150 are known (`BOS1810.rar` on tiffe.de, contents not checked). The documents do not explain the name
+  LACS, they only call it the leading program ("Leitprogramm").
 - The K2771.50 solder side photo helps only near the connectors, because of the inner layers.
 - Automatic tracing of lines in the scans works only in sparse areas; lines are thin and interrupted.
 - `T123` is not a 74123 and `P450` not a TTL gate; see the type codes in the KiCad README.
@@ -372,7 +389,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 - `backplane.v`: decode signals must settle (`#1`) before the slave looks at `hit`, otherwise I/O 0000 times out.
 - An open input of a TTL transceiver reads as High. The 8286/8287 models once passed the open level on, so the upper byte of a word input from
   a local port kept old values instead of FF.
-- **as86, `end` is no label:** it gives "junk after operands" for the first line of the file.
+- **as86, `end` and `fail` are no labels:** `end` gives "junk after operands" for the first line of the file.
 - **as86, more:** `jmp`, `j` and conditional jumps are short ("address out of bounds" if the target is too far), `br` and `bne` … are long. `include` takes the path from the working directory, without quotes. `INSW` is only known for the 80186, write `.byte 0x6d`.
 - **as86:** `reti` is a far return (CB), the return from an interrupt is `iret`. `ident` is the name of an instruction and cannot be a label. `j *+2` does not work. `rep` and segment prefixes are lines of their own before the instruction.
 - `coverage.py` reads the source files again for every connection. Do not edit `sim/` while it runs, or run it in a copy.
@@ -399,7 +416,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    parts are not in the drawing. Their connections agree with the usual circuits (checked 2026-12-22).
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
-7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the ASP manual has been read only in its technical data, the ABG manual in parts.
+7. The graphics terminal (KGS with ABG) is not part of the simulations, the ASP only of the fast one, as far as the hardware tests need it; the ASP manual has been read only in its technical data, the ABG manual in parts.
 8. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.
 9. The PDF of the piggyback board schematic (`A7100_V30IDE/ide-board/kicad/a7100_v30ide.pdf`) still has the old text note. `kicad-cli` 7 cannot load the KiCad 5 file (tried 2026-12-25), so it has to be exported with KiCad 5. After that remove
    the hint in the [README](../A7100_V30IDE/ide-board/README.md#function).

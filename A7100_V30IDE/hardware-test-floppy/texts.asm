@@ -200,6 +200,11 @@ txt_failed:
         .asciz  "  FAILED: "
 txt_skipped:
         .asciz  "  SKIPPED: "
+txt_failedtests:
+        .byte   10
+        .asciz  "TESTS WITH ERRORS SINCE THE START:"
+txt_more:
+        .asciz  "    PRESS A KEY TO GO ON"
 txt_plug:
         .asciz  "TEST PLUG FITTED (Y/N)? "
 txt_slow:

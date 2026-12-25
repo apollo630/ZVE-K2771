@@ -44,12 +44,13 @@ CASES = [                                           # name, options, start from 
     ("write a floppy", IDE + "--fd1 build/other.img", 0, "~T 15_~~1~YES_", ["15 ", " F1 +PASSED"]),
     ("write, cancelled", IDE + "--fd1 build/other2.img", 0, "~T 15_~~1~NO_", ["CANCELLED +SKIPPED"]),
     ("screen, keyboard", IDE, 0, "~T 21_~~Y~T 22_~~ab\33\33", ["INVERSE", r"\? Y", "PASSED", "22 ", "61=a  62=b  1B=  1B=", "PASSED"]),
+    ("long summary", IDE, 0, ("~T_", "PASSES: 1", "~~S_~~~_~~E_"), ["PASSES: 1 .*FAILED: 0", "TEST  .*ERRORS", "00  DATA", "PRESS A KEY", "34  IDE DEVICES +1 +0 +0$", "Break"]),
     ("commands", IDE, 0, "~L_~H_~C S_~T 0A_~S_~C B_~C_~C F_~T 0A_~X_~T 99_~I_~E_", ["22. KEYBOARD", "STOP AFTER AN ERROR", "CLOCK: SLOW", "0A .*SLOW .*PASSED",
      "0A  TIMER 8253 +1 +0 +0$", "CLOCK: BOTH", "CLOCK: BOTH", "CLOCK: FAST", "0A .*FAST .*PASSED", "UNKNOWN COMMAND", "NO SUCH TEST", "CPU:", r"\*Break\* at 1000:"]),
     ("repeat, stop with a key", IDE, 0, "~R 0E 05_~~~x~~~~~~~~T 0E_", ["05 .*PASSED", "STOPPED. PASSES: ", "0E .*FAST .*PASSED"]),
     ("clock command without a switch", STD + "--ops 3", 0, "~C F_", ["NO CLOCK SWITCH"]),
     ("RAM bit", IDE + "--ram-fault 0x45678", 0, "~T 02 04 33_", ["MEMORY AT 4400:1678, EXPECTED A55A, READ A55B", "02 .*FAST", "04", "4400:1678, EXPECTED 5278, READ 5279",
-     "33 ", ":5678.*FAILED"]),
+     "33 ", ":5678.*FAILED", "TESTS WITH ERRORS SINCE THE START: 02 04 33$"]),
     ("RAM bit below 20000", IDE + "--ram-fault 0x3456", 0, "~T 03 05_", ["MEMORY AT 0000:3456, EXPECTED A55A, READ A55B", "05 ", "0000:3456, EXPECTED 3456, READ 3457"]),
     ("address line A17, fast", IDE + "--ram-line 17 --fast-only", 0, "~T 01 02_", ["01 .*SLOW +PASSED", "ADDRESS LINE", "02 .*ERROR IN TEST 01 +SKIPPED"]),
     ("address line A19, fast", IDE + "--ram-line 19 --fast-only", 0, "~T 01_", ["01 .*SLOW +PASSED", "ADDRESS LINE .*FAILED"]),
@@ -85,7 +86,8 @@ def run(case):
     command = [EMU, *options.split(), "--fd3", IMAGE, "--seconds", "900", "--idle", "40"]
     if monitor:
         command += ["--on", MONITOR, "~B :F3:_"]
-    out = subprocess.run(command + ["--on", "TEST>", keys], capture_output=True, text=True).stdout
+    more = ["--on", *keys[1:]] if isinstance(keys, tuple) else []       # another text and the keys after it
+    out = subprocess.run(command + ["--on", "TEST>", keys[0] if more else keys, *more], capture_output=True, text=True).stdout
     lines = [line.split("| ", 1)[1] for line in out.split("--- stopped")[0].splitlines() if "s | " in line]
     at, missing = 0, []
     for pattern in expected:

@@ -9,6 +9,7 @@ The newest version of every floppy that is made in this repository, ready for a 
 | [`measure.img`](measure.img) | 1.0, 2026-12-23 | [measures the card](../measure-floppy/README.md) at both clocks | yes |
 | [`boot15.img`](boot15.img) | 1.0, 2026-12-23 | [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz): switches to 15 MHz, then boots another floppy | yes |
 | [`timertest.img`](timertest.img) | 1.0, 2026-12-25 | [tests the timer chip](../timer-test-floppy/README.md) at both clocks, for the timer error after a cold start | not yet |
+| [`hwtest.img`](hwtest.img) | 1.0, 2026-12-25 | [hardware test](../hardware-test-floppy/README.md) for a standard A7100 and the A7100_V30IDE, like the Robotron floppy LACS | not yet |
 | [`v30ideboot.img`](v30ideboot.img) | 1.1 | [loads the MUTOS kernel](../boot-floppy/README.md) from the IDE DOM or the CF card, by Jens | by Jens |
 
 `./build.sh` builds all of them from the sources and copies them here. Run it after every change of a floppy or of the ROM, and update the table. The names stay the same, older versions are in the history of the repository.
