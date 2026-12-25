@@ -50,7 +50,7 @@ Kept outside the repository, in the shared project folder:
 | `bestueckung/ZVE-K2771_Bestueckungsplan.pdf` | German version of the placement plan, made by `gen_placement_plan_de.py` in the same folder from the generator in the repository. Run it after every change of the plan |
 | `handbuch/ZVEK2771_OCR_roh.txt` | raw OCR text of `ZVEK2771.pdf` (German) |
 | `handbuch/a7100-betriebsdokumentation-bd1/pageNNN.jpg` | photos of the A7100 operating manual, p. 24–37, 67–73, 84, 99–111 |
-| `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). Of ABG and ASP only the technical data at the beginning have been read (2026-12-24) |
+| `KES-K5170.pdf`, `ZPS-K2071.pdf`, `OPS-K3571.pdf`, `ABS-K7071.pdf`, `KGS-K7070.pdf`, `ABG-K7072.pdf`, `ASP-K8071.pdf` | manuals of the other A7100 cards, scans without text layer (provided by Jens 2026-12-22). Of the ASP only the technical data at the beginning have been read (2026-12-24), of the ABG also registers, interrupts and settings (2026-12-25) |
 | `handbuch/ocr/{kes,zps,ops,abs,kgs}.txt` | raw OCR text of these manuals (German, many errors; good for finding pages) |
 | `handbuch/a7100-a7150-buch/page015.jpg` | p. 15 of the book "Die Arbeitsplatzcomputer A 7100 und A 7150": which card versions belong to which computer, V.24 setting of the ASP |
 | `A7100_V30IDE/machine-photos/` | uncropped photos of front board, front slots and backplane (2026-12-24) |
@@ -169,6 +169,12 @@ System (details in [a7100-system.md](../original/docs/a7100-system.md)):
 - The bus pins of X1 (77 contacts) and all pins of the interrupt wire-wrap field in the operating manual agree with the netlist
   (checked 2026-12-22). The A7150 training material confirms independently: all 124 wire-wrap pins, X1, X3, X5, the port bits of the PPI
   and the wiring list of the card. One open point: a third input of the interrupt OR gate, see section 9.
+- **KGS without ABG (2026-12-25; manuals and reading of the KGS ROM, neither simulated nor tried on a machine):** the video output is on the ABG, so there is no picture. Switch S3/4 of the KGS decides about the test of the ABG:
+  OFF (factory setting) = with test, so a missing ABG must give `?` in the first sign of `ABS or KGS/ABG` and NOGO, not a fatal error; ON = no test, the line gets GO. ROM 0276: bit 2 of port 16 = 0 skips the test.
+  The KGS manual contradicts itself: p. 20 and 54 agree with the ROM, the table on p. 52 has it the wrong way round.
+  The ABG also makes the NMI of the KGS at the end of each picture (ABG manual, 2.2.5), and the firmware scrolls only in this NMI (0CE4, 0D90). Without an ABG the first line feed in line 25 waits for ever, the KGS soon takes
+  no more characters (IBF stays 1): the ACT ends with fatal error 4 (V2.3 after 3 s, original about 1 s), the monitor hangs (original: `put_abs_wait` has no time-out). A good ACT run of V2.3 has 22 lines and fits just before that.
+  So "KGS with or without ABG" in the ACT manual is misleading: a usable terminal needs both cards.
 - Slots: the operating manual (tab. 1.7.-3) allows three set-ups. Graphics: 7 ABG, 6 KGS, 5 KES, 3 ZVE, 2 OPS. Characters: 6 ABS,
   5 KES, 3 ZVE, 2 OPS. With ZPS: 7 ZPS, 6 ZVE, 5 KES, 3 ABS, 2 OPS. Slot 4 is for a 2nd OPS. A machine with KGS and ABG **has no
   ZPS**. According to the manual the A7100 preferably works without a ZPS. edv-aspekte 1/1987 (tables 6 and 7) puts the ABS
@@ -377,5 +383,5 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    parts are not in the drawing. Their connections agree with the usual circuits (checked 2026-12-22).
 6. The firmware of the K7637.9x is not documented. A dump of its EPROM (K573RF2, in a socket) would prove what triggers FF 11 and what
    it answers to `R`.
-7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; of the manuals of ABG and ASP only the technical data have been read.
+7. The graphics terminal (KGS with ABG) and the ASP are not part of the simulation; the ASP manual has been read only in its technical data, the ABG manual in parts.
 8. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.
