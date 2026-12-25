@@ -4,7 +4,7 @@ Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE 
 board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-24): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. The [new ROM](rom/v30ide/README.md) V2.3 passes all tests in the simulation and, started from a floppy in the RAM, on the machine. Next: programming the EPROMs. Until then the patched ROM is fitted.**
+**Status (2026-12-25): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. The [new ROM](rom/v30ide/README.md) V2.3 is fitted since 2026-12-25; one timer error at the very first power-on, four good starts after it ([results](rom/v30ide/README.md#results-with-the-eproms)).**
 
 ## Folders
 
@@ -19,7 +19,7 @@ Folders are created when their data arrive.
 | [`memory-timing.md`](memory-timing.md) | measured memory accesses at 3.75 and 15 MHz with OPS and SRAM card, where the wait states come from | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why only SanDisk cards can be inserted during operation and why the master gets read errors, tests and proposals | present |
 | [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
-| [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | V2.3 runs on the machine from the test floppy (2026-12-24), EPROMs not programmed yet |
+| [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | V2.3 is in the EPROMs of the machine (2026-12-25) |
 | [`measure-floppy/`](measure-floppy/README.md) | floppy that measures the card at both clocks, with the results of the machine; start floppy that boots other floppies at 15 MHz | present |
 | [`cf-test-floppy/`](cf-test-floppy/README.md) | floppy that tests CF cards beside the DOM, to find out why some are not recognised | done: the DOM covers the status of the cards |
 | [`mutos-ide-driver.md`](mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |

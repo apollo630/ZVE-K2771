@@ -226,7 +226,7 @@ This test decides whether the CPU continues at 15 MHz. The EPROMs could be too s
 | Check | What is tested | `?` means |
 |---|---|---|
 | 1 | The switch bit of port A changes from 1 to 0. | The PPI or the clock switch on the V30IDE board is defective. |
-| 2 | The measured clock is at least 7.50 MHz, and the three timers agree. | The clock has not changed although the switch bit has, or the oscillator for the fast clock has a wrong frequency. |
+| 2 | The measured clock is at least 7.50 MHz, and the three timers agree. | If the line begins with a clock below 7.50 MHz: the clock has not changed although the switch bit has, or the oscillator for the fast clock has a wrong frequency. If the clock in the line is correct: one timer does not agree with the others. |
 | 3 | The four EPROMs are read 4 times. Each time their check sums are the same as with the slow clock. | An EPROM is too slow for 15 MHz. |
 | 4 | 64 blocks of 256 bytes (every second one) are copied from the EPROMs to the RAM and compared with the EPROMs. | The EPROMs or the RAM are too slow for 15 MHz. |
 | 5 | 256 different values are written to the mask register of the PIC and to port B of the PPI, and read back. | The PIC or the PPI is too slow for 15 MHz. |
@@ -237,7 +237,7 @@ The line begins with the clock that was measured after switching. If the clock h
 |---|---|
 | `CLOCK SWITCHED` | All checks have passed. The CPU continues at 15 MHz. |
 | `STAYING AT 3.69 MHz` | At least one of the checks 1, 3, 4 and 5 has failed. The CPU goes back to the slow clock and stays there for the rest of the ACT. |
-| `EXPECTED AT LEAST 7.50 MHz` | Only check 2 has failed. The switch stays in the position for the fast clock. |
+| `EXPECTED AT LEAST 7.50 MHz` | Only check 2 has failed. The text is the same if the clock is correct and only the timers disagree. The switch stays in the position for the fast clock. |
 
 If the RAM is much too slow for 15 MHz, the test program itself crashes. Then the computer stops here, without a tone and without a message.
 
@@ -616,6 +616,7 @@ The result `GO` means that the computer can boot, and that the memory, the chips
 |---|---|
 | `CPU 15.00 MHz  . . ? ? .` and `STAYING AT 3.69 MHz` | The EPROMs are too slow for 15 MHz. Use faster ones. |
 | `CPU 3.69 MHz   . . . ?` and `ROMCHECKSUM    ?   EPROM nnn` | The EPROM with this number is defective, wrongly programmed, in the wrong socket, or has a bad contact. |
+| `CPU 15.00 MHz  . ? . . .`, or `GENERAL` with `?` in check 1, 2 or 3 only at 15 MHz | One timer of the PIT 8253 has given a wrong value. If this happens rarely, single accesses to the PIT fail at 15 MHz. Press RESET, or switch to the fast clock with `QF` and boot with `B`. |
 | `RAM <= …` with one `?` | A memory chip is defective or has a bad contact. The line `FIRST ERROR` shows the address and the byte. |
 | `RAM <= …` with many `?` | An address or data line is defective, or the supply voltage of the memory card is bad. If the test passes `AT 3.69 MHz`, the memory is too slow. |
 | `TOTAL MEMORY` is smaller than expected | The memory does not answer from this address on. For example, `TOTAL MEMORY = 512K` means that nothing was found at 80000. |

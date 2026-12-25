@@ -2,7 +2,7 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-24): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **Next: the EPROMs.** Not yet tested there, see [first test on the machine](#first-test-on-the-machine).
+**State (2026-12-25): V2.3 is complete and passes all [tests in the simulation](#tests). On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **V2.3 is in the EPROMs since 2026-12-25:** a timer error at the very first power-on, then four starts without an error, see [results with the EPROMs](#results-with-the-eproms). The remaining steps are in [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
 **Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.3.pdf).
@@ -284,9 +284,31 @@ Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Got
 
 Not tried yet as far as known: a run with a warm machine. Not possible with the test floppy: the start from the EPROMs and the test of the terminal card.
 
+### Results with the EPROMs
+
+V2.3, 2026-12-25, reported by Jens with two photos.
+
+| Start | Result |
+|---|---|
+| very first power-on | `CPU 15.00 MHz  . ? . . .`, `EXPECTED AT LEAST 7.50 MHz`, NOGO. `GENERAL  . . ? - . . . . .` NOGO, `AT 3.69 MHz` GO, the clock stayed at 3.69 MHz. All other lines GO, exit to the monitor ([photo](../../pics/act-eprom-first-start-2026-12-25.jpg)) |
+| 2 × RESET, then 2 × power-on | no error, 992K tested, all 8 checks of the terminal card good, countdown before IDE ([photo of a start with RESET](../../pics/act-eprom-2026-12-25.jpg)) |
+
+**What failed at the first power-on** (photo, sources and simulation):
+
+- The measurement of the clock compares the three timers of the PIT. In the line `CPU 15.00 MHz` one timer did not fit to the others (the line does not show which one), in `GENERAL` it was timer 2. In the measurement between them (`USART/TIMER`) timer 2 was good.
+- The clock was right: 15.00 MHz were measured, and a wrong clock would change all three timers in the same way. The text `EXPECTED AT LEAST 7.50 MHz` is misleading, because it is also printed when only the timers disagree.
+- The four EPROMs, the RAM, the PIC and the PPI passed at 15 MHz in the same start. So slow EPROMs are not the reason.
+- Simulation: single faults were put into one access to the PIT (a write that is lost, one wrong bit or a wrong byte in a read). One such fault gives exactly the line of the photo. A timer is reported if its value is wrong by more than about 40 of 9830 ticks.
+
+**Probable cause (not proven):** single accesses to the PIT that fail at 15 MHz. The fitted M5L8253P-5 (photo of the card, 2026-12-24) gets strobes of 200 ns (read) and 133 ns (write); parts of this speed grade want about 300 ns (from memory, data sheet not available). Two of three measurements failed in the first start and none of the twelve after it, so chance alone is unlikely: something was different at the first power-on, for example the temperature or a contact after the board had been taken apart.
+
+**A longer wait after the switch to 15 MHz would not help.** The ROM has no extra wait; the first access to the PIT follows about 20 us after the switch (simulation). Both oscillators run all the time, and the GAL switches between them within a few clocks. `GENERAL` failed about 12 s after the switch.
+
+**If it happens again:** RESET, or `QF` and `B` in the monitor. Ideas for a later version, not worth another change of the EPROMs: repeat the measurement if the timers disagree, and print a text of its own for this case.
+
 ### First test on the machine
 
-With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 and 24 with V2.0, V2.2 and V2.3: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. With the EPROMs:
+With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 and 24 with V2.0, V2.2 and V2.3: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. With the EPROMs on 2026-12-25: starts with RESET and power-on, [results](#results-with-the-eproms). Not reported yet:
 
 1. Read back the four EPROMs after programming. Start cold without a floppy, look at the title and the two lines `CPU`.
 2. Compare the names and sizes in `:I0:` and `:I1:`, let MUTOS start from IDE. Start again and press a key in the countdown.
