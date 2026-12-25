@@ -2,10 +2,10 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-25): V2.4 is complete and passes all [tests in the simulation](#tests), it has not run on the machine yet.** It repeats timer checks that fail at 15 MHz, see [changes in V2.4](#changes-in-v24). **On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **V2.3 is in the EPROMs since 2026-12-25:** a timer error at the very first power-on, then four starts without an error, see [results with the EPROMs](#results-with-the-eproms). Next: V2.4 from the test floppy, then in the EPROMs. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
+**State (2026-12-25): V2.5 is complete and passes all [tests in the simulation](#tests), it has not run on the machine yet.** It repeats timer checks that fail at 15 MHz, see [changes in V2.4 and V2.5](#changes-in-v24-and-v25). **On the machine V2.2 and V2.3 have run from the [test floppy](#test-floppy-the-rom-in-the-ram): all tests GO, start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0)** ([photo and results](#results-on-the-machine)). **V2.3 is in the EPROMs since 2026-12-25:** a timer error at the very first power-on, then four starts without an error, and the same error at the next cold start, see [results with the EPROMs](#results-with-the-eproms). V2.4 ran from the test floppy on the same day, all tests GO. Next: V2.5 from the test floppy during a cold start, then in the EPROMs. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
-**Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.4.pdf).
+**Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.5.pdf).
 
 Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has proven itself, keep the EPROMs with the [patched ROM](../README.md).
 
@@ -14,7 +14,7 @@ Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has pro
 | Wish of Jens | Solution |
 |---|---|
 | Documented source | one file for each subject, every routine with its inputs and outputs, see [source files](#source-files) |
-| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.4 V30IDE VERSION, 2026-12-25` (in `title.s`). V1.1 is the version of the original. The monitor has three changed parts (command list, boot command, delay), so it prints `V1.4` |
+| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.5 V30IDE VERSION, 2026-12-25` (in `title.s`). V1.1 is the version of the original. The monitor has three changed parts (command list, boot command, delay), so it prints `V1.4` |
 | V30 test at the beginning | with the code of the boot floppy. An 8086 gives a long tone at once, later the message `INTEL 8086, A V30 IS NEEDED`, then the monitor. No automatic boot |
 | Floppy driver independent of the clock | all waits are measured with a timer. The cause of the trouble at 15 MHz was a wait of 1.08 ms where the KES needs 1.10 ms |
 | All tests pass at both clocks | the same: no counted loops, except in the signals for fatal errors |
@@ -25,11 +25,11 @@ Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Until it has pro
 
 New ideas that came with it: check of EPROMs, RAM and ports at 15 MHz before they are needed, monitor command `Q` for the clock, name of a bad EPROM, address of the first RAM error, error codes of the KES, name of the floppy.
 
-### Changes in V2.4
+### Changes in V2.4 and V2.5
 
 Reason: the timer error at the first power-on with V2.3, see [results with the EPROMs](#results-with-the-eproms). Asked for by Jens on 2026-12-25. The monitor is unchanged (V1.4).
 
-- **Measurements are repeated.** If the timers disagree, the clock is measured again, up to 9 times (`TIMER_REPEAT`) with a pause of 12 ms (`CLOCK_PAUSE`). The first good measurement counts, the line is GO, and a message shows the counts of the three timers: `TIMERS DISAGREED (9830 1229 14023), REPETITIONS: 1`. So the next error of this kind also tells which timer was wrong and by how much. The interrupt of timer 0 (`PIC` 1) and the time-outs (`GENERAL` 4 and 5) are repeated in the same way.
+- **Measurements are repeated.** If the timers disagree, the clock is measured again, up to 99 times at 15 MHz (`TIMER_REPEAT`; V2.4: 9 times) and 9 times with the slow clock (`TIMER_REPEAT_SLOW`), with a pause of 12 ms (`CLOCK_PAUSE`). The first good measurement counts, the line is GO, and a message shows the counts of the three timers: `TIMERS DISAGREED (9830 1229 14023), REPETITIONS: 1`. So the next error of this kind also tells which timer was wrong and by how much. The interrupt of timer 0 (`PIC` 1) and the time-outs (`GENERAL` 4 and 5) are repeated in the same way.
 - **Extra wait of 0.1 s** after the switch to 15 MHz (`CLOCK_SETTLE`). Nothing measured so far shows that it is needed; it only costs 0.1 s.
 - **Waits survive a bad access** (`time.s`). Found in the simulation while looking for the cause: V2.3 can hang for ever if one single load of timer 1 is lost, and one wrong read can end a time limit 427 ms too early. V2.4 checks that the timer counts, rejects impossible values and starts the timer again.
 - **Texts:** `TIMERS DISAGREE` instead of `EXPECTED AT LEAST 7.50 MHz` if the clock is right. If the clock switch has no effect, the ACT goes on with the slow setting and no longer prints that the slow clock is too fast.
@@ -44,7 +44,17 @@ Comparison in the simulation (`emu.c --pit-noise`): 40 starts for each row, at 1
 
 Also 864 starts with exactly one bad access, at each place in turn: V2.4 always starts the system, in 292 of them with a message.
 
-Not covered: if the load of timer 2 for the baud rate is lost, the keyboard does not work until the next RESET. The line `KEYBOARD` shows it.
+**V2.5** was made on the same day, before V2.4 was put into EPROMs, because the error came back at the second cold start, so it is much more frequent than V2.4 expected. From 4 bad ones of 6 measurements at 15 MHz in two cold starts (the lines of the second one are not recorded in detail) follows roughly 3 % bad accesses. More repetitions cost nothing if there is no error, at most 5 s for a line if a timer is dead.
+V2.5 also checks timer 2 after it has been loaded for the baud rate of the keyboard; in V2.4 one lost access left the keyboard dead until RESET.
+
+| Accesses that fail | V2.4 | V2.5 |
+|---|---|---|
+| 3 of 100 | 40 GO | 40 GO |
+| 5 of 100 | 39 GO, 1 NOGO | 40 GO |
+| 8 of 100 | 30 GO, 10 NOGO | 38 GO, 2 NOGO |
+| 10 of 100 | 10 GO, 30 NOGO | 39 GO, 1 NOGO |
+
+**A remedy in the hardware:** the PIT is soldered (photos of the card, 2026-12-24). The [82C54-2](https://flint.cs.yale.edu/cs422/readings/hardware/82C54.pdf) has the same pins, is a superset of the 8253 and needs strobes of only 95 ns for reading and writing; the card gives 200 and 133 ns at 15 MHz. Worth it only if the repetitions are not enough or a system has trouble with the timer after a cold start.
 
 ## Use
 
@@ -68,7 +78,7 @@ Start without a floppy, times from the simulation, IDE devices as on the machine
 ```
  2.9  long tone. BREAK is possible until 6.5
  6.6  beep: start of the RAM test, 9.4 beep: end
- 9.5  A C T - A7100 CONFIDENCE TEST, V2.4 V30IDE VERSION, 2026-12-25
+ 9.5  A C T - A7100 CONFIDENCE TEST, V2.5 V30IDE VERSION, 2026-12-25
        TEST:                                                        STATUS:
       CPU 3.69 MHz   . . . .      NEC V30                             GO
       CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -240,7 +250,7 @@ sudo apt install bin86 python3 make gcc
 make            # build/v30ide.rom and the images of the four EPROMs
 make test       # about 2 minutes
 make floppy     # build/v30ide-ram.img, the test floppy
-make doc        # doc/ACT-Monitor-V2.4.pdf, the version comes from title.s; needs the Python package markdown and Chromium
+make doc        # doc/ACT-Monitor-V2.5.pdf, the version comes from title.s; needs the Python package markdown and Chromium
 ```
 
 For a new version change version and date in `title.s` and the document [doc/ACT-Monitor.md](doc/ACT-Monitor.md), then `make doc`. The version is part of the name of the PDF, so change the link at the top of this page, too. The document is an official reference manual (Jens, 2026-12-24): no names of persons, no dates or results of tests, no history. Results belong [here](#results-on-the-machine). The last two words of the EPROM pairs are set by `rom_image.py`: the sum of every EPROM ends with 00, so the ACT can name a bad one, and the check word is calculated like in the original ROM.
@@ -249,7 +259,7 @@ For a new version change version and date in `title.s` and the document [doc/ACT
 
 All of them run in the [fast simulation](../../sim/README.md#fast-simulation-emuc) with own test programs: a floppy that prints the parameters it gets from the ROM and compares 16 blocks from all parts of the disk, a program file as from SCP, a kernel that checks its text and data.
 
-- [`test/test_rom.py`](test/test_rom.py): 108 cases. Boot devices and commands, keys, 8086, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, single and random bad accesses to the PIT, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
+- [`test/test_rom.py`](test/test_rom.py): 110 cases. Boot devices and commands, keys, 8086, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, single and random bad accesses to the PIT, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
   hanging, bad floppies and IDE sectors, and the [test floppy](#test-floppy-the-rom-in-the-ram) started by the patched ROM. As a control: the patched ROM fails in 74 of the first 80 cases.
 - `test/test_rom.py --random 400 [seed]`: normal starts with random clocks and delays of all devices over several orders of magnitude. 3200 starts without an error. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
 - By hand, with software that is not in the repository: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
@@ -269,7 +279,7 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 |---|---|
 | 38 segment numbers in far jumps, calls and the address of the read routine | runs at F000 instead of F800 |
 | end of the RAM F0000 instead of F8000 | `960K` instead of `992K` |
-| title | `V2.4 V30IDE FROM RAM` |
+| title | `V2.5 V30IDE FROM RAM` |
 | test of the terminal card | eight `-`, because its dialogue is only possible after RESET |
 | the sums of the EPROMs are read at F8000, as in the real ROM | `ROMCHECKSUM` and the check at 15 MHz test the EPROMs that are fitted now |
 
@@ -283,7 +293,7 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 
 ### Results on the machine
 
-Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy: on 2026-12-23 the version before V2.0 ("before" in the table, it only differs in the title and in the word `SRAM` instead of `RAM`) and V2.0, on 2026-12-24 V2.2 and V2.3. The photo shows V2.2. V2.3 only differs from it in the new monitor command `OFF` and in the version numbers. V2.4 has not run on the machine yet.
+Machine of Jens: V30 at 15 MHz, V30IDE board, SRAM card, KES, KGS, keyboard, Gotek as drive F3. The ROM ran from the test floppy: on 2026-12-23 the version before V2.0 ("before" in the table, it only differs in the title and in the word `SRAM` instead of `RAM`) and V2.0, on 2026-12-24 V2.2 and V2.3. The photo shows V2.2. V2.3 only differs from it in the new monitor command `OFF` and in the version numbers. V2.4 ran on 2026-12-25: all lines GO, no message about the timers (photo by Jens, after a restart, so not proof that the repetition works on the machine). V2.5 has not run on the machine yet.
 
 ![Screen of the A7100 after the ACT V2.2, all lines GO, countdown before the start from IDE](../../pics/act-from-ram-2026-12-24.jpg)
 
@@ -321,15 +331,18 @@ V2.3, 2026-12-25, reported by Jens with two photos.
 - The four EPROMs, the RAM, the PIC and the PPI passed at 15 MHz in the same start. So slow EPROMs are not the reason.
 - Simulation: single faults were put into one access to the PIT (a write that is lost, one wrong bit or a wrong byte in a read). One such fault gives exactly the line of the photo. A timer is reported if its value is wrong by more than about 40 of 9830 ticks.
 
-**Probable cause (not proven):** single accesses to the PIT that fail at 15 MHz. The fitted M5L8253P-5 (photo of the card, 2026-12-24) gets strobes of 200 ns (read) and 133 ns (write); parts of this speed grade want about 300 ns (from memory, data sheet not available). Two of three measurements failed in the first start and none of the twelve after it, so chance alone is unlikely: something was different at the first power-on, for example the temperature or a contact after the board had been taken apart.
+**Probable cause (not proven):** single accesses to the PIT that fail at 15 MHz. The fitted M5L8253P-5 (photo of the card, 2026-12-24) gets strobes of 200 ns (read) and 133 ns (write); the data sheet of the 8253-5 (Intel) asks for at least 300 ns for both. Two of three measurements failed in the first start and none of the twelve after it, so chance alone is unlikely: something was different at the first power-on, for example the temperature or a contact after the board had been taken apart.
 
 **A longer wait after the switch to 15 MHz alone would probably not help.** V2.3 has no extra wait; the first access to the PIT follows about 20 us after the switch (simulation). Both oscillators run all the time, and the GAL switches between them within a few clocks. `GENERAL` failed about 12 s after the switch.
 
-The card was cold at this start (Jens). **If it happens again with V2.3:** RESET, or `QF` and `B` in the monitor. [V2.4](#changes-in-v24) repeats the measurement.
+The card was cold at this start (Jens).
+
+**Second cold start** (2026-12-25, about 17:15): the same error again (Jens, no photo; it is not known if `USART/TIMER` was GO again). So it must be expected at every cold start with V2.3, not only once. **If it happens again with V2.3:** RESET, or `QF` and `B` in the monitor. [V2.4](#changes-in-v24-and-v25) repeats the measurement; V2.5 is the version to use.
 
 ### First test on the machine
 
-With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 and 24 with V2.0, V2.2 and V2.3: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. With the EPROMs on 2026-12-25: starts with RESET and power-on, [results](#results-with-the-eproms). V2.4: run it from the test floppy first, from a cold start, and note the numbers if `TIMERS DISAGREED` appears. Then change the EPROMs.
+With the [test floppy](#test-floppy-the-rom-in-the-ram) done on 2026-12-23 and 24 with V2.0, V2.2 and V2.3: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. With the EPROMs on 2026-12-25: starts with RESET and power-on, [results](#results-with-the-eproms). First the [timer test floppy](../../timer-test-floppy/README.md) from a cold start, to be sure about the cause.
+Then V2.5: insert the test floppy, start cold. If V2.3 ends in the monitor with the timer error, start the floppy at once with `QF` and `B :F3:` while the card is still cold. `TIMERS DISAGREED …` with GO proves that the repetition works; note the numbers. Then change the EPROMs.
 Not reported yet:
 
 1. Read back the four EPROMs after programming. Start cold without a floppy, look at the title and the two lines `CPU`.

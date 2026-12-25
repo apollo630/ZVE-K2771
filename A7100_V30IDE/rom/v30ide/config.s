@@ -30,7 +30,8 @@ T_IDE_BOOT = 5                  ; seconds before the automatic start from IDE
 ;------------------------------------------------------------------------------
 ; Tests with the timers. The PIT works outside its data sheet at 15 MHz, so a single access can fail
 ;------------------------------------------------------------------------------
-TIMER_REPEAT = 9                ; repetitions of a measurement or test with the timers after an error
+TIMER_REPEAT = 99               ; repetitions of a measurement or test with the timers after an error
+TIMER_REPEAT_SLOW = 9           ; the same with the slow clock
 CLOCK_SETTLE = 0                ; wait after the switch to 15 MHz: 65536 turns of LOOP, about 0.1 s
 CLOCK_PAUSE = 0x2000            ; the same between two measurements: about 12 ms at 15 MHz
 

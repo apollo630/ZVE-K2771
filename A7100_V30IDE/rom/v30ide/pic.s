@@ -90,7 +90,7 @@ pic_vector:
         loop    pic_vector
 
         ; Timer 0: interrupt after 514 ticks = 0.4 ms. Repeated after an error, see TIMER_REPEAT
-        mov     cx,#TIMER_REPEAT+1
+        call    timer_tries
 
 pic_timer:
         mov     al,#0x30

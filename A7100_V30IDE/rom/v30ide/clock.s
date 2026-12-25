@@ -43,10 +43,22 @@ clock_test:
         ret
 
 ;------------------------------------------------------------------------------
+; CX = number of tries for a measurement or test with the timers, depends on the clock
+;------------------------------------------------------------------------------
+timer_tries:
+        mov     cx,#TIMER_REPEAT+1
+        call    clock_test
+        je      timer_tries_end
+        mov     cx,#TIMER_REPEAT_SLOW+1
+
+timer_tries_end:
+        ret
+
+;------------------------------------------------------------------------------
 ; Measure the clock
 ; Out: AX = MHz * 100. [clk_bad] = timers that do not fit to the others, bit n = timer n
 ; clock_count measures, clock_eval calculates the result from [clk_ticks].
-; If the timers disagree, the measurement is repeated up to TIMER_REPEAT times: at 15 MHz the PIT works outside
+; If the timers disagree, the measurement is repeated up to TIMER_REPEAT times (slow clock: TIMER_REPEAT_SLOW): at 15 MHz the PIT works outside
 ; its data sheet, and a single wrong access must not look like a defective timer. clock_report prints a message.
 ; clock_check is the entry if the first measurement has been made already.
 ; 120,000 clocks * 1.2288 MHz * 100 = 225 * 65536, so MHz * 100 = 225 * 65536 / ticks.
@@ -71,7 +83,9 @@ clock_check_eval:
         mov     ax,[clk_ticks+4]
         mov     [clk_seen+4],ax
         pop     ax
-        cmp     byte ptr [clk_again],#TIMER_REPEAT
+        call    timer_tries
+        dec     cx
+        cmp     [clk_again],cl
         jnb     clock_check_end
         inc     byte ptr [clk_again]
         mov     cx,#CLOCK_PAUSE
