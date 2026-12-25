@@ -32,7 +32,7 @@ static struct {
     int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget;
     double slow, fast;                  /* clocks in MHz */
     double seconds;                     /* limit */
-    double pit_noise;                       /* see --pit-noise */
+    double pit_noise, pit_bit_p;            /* see --pit-noise, --pit-bit */
     double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
     double kes_pulse;                   /* shortest reset pulse in ns */
     double ide_ready[2], kgs_start;
@@ -45,7 +45,7 @@ static struct {
     int ram_line, fast_only;            /* fault: address line of the RAM that is always 0; both RAM faults only with the fast clock */
     int zps, asp, plugs;                /* ZPS and ASP fitted; test plugs at the printer connector of the ZVE and at the ASP */
     int bad_asp;                        /* fault: 1 to 4 = channel of the CTC, 5 and 6 = channel of the SIO, 7 = PIO */
-    int kes, kgs, pit_dead, pit_lost[3], pit_slip, pit_slip_at, irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
+    int kes, kgs, pit_dead, pit_lost[3], pit_slip, pit_slip_at, pit_bit[2], irq_dead, keyboard, tx_irq;     /* cards fitted; counter that does not run; broken interrupt line; see usage() */
     int fd_bad, fd_bad_cyl;             /* fault: this drive cannot read from this cylinder on */
     i64 break_at;                       /* time when the BREAK key is pressed */
     int tone_log, restart;
@@ -54,7 +54,7 @@ static struct {
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
     .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
     .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1,
-    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .irq_dead = -1, .fd_bad = -1, .break_at = NEVER, .keys = "",
+    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .irq_dead = -1, .fd_bad = -1, .break_at = NEVER, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -802,7 +802,7 @@ static void pit_out(int c, u8 v)
     if (c == 3) {
         c = v >> 6;
         if (c == 3) return;
-        if (!(v & 0x30)) { if (!pit[c].latched) { pit[c].latch = pit_value(c); pit[c].latched = 1; } return; }
+        if (!(v & 0x30)) { if (!pit[c].latched) { pit[c].latch = pit_value(c); pit[c].latched = 1; if (c == opt.pit_bit[0] && drand48() < opt.pit_bit_p) pit[c].latch ^= 1 << opt.pit_bit[1]; } return; }
         pit[c].mode = v >> 1 & 7; pit[c].rw = v >> 4 & 3; pit[c].ff = pit[c].wff = pit[c].latched = 0; pit[c].start = -1;
         if (!c) { pit_due = NEVER; irq(2, pit[c].mode != 0); }
         return;
@@ -1684,6 +1684,7 @@ static void usage(void)
          "  --bad-parity N         fault: the N-th OPS reports no parity errors\n"
          "  --pit-dead N           fault: this counter of the PIT does not run; --irq-dead N: this interrupt line is broken\n"
          "  --pit-lost C,N,M       fault: at the fast clock counter C does not get the values number N to N + M - 1 that are loaded\n"
+         "  --pit-bit C,B,P        fault: with the probability P bit B is wrong when the value of counter C is latched\n"
          "  --pit-slip C,S         fault: counter C loses 1 of 100 clocks from S seconds after the start on\n"
          "  --pit-noise P,SEED     fault: at the fast clock every access to the PIT fails with the probability P\n"
          "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
@@ -1733,6 +1734,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--ram-fault")) { opt.ram_fault = strtol(v, 0, 0); i++; }
         else if (!strcmp(a, "--ram-line")) { opt.ram_line = atoi(v); i++; }
         else if (!strcmp(a, "--pit-dead")) { opt.pit_dead = atoi(v); i++; }
+        else if (!strcmp(a, "--pit-bit")) { if (sscanf(v, "%d,%d,%lf", opt.pit_bit, opt.pit_bit + 1, &opt.pit_bit_p) != 3) usage(); i++; }
         else if (!strcmp(a, "--pit-slip")) { if (sscanf(v, "%d,%d", &opt.pit_slip, &opt.pit_slip_at) != 2) usage(); i++; }
         else if (!strcmp(a, "--pit-noise")) { long seed = 1; sscanf(v, "%lf,%ld", &opt.pit_noise, &seed); srand48(seed); i++; }
         else if (!strcmp(a, "--pit-lost")) { if (sscanf(v, "%d,%d,%d", opt.pit_lost, opt.pit_lost + 1, opt.pit_lost + 2) != 3) usage(); i++; }
