@@ -379,7 +379,7 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
 - `make test` in `sim/` does nothing if the netlists did not change. After a change in `tools/gen_kicad.py` use `make -B`.
 - **Better scans do not exist.** The scans come from decayed microfiches (Jens). Web search on 2026-12-21: tiffe.de has the
   same files only.
-- **The LACS floppy for the A7100 was not found** (web search 2026-12-25: tiffe.de, robotrontechnik.de with its forum). Its number is 1.56.703000.0. Only archives for the A7150 are known (`BOS1810.rar` on tiffe.de, contents not checked). The documents do not explain the name
+- **The LACS floppy for the A7100 was not found** (web search 2026-12-25: tiffe.de, robotrontechnik.de with its forum). Its number is 1.56.703000.0. The archive `BOS1810.rar` on tiffe.de (Teledisk image, sent by Jens on 2026-12-25) holds the LACS floppy of the A7150: after unpacking it is identical, byte for byte, with the one of Jens. The documents do not explain the name
   LACS, they only call it the leading program ("Leitprogramm").
 - The K2771.50 solder side photo helps only near the connectors, because of the inner layers.
 - Automatic tracing of lines in the scans works only in sparse areas; lines are thin and interrupted.
