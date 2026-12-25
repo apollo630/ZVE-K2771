@@ -14,6 +14,7 @@ EMU = "../sim/build/emu"
 IMAGE = "hwtest.img"
 IDE = "--rom ../rom/ZVE-K2771.10.rom.patched "                          # V30IDE machine with the old, patched ROM
 NEW = "--rom ../rom/v30ide/build/v30ide.rom "                           # with the new ROM
+KGS = "--kgs-rom ../../original/roms/ROM_KGS_K7070/KGS-K7070-152.rom "    # with the real firmware of the terminal card
 STD = "--rom ../../original/roms/ROM_A7100/ZVE-K2771.10/ZVE-K2771.10.rom --8086 --slow 4.9152 --no-ide "   # A7100
 MONITOR = "MONITOR  A 7100"                                             # the ACT found an error: start from the monitor
 
@@ -80,6 +81,9 @@ CASES = [                                           # name, options, start from 
     ("AFS, serial interface", IDE + "--bad-afs", 0, "~T 14_", ["AFS: NO CHARACTER IN THE LOOP", "F3 +FAILED .1"]),
     ("terminal card reports errors", IDE + "--bad-terminal", 0, "~T 1D_", ["SELF-TEST OF THE TERMINAL CARD, EXPECTED 0030, READ 0033", "DIAGNOSIS OF THE KGS, BITS", "FAILED .3"]),
     ("terminal card, reset", IDE, 0, "~T 1D_", ["1D  ", "TERMINAL CARD", "TEST PICTURE", "1D  TERMINAL CARD ABS, KGS +PASSED"]),
+    ("KGS firmware, all", IDE + KGS, 0, "~T_", ["FOUND: .*KGS"] + ok("00 1D 1E") + ["34 .*PASSED"] + total(41, 0, 6)),
+    ("KGS firmware, reset", IDE + KGS, 0, "~T 1D_", ["1D  ", "TERMINAL CARD", "TEST PICTURE", "1D  TERMINAL CARD ABS, KGS +PASSED"]),
+    ("KGS firmware, screen", IDE + KGS, 0, ("~T 21_", *["END)", "Y"] * 7), ["CURSOR +GOOD", "MODE VT52 +GOOD", "FAILED: 0"]),
     ("IDE sector", IDE + "--ide-bad 5", 0, "~T 34_", ["CANNOT READ A SECTOR: .*DEVICE 0", "CANNOT READ A SECTOR: .*DEVICE 1"]),
     ("IDE, no device 1", IDE + "--hd1 none", 0, "~T 34_", ["34 .* D0 +PASSED"]),
     ("IDE, no device", IDE + "--hd0 none --hd1 none", 0, "~T 34_", ["34 .*NO IDE DEVICE +SKIPPED"]),
