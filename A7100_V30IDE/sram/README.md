@@ -10,7 +10,7 @@ MUTOS 1700 runs unchanged. SCP 1700 and CP/K need a [patched disk](#operation-wi
 | `gal/` | source (`ctrl.pld`, GALasm) and fuse file of the GAL16V8 U1 |
 | [`byteswap.txt`](byteswap.txt) | note on the byte swap |
 | [`act-with-1mib-emulator.txt`](act-with-1mib-emulator.txt) | behaviour of the self test with different memory sizes in an emulator |
-| `pics/` | `IMG_20231022_172153_795`: card V1.1. `DSC02661`: card V1.0. `IMG_20231022_174628_436`: MUTOS with 880k. `IMG_20231022_175204_079`: patched self test. `1M_RAM_*`: machine and emulator with 4 × OPS and the original ROM |
+| `pics/` | `IMG_20231022_172153_795`: card V1.1. `DSC02661`: card V1.0. `IMG_20231022_174628_436`: patched self test and MUTOS with 880k. `1M_RAM_4x_K5371`: machine with 4 × OPS and the original ROM. `1M_RAM_MUTOS`: MUTOS with 878k |
 
 ## Function
 

@@ -28,7 +28,7 @@ Folders are created when their data arrive.
 | [`schematic/`](schematic/README.md) | complete modified ZVE with the piggyback board, changes against the original marked in red | present |
 | `tools/` | generator and check of the schematic | present |
 | [`sim/`](sim/README.md) | simulation of the interrupt acknowledge and of accesses to memory, EPROM and ports at 15 MHz; [`emu.c`](sim/README.md#fast-simulation-emuc) runs the ROM, SCP 1700 and the start of MUTOS in less than a second | present |
-| `pics/` | `ZVE-K2771.10 - IDE.JPG`: the card before the change, with the solder points for the piggyback board. The other photos show the board, the modified card and the machine (reduced to 3000 pixels; the date in `DSC*` is wrong) | present |
+| `pics/` | photos of the piggyback board, the modified card and the machine, sketches and timing measurements (photos reduced to 3000 pixels; the date in `DSC*` is wrong) | present |
 
 ## Plan
 
@@ -41,7 +41,7 @@ Folders are created when their data arrive.
 
 ## Findings
 
-- **1 MiB RAM on real hardware:** the photo `IMG_20231231_161250_769.jpg` shows `TOTAL MEMORY = 992K`, exactly what the simulation predicts for the
+- **1 MiB RAM on real hardware:** the [photo of 2023-10-22](sram/pics/IMG_20231022_174628_436.jpg) shows `TOTAL MEMORY = 992K`, exactly what the simulation predicts for the
   original ROM. The patched ROM then prints `BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST` and continues; the simulation of the patched image shows the same.
 - The same photo shows MUTOS 1700 V1.1 with 880k, `V30 IDE Based E000`, and two flash disks (master: IDE DOM, 125 MiB; slave: CF card, 977 MiB).
 - **PCLK:** the D71011 gives half the CPU clock, so the USART gets 7.5 MHz at its CLK input in fast mode (original 2.4576 MHz). That is more than the
