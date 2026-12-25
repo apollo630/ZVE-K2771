@@ -25,7 +25,7 @@ BUFHIGH = ACT * BHEN
 ; active in case of a Byte access to an odd address
 BUFSWAP = ACT * /BHEN * ADR0
 
-; SRAM selects
+; SRAM selects and write enable
 CSRAMLOW = BUFLOW
 CSRAMHIG = BUFHIGH + BUFSWAP
 RAMWRITE = MWTC
@@ -33,12 +33,13 @@ RAMWRITE = MWTC
 DESCRIPTION
 
 Control GAL of 1 MiB SRAM card for the Robotron A7100
-10/03/2023, Jens Markwardt
+10/03/2023, Jens Markwardt (comments revised 12/25/2026)
 
 General notes:
 
 This SRAM card is meant to be a simple replacement for 3..4 OPS K3571 DRAM 
-cards the Robotron A7100. It yields a total of 992 KiB of usable memory.
+cards in the Robotron A7100. It yields a total of 992 KiB of memory usable by
+the CPU.
 
 The card does not have the parity features of OPS K3571. Also, there is
 no address decoding at all! The card simply occupies the complete 20 Bit 
@@ -46,15 +47,17 @@ address space of the 8086/V30. Address bits 20..23 from the system bus are
 not decoded either since they are not used in the A7100. There is also no 
 decode required to exclude the 32 KiB system ROM at 0xf8000..0xfffff, 
 since it is decoded inside the ZVE already and belongs to the local 
-address space.
+address space of the CPU. Other busmasters (like KES) do access the SRAM there.
 
-The SRAM card requires a patch to the system ROM in order to pass ACT. This
-is due to its memory size (>896 KiB) and the missing parity capabilities.
+The original system ROM V1.1 does not pass ACT with this card, due to the memory
+size (>896 KiB) and the missing parity capabilities. A patched or new ROM is
+required. MUTOS 1700 runs unchanged, SCP 1700 and CP/K need a patched disk.
 
 GAL specific notes:
 
 /XACK is activated right away as soon as memory read or write strobes are
-getting active.
+getting active, so the card itself does not request any wait states. The wait
+states of a memory access are caused by the ZVE.
 
 Like OPS K3571, this card requires Byte-swap capabilities explained below:
 

@@ -17,18 +17,21 @@ DECODE
 ; control inputs
 ;   /IORC     I/O read strobe
 ;   /AIOWC    advanced (early) I/O write strobe
-;   /LBADDRIN valid local bus address input
+;   /LBADDRIN local bus address, from the address decoder of the ZVE (GNCW pin 8)
 
 ; OUTPUT PINS
-;   /LBADROUT valid local bus address output
-;   /IDEVALID valid IDE address
+;   /LBADROUT local bus address or IDE access, drives /LB-ADR of the ZVE
+;   /IDEVALID IDE access active (address and I/O strobe), enables the IDE data
+;             buffers and READY
 ;    DA0      IDE register address bit 0   
 ;    DA1      IDE register address bit 1   
 ;    DA2      IDE register address bit 2   
 ;   /DIOR     IDE read strobe
 ;   /DIOW     IDE write strobe
 
-; IDE address is valid for I/O address range 0xexxx 
+; An IDE access is an I/O read or write in the address range 0xexxx. The strobes
+; are required: they stay inactive during interrupt acknowledge cycles, when
+; the address lines are floating and may show 0xexxx by chance.
 DIOR = ABF * ABE * ABD * /ABC * IORC
 DIOW = ABF * ABE * ABD * /ABC * AIOWC
 IDEVALID = DIOR + DIOW
@@ -43,16 +46,12 @@ DA2 = AB3
 
 DESCRIPTION
 V30 IDE decode GAL for use in ZVE K2771.10 (Robotron A7100)
-07/27/2023, Jens Markwardt
+07/27/2023, Jens Markwardt (comments revised 12/25/2026)
 
-The IDE interface responds to I/O address range 0xexxx since for laziness 
-we are only decoding address bits ABC..ABF. This I/O address space is 
-conflicting with the AMX controller P516 (a multiport serial I/O card for 
-connecting terminals?). However I could find no further information on 
-this card - not even a picture - so that I deciced to just acceppt this 
-I/O address conflict for now.
+The IDE interface responds to the complete I/O address range 0xexxx, since only
+address bits ABC..ABF are decoded to keep it simple. 
  
 Since 0xexxx belongs to X1 system address space we need to relocate it 
-to the local bus address space by asserting /LB_ADDR in order to disable 
+to the local bus address space by asserting /LBADROUT in order to disable 
 the system bus data buffers during IDE accesses. Otherwise we would get 
 local data bus contention during an IDE read operation.
