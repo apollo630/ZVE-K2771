@@ -10,7 +10,7 @@ and as soon as a finding is established. Rules for this file:
 - **Dates and status in all Markdown files must always be up to date** (Jens, 2026-12-24). With every pull request check the status lines, tables, "next" and "open" points that the change makes outdated, also in other files.
 - Paths without a leading folder name (`sim/`, `tools/`, `schematics/`, `roms/`, `pics/`) are inside `original/`.
 
-Last update: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
+Last update: 2026-12-25 (Jens removed 16 photos from `A7100_V30IDE/pics/` and `A7100_V30IDE/sram/pics/`, links adapted; the photos are still in the git history, last in commit `3028af6`). Before: 2026-12-24 (reference documents reworked in a neutral style, their evidence moved to [verification.md](verification.md), two errors in the factory jumpers corrected; ACT document is now a reference manual; changes on the ZVE of Jens checked with 34 photos, ROM chips have 150 ns, all capacitors assigned; slots of the machine; status lines of all documents checked; results of the test floppy for CF cards; ROM V2.3; third possibility for the reimplementation). Before: 2026-12-23 (new ROM for the A7100_V30IDE written and tested in the simulation; measuring floppy: cause of the floppy problem at 15 MHz proven on the machine; fast simulation `emu.c`; patched SCP 1700 boots on the real machine with 1 MiB).
 
 ## 1. Where to find what
 
@@ -218,7 +218,7 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **ACT and memory size:** the ACT accepts n × 256K, with a ZPS 128K more, at most 896K. With RAM up to FFFFF it finds 992K and aborts in RAM-TEST with
   `Bad RAM (SIZE,FREQUENCY) …`, although all cells are good. Details in
   [a7100-act-monitor.md](../original/docs/a7100-act-monitor.md#more-ram-than-the-act-allows).
-  Confirmed on hardware: the modified machine of Jens also finds 992K ([photo](../A7100_V30IDE/pics/IMG_20231231_161250_769.jpg)).
+  Confirmed on hardware: the modified machine of Jens also finds 992K ([photo](../A7100_V30IDE/sram/pics/IMG_20231022_174628_436.jpg)).
 - **1 MiB SRAM card of Jens:** answers the complete 1 MiB of the system bus without decoding, has no parity and no PER. Runs MUTOS 1700; unchanged SCP 1700 and CP/K disks do not boot (Jens, 2026-12-22),
   a patched SCP 1700 V2.2 disk does (Jens, 2026-12-23).
 - **SCP 1700 V2.2 and CP/K 86 V2.2 need a gap in the memory:** both test one word every 128K until one is missing, without a limit. With RAM at E0000 the segment wraps round to 0000 and the

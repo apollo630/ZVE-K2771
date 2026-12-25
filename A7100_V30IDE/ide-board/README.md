@@ -83,7 +83,7 @@ IDE registers (`/CS1FX` = AB5, `/CS3FX` = AB4, DA0–DA2 = AB1–AB3), only even
 
 ## Connection to the ZVE
 
-`CN3` (bus connector). The photo [`ZVE-K2771.10 - IDE.JPG`](../pics/ZVE-K2771.10%20-%20IDE.JPG) shows the solder points, except AB4 and AB5.
+`CN3` (bus connector):
 
 | Signal | Solder point |
 |---|---|

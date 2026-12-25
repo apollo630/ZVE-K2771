@@ -350,7 +350,7 @@ The jumpers of the modified card have the factory setting (Jens, 2026-12-22). Th
 - **Switching by hand:** `Clock_Speed_Switch.txt` of Jens (2026-12-23), values seen on the machine, compared with the GAL source, the netlist and the ROM. The text calls the step `O C8,0` the switch to 15 MHz; it is not needed.
   `No device ready` after switching: Jens, 2026-12-23. BASIC under SCP 1700: Jens, 2026-12-23. The 1.3 kΩ for R3 in the text are wrong, it has 1.5 kΩ as in the schematic (Jens, 2026-12-23).
 - **Earlier version of the decoder:** it used `/ADV-IO-ADR` and answered some INTA cycles, which gave a divide error (Jens, 2026-12-23), see section 4.
-- **Connection to the ZVE:** the solder points of CN3 are marked by Jens in the photo [`ZVE-K2771.10 - IDE.JPG`](../A7100_V30IDE/pics/ZVE-K2771.10%20-%20IDE.JPG), except AB4 and AB5; all agree with the netlist of the original. The photos of 2026-12-24 show two wires at BGBW pins 15 and 14 (AB4, AB5).
+- **Connection to the ZVE:** the solder points of CN3 were marked by Jens in the photo `ZVE-K2771.10 - IDE.JPG` (removed on 2026-12-25, still in the [git history](https://github.com/apollo630/zve-k2771/blob/3028af6/A7100_V30IDE/pics/ZVE-K2771.10%20-%20IDE.JPG)), except AB4 and AB5; all agree with the netlist of the original. The photos of 2026-12-24 show two wires at BGBW pins 15 and 14 (AB4, AB5).
   CN1 confirmed by Jens on 2026-12-22.
 - The IDE registers are derived from the GAL equations.
 
