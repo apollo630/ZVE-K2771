@@ -300,7 +300,7 @@ The tests use the port addresses and the interrupt level 3 of the standard setti
 | interrupt at level 7 | `NO INTERRUPT 7 (TERMINAL CARD)` |
 | KGS only: its diagnosis data | `DIAGNOSIS OF THE KGS, BITS`: bit 0 ROM, 1 RAM, 2 RAM of the ABG, 3 counter chip, 4 serial chip, 5 tests broken off. `DIAGNOSIS OF THE KGS, BYTE AND CONTENTS`: high byte number of the byte, low byte its contents |
 
-If 1D is the only test in the command (`T 1D`), and no error was found so far, the card is also reset. It tests itself again, during this time the screen is dark (ABS about 3 s, KGS about 11 s). Then a second character set is loaded, four lines with characters and attributes are shown, and a KGS shows its test picture for up to 20 s. The test waits up to 60 s for the card, then it reports that the card does not answer.
+If 1D is the only test in the command (`T 1D`), and no error was found so far, the card is also reset. It tests itself again, during this time the screen is dark (ABS about 3 s, KGS about 11 s). Then a second character set is loaded, four lines with characters and attributes are shown, and a KGS shows its test picture for up to 20 s. The [test picture](#210-tests-with-a-person) is described with test 21. The test waits up to 60 s for the card, then it reports that the card does not answer.
 
 ### 2.8 Tests of the disk controller and the drives
 
@@ -369,13 +369,15 @@ After a diagnostic program the line `STATUS` shows all 12 bytes, beginning with 
 
 | Picture | What must be seen |
 |---|---|
-| `BASIC FUNCTIONS` | a KGS first shows its own test picture for 20 s. Then an inverse title, a line with normal and one with inverse characters, a line with the loaded second character set, and a line with the attributes, each word as it says |
+| `BASIC FUNCTIONS` | a KGS first shows its own test picture for up to 20 s, see below. Then an inverse title, a line with normal and one with inverse characters, a line with the loaded second character set, and a line with the attributes, each word as it says |
 | `FORMAT, CHARACTERS` | 25 lines with 80 characters, each line begins one character later. No character is missing at the edges |
 | `ROLLING` | first 30 lines roll upwards in whole lines, then 29 lines smoothly, then ten lines come in at the top. At the end `ROLLING DOWN 1` to `10` stand above the rest of the smooth lines |
 | `CURSOR` | two lines of stars that cross each other. The program has also read back 39 positions; wrong ones are printed as `POSITION OF THE CURSOR` and counted as errors |
 | `ATTRIBUTES, ERASE` | 16 combinations of the attributes, each as its text says. Below, areas in lines of `#` are erased as the text in them says |
 | `GEOMETRY` | the whole screen with squares of the same size, straight lines at the edges |
 | `MODE VT52` | the numbers 1 and 2 above each other between two crosses, a line at the top, the rest of a line erased |
+
+**Test picture of the KGS.** The firmware of the card draws a grid of 9 vertical and 6 horizontal lines, with fields in the four intensities and fields with stripes. The second vertical line has seven short marks, each made of two strokes in consecutive lines, the second one character further right. They belong to the test of the split control: when the picture is complete, the card hides it step by step from the bottom to the top, each time up to the next mark, until the text can be seen again.
 
 **22 KEYBOARD.** Shows the code of every key in hexadecimal and, if it can be printed, the character: `61=a`. Function keys give more than one code. ESC pressed twice ends the test.
 
