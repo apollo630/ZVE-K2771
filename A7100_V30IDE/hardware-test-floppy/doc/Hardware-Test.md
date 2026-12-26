@@ -335,6 +335,8 @@ An access is repeated up to twice. If this was necessary, the remark shows the n
 | `FORMAT` | **all data on the floppy is erased**: 80 cylinders with 16 × 256 bytes are formatted and read. Then as `YES` |
 | anything else | `CANCELLED` |
 
+The second part stops at ten cylinders (1, 9, 17 ... 73). At each stop both sides are read, written, compared and written back, so the drive is heard to seek, pause and seek again.
+
 An error or a reset during the test can damage the contents also after `YES`. Use a floppy without important data.
 
 The last part asks to open and close the drive. The controller must report the change with the right drive number. Any key skips this part.

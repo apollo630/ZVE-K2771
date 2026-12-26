@@ -2,7 +2,7 @@
 
 A collection of 33 tests for the hardware of an A7100, in the style of the Robotron test floppy "LACS". It starts from a floppy drive without an operating system and **runs on an original A7100** (8086, memory cards OPS, with or without ZPS and ASP) **and on the A7100_V30IDE** (V30, SRAM card, IDE, clock switch).
 
-**State (2026-12-26): version 1.2. All tests pass in the [simulation](#tests-in-the-simulation) of both computers, and [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14 and 21 also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Not run on the machine yet: 13, 15, 22, `T 1D` alone, and the tests with plugs.** Nothing has run on an original A7100 so far. Test 16 (8087) has never run against an 8087, because the simulation has none.
+**State (2026-12-26): version 1.2. All tests pass in the [simulation](#tests-in-the-simulation) of both computers, and [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 and `T 1D` also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Only the tests with [plugs](#test-plugs) have not run on the machine, because there are no plugs.** Nothing has run on an original A7100 so far. Test 16 (8087) has never run against an 8087, because the simulation has none.
 
 **Use, all tests, messages and test plugs: [reference manual](doc/Hardware-Test.md) ([PDF](doc/Hardware-Test-V1.2.pdf)).** What it looks like: [simulation-output.txt](simulation-output.txt).
 
@@ -28,13 +28,17 @@ Nothing is written to floppies or IDE devices, except by test 15 after a questio
 
 ## Results on the machine (version 1.2)
 
-Run by Jens on 2026-12-26 (same cards as below, ROM V2.6 in the EPROMs), 18 photos of the screen. `V30, 3.69 AND 15.00 MHZ, NO 8087`, `992 KBYTE WITHOUT PARITY`, all cards found.
+Run by Jens on 2026-12-26 (same cards as below, ROM V2.6 in the EPROMs), 20 photos of the screen. `V30, 3.69 AND 15.00 MHZ, NO 8087`, `992 KBYTE WITHOUT PARITY`, all cards found.
 
 | Command | Result |
 |---|---|
 | `T` | **`TESTS: 47 FAILED: 0 SKIPPED: 3`**, the same numbers as in the simulation. Bus time-out 10.7 ms, 1D: `KGS ROM 11`, 1E: 1.1 ms, `KES 1.0 CHANNEL 2 - AFS 1.8 AFP -`, 14: F3, 34: D0 and D1 |
 | `T 14` | `PASSED` |
 | `T 21` | all seven pictures `GOOD`, the cursor positions read back are right |
+| `T 1D` | `PASSED` with both clocks, with reset, second character set and test picture |
+| `T 15` | drive F2, `FORMAT`: `PASSED`. After the formatting the drive seeks, pauses and seeks again. This is right: ten stops at the cylinders 1, 9 ... 73, at each of them both sides are read, written, read and written back |
+| `T 22` | good (told by Jens, no photo) |
+| `T 13` | `SKIPPED`, no test plug |
 
 **Test picture of the KGS** (`ESC ^`, first part of 21): the seven short marks at the second vertical line and the slow erasing from the bottom to the top belong to it. They test the split control: the picture is hidden step by step up to the next mark (KGS manual, "Aufruf Testbild"; firmware 1453 to 15BE, marks from the table at 1561). The simulation with the real firmware draws the same marks at the same places. It shows only one of the two graphics planes, so two of the bright fields are missing there.
 
