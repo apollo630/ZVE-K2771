@@ -2,9 +2,9 @@
 
 A small program that starts from a floppy and compares the three timers of the PIT 8253 on the ZVE again and again, with the slow clock and at 15 MHz. Nothing is written to a floppy or an IDE device.
 
-**Purpose:** ROM V2.3 reported a timer error after cold starts of Jens' machine ([results](../rom/v30ide/README.md#results-with-the-eproms)). The versions 1.0 and 1.1 showed the cause: **the timers count correctly, but the ROM read them in an order that this PIT does not support** ([below](#cause)). Version 1.2 compares the old order with the new one of ROM V2.6.
+**Purpose:** ROM V2.3 reported a timer error after cold starts of Jens' machine ([results](../rom/v30ide/README.md#results-with-the-eproms)). The versions 1.0 and 1.1 showed the cause: **the timers count correctly, but the ROM read them in an order that this PIT does not support** ([below](#cause)). Version 1.2 compares the old order with the new one of ROM V2.6 and [proved the cause on the machine](#results-of-version-12).
 
-**State (2026-12-25):** 1.0 and 1.1 have run on the machine, results below. 1.2 is tested in the simulation, not yet run on the machine.
+**State (2026-12-26): done.** All three versions have run on the machine, results below. ROM V2.6 with the new order is in the EPROMs since 2026-12-26, the timer error is gone.
 
 | File | Content |
 |---|---|
@@ -40,6 +40,21 @@ The left half compares timer 2 with timer 0 (same clock, 1.2288 MHz), the right 
 Behind the three numbers are the two most frequent sizes of the errors with their number, for example `-32*11`: 11 errors with the size -32. Sizes of 1024 and more are shown as -512 or +511.
 
 The lines below the table show the first run with an error for each kind of row: the pair, the difference in all 9 samples, the number of the wrong sample, and the values of the timers 0, 1 and 2 in this sample, as they were read (hexadecimal, they count down).
+
+## Results of version 1.2
+
+Run by Jens on 2026-12-25 at 20:44 with a warm machine, ROM V2.3, the ACT before it was good. **`>>> ERRORS WITH ALL: 1319, WITH ONE: 0`.** This proves the [cause](#cause): only the order of the accesses is different.
+
+| Row, 250 runs each | Timer 2, after 0, 20 and 40 s | Most frequent size | Timer 1, after 0, 20 and 40 s | Most frequent sizes |
+|---|---|---|---|---|
+| `ALL SLOW` | 105, 108, 109 | +4 | 43, 43, 41 | +57, +60 |
+| `ALL 15MHz` | 281, 280, 282 | +256, +257 | 6, 11, 10 | +25, +119 |
+| `ONE SLOW` | **0, 0, 0** | | **0, 0, 0** | |
+| `ONE 15MHz` | **0, 0, 0** | | **0, 0, 0** | |
+
+- All errors are of the kind JUMP: the timers count right, single values are read wrong.
+- First run with an error, timers 0, 1 and 2: `C898 F909 C830` (SLOW, sample 7, 4 too many), `D920 FB22 D801` (15MHz, sample 6, 257 too many). In the second one timer 2 is just below a carry between the two bytes, as expected from the cause.
+- The machine was warm. So the error does not need a cold machine, only an unlucky moment.
 
 ## Results of version 1.1
 
@@ -84,7 +99,7 @@ The 8253 can latch the value of a counter, so that both bytes belong together al
 
 **Data sheets:** the one of the Intel 8253 describes the latch for one counter and says nothing about several ones. The one of the 82C54 allows it: "Multiple Counter Latch Commands may be used to latch more than one Counter." For the Mitsubishi chip no data sheet with a statement about it was found.
 
-**Rule for own programs: latch one counter and read it before the next one is latched.** The other floppies here do this already.
+**Rule for own programs: latch one counter and read it before the next one is latched.** The other floppies here do this already. The [hardware test floppy](../hardware-test-floppy/README.md) V1.2 was checked for it on 2026-12-26 (question of Jens): all four places that read a timer latch one and read it at once, and in the simulation about 490,000 reads in all tests on both computers had no second latch before the first value was read.
 
 ## Results of version 1.0
 

@@ -569,7 +569,7 @@ This test checks the IDE interface of the V30IDE board and finds out which devic
 | Check | What is tested | `?` means |
 |---|---|---|
 | 1 | The V30IDE board answers when the control register at the port E02C is read. | The board does not answer, and the time-out has ended the access after about 10 ms. The test ends, and the lines of the devices are missing. |
-| 2 | Both devices get a reset of 1 ms. After it they must become ready within 10 s. | At least one device still reports that it is busy. |
+| 2 | Both devices get a reset of 1 ms. After it they must become ready within 10 s. | At least one device still reports that it is busy, or no device answers at all. |
 
 **Lines `:I0:` and `:I1:`:** the devices
 
@@ -641,7 +641,7 @@ The result `GO` means that the computer can boot, and that the memory, the chips
 | `KES          ?` | The KES is missing or has a wrong address. |
 | `KES          . . . . . ? .` with `INT FF` | The interrupt line IR5 of the KES is interrupted. |
 | `IDE          ?` | The V30IDE board, its cables or its address decoder. |
-| `IDE          . ?` | One device stays busy: its supply voltage, its cable, or the setting master/slave. |
+| `IDE          . ?` | No device answers, or one device stays busy: the supply voltage and the cable of the devices, or the setting master/slave. |
 | `IDE` is `GO`, but `:I0:` and `:I1:` are `NOT READY` | No device is connected, it has no supply voltage, or both devices have the same setting (master/slave). |
 
 ## 6. Limits and constants
