@@ -1,6 +1,6 @@
 # New ROM for the A7100_V30IDE: investigation, decisions and plan
 
-Requested by Jens on 2026-12-23. **State (2026-12-25): V2.3 is in the EPROMs of the machine. V2.6 (corrects the timer error after a cold start) passes all tests in the simulation and has not run on the machine yet. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
+Requested by Jens on 2026-12-23. **State (2026-12-26): V2.6 is in the EPROMs of the machine, all tests GO. It corrects the timer error of V2.3 after a cold start. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
 Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/README.md), **[K]** KES manual, **[H]** measured on the machine of Jens with the [measuring floppy](../measure-floppy/README.md#results-on-the-machine),
 **[M]** MUTOS 1700: kernel on the boot floppy of Jens and its KES driver (examined, not in the repository), **[R]** simulation, mostly [`emu.c`](../sim/README.md#fast-simulation-emuc), **[C]** calculation or conclusion.
 
@@ -240,7 +240,7 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
 3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The present patched ROM stays as it is. `make` compares the monitor byte for byte with the original.
 4. Tests in the simulation: 112 cases (V2.6), among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.
-5. Test on the machine: from the test floppy in the RAM done on 2026-12-23 and 24 up to V2.3, [all tests GO](v30ide/README.md#results-on-the-machine). In the EPROMs since 2026-12-25, [first results](v30ide/README.md#results-with-the-eproms). **Open:** V2.6 on the machine, the remaining [steps with the EPROMs](v30ide/README.md#first-test-on-the-machine).
+5. Test on the machine: from the test floppy in the RAM done from 2026-12-23 to 26, the last time with V2.6, [all tests GO](v30ide/README.md#results-on-the-machine). In the EPROMs V2.3 since 2026-12-25 and V2.6 since 2026-12-26, [results](v30ide/README.md#results-with-the-eproms). **Open:** the remaining [steps with the EPROMs](v30ide/README.md#first-test-on-the-machine).
 
 ## Differences from the plan
 

@@ -21,6 +21,9 @@ The IDE bus has an IDE DOM as master and a CF card as slave. Two separate proble
 
 LEDs on the adapter: **red** = the adapter has power, **yellow** = card inserted (very dim without a card), **green** = the card is active, so it was reset correctly after insertion.
 
+**Yellow very dim although a card is inserted, green off, and the DOM does not answer either:** look at the 5 V supply (CN4 of the piggyback board and its cable) first. This was the picture on 2026-12-26, when the +5 V wire was broken at the connector. The red LED was on all the same,
+probably fed by the signal lines [guess]. See [IDE failure](rom/v30ide/README.md#ide-failure-after-the-change-of-the-eproms).
+
 | Card | Inserted during operation |
 |---|---|
 | SanDisk Extreme III, 1 GB | works, green LED on. The master was not tested with it |
