@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1330 1680" width="1330" height="1680"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
+.b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
+.grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
+.card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
+.bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.wire2{fill:none;stroke:#7f8d9b;stroke-width:5}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}
+.veil{fill:#3a4048;fill-opacity:.32;stroke:#1d2733;stroke-width:2}.wall{fill:#3a4048}.cardcf{fill:#f3c98b;stroke:#b4541a;stroke-width:2}.pif{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.88}.usb{fill:none;stroke:#2f6da3;stroke-width:10;stroke-linejoin:round}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="40.0" y="38.0" class="h" text-anchor="start">1. Socket board from above, parts of the ZVE below it in grey</text>
+<text x="40.0" y="66.0" class="s" text-anchor="start">Rear of the machine at the bottom</text>
+<rect x="40.0" y="90.0" width="832.2" height="950.0" rx="0" class="zve"/>
+<rect x="848.4" y="90.0" width="47.5" height="950.0" rx="0" class="rail"/>
+<text x="904.5" y="185.0" class="s" text-anchor="start">guide rail</text>
+<text x="904.5" y="205.0" class="s" text-anchor="start">of slot 4</text>
+<rect x="619.5" y="216.3" width="152.0" height="351.5" rx="0" class="busx"/>
+<rect x="439.0" y="216.3" width="149.2" height="351.5" rx="0" class="busx"/>
+<rect x="268.0" y="216.3" width="135.8" height="351.5" rx="0" class="busx"/>
+<rect x="97.0" y="216.3" width="133.0" height="351.5" rx="0" class="busx"/>
+<text x="695.5" y="246.8" class="s" text-anchor="middle">EPROM</text>
+<text x="513.6" y="246.8" class="s" text-anchor="middle">EPROM</text>
+<text x="335.9" y="246.8" class="s" text-anchor="middle">EPROM</text>
+<rect x="40.0" y="633.4" width="216.6" height="127.3" rx="0" class="busx"/>
+<text x="87.5" y="702.8" class="s" text-anchor="middle">8251</text>
+<rect x="225.2" y="916.5" width="503.5" height="123.5" rx="0" class="busx"/>
+<text x="477.0" y="983.0" class="t" text-anchor="middle">keyboard connector</text>
+<rect x="486.5" y="791.1" width="85.5" height="55.1" rx="0" class="busx"/>
+<rect x="581.5" y="791.1" width="85.5" height="55.1" rx="0" class="busx"/>
+<rect x="179.6" y="90.0" width="603.2" height="228.0" rx="0" class="cpu"/>
+<rect x="135.0" y="394.0" width="693.5" height="380.0" rx="4" class="sock2"/>
+<circle cx="336.4" cy="745.5" r="5.5" class="pin"/>
+<circle cx="360.1" cy="745.5" r="5.5" class="pin"/>
+<circle cx="383.9" cy="745.5" r="5.5" class="pin"/>
+<circle cx="407.6" cy="745.5" r="5.5" class="pin"/>
+<circle cx="431.4" cy="745.5" r="5.5" class="pin"/>
+<circle cx="455.1" cy="745.5" r="5.5" class="pin"/>
+<circle cx="478.9" cy="745.5" r="5.5" class="pin"/>
+<circle cx="502.6" cy="745.5" r="5.5" class="pin"/>
+<circle cx="526.4" cy="745.5" r="5.5" class="pin"/>
+<circle cx="550.1" cy="745.5" r="5.5" class="pin"/>
+<circle cx="573.9" cy="745.5" r="5.5" class="pin"/>
+<circle cx="597.6" cy="745.5" r="5.5" class="pin"/>
+<circle cx="621.4" cy="745.5" r="5.5" class="pin"/>
+<circle cx="645.1" cy="745.5" r="5.5" class="pin"/>
+<circle cx="668.9" cy="745.5" r="5.5" class="pin"/>
+<circle cx="692.6" cy="745.5" r="5.5" class="pin"/>
+<circle cx="716.4" cy="745.5" r="5.5" class="pin"/>
+<circle cx="740.1" cy="745.5" r="5.5" class="pin"/>
+<circle cx="763.9" cy="745.5" r="5.5" class="pin"/>
+<circle cx="787.6" cy="745.5" r="5.5" class="pin"/>
+<circle cx="336.4" cy="600.2" r="5.5" class="pin"/>
+<circle cx="360.1" cy="600.2" r="5.5" class="pin"/>
+<circle cx="383.9" cy="600.2" r="5.5" class="pin"/>
+<circle cx="407.6" cy="600.2" r="5.5" class="pin"/>
+<circle cx="431.4" cy="600.2" r="5.5" class="pin"/>
+<circle cx="455.1" cy="600.2" r="5.5" class="pin"/>
+<circle cx="478.9" cy="600.2" r="5.5" class="pin"/>
+<circle cx="502.6" cy="600.2" r="5.5" class="pin"/>
+<circle cx="526.4" cy="600.2" r="5.5" class="pin"/>
+<circle cx="550.1" cy="600.2" r="5.5" class="pin"/>
+<circle cx="573.9" cy="600.2" r="5.5" class="pin"/>
+<circle cx="597.6" cy="600.2" r="5.5" class="pin"/>
+<circle cx="621.4" cy="600.2" r="5.5" class="pin"/>
+<circle cx="645.1" cy="600.2" r="5.5" class="pin"/>
+<circle cx="668.9" cy="600.2" r="5.5" class="pin"/>
+<circle cx="692.6" cy="600.2" r="5.5" class="pin"/>
+<circle cx="716.4" cy="600.2" r="5.5" class="pin"/>
+<circle cx="740.1" cy="600.2" r="5.5" class="pin"/>
+<circle cx="763.9" cy="600.2" r="5.5" class="pin"/>
+<circle cx="787.6" cy="600.2" r="5.5" class="pin"/>
+<text x="562.5" y="664.8" class="b" text-anchor="middle">CPU socket below, 40 round pins</text>
+<text x="562.5" y="686.8" class="b" text-anchor="middle">board 73 × 40 mm, 2 layers</text>
+<circle cx="296.5" cy="673.3" r="15" class="screw"/>
+<circle cx="809.5" cy="673.3" r="15" class="screw"/>
+<polyline points="296.5,692.3 296.5,816.8" class="lead"/>
+<text x="296.5" y="840.5" class="t" text-anchor="middle">hole for a pull strap</text>
+<rect x="136.9" y="403.5" width="689.7" height="85.5" rx="2" class="con"/>
+<text x="481.8" y="451.0" class="w" text-anchor="middle">box header, 50 pins</text>
+<rect x="136.9" y="299.0" width="689.7" height="104.5" rx="2" class="plug"/>
+<text x="481.8" y="356.0" class="w" text-anchor="middle">plug of the CPU cable</text>
+<text x="481.8" y="156.5" class="b" text-anchor="middle">CPU cable, runs into the machine</text>
+<circle cx="192.0" cy="528.9" r="3.2" class="pin"/>
+<circle cx="192.0" cy="505.2" r="3.2" class="pin"/>
+<circle cx="216.1" cy="528.9" r="3.2" class="pin"/>
+<circle cx="216.1" cy="505.2" r="3.2" class="pin"/>
+<circle cx="240.3" cy="528.9" r="3.2" class="pin"/>
+<circle cx="240.3" cy="505.2" r="3.2" class="pin"/>
+<circle cx="264.4" cy="528.9" r="3.2" class="pin"/>
+<circle cx="264.4" cy="505.2" r="3.2" class="pin"/>
+<circle cx="288.5" cy="528.9" r="3.2" class="pin"/>
+<circle cx="288.5" cy="505.2" r="3.2" class="pin"/>
+<circle cx="312.6" cy="528.9" r="3.2" class="pin"/>
+<circle cx="312.6" cy="505.2" r="3.2" class="pin"/>
+<circle cx="336.8" cy="528.9" r="3.2" class="pin"/>
+<circle cx="336.8" cy="505.2" r="3.2" class="pin"/>
+<circle cx="360.9" cy="528.9" r="3.2" class="pin"/>
+<circle cx="360.9" cy="505.2" r="3.2" class="pin"/>
+<circle cx="385.0" cy="528.9" r="3.2" class="pin"/>
+<circle cx="385.0" cy="505.2" r="3.2" class="pin"/>
+<circle cx="409.2" cy="528.9" r="3.2" class="pin"/>
+<circle cx="409.2" cy="505.2" r="3.2" class="pin"/>
+<circle cx="433.3" cy="528.9" r="3.2" class="pin"/>
+<circle cx="433.3" cy="505.2" r="3.2" class="pin"/>
+<circle cx="457.4" cy="528.9" r="3.2" class="pin"/>
+<circle cx="457.4" cy="505.2" r="3.2" class="pin"/>
+<circle cx="481.6" cy="528.9" r="3.2" class="pin"/>
+<circle cx="481.6" cy="505.2" r="3.2" class="pin"/>
+<circle cx="505.7" cy="528.9" r="3.2" class="pin"/>
+<circle cx="505.7" cy="505.2" r="3.2" class="pin"/>
+<circle cx="529.8" cy="528.9" r="3.2" class="pin"/>
+<circle cx="529.8" cy="505.2" r="3.2" class="pin"/>
+<circle cx="553.9" cy="528.9" r="3.2" class="pin"/>
+<circle cx="553.9" cy="505.2" r="3.2" class="pin"/>
+<circle cx="578.1" cy="528.9" r="3.2" class="pin"/>
+<circle cx="578.1" cy="505.2" r="3.2" class="pin"/>
+<circle cx="602.2" cy="528.9" r="3.2" class="pin"/>
+<circle cx="602.2" cy="505.2" r="3.2" class="pin"/>
+<circle cx="626.3" cy="528.9" r="3.2" class="pin"/>
+<circle cx="626.3" cy="505.2" r="3.2" class="pin"/>
+<circle cx="650.5" cy="528.9" r="3.2" class="pin"/>
+<circle cx="650.5" cy="505.2" r="3.2" class="pin"/>
+<circle cx="674.6" cy="528.9" r="3.2" class="pin"/>
+<circle cx="674.6" cy="505.2" r="3.2" class="pin"/>
+<circle cx="698.7" cy="528.9" r="3.2" class="pin"/>
+<circle cx="698.7" cy="505.2" r="3.2" class="pin"/>
+<circle cx="722.9" cy="528.9" r="3.2" class="pin"/>
+<circle cx="722.9" cy="505.2" r="3.2" class="pin"/>
+<circle cx="747.0" cy="528.9" r="3.2" class="pin"/>
+<circle cx="747.0" cy="505.2" r="3.2" class="pin"/>
+<circle cx="771.1" cy="528.9" r="3.2" class="pin"/>
+<circle cx="771.1" cy="505.2" r="3.2" class="pin"/>
+<rect x="40.0" y="1040.0" width="969.0" height="23.8" rx="0" class="panel"/>
+<text x="40.0" y="1127.8" class="h" text-anchor="start">2. Section with the heights in mm</text>
+<text x="40.0" y="1155.8" class="s" text-anchor="start">Rear of the machine on the left</text>
+<rect x="230.0" y="1197.0" width="855.0" height="15.2" rx="0" class="pcb"/>
+<rect x="230.0" y="1212.2" width="855.0" height="28.5" rx="0" class="zve"/>
+<rect x="206.2" y="1183.8" width="23.8" height="49.4" rx="0" class="panel"/>
+<rect x="206.2" y="1236.0" width="23.8" height="190.0" rx="0" class="panel"/>
+<text x="1104.0" y="1210.7" class="b" text-anchor="start">KES, slot 5</text>
+<text x="192.0" y="1335.8" class="t" text-anchor="end">panel of slot 4,</text>
+<text x="192.0" y="1356.8" class="t" text-anchor="end">one piece</text>
+<path d="M971.0,1367.1 L1085.0,1367.1" class="wire"/>
+<rect x="230.0" y="1582.8" width="855.0" height="15.2" rx="0" class="pcb"/>
+<rect x="206.2" y="1428.8" width="23.8" height="190.0" rx="0" class="panel"/>
+<rect x="230.0" y="1464.0" width="123.5" height="118.8" rx="0" class="busx"/>
+<text x="291.8" y="1540.2" class="s" text-anchor="middle">keyboard</text>
+<rect x="154.0" y="1497.2" width="47.5" height="52.2" rx="0" class="screw"/>
+<rect x="420.0" y="1535.2" width="57.0" height="47.5" rx="0" class="busx"/>
+<rect x="702.2" y="1497.2" width="237.5" height="85.5" rx="0" class="busx"/>
+<text x="819.0" y="1547.8" class="s" text-anchor="middle">EPROMs</text>
+<rect x="510.2" y="1541.0" width="173.8" height="41.8" rx="0" class="con"/>
+<text x="597.2" y="1566.8" class="w" text-anchor="middle">CPU socket</text>
+<rect x="510.2" y="1501.0" width="173.8" height="38.9" rx="0" class="spare"/>
+<text x="597.2" y="1525.0" class="w" text-anchor="middle">spare socket 1</text>
+<rect x="510.2" y="1461.2" width="173.8" height="38.9" rx="0" class="spare"/>
+<text x="597.2" y="1485.2" class="w" text-anchor="middle">spare socket 2</text>
+<rect x="521.6" y="1444.0" width="5.7" height="47.5" rx="0" class="pin"/>
+<rect x="513.1" y="1426.0" width="22.8" height="33.2" rx="0" class="spare"/>
+<rect x="667.0" y="1444.0" width="5.7" height="47.5" rx="0" class="pin"/>
+<rect x="658.4" y="1426.0" width="22.8" height="33.2" rx="0" class="spare"/>
+<rect x="496.0" y="1410.8" width="380.0" height="15.2" rx="0" class="pcb"/>
+<rect x="781.0" y="1323.4" width="85.5" height="87.4" rx="0" class="con"/>
+<rect x="762.0" y="1349.0" width="5.7" height="61.8" rx="0" class="pin"/>
+<rect x="738.2" y="1372.8" width="5.7" height="38.0" rx="0" class="pin"/>
+<rect x="738.2" y="1382.3" width="43.7" height="5.7" rx="0" class="pin"/>
+<rect x="762.0" y="1358.5" width="23.8" height="5.7" rx="0" class="pin"/>
+<rect x="838.0" y="1333.8" width="133.0" height="66.5" rx="2" class="plug"/>
+<polyline points="230.0,1454.5 1085.0,1454.5" class="limit"/>
+<text x="1104.0" y="1460.5" class="s" text-anchor="start">highest part of the ZVE 13.5</text>
+<polyline points="933.0,1240.8 933.0,1308.2" class="dim"/>
+<text x="947.2" y="1280.7" class="t" text-anchor="start">about 8 mm free</text>
+<text x="596.7" y="1388.0" class="b" text-anchor="middle">socket board</text>
+<text x="821.9" y="1317.7" class="t" text-anchor="middle">header</text>
+<text x="1104.0" y="1373.1" class="t" text-anchor="start">CPU cable</text>
+<text x="1104.0" y="1596.3" class="b" text-anchor="start">ZVE, slot 3</text>
+<text x="40.0" y="1654.0" class="s" text-anchor="start">All sizes from photos or typical values, about ±2 mm. They are measured before the design.</text>
+</svg>

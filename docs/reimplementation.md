@@ -1,6 +1,6 @@
 # Plan for the clean reimplementation
 
-A long-term goal of Jens: a third folder beside `original/` and `A7100_V30IDE/` with a clean new CPU card for the A7100. Three possibilities are collected here. **Nothing is decided or started** (2026-12-24).
+A long-term goal of Jens: a third folder beside `original/` and `A7100_V30IDE/` with a clean new CPU card for the A7100. Three possibilities are collected here. **Jens decided for possibility B on 2026-12-27.** The plan is in [raspi-adapter-plan.md](raspi-adapter-plan.md); it is a draft, the development has not started. This page keeps the comparison.
 
 | | A: new board with SRAM, IDE and CPLD | B: Raspberry Pi in the CPU socket | C: new board, the Raspberry Pi does nearly everything |
 |---|---|---|---|
@@ -38,17 +38,15 @@ Everything else becomes software: CPU, RAM, ROM, interrupt controller, timers, p
 ## How the possibilities fit together
 
 B and C share the largest part, the emulation on the Raspberry Pi. B needs only the CPU bus of an existing, working board, which takes care of the system bus. So the order **B, then C** divides the work: first the emulation with known hardware, then the 82xx chips move into the program one after the other,
-at last the new board with its own bus interface. The disadvantage of B is that it needs a ZVE and the wear of its CPU socket. A is the only one that keeps a real CPU. This is a proposal, the decision is up to Jens.
+at last the new board with its own bus interface. The disadvantage of B is that it needs a ZVE and the wear of its CPU socket. A is the only one that keeps a real CPU. (Jens chose B on 2026-12-27; whether C follows is open.)
 
 ## Requirements that are already known
 
 - One clock is enough, the reasons for two clocks are only in the old ROM: [new-rom-plan.md](../A7100_V30IDE/rom/new-rom-plan.md#15-mhz-only).
 - Memory accesses without wait states (goal of Jens, 2026-12-23): [memory-timing.md](../A7100_V30IDE/memory-timing.md). For B and C this is solved if the RAM is in the Raspberry Pi.
 - **DOM and CF card on separate IDE channels, each alone and as master**, and a switched supply for the CF card. Reason, proven on the machine on 2026-12-24: on the common cable the DOM covers the status of some cards, which are then invisible although they work, and no program can change it.
-  Details, cost and placing of the connectors: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md#proposal-for-the-reimplementation). This concerns possibility A and a next revision of the piggyback board. B and C have no such bus: disks are images, a CF card would be connected with a USB reader.
+  Details, cost and placing of the connectors: [cf-hotplug.md](../A7100_V30IDE/cf-hotplug.md#proposal-for-the-reimplementation). This concerns possibility A and a next revision of the piggyback board. For B the CF card goes into a USB card reader and the DOM becomes an image (decided on 2026-12-27), so there is no IDE cable any more.
 
 ## Open questions
 
-1. Which cards shall still work in the machine: KES with real floppies, ASP, KGS or ABS?
-2. Is a real CPU part of the goal, or may it be emulated?
-3. Which model of the Raspberry Pi? The way to its pins differs: from the Raspberry Pi 5 on they are behind an own I/O chip (RP1), older models have them directly at the processor.
+The questions that were collected here (cards that stay in the machine, real or emulated CPU, model of the Raspberry Pi) are continued in [raspi-adapter-plan.md](raspi-adapter-plan.md#open-questions). The CPU will be emulated (Jens, 2026-12-27).
