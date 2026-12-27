@@ -139,4 +139,4 @@ Without them, change the card only while the driver does not access the master.
 3. A register with card present, card changed and power on/off for the driver, if possible with an interrupt. Pull-downs at DD7 (BSY) and DD3 (DRQ).
 4. Driver: invalidate the buffer cache of the card, unmount and write back before removal, a time limit for BSY, and IDENTIFY DEVICE after each change.
 
-With a Raspberry Pi as the CPU the disks are images or USB devices, and the problem does not exist on the bus.
+In the [plan with a Raspberry Pi as the CPU](../docs/raspi-adapter-plan.md) (2026-12-27) the DOM becomes an image and the CF card is alone on its own channel.
