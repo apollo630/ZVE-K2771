@@ -1,6 +1,6 @@
 # Raspberry Pi in the 8086 socket: assessment and draft plan
 
-Status (2026-12-27): **draft, planning only, nothing is to be developed yet** (Jens). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). The recommendations below are proposals until he has answered the remaining [open questions](#open-questions).
+Status (2026-12-27): **draft, planning only, nothing is to be developed yet** (Jens). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
 Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** conclusion or estimate, not tested.
 
 ## Requirements of Jens (2026-12-27)
@@ -21,12 +21,12 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 ## Recommendations
 
 - **An FPGA between Raspberry Pi and socket.** The socket has 34 used signals at 5 V, the Raspberry Pi 28 pins at 3.3 V. The FPGA makes the bus cycles, so delays of the Raspberry Pi only make a cycle later, not wrong.
-- **Candidate for the FPGA: Lattice MachXO2 (or MachXO4), TQFP-144.** It lies between CPLD and FPGA: the configuration is in the internal flash, no extra memory is needed, and the Raspberry Pi can program it. Jens asked for a CPLD as an alternative (2026-12-27): the
+- **FPGA: Lattice MachXO2, TQFP-144** (accepted by Jens, 2026-12-27; successor MachXO4). It lies between CPLD and FPGA: the configuration is in the internal flash, no extra memory is needed, and the Raspberry Pi can program it. Jens asked for a CPLD as an alternative (2026-12-27): the
   [ATF1508AS](https://www.microchip.com/en-us/product/atf1508as) (5 V, 128 macrocells, in production) would need two or three chips [C] and leaves no room for recording bus cycles. It stays the fallback.
 - **The card is also the memory card on the system bus** (idea of Jens, 2026-12-27) and answers the KES out of the RAM in the Raspberry Pi. The SRAM card is no longer needed, see [KES](#access-of-the-kes-to-the-memory).
-- **Own card in slot 4, short cable to the socket.** +5 V and GND come from X1, the card sits in the guides and has its own panel. The CPU socket is near the panel edge of the ZVE. The FPGA must be beside the Raspberry Pi: according to the [PiStorm FAQ](https://pistorm.github.io/faq/hardware/) extension cables fail there. Only the slow 5 V side uses the cable.
+- **Own card of half width in slot 4, short cable to the socket**, see [shape of the card](#shape-of-the-card-panel-and-socket-cable). +5 V and GND come from X1, the card has its own panel. The FPGA must be beside the Raspberry Pi: according to the [PiStorm FAQ](https://pistorm.github.io/faq/hardware/) extension cables fail there. Only the slow 5 V side uses the cable.
 - **RAM in the Raspberry Pi belongs to the basic function.** At 4.9 MHz an access to the SRAM card takes about 1000 ns (5 clocks) [C], today 468 ns [M]. An emulated CPU without own RAM would be slower at memory accesses than the present V30.
-- **Compute Module 4.** GPIO directly at the processor, 4.7 mm high, Ethernet, HDMI, USB, eMMC, antenna socket; 1.4 A typical ([data sheet](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008168-DS-4-cm4-datasheet.pdf)). A Raspberry Pi 4B for the test set-up.
+- **Compute Module 4.** GPIO directly at the processor, 4.7 mm high, Ethernet, HDMI, USB, eMMC, antenna socket; one USB 2.0 port; 1.4 A typical ([data sheet](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008168-DS-4-cm4-datasheet.pdf)). A Raspberry Pi 4B only for the test set-up: its USB sockets are about [16 mm high](https://xemstudio.com/objects/raspberry-pi-4-b/), the slot allows 13.5 mm (manual of the ZVE).
   Pi 5 and CM5 are unsuitable: the RP1 adds typically 1 µs per access, reads at least twice that ([RP1 data sheet](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008370-DS-1-rp1-peripherals.pdf)).
 - **Linux first, bare metal only if measurements ask for it.** The emulator runs on a reserved core and is written without dependence on Linux.
 - **Start time:** 5 s are not proven. Raspberry Pi documents about 6.8 s until the start of Linux on a CM5 without tuning ([white paper](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-010196-WP-1-Optimising%20boot%20time%20on%20Raspberry%20Pi%20single-board%20computers.pdf)); no reliable value for the CM4 was found. It hardly matters, because the KGS needs about 9 s after power-on. RESET restarts only the emulated CPU.
@@ -43,10 +43,34 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 - A fast CPU needs minimum distances between two accesses to PIT, PIC and USART, and a slow mode for delay loops.
 - Until the Raspberry Pi is ready, pull-ups keep `/S0`–`/S2` High (passive). Without 3.3 V no current may flow into FPGA or Raspberry Pi.
 - The 28 GPIOs hardly leave room for a serial console and the programming of the FPGA: the pin list comes before the schematic.
-- Switching off cuts the power of Linux: read-only system, safe writing of the disk image.
+- **Switching off by program** (idea of Jens, 2026-12-27): the emulator sees the write that sets PC5 = `SET-DC-OFF` (`OFF` of the monitor, `O CC,20`, power off of MUTOS; also the single-bit command at CE). It holds it back, closes and syncs the images, and only then does
+  the real write. The web interface uses the same way. It does not cover the mains switch, a power failure or the switch-off after a fan failure, so the read-only system and prompt writing of the disk image stay necessary. MUTOS must write its own buffers before, as today.
+- **Programming:** normally over the network (Linux, emulator, and the FPGA from the Raspberry Pi). The boot button pulls `nRPIBOOT` of the CM4 Low at power-on; then a PC can write the eMMC over USB-C. This is only for the first installation and for rescue.
+  USB-A and USB-C share the only USB port of the CM4, so only one of them works at a time.
 - With a RAM size of 896K unpatched SCP 1700 and CP/K disks should pass their [RAM search](../A7100_V30IDE/sram/README.md#the-search-loop) [C].
 - Already present: [`emu.c`](../A7100_V30IDE/sim/README.md#fast-simulation-emuc) as the base of the CPU core, and the [simulation of the ZVE](../original/sim/README.md), in which the FPGA design can replace the CPU model.
 - KiCad: current release 10.0.9 (December 2026).
+
+## Shape of the card, panel and socket cable
+
+![Slot 4: panel, view from above, section at the CPU socket](pics/slot4-panel.svg)
+
+Drawn with [`gen_slot4_panel.py`](pics/gen_slot4_panel.py). Panel, handles and positions are taken from photos, the connectors have typical sizes [C]; everything is measured in A5.
+
+- **Half width, about 120 × 160 mm, only X1.** Seen from the rear X1 is in the left half and the CPU socket of the ZVE in the right half, about 28–45 mm behind the panel. A card of half width leaves the space above the socket free up to the KES in slot 5. Jens had the same idea (cut-out in the
+  new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works. Expected: 4 layers (signal, GND, supply, signal) because of HDMI, Ethernet, USB and FPGA. The level shifters are SMD parts here, DIP needs too much area.
+- **Socket board:** a small board that stays on the ZVE, in an additional socket that takes the wear. It carries a right-angle box header at the height of the open slot 4.
+- **CPU cable:** flat cable, 50 wires, about 15 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief and ejector levers, no soldered single wires, because Jens fears broken cables. Harting specifies at least 50 or 250 mating cycles, depending on the performance level
+  ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. The ejector levers also keep the force off the pins of the socket.
+- **Fitting:** 1. ZVE with the socket board, 2. new card with its cables already plugged in, 3. the CPU plug from the rear into the socket board, 4. cover. Taking out in reverse order; the cable is always unplugged before a card moves.
+- **Panel in two parts.** Left, fixed to the card: boot button, LEDs, USB-C, USB-A, HDMI, RJ45, antenna; they fit side by side. Right: removable cover with an open slot at its upper edge for the CF cable, the CF supply (switched 5 V, GND, card detection) and the measuring cable. No plug has to pass through the slot.
+- To be checked with the socket board and the 1:1 print: height of the stack on the socket, room for the levers at the edge of the card, folding of two or three flat cables between ZVE and KES, a second handle for the left part.
+
+## Measuring with all cards in place
+
+- Measuring header with 50 pins on the card: 34 CPU signals, 6 signals of X1 or for debugging, 10 GND, with series resistors. A flat cable leads through the slot of the cover to a pin strip outside.
+- The leads of a logic analyser plug onto the pins (2.54 mm pitch) without clips. 40 channels cover all signals at the same time.
+- The FPGA can record bus cycles in addition.
 
 ## Access of the KES to the memory
 
@@ -68,22 +92,21 @@ Proposal of 2026-12-27, to be confirmed in phase B before anything is bought.
 |---|---|
 | Raspberry Pi 4B | same processor as the CM4 |
 | [MachXO2 breakout board](https://www.mouser.com/datasheet/2/225/MachXO2BreakoutBoardEvaluationKitUsersGuide-952920.pdf) LCMXO2-7000HE-B-EVN | 108 I/Os at header holes with 2.54 mm pitch, 3.3 V, programming over USB |
-| [SN74LVC245AN](https://www.ti.com/product/SN74LVC245A), DIP-20 | level shifter: 5 V at the pins with 3.3 V supply, no current when it is off (Ioff). Also possible in sockets on the final board |
-| Measuring board 1, own, only through-hole parts | plugs into the CPU socket, all 34 signals on pin headers for the FPGA board and the logic analyser |
-| Measuring board 2, own, only through-hole parts | card for slot 4, signals of X1 on pin headers |
+| [SN74LVC245AN](https://www.ti.com/product/SN74LVC245A), DIP-20 | level shifter: 5 V at the pins with 3.3 V supply, no current when it is off (Ioff). For the test card; the final card uses SMD parts |
+| Socket board, own, 2 layers, only through-hole parts | connects the CPU socket with the flat cable. **Stays in the final machine** |
+| Test card for slot 4, own, 2 layers, only through-hole parts | X1, level shifters, headers for the flat cable, the FPGA board, the Raspberry Pi 4B and the logic analyser |
 
-The logic analyser of Jens has 40 channels and 100 MHz, but its clips do not reach the chips when a board is plugged in. The pin headers solve this. The two boards also check socket plug, X1 and the outline of the card before the final board is made.
+So there are three own boards: socket board, test card and the final card. The set-up also checks socket plug, flat cable, X1 and the outline of the card before the final board is made. The clips of a logic analyser do not reach the chips when a board is plugged in; the measuring header solves this.
 
 ## Open questions
 
-Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation (switched supply and card detection, so the CF adapter changes). The SRAM card shall go. 8284, 74S08 and 8086 are there.
+Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation (switched supply and card detection, so the CF adapter changes). The SRAM card shall go. MachXO2 instead of a classic CPLD.
+RJ45, USB-A, USB-C, HDMI, antenna and boot button at the panel. 8284, 74S08, 8086 and a logic analyser with 40 channels are there.
 
 | No. | Question | Proposal |
 |---|---|---|
-| 1 | Is the [test set-up](#test-set-up) all right? | yes |
-| 2 | MachXO2 or a classic CPLD? | MachXO2 |
-| 3 | Connectors at the panel? | RJ45, USB-A, USB-C, HDMI, antenna, boot button |
-| 4 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
+| 1 | Is the [test set-up](#test-set-up) with socket board and test card all right? | yes |
+| 2 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
 
 ## Plan
 
@@ -91,10 +114,10 @@ Each task fits into one thread. After each phase Jens decides about the next one
 
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
-| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated · A5 space and supply, measured by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
-| **B Simulation** | B1 V30 core out of `emu.c`, instruction tests · B2 speed on a Pi 4 · B3 choice of the logic chip (MachXO2, MachXO4, ATF1508AS) · B4 pin list and protocol between Raspberry Pi and FPGA; pins are scarce, CPU, X1 and CF card must share lines · B5 read, write, READY, reset · B6 interrupts, HALT, NMI, minimum distances · B7 memory card for the KES, also together with CPU accesses · B8 FPGA design in the ZVE simulation · B9 IDE channel | self test ends with GO in the simulation |
-| **C Test set-up** | C1 measuring board 1 (socket) · C2 measuring board 2 (slot 4) · C3 ZVE back to 4.9 MHz by plugging, reference measurement at the socket · C4 first bus cycles · C5 CPU emulated with the SRAM card, self test · C6 RAM in the Raspberry Pi without the SRAM card, KES test, SCP and MUTOS from floppy · C7 DOM as a file · C8 CF card · C9 start time and jitter, Linux or bare metal | MUTOS runs for several hours; no board is ordered before |
-| **D Board** | D1 schematic: supply and power-up order · D2 CM4, panel, recovery · D3 FPGA, level shifters, socket cable · D4 CF channel, LED, reset, reserve, test points · D5 independent check of the schematic · D6 mechanics, 1:1 print fitted by Jens · D7 layout · D8 independent check of the layout · D9 production data, order by Jens · D10 start-up in steps | the board does everything the test set-up did |
-| **E System** | E1 Linux: read-only, fast start, update with fallback · E2 configuration: ROM, RAM size, images · E3 clock switch and speeds · E4 web interface · E5 final soldering on the ZVE | – |
+| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated · A5 space and supply: panel, handles, heights at the CPU socket, measured by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
+| **B Simulation** | B1 V30 core out of `emu.c`, instruction tests · B2 speed on a Pi 4 · B3 size and package of the MachXO2 · B4 pin list and protocol between Raspberry Pi and FPGA; pins are scarce, CPU, X1 and CF card must share lines · B5 read, write, READY, reset · B6 interrupts, HALT, NMI, minimum distances · B7 memory card for the KES, also together with CPU accesses · B8 FPGA design in the ZVE simulation · B9 IDE channel | self test ends with GO in the simulation |
+| **C Test set-up** | C1 socket board with flat cable · C2 test card for slot 4 with measuring header · C3 ZVE back to 4.9 MHz by plugging, reference measurement at the socket · C4 first bus cycles · C5 CPU emulated with the SRAM card, self test · C6 RAM in the Raspberry Pi without the SRAM card, KES test, SCP and MUTOS from floppy · C7 DOM as a file · C8 CF card · C9 start time and jitter, Linux or bare metal | MUTOS runs for several hours; no board is ordered before |
+| **D Board** | D1 schematic: supply and power-up order · D2 CM4, panel, recovery · D3 FPGA, level shifters, socket cable · D4 CF channel, LED, reset, reserve, measuring header · D5 independent check of the schematic · D6 mechanics, cable path, panel with cover, 1:1 print fitted by Jens · D7 layout · D8 independent check of the layout · D9 production data, order by Jens · D10 start-up in steps | the board does everything the test set-up did |
+| **E System** | E1 Linux: read-only, fast start, clean switching off, update with fallback · E2 configuration: ROM, RAM size, images · E3 clock switch and speeds · E4 web interface · E5 final soldering on the ZVE | – |
 
 Possible later: emulation of PIT and PPI, network for MUTOS, floppies as files.
