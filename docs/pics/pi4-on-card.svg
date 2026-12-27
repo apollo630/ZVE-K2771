@@ -3,8 +3,8 @@
 .grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
 .card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
-.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
-.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}.brk{fill:#d9822b;fill-opacity:.85;stroke:#8a3f12;stroke-width:1.2}
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.wire2{fill:none;stroke:#7f8d9b;stroke-width:5}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}
 .sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
 <text x="40.0" y="40.0" class="h" text-anchor="start">1. Section, rear of the machine on the left, heights in mm</text>
 <rect x="190.0" y="572.0" width="1078.0" height="17.6" rx="0" class="pcb"/>
@@ -52,14 +52,14 @@
 <text x="352.1" y="744.7" class="w" text-anchor="middle">X1: +5 V, GND, system bus</text>
 <rect x="152.0" y="810.0" width="239.2" height="110.4" rx="3" class="part"/>
 <text x="271.6" y="871.2" class="w" text-anchor="middle">level shifters X1</text>
-<rect x="428.0" y="879.0" width="230.0" height="41.4" rx="3" class="part"/>
-<text x="543.0" y="905.7" class="w" text-anchor="middle">measuring header</text>
+<rect x="409.6" y="791.6" width="335.8" height="41.4" rx="3" class="part"/>
+<text x="577.5" y="818.3" class="w" text-anchor="middle">measuring header</text>
 <rect x="142.8" y="1118.2" width="110.4" height="110.4" rx="3" class="part"/>
 <text x="198.0" y="1179.4" class="w" text-anchor="middle">FPGA</text>
-<rect x="676.4" y="851.4" width="64.4" height="289.8" rx="3" class="part"/>
-<text transform="translate(713.6,996.3) rotate(-90)" class="w" text-anchor="middle">level shifters CPU</text>
-<rect x="777.6" y="833.0" width="55.2" height="326.6" rx="3" class="part"/>
-<text transform="translate(810.2,996.3) rotate(-90)" class="w" text-anchor="middle">CPU cable</text>
+<rect x="676.4" y="846.8" width="64.4" height="230.0" rx="3" class="part"/>
+<text transform="translate(713.6,961.8) rotate(-90)" class="w" text-anchor="middle">level shifters CPU</text>
+<rect x="777.6" y="741.0" width="55.2" height="335.8" rx="3" class="part"/>
+<text transform="translate(810.2,908.9) rotate(-90)" class="w" text-anchor="middle">CPU cable</text>
 <rect x="593.6" y="1311.4" width="230.0" height="41.4" rx="3" class="part"/>
 <text x="708.6" y="1338.1" class="w" text-anchor="middle">CF connector</text>
 <rect x="271.6" y="1042.3" width="257.6" height="391.0" rx="6" class="pi"/>
@@ -79,11 +79,10 @@
 <rect x="510.8" y="1207.9" width="23.0" height="32.2" rx="1" class="con"/>
 <text x="400.4" y="1321.8" class="s" text-anchor="middle">cut-out in the card</text>
 <rect x="60.0" y="1435.6" width="218.5" height="11.5" rx="0" class="panel"/>
-<rect x="526.9" y="1435.6" width="310.5" height="11.5" rx="0" class="panel"/>
+<rect x="526.9" y="1435.6" width="738.3" height="11.5" rx="0" class="panel"/>
 <text x="40.0" y="1515.1" class="h" text-anchor="start">3. Panel from the rear</text>
-<rect x="60.0" y="1547.1" width="776.4" height="92.0" rx="3" class="panel"/>
-<rect x="838.4" y="1547.1" width="427.8" height="92.0" rx="3" class="cover"/>
-<text x="1051.3" y="1599.1" class="b" text-anchor="middle">cover</text>
+<rect x="60.0" y="1547.1" width="1205.2" height="92.0" rx="3" class="panel"/>
+<rect x="1122.6" y="1555.4" width="80.5" height="64.4" rx="6" class="grip"/>
 <rect x="122.1" y="1555.4" width="80.5" height="75.9" rx="6" class="grip"/>
 <circle cx="73.8" cy="1604.6" r="12.4" class="screw"/>
 <circle cx="1250.9" cy="1604.6" r="12.4" class="screw"/>

@@ -74,42 +74,39 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
 - **Card about 154 × 160 mm, only X1.** On the right it ends at about 168 mm, so the space above the CPU socket stays free up to the KES in slot 5. Jens had the same idea (cut-out in the new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works.
   Expected: 4 layers (signal, GND, supply, signal) because of HDMI, Ethernet, USB and FPGA. The level shifters are SMD parts here.
 - **Socket board:** a small board that stays on the ZVE and carries the plug for the CPU cable, see [socket board](#socket-board).
-- **CPU cable:** flat cable, 50 wires, about 15 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. Harting specifies at least 50 or 250 mating cycles, depending on the performance level
-  ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. About 78 mm are free for the plug: a 50-pin header of 73 mm fits, one with ejector levers (83 mm and more, same catalogue p. 08.07) does not.
-  So the plug gets a pull tab, and a [bracket](#socket-board) takes the force off the pins of the socket.
-- **Fitting:** 1. ZVE with the socket board, 2. new card with its cables already plugged in, 3. the CPU plug from the rear into the socket board, 4. cover. Taking out in reverse order; the CPU cable is always unplugged before a card moves.
+- **CPU cable:** flat cable, 50 wires, about 20 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. It leaves the socket board towards the inside of the machine (idea of Jens, 2026-12-27), makes a loop with about 4 cm of slack, is folded once and ends at the right edge of the new card.
+  Harting specifies at least 50 or 250 mating cycles, depending on the performance level ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. About 78 mm are free for the plug: a 50-pin header of 73 mm fits, one with ejector levers (83 mm and more, same catalogue p. 08.07) does not.
+- **Fitting:** ZVE and new card are connected on the table and go into slots 3 and 4 together. In the machine no plug of the CPU cable is touched. Taking out in reverse order, always both cards.
 
-![Fitting the card in four steps, seen from the rear](pics/slot4-fitting.svg)
+![Fitting both cards together in four steps, seen from the side](pics/slot4-fitting.svg)
 
-- **Panel in two parts.** Left, fixed to the card (about 169 mm): boot button, LEDs, USB-C, HDMI, RJ45, antenna, and the opening for the CF cable. Right: removable cover, a plain strip of sheet metal with one of the two original screws and a small one at the left panel. Without it the CPU plug could not be reached when the card is in.
-  It has a slot at its upper edge for the measuring cable.
+- **Panel in one piece** over the whole width with both original screws and both handles: boot button, LEDs, USB-C, HDMI, RJ45, antenna, the opening for the CF cable, and a slot at the upper edge for the measuring cable. The earlier version with a removable cover is not needed any more, because nothing has to be plugged in through slot 4.
 - **Only one USB connector fits** into the 73 mm that the housing leaves open, if HDMI, RJ45, antenna and boot button stay there, too. The CM4 has only one USB port anyway. Decided by Jens (2026-12-27): USB-C, with an adapter for sticks and keyboards; the boot button also switches the port to device mode for the rescue.
-- To be checked with the socket board and the 1:1 print: height of the stack on the socket, folding of the cables between ZVE and KES, distance from the panel to the CF adapter in the housing cover, a second handle for the card.
+- To be checked with the socket board and the 1:1 print: height of the stack on the socket, loop and fold of the CPU cable between ZVE and KES while both cards are pushed in, distance from the panel to the CF adapter in the housing cover.
 
 ## Socket board
 
 ![Socket board on the ZVE from above and in section](pics/socket-board.svg)
 
-Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacturer usually delivers five, so there are spares. Two layers, only through-hole parts, about 73 × 46 mm: 40 round pins downwards, a right-angle box header with 50 pins, two screws.
+Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacturer usually delivers five, so there are spares. Two layers, only through-hole parts, about 73 × 40 mm: 40 round pins downwards, a right-angle box header with 50 pins that opens to the inside of the machine, two holes for a pull strap.
 
-- **Room below [C]:** the ZVE allows parts up to 13.5 mm (manual, 1.2). The lower side of the board is at 16.5 mm: CPU socket about 4.5 mm, two spare sockets of 4.2 mm each, pin strip about 3.6 mm. So no part of the ZVE that keeps to this limit can touch it, whatever stands there. The same height is needed anyway, because the plug has to pass above the panel of the ZVE.
-  Below the board are the keyboard connector (about 12.5 mm), two optocouplers, the wire-wrap pins beside the CPU, some resistors and two capacitors, and one end of the 8251. The wires at the wire-wrap pins must be pressed down.
-- **Room above and beside [C]:** highest point about 28 mm, the KES begins at about 36 mm. On the right the board ends about 2 mm before the guide rail of slot 4. The new card does not use this rail, so it could be removed if it is in the way.
-- **Forces [D]:** a 50-pin plug may need up to 100 N (Harting catalogue, p. 08.05), a turned-pin socket holds only about 1 N per pin ([Preci-Dip](https://precidip.com/en/Products/DIL-SIL-TO-Sockets/pview/110-PP-640-41-001101.html)), so about 40 N for 40 pins. Without a support, pulling the plug would tear the board out of the socket.
-  So a bracket of 1 mm sheet metal sits on the upper edge of the ZVE panel. The two hexagonal bolts of the keyboard connector hold it, two screws hold the board. Nothing is drilled or soldered on the ZVE. The cover of slot 4 needs two small cut-outs for it, and the keyboard plug must still seat fully with bolts that stand 1 mm further out.
+- **No bracket** (question of Jens, 2026-12-27). A 50-pin plug may need up to 100 N (Harting catalogue, p. 08.05), a turned-pin socket holds only about 1 N per pin ([Preci-Dip](https://precidip.com/en/Products/DIL-SIL-TO-Sockets/pview/110-PP-640-41-001101.html)), so about 40 N for 40 pins [D]. A bracket was planned for this reason, but it is only needed if the plug is pulled while the board sits in the socket.
+  Jens' order avoids this: first pull the board out of the socket, then the plug out of the board. What remains is the force of the cable loop, a few newtons at most [C].
+- **This must be done on the table, not in the machine [C]:** above the board only about 8 mm are free up to the KES, too little for fingers, and the 40 pins would have to be found without seeing them. So ZVE and new card always leave the machine together.
+- **Room below [C]:** the ZVE allows parts up to 13.5 mm (manual, 1.2). The lower side of the board is at 16.5 mm: CPU socket about 4.5 mm, two spare sockets of 4.2 mm each, pin strip about 3.6 mm. So no part of the ZVE that keeps to this limit can touch it, whatever stands there. With only one spare socket it would be 12.3 mm; whether that is enough is decided after measuring.
+  Below the board are parts of the EPROMs, the wire-wrap pins beside the CPU, some resistors and two capacitors, and one end of the 8251. The keyboard connector is no longer covered. The wires at the wire-wrap pins must be pressed down.
+- **Room above and beside [C]:** highest point about 28 mm, the KES begins at about 36 mm. The cable no longer runs back over the board. On the right the board ends about 2 mm before the guide rail of slot 4. The new card does not use this rail, so it could be removed if it is in the way.
 - **Only round pins of about 0.5 mm:** the turned contacts take 0.40 to 0.56 mm [D]. Square pins of 0.64 mm would destroy them.
 - **Pitch:** the pads of the LSI chips on the ZVE have 2.5 mm, chips and usual sockets 2.54 mm. Over 20 pins this makes 0.76 mm. The socket on Jens' card is measured first; if it has 2.5 mm, the board gets pins with this pitch and the spare sockets must be replaced by something else.
 
-![Plugging and pulling the socket board](pics/socket-board-handling.svg)
-
-- **Plugging, once, on the table:** the board straight down into the socket, then the bracket, bolts and screws. After this the ZVE with its board is one unit.
-- **Everyday use, in the machine:** only the CPU plug moves. Pull the tab straight to the rear, never the cable.
-- **Pulling the board, only on the table:** CPU plug off, ZVE out, loosen screws and bolts, take off the bracket, lift both ends in turn by about 1 mm with a flat plastic tool until it is free. The spare sockets stay in the CPU socket. The original socket so sees very few mating cycles (specified: at least 100 [D]).
+- **Plugging, on the table:** plug the CPU cable into both boards, support the ZVE right below the socket, press the socket board straight down. Then push both cards in together, first the ZVE home, then the new card.
+- **Taking out:** loosen both panels, pull the ZVE out of the backplane by about 1 cm, then the new card, then both together. The slack of the cable allows about 4 cm of difference. Hold both cards while carrying them; a card hanging from the cable would pull the board out of the socket.
+- **Pulling the board, on the table:** straight up with the pull strap, or lift both ends in turn by about 1 mm with a flat plastic tool. Only then pull the plug if necessary. The spare sockets stay in the CPU socket. The original socket so sees very few mating cycles (specified: at least 100 [D]).
 - **Check before the order:** Jens fills in the [list of measurements](#to-be-measured-before-the-design), then a model of cardboard or from a 3D printer with the same outline and height is fitted in the machine. The model shows collisions that no drawing from photos can exclude.
 
 ## Measuring with all cards in place
 
-- Measuring header with 50 pins on the card: 34 CPU signals, 6 signals of X1 or for debugging, 10 GND, with series resistors. A flat cable leads through the slot of the cover to a pin strip outside. For this the housing cover is taken off.
+- Measuring header with 50 pins on the card: 34 CPU signals, 6 signals of X1 or for debugging, 10 GND, with series resistors. A flat cable leads through the slot of the panel to a pin strip outside. For this the housing cover is taken off.
 - The leads of a logic analyser plug onto the pins (2.54 mm pitch) without clips. 40 channels cover all signals at the same time.
 - **The pin strip follows the logic analyser** (Jens, 2026-12-27): it has 5 pods with 8 inputs each (0 to 7), followed by a GND connection that is required. So the strip has five groups of 9 pins, 0 to 7 and GND, labelled with the number of the pod. The other 5 GND pins of the header are spread over the flat cable.
 - **Not all pods are equally fast:** 40 channels with 10 ns steps, 24 channels with 4 ns (pods 1, 2 and 5), 16 channels with 2 ns (pods 1 and 5). So the signals whose edges matter go to pods 1 and 5. Proposal, fixed in task D4:
@@ -193,13 +190,13 @@ Disadvantages:
 
 | Item | EUR, estimated |
 |---|---|
-| Socket board, connectors, cable, bracket | 50–70 |
+| Socket board, connectors, cable | 40–60 |
 | Card with cut-out, 2 of 5 fitted (as the test card) | 250–350 |
 | Raspberry Pi 4B, 1 GB ([44.20 EUR](https://geizhals.de/raspberry-pi-4-modell-b-a2081093.html), 2026-12-27) to 2 GB | 45–85 |
 | Connectors, panel, cables | 50–70 |
-| **Everything** | **395–575** |
+| **Everything** | **385–565** |
 
-The way with test card and CM4 card costs about 855–1170 EUR. If the first card has a fault that cannot be repaired by hand, a second run costs about 250–350 EUR in this variant, 350–500 EUR for the CM4 card.
+The way with test card and CM4 card costs about 845–1160 EUR. If the first card has a fault that cannot be repaired by hand, a second run costs about 250–350 EUR in this variant, 350–500 EUR for the CM4 card.
 
 ## Test set-up
 
@@ -213,7 +210,7 @@ Proposal of 2026-12-27 for the way with the CM4 on the final card. Not needed if
 
 | Part | Test | Final machine |
 |---|---|---|
-| Socket board, bracket, CPU cable, CF cable, CF adapter | yes | **the same parts** |
+| Socket board, CPU cable, CF cable, CF adapter | yes | **the same parts** |
 | FPGA and level shifters | on the test card | own chips on the final card, same types |
 | Raspberry Pi | 4B, outside | CM4 on the card, same processor |
 | Emulator, FPGA design, Linux | yes | the same, with small changes |
@@ -231,10 +228,10 @@ Cost, estimated on 2026-12-27, with VAT, rounded. Exact prices need the parts li
 
 | Item | EUR | Basis |
 |---|---|---|
-| Socket board (5 pieces), connectors, cable, bracket | 50–70 | estimate |
+| Socket board (5 pieces), connectors, cable | 40–60 | estimate |
 | Test card, 2 of 5 fitted | 250–350 | estimate, see below |
 | Raspberry Pi 4B, 2 GB | 75–85 | [67.50 USD](https://www.cnx-software.com/2026/04/01/raspberry-pi-4-3gb-launched-for-83-75-further-price-increases-announced-across-the-board-for-4gb-ram-hardware/) without VAT |
-| **Test set-up** | **375–505** | |
+| **Test set-up** | **365–495** | |
 | Final card, 2 of 5 fitted | 350–500 | estimate, see below |
 | CM4 with eMMC and WLAN, 1 GB/8 GB to 2 GB/16 GB | 78–95 | [Welectron](https://www.welectron.com/Raspberry-Pi-CM4-Compute-Module_1) |
 | Connectors, panel, cables | 50–70 | estimate |
@@ -253,9 +250,9 @@ Basis for the fitted cards: a manufacturer names [281 USD](https://jlcpcb.com/bl
 | 3 | Present CF cable: left and right edge, distance from the panel to the CF adapter | CF connector | 120–171 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
 | 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (Centronics connector and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm |
-| 6 | Bolts of the keyboard connector: distance, thread, length; upper edge of the panel above the board | bracket | 47 mm, 15.5 mm |
+| 6 | Panel of the ZVE: upper edge above the component side of the board | Raspberry Pi 4B | 15.5 mm |
 | 7 | Guide rails of slot 4: inner edge left and right, height | socket board, card | right rail begins 2–3 mm inside of the card edge |
-| 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5. **Decides about the Raspberry Pi 4B, with rows 5, 6 and 11** | plug, card | at most 3 mm |
+| 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5 and above the CPU socket. **Decides about the Raspberry Pi 4B, with rows 5, 6 and 11** | plug, card | at most 3 mm |
 | 9 | X1: position to the left edge of the card and to the panel; depth of the card | card | 160 mm |
 | 10 | CF adapter: what pin 44 of CN4 is connected to, card detection, side of pin 1 | CF cable | – |
 | 11 | Raspberry Pi 4B, as soon as one is there: height of the USB sockets above the board, position of the two ports, longest solder pin on the back | Raspberry Pi 4B | 16.0 mm, about 2 mm |
@@ -280,8 +277,8 @@ Each task fits into one thread. After each phase Jens decides about the next one
 |---|---|---|
 | **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated · A5 space and supply: [list of measurements](#to-be-measured-before-the-design) filled in by Jens, 1:1 print, model of the socket board · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
 | **B Simulation** | B1 V30 core out of `emu.c`, instruction tests · B2 speed on a Pi 4 · B3 size and package of the MachXO2 · B4 pin list and protocol between Raspberry Pi and FPGA; pins are scarce, CPU, X1 and CF card must share lines · B5 read, write, READY, reset · B6 interrupts, HALT, NMI, minimum distances · B7 memory card for the KES, also together with CPU accesses · B8 FPGA design in the ZVE simulation · B9 IDE channel | self test ends with GO in the simulation |
-| **C Test set-up** | C1 socket board with bracket and flat cable · C2 test card for slot 4 with FPGA, level shifters and measuring header · C3 ZVE back to 4.9 MHz by plugging, reference measurement at the socket · C4 first bus cycles · C5 CPU emulated with the SRAM card, self test · C6 RAM in the Raspberry Pi without the SRAM card, KES test, SCP and MUTOS from floppy · C7 DOM as a file · C8 CF card · C9 start time and jitter, Linux or bare metal | MUTOS runs for several hours; no board is ordered before |
-| **D Board** | D1 schematic: supply and power-up order · D2 CM4 (own circuit or bought carrier), panel, recovery · D3 FPGA, level shifters, socket cable · D4 CF channel, LED, reset, reserve, measuring header · D5 independent check of the schematic · D6 mechanics, cable path, panel with cover, 1:1 print fitted by Jens · D7 layout · D8 independent check of the layout · D9 production data, order by Jens · D10 start-up in steps | the board does everything the test set-up did |
+| **C Test set-up** | C1 socket board and flat cable · C2 test card for slot 4 with FPGA, level shifters and measuring header · C3 ZVE back to 4.9 MHz by plugging, reference measurement at the socket · C4 first bus cycles · C5 CPU emulated with the SRAM card, self test · C6 RAM in the Raspberry Pi without the SRAM card, KES test, SCP and MUTOS from floppy · C7 DOM as a file · C8 CF card · C9 start time and jitter, Linux or bare metal | MUTOS runs for several hours; no board is ordered before |
+| **D Board** | D1 schematic: supply and power-up order · D2 CM4 (own circuit or bought carrier), panel, recovery · D3 FPGA, level shifters, socket cable · D4 CF channel, LED, reset, reserve, measuring header · D5 independent check of the schematic · D6 mechanics, cable path, panel, 1:1 print fitted by Jens · D7 layout · D8 independent check of the layout · D9 production data, order by Jens · D10 start-up in steps | the board does everything the test set-up did |
 | **E System** | E1 Linux: read-only, fast start, clean switching off, update with fallback · E2 configuration: ROM, RAM size, images · E3 clock switch and speeds · E4 web interface · E5 final soldering on the ZVE | – |
 
 Possible later: emulation of PIT and PPI, network for MUTOS, floppies as files.
