@@ -5,7 +5,8 @@
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
 .wire{fill:none;stroke:#8d9aa7;stroke-width:7}.wire2{fill:none;stroke:#7f8d9b;stroke-width:5}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
 .zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}
-.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}
+.veil{fill:#3a4048;fill-opacity:.32;stroke:#1d2733;stroke-width:2}.wall{fill:#3a4048}.cardcf{fill:#f3c98b;stroke:#b4541a;stroke-width:2}.pif{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.88}.usb{fill:none;stroke:#2f6da3;stroke-width:10;stroke-linejoin:round}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
 <text x="40.0" y="40.0" class="h" text-anchor="start">1. Section, rear of the machine on the left, heights in mm</text>
 <rect x="190.0" y="572.0" width="1078.0" height="17.6" rx="0" class="pcb"/>
 <rect x="190.0" y="423.5" width="1078.0" height="148.5" rx="0" class="zve"/>
@@ -47,6 +48,15 @@
 <text x="146.0" y="193.5" class="b" text-anchor="end">gap 2.1</text>
 <polyline points="151.5,187.5 201.0,187.5" class="dim"/>
 <text x="40.0" y="675.6" class="h" text-anchor="start">2. Card in slot 4 from above</text>
+<rect x="823.6" y="764.0" width="332.1" height="292.1" rx="0" class="cpu"/>
+<rect x="863.6" y="764.0" width="292.1" height="322.0" rx="0" class="cpu"/>
+<text x="1012.2" y="883.6" class="b" text-anchor="middle">CPU cable, 50 wires,</text>
+<text x="1012.2" y="905.6" class="b" text-anchor="middle">about 20 cm, with a loop</text>
+<rect x="842.0" y="1122.8" width="335.8" height="184.0" rx="3" class="sock"/>
+<text x="1009.9" y="1242.8" class="b" text-anchor="middle">socket board on the ZVE,</text>
+<text x="1009.9" y="1265.8" class="b" text-anchor="middle">one slot below</text>
+<rect x="842.9" y="1063.0" width="334.0" height="105.8" rx="3" class="part"/>
+<text x="1009.9" y="1121.9" class="w" text-anchor="middle">plug, faces the inside</text>
 <rect x="125.3" y="699.6" width="707.5" height="736.0" rx="4" class="card"/>
 <rect x="267.0" y="1306.8" width="266.8" height="128.8" rx="0" class="cut"/>
 <rect x="142.8" y="713.4" width="418.6" height="50.6" rx="3" class="part"/>
@@ -61,8 +71,8 @@
 <text transform="translate(713.6,961.8) rotate(-90)" class="w" text-anchor="middle">level shifters CPU</text>
 <rect x="777.6" y="741.0" width="55.2" height="335.8" rx="3" class="part"/>
 <text transform="translate(810.2,908.9) rotate(-90)" class="w" text-anchor="middle">CPU cable</text>
-<rect x="593.6" y="1311.4" width="230.0" height="41.4" rx="3" class="part"/>
-<text x="708.6" y="1338.1" class="w" text-anchor="middle">CF connector</text>
+<text x="685.6" y="1196.4" class="s" text-anchor="middle">free: supply, reserve</text>
+<text x="685.6" y="1217.4" class="s" text-anchor="middle">pads, headers</text>
 <rect x="271.6" y="1021.6" width="257.6" height="391.0" rx="6" class="pi"/>
 <rect x="276.2" y="1053.8" width="23.0" height="234.6" rx="2" class="part"/>
 <text x="418.8" y="1113.6" class="b" text-anchor="middle">Raspberry Pi 4B</text>
@@ -101,8 +111,8 @@
 <text x="255.5" y="1537.1" class="s" text-anchor="middle">boot button</text>
 <polyline points="558.2,1541.1 558.2,1587.0" class="lead"/>
 <text x="558.2" y="1537.1" class="s" text-anchor="middle">LEDs</text>
-<rect x="584.4" y="1574.7" width="248.4" height="46.0" rx="2" class="hole"/>
-<text x="708.6" y="1602.3" class="w" text-anchor="middle">CF cable</text>
+<rect x="584.4" y="1547.1" width="303.6" height="18.4" rx="0" class="notch"/>
+<text x="736.2" y="1537.1" class="s" text-anchor="middle">slot for the measuring cable</text>
 <polyline points="239.4,1647.1 239.4,1657.1 577.5,1657.1 577.5,1647.1" class="dim"/>
 <text x="408.4" y="1677.1" class="s" text-anchor="middle">reachable with the housing closed</text>
 <text x="40.0" y="1711.1" class="s" text-anchor="start">Heights of the Raspberry Pi from drawings, panel of the ZVE measured to 0.5 mm. Everything is measured again before the design.</text>
