@@ -31,7 +31,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 - **Linux first, bare metal only if measurements ask for it.** The emulator runs on a reserved core and is written without dependence on Linux.
 - **Start time:** 5 s are not proven. Raspberry Pi documents about 6.8 s until the start of Linux on a CM5 without tuning ([white paper](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-010196-WP-1-Optimising%20boot%20time%20on%20Raspberry%20Pi%20single-board%20computers.pdf)); no reliable value for the CM4 was found. It hardly matters, because the KGS needs about 9 s after power-on. RESET restarts only the emulated CPU.
 - **Supply not through the CPU socket.** The 5 V supply of the A7100 gives 40 A (operating manual p. 84).
-- **SMD parts fitted by the manufacturer**, only connectors and pin headers soldered by hand. The connectors of the CM4, the FPGA and the level shifters are SMD parts.
+- **SMD parts fitted by the manufacturer**, only connectors and pin headers soldered by hand. The connectors of the CM4 and the FPGA are SMD parts; the level shifters also exist as DIP-20.
 - **Test set-up with bought modules on the real ZVE before the board is ordered.** This is the main protection for requirement 12, which nobody can guarantee.
 
 ## Findings for the design
