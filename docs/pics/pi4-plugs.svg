@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 1449" width="1260" height="1449"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
+.b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
+.grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
+.card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
+.bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}.brk{fill:#d9822b;fill-opacity:.85;stroke:#8a3f12;stroke-width:1.2}
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="40.0" y="36.0" class="h" text-anchor="start">1. From the rear</text>
+<text x="40.0" y="64.0" class="s" text-anchor="start">dashed: plug bodies, USB at most 8 mm thick</text>
+<rect x="60.0" y="536.6" width="902.0" height="220.0" rx="0" class="panel"/>
+<rect x="60.0" y="313.3" width="902.0" height="220.0" rx="0" class="panel"/>
+<rect x="60.0" y="90.0" width="902.0" height="220.0" rx="0" class="panel"/>
+<text x="511.0" y="201.1" class="b" text-anchor="middle">slot 5: KES</text>
+<text x="115.0" y="437.6" class="b" text-anchor="middle">slot 4</text>
+<text x="82.0" y="597.1" class="b" text-anchor="start">slot 3:</text>
+<text x="82.0" y="618.1" class="b" text-anchor="start">ZVE</text>
+<rect x="244.8" y="569.6" width="594.0" height="132.0" rx="6" class="busx"/>
+<text x="541.8" y="641.1" class="t" text-anchor="middle">Centronics</text>
+<rect x="217.3" y="354.0" width="176.0" height="148.5" rx="2" class="con"/>
+<rect x="240.4" y="381.5" width="129.8" height="93.5" rx="0" class="hole"/>
+<text x="305.3" y="340.8" class="t" text-anchor="middle">RJ45</text>
+<rect x="231.6" y="367.2" width="147.4" height="126.5" rx="4" class="body"/>
+<rect x="428.5" y="354.0" width="165.0" height="176.0" rx="2" class="con"/>
+<text x="511.0" y="340.8" class="t" text-anchor="middle">USB</text>
+<rect x="439.0" y="454.7" width="144.1" height="62.7" rx="0" class="hole"/>
+<rect x="423.0" y="442.5" width="176.0" height="86.9" rx="4" class="body"/>
+<rect x="439.0" y="366.7" width="144.1" height="62.7" rx="0" class="hole"/>
+<rect x="423.0" y="354.5" width="176.0" height="86.9" rx="4" class="body"/>
+<rect x="626.5" y="354.0" width="165.0" height="176.0" rx="2" class="con"/>
+<text x="709.0" y="340.8" class="t" text-anchor="middle">USB</text>
+<rect x="637.0" y="454.7" width="144.1" height="62.7" rx="0" class="hole"/>
+<rect x="621.0" y="442.5" width="176.0" height="86.9" rx="4" class="body"/>
+<rect x="637.0" y="366.7" width="144.1" height="62.7" rx="0" class="hole"/>
+<rect x="621.0" y="354.5" width="176.0" height="86.9" rx="4" class="body"/>
+<text x="40.0" y="816.6" class="h" text-anchor="start">2. Section at a USB socket, heights in mm</text>
+<rect x="520.0" y="1339.6" width="440.0" height="17.6" rx="0" class="pcb"/>
+<rect x="520.0" y="893.0" width="440.0" height="17.6" rx="0" class="pcb"/>
+<rect x="520.0" y="910.6" width="440.0" height="33.0" rx="0" class="zve"/>
+<rect x="520.0" y="1202.1" width="143.0" height="132.0" rx="0" class="busx"/>
+<rect x="432.0" y="1202.1" width="88.0" height="132.0" rx="0" class="busx"/>
+<rect x="492.5" y="1169.1" width="27.5" height="220.0" rx="0" class="panel"/>
+<rect x="492.5" y="866.6" width="27.5" height="75.9" rx="0" class="panel"/>
+<rect x="492.5" y="945.8" width="27.5" height="37.4" rx="0" class="panel"/>
+<rect x="773.0" y="1116.3" width="187.0" height="17.6" rx="0" class="pcb"/>
+<rect x="822.5" y="1107.5" width="137.5" height="8.8" rx="0" class="busx"/>
+<rect x="822.5" y="1014.0" width="137.5" height="93.5" rx="0" class="part"/>
+<rect x="822.5" y="986.5" width="137.5" height="27.5" rx="0" class="spare"/>
+<rect x="525.5" y="968.9" width="434.5" height="17.6" rx="0" class="pi"/>
+<rect x="558.5" y="957.9" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="613.5" y="957.9" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="668.5" y="957.9" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="866.5" y="957.9" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="921.5" y="957.9" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="492.5" y="986.5" width="192.5" height="176.0" rx="2" class="con"/>
+<text x="591.5" y="1080.5" class="w" text-anchor="middle">USB socket</text>
+<rect x="250.5" y="1075.0" width="242.0" height="86.9" rx="6" class="bodyf"/>
+<text x="371.5" y="1124.5" class="t" text-anchor="middle">USB plug</text>
+<rect x="250.5" y="987.0" width="242.0" height="86.9" rx="6" class="bodyf"/>
+<text x="371.5" y="1036.5" class="t" text-anchor="middle">USB plug</text>
+<text x="971.0" y="905.6" class="b" text-anchor="start">KES, slot 5</text>
+<text x="971.0" y="983.7" class="b" text-anchor="start">Raspberry Pi 4B</text>
+<text x="971.0" y="1075.0" class="b" text-anchor="start">header</text>
+<text x="971.0" y="1131.1" class="b" text-anchor="start">new card, slot 4</text>
+<text x="971.0" y="1354.4" class="b" text-anchor="start">ZVE, slot 3</text>
+<text x="591.5" y="1275.8" class="s" text-anchor="middle">Centronics</text>
+<polyline points="484.8,1169.1 201.0,1169.1" class="limit"/>
+<text x="195.5" y="1175.1" class="t" text-anchor="end">panel of the ZVE 15.5</text>
+<text x="195.5" y="1145.4" class="t" text-anchor="end">USB down to 16.1</text>
+<text x="40.0" y="1429.1" class="s" text-anchor="start">Upper edge of the panel from photos, about ±1 mm. Position of the two USB ports estimated. To be measured before the design.</text>
+</svg>
