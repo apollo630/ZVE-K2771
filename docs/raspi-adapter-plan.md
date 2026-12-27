@@ -36,7 +36,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 
 ## Findings for the design
 
-- **No wire for the clock switch:** the emulator sees every write to C8 and CE. It must also return bit 4 when port A is read, because R3 of the piggyback board is gone. Two wires remain: `/AUX-RESET` (X4:B02) and the IDE LED (X1:C11 of slot 3).
+- **No wire for the clock switch:** the emulator sees every write to C8 and CE. It must also return bit 4 when port A is read, because R3 of the piggyback board is gone. Only one wire to the ZVE remains: `/AUX-RESET` (X4:B02). The IDE LED is driven by the new card at X1:C11 of slot 4; Jens moves the wire at the backplane from slot 3 to slot 4 (2026-12-27).
 - **Going back in two steps:** first only by plugging: 8284 into the socket DLBG, `/LBADDRIN` and `/LBADROUT` bridged at the plug for CN1. The soldering comes last, so the present state can be restored until then.
 - **CF card alone on its own channel, as master.** The software shows it as slave. This removes the [covered status](../A7100_V30IDE/cf-hotplug.md#cisco-and-no-name-cards).
 - The V30 must be emulated, not only the 8086: the boot loader of the V30IDE uses `INSW`.
@@ -76,15 +76,14 @@ The logic analyser of Jens has 40 channels and 100 MHz, but its clips do not rea
 
 ## Open questions
 
-Answered by Jens on 2026-12-27: KES and Gotek stay in use. The CF card must be changeable during operation (switched supply and card detection, so the CF adapter changes). The SRAM card shall go. 8284, 74S08 and 8086 are there.
+Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation (switched supply and card detection, so the CF adapter changes). The SRAM card shall go. 8284, 74S08 and 8086 are there.
 
 | No. | Question | Proposal |
 |---|---|---|
-| 1 | Card in slot 4, or piggyback on the ZVE? | slot 4, only there X1 is available |
-| 2 | Is the [test set-up](#test-set-up) all right? | yes |
-| 3 | MachXO2 or a classic CPLD? | MachXO2 |
-| 4 | Connectors at the panel? | RJ45, USB-A, USB-C, HDMI, antenna, boot button |
-| 5 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
+| 1 | Is the [test set-up](#test-set-up) all right? | yes |
+| 2 | MachXO2 or a classic CPLD? | MachXO2 |
+| 3 | Connectors at the panel? | RJ45, USB-A, USB-C, HDMI, antenna, boot button |
+| 4 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
 
 ## Plan
 
