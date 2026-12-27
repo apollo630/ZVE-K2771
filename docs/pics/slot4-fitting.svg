@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1023 1159" width="1023" height="1159"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
+.b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
+.grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
+.card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
+.bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="40.0" y="36.0" class="b" text-anchor="start">1. ZVE with the socket board in slot 3. Slot 4 is still open.</text>
+<rect x="40.0" y="56.0" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="61.4" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="61.4" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="101.0" r="8" class="screw"/>
+<circle cx="972.0" cy="101.0" r="8" class="screw"/>
+<text x="400.0" y="98.0" class="t" text-anchor="middle">slot 5: KES</text>
+<rect x="40.0" y="202.3" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="207.7" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="207.7" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="247.3" r="8" class="screw"/>
+<circle cx="972.0" cy="247.3" r="8" class="screw"/>
+<rect x="162.4" y="212.3" width="201.6" height="45.0" rx="5" class="busx"/>
+<rect x="630.4" y="212.3" width="201.6" height="45.0" rx="5" class="busx"/>
+<text x="497.2" y="244.3" class="t" text-anchor="middle">slot 3: ZVE</text>
+<rect x="40.0" y="129.2" width="942.2" height="72.0" rx="0" class="hole"/>
+<rect x="594.4" y="171.6" width="255.6" height="29.5" rx="2" class="con"/>
+<text x="722.2" y="191.6" class="w" text-anchor="middle">header, socket board</text>
+<text x="292.0" y="171.2" class="w" text-anchor="middle">slot 4: open</text>
+<text x="40.0" y="324.3" class="b" text-anchor="start">2. Push in the new card. The right part stays open, the CPU cable hangs out.</text>
+<rect x="40.0" y="344.3" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="349.7" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="349.7" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="389.3" r="8" class="screw"/>
+<circle cx="972.0" cy="389.3" r="8" class="screw"/>
+<text x="400.0" y="386.3" class="t" text-anchor="middle">slot 5: KES</text>
+<rect x="40.0" y="490.6" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="496.0" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="496.0" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="535.6" r="8" class="screw"/>
+<circle cx="972.0" cy="535.6" r="8" class="screw"/>
+<rect x="162.4" y="500.6" width="201.6" height="45.0" rx="5" class="busx"/>
+<rect x="630.4" y="500.6" width="201.6" height="45.0" rx="5" class="busx"/>
+<text x="497.2" y="532.6" class="t" text-anchor="middle">slot 3: ZVE</text>
+<rect x="40.0" y="417.5" width="942.2" height="72.0" rx="0" class="hole"/>
+<rect x="594.4" y="459.9" width="255.6" height="29.5" rx="2" class="con"/>
+<rect x="40.0" y="417.5" width="524.6" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="422.9" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="462.5" r="8" class="screw"/>
+<rect x="245.2" y="460.7" width="36.0" height="12.6" rx="2" class="con"/>
+<rect x="295.6" y="448.1" width="52.2" height="25.2" rx="2" class="con"/>
+<rect x="364.0" y="449.9" width="55.8" height="23.4" rx="2" class="con"/>
+<rect x="436.0" y="424.7" width="59.4" height="48.6" rx="2" class="con"/>
+<text x="248.8" y="433.5" class="s" text-anchor="start">new card</text>
+<rect x="608.8" y="431.9" width="228.6" height="108.0" rx="0" class="cpu"/>
+<rect x="594.4" y="539.9" width="255.6" height="25.2" rx="2" class="plug"/>
+<text x="722.2" y="557.9" class="w" text-anchor="middle">CPU plug</text>
+<text x="722.2" y="503.9" class="t" text-anchor="middle">CPU cable</text>
+<text x="40.0" y="612.6" class="b" text-anchor="start">3. Push the CPU plug through the opening onto the socket board.</text>
+<rect x="40.0" y="632.6" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="638.0" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="638.0" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="677.6" r="8" class="screw"/>
+<circle cx="972.0" cy="677.6" r="8" class="screw"/>
+<text x="400.0" y="674.6" class="t" text-anchor="middle">slot 5: KES</text>
+<rect x="40.0" y="778.9" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="784.3" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="784.3" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="823.9" r="8" class="screw"/>
+<circle cx="972.0" cy="823.9" r="8" class="screw"/>
+<rect x="162.4" y="788.9" width="201.6" height="45.0" rx="5" class="busx"/>
+<rect x="630.4" y="788.9" width="201.6" height="45.0" rx="5" class="busx"/>
+<text x="497.2" y="820.9" class="t" text-anchor="middle">slot 3: ZVE</text>
+<rect x="40.0" y="705.8" width="942.2" height="72.0" rx="0" class="hole"/>
+<rect x="594.4" y="748.2" width="255.6" height="29.5" rx="2" class="con"/>
+<rect x="40.0" y="705.8" width="524.6" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="711.2" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="750.8" r="8" class="screw"/>
+<rect x="245.2" y="749.0" width="36.0" height="12.6" rx="2" class="con"/>
+<rect x="295.6" y="736.4" width="52.2" height="25.2" rx="2" class="con"/>
+<rect x="364.0" y="738.2" width="55.8" height="23.4" rx="2" class="con"/>
+<rect x="436.0" y="713.0" width="59.4" height="48.6" rx="2" class="con"/>
+<text x="248.8" y="721.8" class="s" text-anchor="start">new card</text>
+<rect x="608.8" y="720.2" width="228.6" height="36.0" rx="0" class="cpu"/>
+<rect x="594.4" y="748.2" width="255.6" height="29.5" rx="2" class="plug"/>
+<text x="722.2" y="768.2" class="w" text-anchor="middle">CPU plug, connected</text>
+<text x="40.0" y="900.9" class="b" text-anchor="start">4. Screw the cover, a plain strip of sheet metal, in front of the opening.</text>
+<rect x="40.0" y="920.9" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="926.3" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="926.3" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="965.9" r="8" class="screw"/>
+<circle cx="972.0" cy="965.9" r="8" class="screw"/>
+<text x="400.0" y="962.9" class="t" text-anchor="middle">slot 5: KES</text>
+<rect x="40.0" y="1067.2" width="942.2" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="1072.6" width="63.0" height="61.2" rx="5" class="grip"/>
+<rect x="871.6" y="1072.6" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="1112.2" r="8" class="screw"/>
+<circle cx="972.0" cy="1112.2" r="8" class="screw"/>
+<rect x="162.4" y="1077.2" width="201.6" height="45.0" rx="5" class="busx"/>
+<rect x="630.4" y="1077.2" width="201.6" height="45.0" rx="5" class="busx"/>
+<text x="497.2" y="1109.2" class="t" text-anchor="middle">slot 3: ZVE</text>
+<rect x="40.0" y="994.1" width="942.2" height="72.0" rx="0" class="hole"/>
+<rect x="40.0" y="994.1" width="524.6" height="72.0" rx="2" class="panel"/>
+<rect x="88.6" y="999.5" width="63.0" height="61.2" rx="5" class="grip"/>
+<circle cx="50.8" cy="1039.1" r="8" class="screw"/>
+<rect x="245.2" y="1037.3" width="36.0" height="12.6" rx="2" class="con"/>
+<rect x="295.6" y="1024.7" width="52.2" height="25.2" rx="2" class="con"/>
+<rect x="364.0" y="1026.5" width="55.8" height="23.4" rx="2" class="con"/>
+<rect x="436.0" y="1001.3" width="59.4" height="48.6" rx="2" class="con"/>
+<text x="248.8" y="1010.1" class="s" text-anchor="start">new card</text>
+<rect x="565.6" y="994.1" width="416.6" height="72.0" rx="2" class="cover"/>
+<circle cx="972.0" cy="1039.1" r="8" class="screw"/>
+<circle cx="578.2" cy="1039.1" r="8" class="screw"/>
+<rect x="616.0" y="994.1" width="244.8" height="14.4" rx="0" class="hole"/>
+<rect x="648.4" y="961.7" width="183.6" height="43.2" rx="0" class="cab"/>
+<text x="740.2" y="981.5" class="t" text-anchor="middle">CF cable</text>
+<text x="745.6" y="1040.1" class="b" text-anchor="middle">cover</text>
+</svg>

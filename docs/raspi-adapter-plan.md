@@ -55,7 +55,8 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 
 ![Slot 4: panel, view from above, section at the CPU socket](pics/slot4-panel.svg)
 
-Drawn with [`gen_slot4_panel.py`](pics/gen_slot4_panel.py). Panel, handles and positions are taken from photos, the connectors have typical sizes [C]; everything is measured in A5.
+Drawn with [`gen_slot4_panel.py`](pics/gen_slot4_panel.py). The panel measures 262 × 20 mm, the screws are about 255 mm apart (Jens, 2026-12-27, first coarse measurement) [M]. This fits the standard for a panel of 6 U: 261.9 mm, holes 255.85 mm apart, board 233.35 mm
+([HEITEC](https://elektronik.heitec.de/04-elektronik/03-gehaeusetechnik/Technology-Expertise.pdf)) [D]; 20 mm is the width of 4 HP. So standard panels, screws and brackets should fit [C]. The handles are taken from photos (about 13–31 mm from each end), the connectors have typical sizes [C]; all this is measured in A5.
 
 - **Half width, about 120 × 160 mm, only X1.** Seen from the rear X1 is in the left half and the CPU socket of the ZVE in the right half, about 28–45 mm behind the panel. A card of half width leaves the space above the socket free up to the KES in slot 5. Jens had the same idea (cut-out in the
   new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works. Expected: 4 layers (signal, GND, supply, signal) because of HDMI, Ethernet, USB and FPGA. The level shifters are SMD parts here, DIP needs too much area.
@@ -63,7 +64,10 @@ Drawn with [`gen_slot4_panel.py`](pics/gen_slot4_panel.py). Panel, handles and p
 - **CPU cable:** flat cable, 50 wires, about 15 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief and ejector levers, no soldered single wires, because Jens fears broken cables. Harting specifies at least 50 or 250 mating cycles, depending on the performance level
   ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. The ejector levers also keep the force off the pins of the socket.
 - **Fitting:** 1. ZVE with the socket board, 2. new card with its cables already plugged in, 3. the CPU plug from the rear into the socket board, 4. cover. Taking out in reverse order; the cable is always unplugged before a card moves.
-- **Panel in two parts.** Left, fixed to the card: boot button, LEDs, USB-C, USB-A, HDMI, RJ45, antenna; they fit side by side. Right: removable cover with an open slot at its upper edge for the CF cable, the CF supply (switched 5 V, GND, card detection) and the measuring cable. No plug has to pass through the slot.
+
+![Fitting the card in four steps, seen from the rear](pics/slot4-fitting.svg)
+
+- **Panel in two parts.** Left, fixed to the card: boot button, LEDs, USB-C, USB-A, HDMI, RJ45, antenna; they fit side by side. Right: removable cover, a plain strip of sheet metal with one of the two original screws and a small one at the left panel. Without it the CPU plug could not be reached when the card is in. It has an open slot at its upper edge for the CF cable, the CF supply (switched 5 V, GND, card detection) and the measuring cable. No plug has to pass through the slot.
 - To be checked with the socket board and the 1:1 print: height of the stack on the socket, room for the levers at the edge of the card, folding of two or three flat cables between ZVE and KES, a second handle for the left part.
 
 ## Measuring with all cards in place

@@ -1,33 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1430 1972" width="1430" height="1972"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
 .b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
-.grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
+.grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
 .card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
 .wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
 <text x="60.0" y="40.0" class="h" text-anchor="start">1. Panel of slot 4 from the rear</text>
 <rect x="60.0" y="180.0" width="728.0" height="100.0" rx="3" class="panel"/>
 <rect x="792.0" y="180.0" width="578.0" height="100.0" rx="3" class="cover"/>
-<rect x="65.0" y="187.5" width="130.0" height="85.0" rx="6" class="grip"/>
-<text x="130.0" y="235.0" class="w" text-anchor="middle">handle</text>
-<rect x="1235.0" y="187.5" width="130.0" height="85.0" rx="6" class="grip"/>
-<text x="1300.0" y="235.0" class="w" text-anchor="middle">handle</text>
-<circle cx="230.0" cy="235.0" r="10.0" class="con"/>
-<text x="230.0" y="90.0" class="t" text-anchor="middle">boot button</text>
-<polyline points="230.0,97.0 230.0,223.0" class="lead"/>
-<circle cx="267.5" cy="235.0" r="7.5" class="led"/>
-<circle cx="285.0" cy="235.0" r="7.5" class="led"/>
-<circle cx="302.5" cy="235.0" r="7.5" class="led"/>
-<text x="285.0" y="120.0" class="t" text-anchor="middle">LEDs</text>
-<polyline points="285.0,127.0 285.0,225.5" class="lead"/>
-<rect x="330.0" y="240.0" width="50.0" height="17.5" rx="2" class="con"/>
-<text x="355.0" y="90.0" class="t" text-anchor="middle">USB-C</text>
-<polyline points="355.0,97.0 355.0,238.0" class="lead"/>
-<rect x="405.0" y="222.5" width="72.5" height="35.0" rx="2" class="con"/>
-<text x="441.2" y="120.0" class="t" text-anchor="middle">USB-A</text>
-<polyline points="441.2,127.0 441.2,220.5" class="lead"/>
-<rect x="505.0" y="225.0" width="77.5" height="32.5" rx="2" class="con"/>
-<text x="543.8" y="90.0" class="t" text-anchor="middle">HDMI</text>
-<polyline points="543.8,97.0 543.8,223.0" class="lead"/>
+<rect x="127.5" y="187.5" width="87.5" height="85.0" rx="6" class="grip"/>
+<text x="171.2" y="235.0" class="w" text-anchor="middle">handle</text>
+<circle cx="75.0" cy="242.5" r="13.5" class="screw"/>
+<circle cx="1354.5" cy="242.5" r="13.5" class="screw"/>
+<circle cx="807.5" cy="242.5" r="8.0" class="screw"/>
+<circle cx="250.0" cy="235.0" r="10.0" class="con"/>
+<text x="250.0" y="90.0" class="t" text-anchor="middle">boot button</text>
+<polyline points="250.0,97.0 250.0,223.0" class="lead"/>
+<circle cx="287.5" cy="235.0" r="7.5" class="led"/>
+<circle cx="305.0" cy="235.0" r="7.5" class="led"/>
+<circle cx="322.5" cy="235.0" r="7.5" class="led"/>
+<text x="305.0" y="120.0" class="t" text-anchor="middle">LEDs</text>
+<polyline points="305.0,127.0 305.0,225.5" class="lead"/>
+<rect x="345.0" y="240.0" width="50.0" height="17.5" rx="2" class="con"/>
+<text x="370.0" y="90.0" class="t" text-anchor="middle">USB-C</text>
+<polyline points="370.0,97.0 370.0,238.0" class="lead"/>
+<rect x="415.0" y="222.5" width="72.5" height="35.0" rx="2" class="con"/>
+<text x="451.2" y="120.0" class="t" text-anchor="middle">USB-A</text>
+<polyline points="451.2,127.0 451.2,220.5" class="lead"/>
+<rect x="510.0" y="225.0" width="77.5" height="32.5" rx="2" class="con"/>
+<text x="548.8" y="90.0" class="t" text-anchor="middle">HDMI</text>
+<polyline points="548.8,97.0 548.8,223.0" class="lead"/>
 <rect x="610.0" y="190.0" width="82.5" height="67.5" rx="2" class="con"/>
 <text x="651.2" y="120.0" class="t" text-anchor="middle">RJ45</text>
 <polyline points="651.2,127.0 651.2,188.0" class="lead"/>
@@ -40,10 +41,10 @@
 <rect x="870.0" y="180.0" width="340.0" height="20.0" rx="2" class="notch"/>
 <text x="1040.0" y="90.0" class="t" text-anchor="middle">slot for CF cable and measuring cable</text>
 <polyline points="1040.0,97.0 1040.0,178.0" class="lead"/>
-<text x="1015.0" y="245.0" class="b" text-anchor="middle">cover, removable</text>
+<text x="1065.0" y="245.0" class="b" text-anchor="middle">cover, removable</text>
 <text x="425.0" y="306.0" class="s" text-anchor="middle">panel of the card, about 146 mm</text>
 <text x="1080.0" y="306.0" class="s" text-anchor="middle">about 116 mm</text>
-<text x="60.0" y="336.0" class="s" text-anchor="start">Total 262 × 20 mm.</text>
+<text x="60.0" y="336.0" class="s" text-anchor="start">Total 262 × 20 mm, screws 255.85 mm apart.</text>
 <text x="60.0" y="380.0" class="h" text-anchor="start">2. Slot 4 from above</text>
 <rect x="140.0" y="402.0" width="475.0" height="34.0" rx="0" class="bus"/>
 <text x="377.5" y="425.0" class="w" text-anchor="middle">X1 of the backplane</text>
@@ -111,5 +112,5 @@
 <text x="674.0" y="1586.5" class="t" text-anchor="start">CPU cable</text>
 <polyline points="575.0,1718.8 575.0,1538.8" class="dim"/>
 <text x="561.5" y="1568.5" class="s" text-anchor="end">20 mm open</text>
-<text x="60.0" y="1942.0" class="s" text-anchor="start">All sizes: typical values or taken from photos. To be measured before the layout.</text>
+<text x="60.0" y="1942.0" class="s" text-anchor="start">Panel size measured, screws after the standard. All other sizes: typical values or from photos.</text>
 </svg>
