@@ -26,7 +26,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 - **The card is also the memory card on the system bus** (idea of Jens, 2026-12-27) and answers the KES out of the RAM in the Raspberry Pi. The SRAM card is no longer needed, see [KES](#access-of-the-kes-to-the-memory).
 - **Own card in slot 4, about 154 mm wide, short cable to the socket**, see [shape of the card](#shape-of-the-card-panel-and-socket-cable). +5 V and GND come from X1, the card has its own panel. The FPGA must be beside the Raspberry Pi: according to the [PiStorm FAQ](https://pistorm.github.io/faq/hardware/) extension cables fail there. Only the slow 5 V side uses the cable.
 - **RAM in the Raspberry Pi belongs to the basic function.** At 4.9 MHz an access to the SRAM card takes about 1000 ns (5 clocks) [C], today 468 ns [M]. An emulated CPU without own RAM would be slower at memory accesses than the present V30.
-- **Compute Module 4.** GPIO directly at the processor, 4.7 mm high, Ethernet, HDMI, USB, eMMC, antenna socket; one USB 2.0 port; 1.4 A typical ([data sheet](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008168-DS-4-cm4-datasheet.pdf)). A Raspberry Pi 4B only for the test set-up: its USB sockets are about [16 mm high](https://xemstudio.com/objects/raspberry-pi-4-b/), the slot allows 13.5 mm (manual of the ZVE).
+- **Compute Module 4.** GPIO directly at the processor, 4.7 mm high, Ethernet, HDMI, USB, eMMC, antenna socket; one USB 2.0 port; 1.4 A typical ([data sheet](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008168-DS-4-cm4-datasheet.pdf)). The USB sockets of a Raspberry Pi 4B are about [16 mm high](https://xemstudio.com/objects/raspberry-pi-4-b/), the slot allows 13.5 mm (manual of the ZVE), so it does not fit on a normal card. With a cut-out in the card it probably does, see [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card).
   Pi 5 and CM5 are unsuitable: the RP1 adds typically 1 µs per access, reads at least twice that ([RP1 data sheet](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008370-DS-1-rp1-peripherals.pdf)).
 - **Linux first, bare metal only if measurements ask for it.** The emulator runs on a reserved core and is written without dependence on Linux.
 - **Start time:** 5 s are not proven. Raspberry Pi documents about 6.8 s until the start of Linux on a CM5 without tuning ([white paper](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-010196-WP-1-Optimising%20boot%20time%20on%20Raspberry%20Pi%20single-board%20computers.pdf)); no reliable value for the CM4 was found. It hardly matters, because the KGS needs about 9 s after power-on. RESET restarts only the emulated CPU.
@@ -137,9 +137,42 @@ The KES is a bus master: it reads its commands from the memory on the system bus
 - Fallback if it does not work: SRAM card in slot 2, and the areas of the running KES command are accessed over the bus.
 - Pins: 20 address lines, 8 data lines and about 5 control signals. `/DAT8`–`/DATF` are not needed for the KES; whether they are connected for the future is decided in B4.
 
+## Raspberry Pi 4B on the final card
+
+Proposal of 2026-12-27, after Jens asked what exactly is too high and found the cost high. **To be decided by Jens.** If he agrees, this replaces the CM4, the separate test card and the parts of this document that belong to them.
+
+![Raspberry Pi 4B on the card: section, view from above, panel](pics/pi4-on-card.svg)
+
+- **Only two parts are too high [D]:** USB 16.0 mm and RJ45 13.5 mm (just at the limit). All others are low: pin header 8.5 mm, audio 6.0 mm, camera and display connectors 5.5 mm, USB-C 3.2 mm, HDMI 3.0 mm, processor 2.4 mm ([list](https://xemstudio.com/objects/raspberry-pi-4-b/)).
+- **Solution: a cut-out in the card**, about 58 × 23 mm at the rear edge (Jens had suggested a cut-out in the card before). The Raspberry Pi is plugged upside down onto the card with its normal 40-pin header; USB and RJ45 reach down into the cut-out and stand directly at the panel.
+- **Heights above the ZVE [C]:** upper side of the card 20.3 mm, usual header 11 mm, so the sockets reach from 31.3 down to 15.3 mm. Parts of the ZVE: at most 13.5 mm, **gap 1.8 mm**. Upwards 1.6 mm board and about 2 mm solder pins, so 34.9 mm. The solder side of the KES is expected at 36 mm, **gap 1.1 mm**. Both gaps are small.
+  They depend on rows 5 and 8 of the [list of measurements](#to-be-measured-before-the-design); a foil between Raspberry Pi and KES is planned in any case.
+- **One card instead of two.** The card needs no fast pairs: HDMI, Ethernet, USB and the supplies of the processor are on the Raspberry Pi. This removes the part of the layout that cannot be checked here. The first piece of this card is the test card, and it stays in the machine if it works.
+- **Rescue is easier:** the boot order can be set to [USB before SD card](https://raspberry.tips/en/raspberry-pi-boot-order-generator) (`0xf14`), so a USB stick at the panel starts a rescue system without taking the card out. The boot button is not needed.
+- **Supply** over the 40-pin header; the [product brief](https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-2-raspberry-pi-4-product-brief.pdf) allows this (5 V, at least 3 A) and names production until at least January 2034.
+- **The 40-pin header keeps other ways open:** a Zero 2 W (flat, no Ethernet), or a CM4 on a bought carrier with the same header, as fallback if the Pi 4B does not fit.
+
+Disadvantages:
+
+- HDMI (micro) is inside the machine, reachable only with the housing open or with a short extension. It is only needed for debugging, the normal way is the web interface.
+- No antenna socket. WLAN in the closed metal housing is not reliable; Ethernet or a USB WLAN stick at the panel instead.
+- USB-C is inside and stays free; four USB-A sockets are at the panel instead.
+- The SD card can only be changed with the card out. Alternative: start from a USB stick.
+- The panel gets an opening down to its lower edge, because the USB sockets end 0.5 mm below the panel.
+
+| Item | EUR, estimated |
+|---|---|
+| Socket board, connectors, cable, bracket | 50–70 |
+| Card with cut-out, 2 of 5 fitted (as the test card) | 250–350 |
+| Raspberry Pi 4B, 1 GB ([44.20 EUR](https://geizhals.de/raspberry-pi-4-modell-b-a2081093.html), 2026-12-27) to 2 GB | 45–85 |
+| Connectors, panel, cables | 50–70 |
+| **Everything** | **395–575** |
+
+The way with test card and CM4 card costs about 855–1170 EUR. If the first card has a fault that cannot be repaired by hand, a second run costs about 250–350 EUR in this variant, 350–500 EUR for the CM4 card.
+
 ## Test set-up
 
-Proposal of 2026-12-27, to be confirmed in phase B before anything is bought.
+Proposal of 2026-12-27 for the way with the CM4 on the final card. Not needed if the [Raspberry Pi 4B goes onto the final card](#raspberry-pi-4b-on-the-final-card).
 
 ![Test card in slot 4 with the Raspberry Pi behind the machine](pics/test-setup.svg)
 
@@ -185,13 +218,13 @@ Basis for the fitted cards: a manufacturer names [281 USD](https://jlcpcb.com/bl
 | No. | What | Used for | Value from photos or data sheets |
 |---|---|---|---|
 | 1 | Panel: length, height, distance and diameter of the screws, thickness, distance to the board | panel | 262 × 20 mm, 255 mm |
-| 2 | Opening of the closed housing at slot 4 | connectors | 39–112 mm |
+| 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
 | 3 | Present CF cable: left and right edge, distance from the panel to the CF adapter | CF connector | 120–171 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
-| 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets | socket board | at most 13.5 mm |
+| 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (Centronics connector and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm |
 | 6 | Bolts of the keyboard connector: distance, thread, length; upper edge of the panel above the board | bracket | 47 mm, 15.5 mm |
 | 7 | Guide rails of slot 4: inner edge left and right, height | socket board, card | right rail begins 2–3 mm inside of the card edge |
-| 8 | Free height between slot 4 and the solder side of the KES | plug, card | 13.5 mm above the card |
+| 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5. **Decides about the Raspberry Pi 4B** | plug, card | at most 3 mm |
 | 9 | X1: position to the left edge of the card and to the panel; depth of the card | card | 160 mm |
 | 10 | CF adapter: what pin 44 of CN4 is connected to, card detection, side of pin 1 | CF cable | – |
 
@@ -204,7 +237,7 @@ RJ45, USB-C, HDMI, antenna and boot button at the panel. The DOM is removed, the
 
 | No. | Question | Proposal |
 |---|---|---|
-| 1 | Is the [test set-up](#test-set-up) all right: socket board, and a long test card with the same FPGA as the final card? | yes |
+| 1 | [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card) and only one card, or CM4 with a separate [test card](#test-set-up)? | Raspberry Pi 4B, if rows 5 and 8 of the measurements allow it |
 | 2 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
 
 ## Plan
