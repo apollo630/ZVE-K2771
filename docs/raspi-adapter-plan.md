@@ -40,7 +40,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 - **Going back in two steps:** first only by plugging: 8284 into the socket DLBG, `/LBADDRIN` and `/LBADROUT` bridged at the plug for CN1. The soldering comes last, so the present state can be restored until then.
 - **CF card alone on its own channel, as master.** The software shows it as slave. This removes the [covered status](../A7100_V30IDE/cf-hotplug.md#cisco-and-no-name-cards).
 - The V30 must be emulated, not only the 8086: the boot loader of the V30IDE uses `INSW`.
-- A fast CPU needs minimum distances between two accesses to PIT, PIC and USART, and a slow mode for delay loops.
+- A fast CPU needs minimum distances between two accesses to PIT, PIC and USART, and a slow mode for delay loops. Status reads of a busy IDE device are slowed down, too, see [changing the card](#changing-the-card-under-mutos).
 - Until the Raspberry Pi is ready, pull-ups keep `/S0`–`/S2` High (passive). Without 3.3 V no current may flow into FPGA or Raspberry Pi.
 - The 28 GPIOs hardly leave room for a serial console and the programming of the FPGA: the pin list comes before the schematic.
 - **Switching off by program** (idea of Jens, 2026-12-27): the emulator sees the write that sets PC5 = `SET-DC-OFF` (`OFF` of the monitor, `O CC,20`, power off of MUTOS; also the single-bit command at CE). It holds it back, closes and syncs the images, and only then does
@@ -261,7 +261,18 @@ Proposal of 2026-12-27 after a question of Jens (does the CF adapter make the ca
 
 - **Format:** the emulator accepts whole media (as the CF cards today) and image files. For sticks a FAT file system with an image file is proposed: easy to copy on a PC, several images on one stick. Images have a fixed size, so writing to them does not change the FAT.
 - **Consequences:** Linux is fixed, bare metal alone is no longer possible. An IDE connector cannot be added later without a new card. The choice between CF, stick and web interface can be changed at any time, because it does not affect the card.
-- **To be checked:** time for a write that is really finished on the card, and how the removal of a card is reported to MUTOS.
+- **To be checked:** time for a write that is really finished on the card, and whether Linux notices every change of the card in the reader. The second test needs only the reader and any Linux computer, also an old Raspberry Pi.
+
+### Changing the card under MUTOS
+
+Question of Jens, 2026-12-27: can the card be changed during operation with the present driver? **Yes, the driver can stay unchanged** [C, from the [driver review](../A7100_V30IDE/mutos-ide-driver.md), not tested].
+
+- The driver still sees a DOM as master and a CF card as slave. It identifies the card again at every open, so a new card is noticed there.
+- The card has no electrical connection to the DOM any more, and the emulator always gives a defined status, also without a card. The [read errors of the master](../A7100_V30IDE/cf-hotplug.md#problem-2-read-errors-of-the-master) should not appear again, whatever their cause is.
+- **`umount` before the card is pulled.** `hdclose` flushes the cache of the card. The emulator reports the end of this command only after the data are on the card (`fsync`).
+- **Old blocks in the buffer cache** of MUTOS after a change (review, point 3) cannot be seen by the emulator. Workaround: before the next `mount`, read more blocks from the block device of the master than the cache holds. A small change in the driver would solve it.
+- `/dev/cf` must not be opened while the card is mounted (review, point 2).
+- **Requirement for the emulator: the time-outs of the driver are counted loops** (65535 turns, about 0.5 s at 15 MHz). On a CPU 10 to 20 times faster they end after 25–50 ms, too early for a busy card. So a status read while BSY is set must take a minimum time, for example 0.1 ms (then about 6.5 s). The driver stays unchanged.
 
 ### Reader behind the housing cover
 
