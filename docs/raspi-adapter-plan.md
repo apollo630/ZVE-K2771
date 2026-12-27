@@ -8,7 +8,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 1. The clock switch stays available in the emulation.
 2. The ZVE goes back to its original state (4.9 MHz at the CPU socket, no INTA glitch fix). Reset, clock switch and IDE LED are wired from the adapter.
 3. The V30IDE functions first use the ports of the ZVE, or a partial emulation of them.
-4. ROM: the EPROMs of the card or files in Linux, selectable.
+4. ROM: the EPROMs of the card or files in Linux, selectable. Decided in the evening: V2.6 stays in the sockets, V1.1 is a file.
 5. IDE drive 0 (DOM) becomes a file. The CF card stays usable: first planned with flat cable and supply from the adapter, since the evening of 2026-12-27 in a USB card reader, without a CF connector on the card.
 6. Slot 4 above the ZVE is free for the height; its panel can hold connectors. Supply over the socket or by an extra cable?
 7. Programming without taking the card out.
@@ -205,7 +205,7 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 1. **The Raspberry Pi 4B is there and measured before the layout** (row 11). Only about 2 mm are free above and below, and all its heights come from lists.
 2. **Socket board and cable are tested before the card is ordered:** the original 8086 runs at the far end of the cable, see [tests in steps](#tests-in-steps-instead-of-a-test-card).
 3. **The FPGA design runs in the simulation of the ZVE** and the pin list is final before the schematic.
-4. **A second production run is accepted as a risk** (about 250–350 EUR). A test card would cost about the same in any case.
+4. **A second production run is accepted as a risk** (about 250–350 EUR; accepted by Jens on 2026-12-27). A test card would cost about the same in any case.
 
 | Fault | Can it be repaired? |
 |---|---|
@@ -241,7 +241,8 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 
 - **+5 V:** the Raspberry Pi 4B needs up to 3 A at the peak, about 3–4 W idle; below about 4.63 V it reports under-voltage and slows down [D]. Six contacts of X1 carry it. +5 V is measured before the design (row 15). The 40-pin header bypasses the protection of the Raspberry Pi, so the card gets a fuse, an overvoltage protection and enough capacitors.
 - **3.3 V:** own regulator for the level shifters. The FPGA bank towards the Raspberry Pi is supplied from its 3.3 V, so that no current flows into an unsupplied processor.
-- **Heat:** the processor faces the card with about 11 mm in between and slows down at 80–85 °C. A heatsink of about 6 mm fits. Whether air passes there is open (row 16).
+- **Heat:** the processor faces the card with about 11 mm in between and slows down at 80–85 °C. Two large mains fans in series blow through the machine from left to right without a break (Jens, 2026-12-27), so along the cards. But the 40-pin header stands across this air flow and shields the gap at the processor partly [C].
+  Planned: a heatsink of about 6 mm and openings in the card near the processor (E5). The temperature is measured on the table (B2) and in the machine (F6).
 - **The lines between Raspberry Pi and FPGA cannot be probed**; the FPGA records them itself.
 - **The cut-out weakens the card:** brackets to the panel on both sides of it, and one at the right end.
 - **Headers and pads for later:** JTAG, serial console (3.3 V), 5 V input for the bench test, I²C and free GPIO (for example a clock chip, because the Raspberry Pi has no battery clock), three spare 5 V tolerant inputs with wire pins (for example for signals of the wire-wrap field of the ZVE), measuring header with 50 pins, the reserve pads of X1.
@@ -277,7 +278,7 @@ Proposal of 2026-12-27, after Jens asked what exactly is too high and found the 
   Sockets of this type are made with the [latch towards the board](https://www.taoglas.com/datasheets/TMJG4926HENL.pdf). If this is true for the Raspberry Pi 4B, the latch points up to the KES, whose panel has no connectors. To be checked: the network cable that will be used, plugged into any device; at least 8 mm of the latch must stick out, and the boot may be 16 × 15 mm at most (row 12).
 - **The panel of the ZVE is not filed.** Jens has offered this. The bent edge would have to be removed completely on a width of about 40 mm, which changes an original part for good, and the measurements do not need it.
 - **Open at the bottom, four USB ports (alternative):** the sockets stand flush with the outer side of the panel and must be above the edge of the ZVE panel. Between this edge (16.5) and the KES (36) are 19.5 mm, the Raspberry Pi needs 18.6 mm. With the best spacer only about 0.5 mm remain on each side.
-  That is as much as the error of the measurement, and cards bend and have some play in the guide rails. Therefore this variant is not recommended any more. The choice stays open (question 3).
+  That is as much as the error of the measurement, and cards bend and have some play in the guide rails. Therefore this variant is not recommended any more. The choice stays open (question 1).
 - **Consequence for fitting and removing:** the USB sockets end 0.7–1.2 mm below the upper edge of the ZVE panel. So the new card goes in first and comes out last; it cannot be pulled out alone while the ZVE is in its slot. ZVE and new card leave the machine together anyway.
 
 ![Sockets of the Raspberry Pi with plugs, between the panels of slots 3 and 5](pics/pi4-plugs.svg)
@@ -392,6 +393,9 @@ Step 5 separates faults of the bus from faults of the emulated CPU. The function
 - **Socket board and counter board: 2 layers. Card: 4 layers** (signal, GND, supply, signal). The original ZVE has 6.
 - **Can Claude design it? With limits.** Schematic, pin lists and FPGA logic can be checked by program and in the simulation of the ZVE. The card has no fast pairs, because HDMI, Ethernet and USB stay on the Raspberry Pi.
   Not verifiable without hardware: noise, heat and the mechanical fit. So nobody can promise that the first board is right. Protection: the tests in steps, 1:1 model, two independent checks (E4, E7), and a review of schematic and layout by an experienced person before the order.
+- **Number of boards** (question of Jens, 2026-12-27: a single, partly fitted board at a low price?). One fitted card is possible at [AISLER](https://aisler.net/products/assembly) (bare boards: sets of 3) and [Eurocircuits](https://www.eurocircuits.com/services/pcb-assembly-capabilities/). JLCPCB makes 5 boards and fits [at least 2 of them](https://deltaproto.com/pcb-assembly-netherlands-compared).
+  Bare boards for comparison (4 layers, 100 × 80 mm, same source, October 2026): JLCPCB 25.50 USD for 5, AISLER 45.26 EUR without VAT for 3, Eurocircuits 168.08 EUR for 2. Parts and set-up cost more than the boards, so one card is probably not cheaper than two of five [C].
+  Proposal: JLCPCB, 2 of 5 fitted, SMD parts only, which also gives a spare card. Compared again with the parts list (E8).
 - **Cost:** see the table under [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card). Basis for the fitted card: a manufacturer names [281 USD](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype) for two fitted boards of 140 × 75 mm with 4 layers and 75 types of parts, without shipping. The card here is larger and has fewer types of parts, but an expensive FPGA (about 30 EUR, [Digi-Key](https://www.digikey.de/en/products/detail/lattice-semiconductor-corporation/LCMXO2-7000HC-4TG144C/2785707), 2026-12-27). Exact prices need the parts list.
 
 ## To be measured before the design
@@ -413,7 +417,6 @@ Step 5 separates faults of the bus from faults of the emulated CPU. The function
 | 13 | Slit for the CF card: width, height, distance from the rear wall of the cover; inside of the cover: distance from the bent edge of the large opening to the opening for TABL and to the left end of the slit | USB card reader | slit about 53 mm wide, 1–8 mm from the wall, at least 3–7 mm needed; 62–64 mm between edge and opening |
 | 14 | Free depth behind the cover: put a ball of modelling clay on the panel of the KGS and one on the edge of the large opening, screw the cover on, measure the thickness | USB card reader and its cable | at the KGS at least 16 mm, at the edge at least 5 mm |
 | 15 | +5 V on X1 (a11 against b13) with all cards running, at a card beside slot 4, best also at slot 4 itself; with the oscilloscope during a floppy access | supply of the Raspberry Pi | 5.0 V; at least 4.85 V needed |
-| 16 | Fans: position, direction of the air, whether air passes slots 3 to 5 | heat of the Raspberry Pi | – |
 
 Rows 3 and 10 (CF cable, CF adapter) are dropped since the CF card is used over USB.
 
@@ -421,16 +424,13 @@ Afterwards the outlines are printed 1:1 and fitted, and the model of the socket 
 
 ## Open questions
 
-Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation and is used over USB, without a CF slot on the card. The DOM is removed. The SRAM card shall go. MachXO2 instead of a classic CPLD. Start directly with the Raspberry Pi 4B if the check allows it. 8284, 74S08, 8086 and a logic analyser with 40 channels are there.
+Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation and is used over USB, without a CF slot on the card. The DOM is removed. The SRAM card shall go. MachXO2 instead of a classic CPLD. One card with the Raspberry Pi 4B and no test card; a second production run is accepted as the risk. A network cable is enough, no WLAN. ROM V2.6 stays in the sockets, V1.1 is a file in Linux. The Raspberry Pi 4B is bought after the rough planning is finished, not before. 8284, 74S08, 8086 and a logic analyser with 40 channels are there.
+
+No question is left that the rough planning needs. The [measurements](#to-be-measured-before-the-design) are part of phase A.
 
 | No. | Question | Proposal |
 |---|---|---|
-| 1 | Is a second production run of the card (about 250–350 EUR) accepted as a risk in place of the test card? | yes, the way with a test card costs more in any case |
-| 2 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
-| 3 | For later, in task E5 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? | closed with two ports; open leaves only about 0.5 mm on each side |
-| 4 | Buy the Raspberry Pi 4B first, for measuring and for the tests without a board (phase B), or keep to planning only? | buy it as the first step, 1 GB is enough |
-| 5 | Is a network cable enough, or is WLAN needed? The reader uses one of the two USB ports | cable; a WLAN stick would take the port of the rescue stick |
-| 6 | Where are the fans, and does air pass slots 3 to 5? | answered with row 16 of the list |
+| 1 | For later, in task E5 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? | closed with two ports; open leaves only about 0.5 mm on each side |
 
 ## Plan
 
@@ -439,11 +439,11 @@ Each task fits into one thread. After each phase Jens decides about the next one
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
 | **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated; also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
-| **B Raspberry Pi alone** | B1 V30 core out of `emu.c`, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed of the core · B3 Linux: read-only, start time, clean switching off · B4 web interface, first version · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards | it is fast enough and fits |
+| **B Raspberry Pi alone** | B1 V30 core out of `emu.c`, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only, start time, clean switching off · B4 web interface, first version · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards | it is fast enough and fits |
 | **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation | self test ends with GO in the simulation |
 | **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement | the machine runs with the CPU at the end of the cable |
-| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset, headers, measuring header · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, order by Jens | order only if A to D are complete |
-| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, measurements compared with D3 | MUTOS runs for several hours |
+| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset, headers, measuring header · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
+| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 | MUTOS runs for several hours |
 | **G System** | G1 update with fallback, rescue stick · G2 configuration: ROM, RAM size, images · G3 clock switch and speeds · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
 
 Phases B, C and D do not depend on each other and can be done in any order. Possible later: emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
