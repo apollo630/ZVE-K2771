@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Draw the slot 4 card of the Raspberry Pi plan to scale.
 
-Usage: gen_slot4_panel.py en|de panel|steps > file.svg
-panel: panel, view from above, section at the CPU socket. steps: fitting the card, seen from the rear.
+Usage: gen_slot4_panel.py en|de panel|steps|socket|handling|test > file.svg
+panel: panel and view from above. steps: fitting the card, seen from the rear. socket: socket board on the ZVE,
+from above and in section. handling: plugging and pulling the socket board. test: test set-up.
 All positions in mm: x from the left end of the panel (seen from the rear), y from the panel into the machine,
 z above the component side of the ZVE. The size of the panel is measured, the holes follow the standard for
-6 U panels, connector sizes are typical values, handles, housing
-and the parts of the ZVE are taken from photos. Measure before use
-(task A5 of raspi-adapter-plan.md).
+6 U panels, connector sizes are typical values, handles, housing and the parts of the ZVE are taken from photos.
+Measure everything again before use (task A5 of raspi-adapter-plan.md).
 """
 import sys
 
@@ -21,6 +21,9 @@ HANDLES = (13.5, 231.0)                  # left ends of the handles, 17.5 mm wid
 WINDOW = (39.0, 112.5)                   # what the closed housing leaves open at slot 4
 CF = (116.0, 50.0)                       # connector of the CF cable (44 pins, 2.0 mm), today's cable is at 120-171
 CENTR, KBD = 77.8, 206.0                 # centres of the D-sub connectors of the ZVE
+SB = (170.0, 73.0, 4.0, 46.0)            # socket board: left, width, distance from the panel, depth
+ROWS = (31.0, 46.3)                      # pin rows of the CPU socket, distance from the panel
+SBZ = 16.5                               # lower side of the socket board, the ZVE allows parts up to 13.5 mm
 out = []
 
 
@@ -102,8 +105,8 @@ def top_view():
     rect(px(14.2), py(D), 153.8 * S, D * S, 'card', 4)
     # cables first, the connectors cover their ends; flat cables with their real width
     rect(px(CF[0] + 3), py(10), 44 * S, 10 * S + 50, 'cab')
-    rect(px(166), py(127.5), 73 * S, 63.5 * S, 'cpu')
-    rect(px(175.5), py(127.5), 63.5 * S, 121 * S, 'cpu')
+    rect(px(166), py(127.5), 72 * S, 63.5 * S, 'cpu')
+    rect(px(174.7), py(127.5), 63.5 * S, 126 * S, 'cpu')
     text(px(207), py(94), T('CPU cable,', 'CPU-Kabel,'), 'b')
     text(px(207), py(89), T('50 wires, about 15 cm', '50-polig, etwa 15 cm'), 'b')
     parts = [                            # left, distance from the panel, width, depth, label
@@ -125,11 +128,11 @@ def top_view():
     vtext(px(141) + 5, py(95.5), T('level shifters CPU', 'Pegelwandler CPU'))
     vtext(px(162) + 5, py(95.5), T('CPU cable', 'CPU-Kabel'))
     text(px(100), py(52) + 5, T('new card, 154 × 160 mm', 'neue Karte, 154 × 160 mm'), 'b')
-    rect(px(172), py(49), 75 * S, 27 * S, 'sock', 3)
-    text(px(209.5), py(42) + 5, T('socket board on the ZVE,', 'Sockelplatine auf der ZVE,'), 'b')
-    text(px(209.5), py(37) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
-    rect(px(174), py(28), 72.6 * S, 14 * S, 'part', 3)
-    text(px(210.3), py(21) + 5, T('plug, pushed in from the rear', 'Stecker, von hinten gesteckt'), 'w')
+    rect(px(SB[0]), py(SB[2] + SB[3]), SB[1] * S, SB[3] * S, 'sock', 3)
+    text(px(206.5), py(43) + 5, T('socket board on the ZVE,', 'Sockelplatine auf der ZVE,'), 'b')
+    text(px(206.5), py(38) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
+    rect(px(170.2), py(23), 72.6 * S, 20 * S, 'part', 3)
+    text(px(206.5), py(13) + 5, T('plug, pushed in from the rear', 'Stecker, von hinten gesteckt'), 'w')
     rect(px(0), py(0), SPLIT * S - 2, 14, 'panel')
     rect(px(SPLIT) + 2, py(0), (W - SPLIT) * S - 2, 14, 'cover')
     rect(px(CF[0] + 3), py(0) - 1, 44 * S, 16, 'cab')
@@ -138,47 +141,230 @@ def top_view():
     text(px(215), py(0) + 36, T('cover', 'Deckblech'), 's')
 
 
-def section():
-    s, x0 = 9.0, 620                     # own scale, x of the panel plane
-
-    def qx(y):
-        return x0 + y * s
-
-    def qz(z):
-        return YS + (54 - z) * s
-
+def stack(qx, qz, s, lift=0, plug=None, bracket=True, names=False):
+    """Section at the CPU socket. lift: board raised by lift mm, plug: distance of the plug from its end position."""
     def box(y, z, d, h, cls, r=0):
         rect(qx(y), qz(z + h), d * s, h * s, cls, r)
-    text(X0, YS - 60, T('3. Section at the CPU socket, cover removed', '3. Schnitt am 8086-Sockel, Deckblech abgenommen'), 'h', 'start')
-    text(X0, YS - 30, T('Rear of the machine on the left', 'Die Rückseite des Rechners ist links'), 's', 'start')
+
+    def name(y, z, en, de, cls='w'):
+        if names:
+            text(qx(y), qz(z) + 5, T(en, de), cls)
+    box(0, -1.6, 75, 1.6, 'pcb')
+    box(-2.5, -4.5, 2.5, 20, 'panel')
+    box(0, 0, 13, 12.5, 'busx')
+    name(6.5, 5, 'keyboard', 'Tastatur', 's')
+    box(-8, 3.5, 5, 5.5, 'screw')
+    box(20, 0, 6, 5, 'busx')
+    box(49.7, 0, 25, 9, 'busx')
+    name(62, 4.2, 'EPROMs', 'EPROMs', 's')
+    box(ROWS[0] - 1.5, 0, ROWS[1] - ROWS[0] + 3, 4.4, 'con')
+    mid = sum(ROWS) / 2
+    name(mid, 2.2, 'CPU socket', '8086-Sockel')
+    for k in (0, 1):
+        box(ROWS[0] - 1.5, 4.5 + 4.2 * k + min(lift, 0), ROWS[1] - ROWS[0] + 3, 4.1, 'spare')
+        name(mid, 6.6 + 4.2 * k, f'spare socket {k + 1}', f'Schonsockel {k + 1}')
+    for y in ROWS:
+        box(y - .3, 9.6 + lift, .6, 5, 'pin')
+        box(y - 1.2, 13 + lift, 2.4, 3.5, 'spare')
+    box(SB[2], SBZ + lift, SB[3], 1.6, 'pcb')
+    box(14, SBZ + 2.6 + lift, 9, 9.2, 'con')        # box header, 1 mm above the board: room for screw heads below the plug
+    box(24.5, SBZ + 1.6 + lift, .6, 6.5, 'pin')
+    box(27, SBZ + 1.6 + lift, .6, 4, 'pin')
+    box(22.5, 21.5 + lift, 4.6, .6, 'pin')
+    box(22.5, 24 + lift, 2.5, .6, 'pin')
+    if bracket:                          # rides on the upper edge of the panel, held by the bolts of the connector
+        pts = [(-3.5, 2.5), (-3.5, 16.5), (13, 16.5), (13, 15.5), (1.2, 15.5), (1.2, 13.4), (.2, 13.4), (.2, 15.6), (-2.6, 15.6), (-2.6, 2.5)]
+        out.append('<polygon points="' + ' '.join(f'{qx(y):.1f},{qz(z + (lift if lift > 0 else 0)):.1f}' for y, z in pts) + '" class="brk"/>')
+        box(6.5, 13.1, 3, 5, 'screw')
+        box(5.2, 18.1, 5.6, 1.6, 'screw', 2)
+    if plug is not None:
+        y = 3 - plug
+        box(y, 20.4, 14, 7, 'plug', 2)
+        out.append(f'<path d="M{qx(y):.1f},{qz(24):.1f} C{qx(y - 5):.1f},{qz(24):.1f} {qx(y - 5):.1f},{qz(31):.1f} {qx(y):.1f},{qz(31):.1f} L{qx(75):.1f},{qz(31):.1f}" class="wire"/>')
+    return box
+
+
+def socket_board():
+    s = 12.5                             # 1. view from above
+    x1, y1 = 40, 90
+
+    def qx(x):
+        return x1 + (x - 160) * s
+
+    def qy(y):
+        return y1 + (62 - y) * s
+
+    def box(x, y, w, d, cls, r=0):
+        rect(qx(x), qy(y + d), w * s, d * s, cls, r)
+    text(x1, 38, T('1. Socket board from above, parts of the ZVE below it in grey', '1. Sockelplatine von oben, darunter in Grau die Teile der ZVE'), 'h', 'start')
+    text(x1, 66, T('Rear of the machine at the bottom', 'Die Rückseite des Rechners ist unten'), 's', 'start')
+    box(160, 0, 87.6, 62, 'zve')
+    box(245.1, 0, 5, 62, 'rail')
+    text(qx(251), qy(56), T('guide rail', 'Führungsschiene'), 's', 'start')
+    text(qx(251), qy(56) + 20, T('of slot 4', 'von Steckplatz 4'), 's', 'start')
+    for x, w, n in ((221, 16, 1), (202, 15.7, 2), (184, 14.3, 3), (166, 14, 4)):
+        box(x, 49.7, w, 12.3, 'busx')
+        text(qx(x + w / 2), qy(56), 'EPROM', 's')
+    box(160, 29.4, 22.8, 13.4, 'busx')
+    text(qx(165), qy(35.5), '8251', 's')
+    box(179.5, 0, 53, 13, 'busx')
+    for x in (207, 217):
+        box(x, 20.4, 9, 5.8, 'busx')
+    for x, y in ((185, 20), (185, 25.5), (189, 20), (189, 25.5), (197, 25.5), (201, 25.5), (201, 20), (204, 20)):
+        box(x, y, .9, .9, 'pin')
+    for y in (30.5, 41.5):
+        box(187, y - 1.5, 1.8, 4.5, 'bead', 6)
+    box(SB[0], SB[2], SB[1], SB[3], 'sock2', 4)
+    for y in ROWS:
+        for k in range(20):
+            out.append(f'<circle cx="{qx(191.2 + 2.5 * k):.1f}" cy="{qy(y):.1f}" r="7" class="pin"/>')
+    text(qx(215), qy(39.5), T('CPU socket below, 40 round pins', '8086-Sockel darunter, 40 runde Stifte'), 'b')
+    text(qx(215), qy(39.5) + 22, T('board 73 × 46 mm, 2 layers', 'Platine 73 × 46 mm, 2 Lagen'), 'b')
+    box(170.2, 14, 72.6, 9, 'con', 2)
+    text(qx(206.5), qy(18), T('box header, 50 pins', 'Wanne, 50-polig'), 'w')
+    for k in range(25):
+        for y in (24.5, 27):
+            out.append(f'<circle cx="{qx(176 + 2.54 * k):.1f}" cy="{qy(y):.1f}" r="4" class="pin"/>')
+    box(0 + 160, -2.5, 102, 2.5, 'panel')
+    for x in (KBD - 23.52, KBD + 23.52): # bracket and its screws
+        box(x - 5, -3.5, 10, 16.5, 'brk')
+        out.append(f'<circle cx="{qx(x):.1f}" cy="{qy(8):.1f}" r="{2.8 * s:.0f}" class="screw"/>')
+        box(x - 2.5, -8, 5, 4.5, 'screw', 2)
+    text(qx(KBD), qy(-6.5), T('hexagonal bolts of the keyboard connector hold the bracket', 'Sechskantbolzen der Tastaturbuchse halten den Bügel'), 't')
+    text(qx(KBD), qy(10), T('keyboard connector below', 'Tastaturbuchse darunter'), 't')
+    # 2. section
+    s2, x0, top = 13.5, 380, qy(-8) + 130
+
+    def ax(y):
+        return x0 + y * s2
+
+    def az(z):
+        return top + (42 - z) * s2
+    text(40, top - 60, T('2. Section with the heights in mm', '2. Schnitt mit den Höhen in mm'), 'h', 'start')
+    text(40, top - 32, T('Rear of the machine on the left', 'Die Rückseite des Rechners ist links'), 's', 'start')
+    rect(ax(0), az(40.6), 75 * s2, 1.6 * s2, 'pcb')
+    rect(ax(-2.5), az(42), 2.5 * s2, 5.9 * s2, 'panel')
+    text(ax(60), az(40.6) + 48, T('KES, slot 5', 'KES, Steckplatz 5'), 'b')
+    stack(ax, az, s2, plug=0, names=True)
+    line([(ax(0), az(13.5)), (ax(75), az(13.5))], 'limit')
+    text(ax(75), az(13.5) + 22, T('highest part allowed on the ZVE: 13.5', 'höchstes erlaubtes Teil der ZVE: 13,5'), 's', 'end')
+    text(ax(52), az(SBZ), T('socket board, lower side at 16.5', 'Sockelplatine, Unterseite bei 16,5'), 't', 'start')
+    text(ax(18.5), az(26.5), T('header', 'Wanne'), 'w')
+    text(ax(9.5), az(23.2), T('plug', 'Stecker'), 'w')
+    text(ax(50), az(31) - 14, T('CPU cable to the new card', 'CPU-Kabel zur neuen Karte'), 't')
+    text(ax(-10), az(15.5), T('bracket on the upper', 'Bügel auf der Oberkante'), 't', 'end')
+    text(ax(-10), az(15.5) + 21, T('edge of the ZVE panel', 'des ZVE-Slotblechs'), 't', 'end')
+    text(ax(-10), az(5.5), T('hexagonal bolt', 'Sechskantbolzen'), 't', 'end')
+    line([(ax(-6), az(16.5)), (ax(-6), az(35.8))], 'dim')
+    text(ax(-7), az(27), T('opening of slot 4', 'Öffnung von Steckplatz 4'), 's', 'end')
+    text(40, az(-7.5), T('All sizes from photos or typical values, about ±2 mm. They are measured before the design.',
+                         'Alle Maße aus Fotos oder Richtwerte, etwa ±2 mm. Vor dem Entwurf wird nachgemessen.'), 's', 'start')
+    return az(-7.5) + 26, 1430
+
+
+def handling():
+    s, y0 = 8.0, 0
+    steps_ = [
+        (T('1. On the table, once: press the board straight down into the CPU socket.', '1. Auf dem Tisch, einmalig: Platine gerade von oben in den 8086-Sockel drücken.'), dict(lift=7, bracket=False)),
+        (T('2. Put the bracket over the edge of the panel, fix it with bolts and screws.', '2. Bügel über die Kante des Slotblechs setzen, mit Bolzen und Schrauben befestigen.'), dict()),
+        (T('3. In the machine: push the CPU plug in from the rear. To remove it, pull the tab.', '3. Im Rechner: CPU-Stecker von hinten einstecken. Lösen: an der Zuglasche ziehen.'), dict(plug=22)),
+        (T('4. Only on the table: loosen the screws, take the bracket off, lift both ends in turn.', '4. Nur auf dem Tisch: Schrauben lösen, Bügel abnehmen, beide Enden abwechselnd anheben.'), dict(lift=6, bracket=False)),
+    ]
+    for n, (title, kw) in enumerate(steps_, 1):
+        top = y0 + 50
+
+        def qx(y):
+            return 330 + y * s
+
+        def qz(z, top=top):
+            return top + (37 - z) * s
+        text(40, y0 + 30, title, 'b', 'start')
+        stack(qx, qz, s, **kw)
+        if n == 1:
+            for y in ROWS:
+                line([(qx(y), qz(36)), (qx(y), qz(27.5))], 'arrow')
+        if n == 2:
+            line([(qx(-22), qz(6.2)), (qx(-9), qz(6.2))], 'arrow')
+            line([(qx(8), qz(29)), (qx(8), qz(21.5))], 'arrow')
+            text(qx(5), qz(26), T('screw', 'Schraube'), 't', 'end')
+            text(qx(-23), qz(6.2) + 6, T('bolt', 'Bolzen'), 't', 'end')
+        if n == 3:
+            line([(qx(-3.5), qz(24)), (qx(12), qz(24))], 'arrow')
+            line([(qx(-25), qz(21.5)), (qx(-36), qz(21.5))], 'arrow')
+            line([(qx(-19), qz(21.5)), (qx(-25), qz(21.5))], 'tab')
+            text(qx(-30), qz(17), T('tab', 'Lasche'), 't')
+        if n == 4:
+            for y in (SB[2] - 3, SB[2] + SB[3] + 3):
+                line([(qx(y), qz(20)), (qx(y), qz(31))], 'arrow')
+        y0 = qz(-4.5) + 14
+    return y0 + 6, 1010
+
+
+def test_setup():
+    s, x0, y0 = 4.4, 60, 70
+
+    def qx(x):
+        return x0 + x * s
+
+    def qy(y):
+        return y0 + (160 - y) * s
+
+    def box(x, y, w, d, cls, r=0, label=None, lc='w'):
+        rect(qx(x), qy(y + d), w * s, d * s, cls, r)
+        if label:
+            for k, t in enumerate(label.split('|')):
+                text(qx(x + w / 2), qy(y + d / 2) + 6 + 21 * k - 10 * label.count('|'), t, lc)
+    text(x0, 40, T('1. Test card in slot 4 from above', '1. Testkarte in Steckplatz 4 von oben'), 'h', 'start')
+    box(0, 0, W, 160, 'zve')
+    text(qx(207), qy(150), T('inside the machine', 'im Rechner'), 's')
+    text(qx(207), qy(-95), T('behind the machine', 'hinter dem Rechner'), 's')
+    box(166, 64, 72, 63.5, 'cpu')
+    box(174.7, 6, 63.5, 121, 'cpu')
+    text(qx(207), qy(100), T('CPU cable', 'CPU-Kabel'), 'b')
+    box(14.2, -105, 153.8, 265, 'card', 4)
+    box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
+    box(20, 112, 60, 22, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
+    box(122, 64, 26, 63, 'part', 3, T('level|shifters|CPU', 'Pegel-|wandler|CPU'))
+    box(156, 60, 12, 71, 'part', 3)
+    vtext(qx(162) + 5, qy(95.5), T('CPU cable', 'CPU-Kabel'))
+    text(qx(66), qy(78), T('test card, about 154 × 265 mm', 'Testkarte, etwa 154 × 265 mm'), 'b')
+    box(108, -38, 24, 24, 'part', 3, 'FPGA')
+    box(34, -103, 57, 86, 'pi', 6, T('Raspberry Pi 4B|on top, plugged in|upside down', 'Raspberry Pi 4B|kopfüber|aufgesteckt'), 'b')
+    box(85, -72, 5, 51, 'part', 2)
+    box(108, -92, 6, 48, 'part', 2)
+    text(qx(116), qy(-60), T('measuring', 'Mess-'), 't', 'start')
+    text(qx(116), qy(-60) + 20, T('header', 'leiste'), 't', 'start')
+    box(116, -104, 50, 9, 'part', 3, T('CF card', 'CF-Karte'))
+    box(SB[0], SB[2], SB[1], SB[3], 'sock', 3, T('socket board|(stays later on)', 'Sockelplatine|(bleibt später)'), 'b')
+    box(0, -2.5, W, 2.5, 'gap')
+    text(qx(W) + 12, qy(-1.2) + 5, T('rear edge', 'Rückseite'), 's', 'start')
+    # side view
+    s2, zt = 4.4, qy(-110) + 130
+
+    def ax(y):
+        return 60 + (110 + y) * s2
+
+    def az(z):
+        return zt + (58 - z) * s2
+
+    def sb(y, z, d, h, cls, r=0):
+        rect(ax(y), az(z + h), d * s2, h * s2, cls, r)
+    text(60, zt - 38, T('2. The same from the side, rear of the machine on the left', '2. Dasselbe von der Seite, Rückseite des Rechners links'), 'h', 'start')
     for z, name in ((0, T('ZVE, slot 3', 'ZVE, Steckplatz 3')), (40.6, T('KES, slot 5', 'KES, Steckplatz 5'))):
-        box(0, z - 1.6, 72, 1.6, 'pcb')
-        box(-2.5, z - 4.5, 2.5, 20 if z == 0 else 17, 'panel')
-        text(qx(54), qz(z - 1.6) + 24 if z == 0 else qz(z) - 10, name, 'b')
-    box(48, 18.7, 24, 1.6, 'ghost')
-    text(qx(50), qz(21.5), T('new card (left of it)', 'neue Karte (links daneben)'), 's', 'start')
-    box(0, 0, 11, 12.5, 'busx')
-    text(qx(5.5), qz(5.5), 'D-Sub', 's')
-    box(28, 0, 17, 4.5, 'con')
-    text(qx(36.5), qz(1.5), T('CPU socket', '8086-Sockel'), 'w')
-    box(30, 8.7, 2, 4.3, 'pin')
-    box(41, 8.7, 2, 4.3, 'pin')
-    box(28, 4.5, 17, 4.2, 'con')
-    text(qx(36.5), qz(6), T('spare socket', 'Schonsockel'), 'w')
-    box(22, 13, 27, 1.6, 'pcb')
-    text(qx(50), qz(12.8), T('socket board', 'Sockelplatine'), 't', 'start')
-    box(22, 14.6, 12, 9.4, 'con')
-    text(qx(28), qz(18.6), T('box header', 'Wanne'), 'w')
-    box(-24, 16, 15, 7, 'con', 3)
-    text(qx(-16.5), qz(18.8), T('plug', 'Stecker'), 'w')
-    line([(qx(-7.5), qz(19.5)), (qx(20), qz(19.5))], 'arrow')
-    out.append(f'<path d="M{qx(-24):.1f},{qz(19.5):.1f} C{qx(-34):.1f},{qz(19.5):.1f} {qx(-34):.1f},{qz(29):.1f} {qx(-22):.1f},{qz(29):.1f} L{qx(48):.1f},{qz(29):.1f}" class="wire"/>')
-    text(qx(6), qz(30.5), T('CPU cable', 'CPU-Kabel'), 't', 'start')
-    line([(qx(-5), qz(15.8)), (qx(-5), qz(35.8))], 'dim')
-    text(qx(-6.5), qz(32.5), T('20 mm open', '20 mm offen'), 's', 'end')
-    text(X0, qz(-9), T('Panel size measured, screws after the standard. All other sizes: typical values or from photos.',
-                       'Blendengröße gemessen, Schrauben nach Norm. Alle anderen Maße: Richtwerte oder aus Fotos.'), 's', 'start')
-    return qz(-9) + 30
+        sb(0, z - 1.6, 160, 1.6, 'pcb')
+        sb(-2.5, z - 4.5, 2.5, 20, 'panel')
+        text(ax(95), az(z) - 12, name, 't')
+    sb(-105, 18.7, 265, 1.6, 'pcb')
+    text(ax(95), az(20.3) - 10, T('test card, slot 4', 'Testkarte, Steckplatz 4'), 'b')
+    sb(146, 20.3, 14, 9, 'part')
+    sb(-38, 20.3, 24, 1.6, 'part')
+    sb(-72, 20.3, 51, 17.7, 'part', 2)
+    text(ax(-46.5), az(27), T('high header', 'hohe Buchsenleiste'), 'w')
+    sb(-103, 22, 18, 16, 'busx', 2)
+    text(ax(-94), az(29), 'USB', 's')
+    sb(-103, 38, 86, 1.6, 'pi')
+    text(ax(-60), az(43), T('Raspberry Pi 4B, outside', 'Raspberry Pi 4B, liegt außerhalb'), 'b')
+    return az(-9), 1330
 
 
 def steps():
@@ -224,9 +410,9 @@ def steps():
         text(qx((CENTR + KBD) / 2), y3 + 42, T('slot 3: ZVE', 'Steckplatz 3: ZVE'))
         rect(qx(0), y4, W * k - 1, H * k, 'hole')
         if n < 4:                        # box header of the socket board, seen through the opening
-            rect(qx(174), y4 + 11.8 * k, 72.6 * k, 8.2 * k, 'con', 2)
+            rect(qx(170.2), y4 + 11.8 * k, 72.6 * k, 8.2 * k, 'con', 2)
         if n == 1:
-            text(qx(210.3), y4 + 11.8 * k + 20, T('header, socket board', 'Wanne der Sockelplatine'), 'w')
+            text(qx(206.5), y4 + 11.8 * k + 20, T('header, socket board', 'Wanne der Sockelplatine'), 'w')
             text(qx(70), y4 + 42, T('slot 4: open', 'Steckplatz 4: offen'), 'w')
         else:
             panel(0, y4, SPLIT)
@@ -239,14 +425,14 @@ def steps():
             rect(qx(CF[0] + 3), y4 - 9 * k, 44 * k, 21 * k, 'cab')
             text(qx(CF[0] + 25), y4 + 6, T('CF cable', 'CF-Kabel'))
         if n == 2:
-            rect(qx(178.5), y4 + 4 * k, 63.5 * k, 30 * k, 'cpu')
-            rect(qx(174), y4 + 34 * k, 72.6 * k, 7 * k, 'plug', 2)
-            text(qx(210.3), y4 + 34 * k + 18, T('CPU plug', 'CPU-Stecker'), 'w')
-            text(qx(210.3), y4 + 24 * k, T('CPU cable', 'CPU-Kabel'))
+            rect(qx(174.7), y4 + 4 * k, 63.5 * k, 30 * k, 'cpu')
+            rect(qx(170.2), y4 + 34 * k, 72.6 * k, 7 * k, 'plug', 2)
+            text(qx(206.5), y4 + 34 * k + 18, T('CPU plug', 'CPU-Stecker'), 'w')
+            text(qx(206.5), y4 + 24 * k, T('CPU cable', 'CPU-Kabel'))
         if n == 3:
-            rect(qx(178.5), y4 + 4 * k, 63.5 * k, 10 * k, 'cpu')
-            rect(qx(174), y4 + 11.8 * k, 72.6 * k, 8.2 * k, 'plug', 2)
-            text(qx(210.3), y4 + 11.8 * k + 20, T('CPU plug, connected', 'CPU-Stecker, gesteckt'), 'w')
+            rect(qx(174.7), y4 + 4 * k, 63.5 * k, 10 * k, 'cpu')
+            rect(qx(170.2), y4 + 11.8 * k, 72.6 * k, 8.2 * k, 'plug', 2)
+            text(qx(206.5), y4 + 11.8 * k + 20, T('CPU plug, connected', 'CPU-Stecker, gesteckt'), 'w')
         if n == 4:
             panel(SPLIT, y4, W - SPLIT, 'cover')
             screw(HOLES[1], y4)
@@ -257,18 +443,20 @@ def steps():
     return y - 14, x0 * 2 + W * k
 
 
-if sys.argv[2] == 'steps':
-    h, w = steps()
-else:
+if sys.argv[2] == 'panel':
     panel_view()
     top_view()
-    h, w = section(), X0 * 2 + W * S
+    h, w = YT + D * S + 60, X0 * 2 + W * S
+else:
+    h, w = {'steps': steps, 'socket': socket_board, 'handling': handling, 'test': test_setup}[sys.argv[2]]()
 CSS = '''text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
 .b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
 .grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
 .card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
-.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}'''
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}.brk{fill:#d9822b;fill-opacity:.85;stroke:#8a3f12;stroke-width:1.2}
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}'''
 MARK = '<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs>'
 print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}"><style>{CSS}</style>{MARK}'
       '<rect width="100%" height="100%" fill="#fff"/>\n' + '\n'.join(out) + '\n</svg>')

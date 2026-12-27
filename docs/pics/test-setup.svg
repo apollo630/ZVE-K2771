@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1330 1683" width="1330" height="1683"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
+.b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
+.grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
+.card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
+.bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}.brk{fill:#d9822b;fill-opacity:.85;stroke:#8a3f12;stroke-width:1.2}
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="60.0" y="40.0" class="h" text-anchor="start">1. Test card in slot 4 from above</text>
+<rect x="60.0" y="70.0" width="1152.8" height="704.0" rx="0" class="zve"/>
+<text x="970.8" y="114.0" class="s" text-anchor="middle">inside the machine</text>
+<text x="970.8" y="1192.0" class="s" text-anchor="middle">behind the machine</text>
+<rect x="790.4" y="213.0" width="316.8" height="279.4" rx="0" class="cpu"/>
+<rect x="828.7" y="215.2" width="279.4" height="532.4" rx="0" class="cpu"/>
+<text x="970.8" y="334.0" class="b" text-anchor="middle">CPU cable</text>
+<rect x="122.5" y="70.0" width="676.7" height="1166.0" rx="4" class="card"/>
+<rect x="139.2" y="83.2" width="400.4" height="48.4" rx="3" class="part"/>
+<text x="339.4" y="113.4" class="w" text-anchor="middle">X1: +5 V, GND, system bus</text>
+<rect x="148.0" y="184.4" width="264.0" height="96.8" rx="3" class="part"/>
+<text x="280.0" y="238.8" class="w" text-anchor="middle">level shifters X1</text>
+<rect x="596.8" y="215.2" width="114.4" height="277.2" rx="3" class="part"/>
+<text x="654.0" y="339.8" class="w" text-anchor="middle">level</text>
+<text x="654.0" y="360.8" class="w" text-anchor="middle">shifters</text>
+<text x="654.0" y="381.8" class="w" text-anchor="middle">CPU</text>
+<rect x="746.4" y="197.6" width="52.8" height="312.4" rx="3" class="part"/>
+<text transform="translate(777.8,353.8) rotate(-90)" class="w" text-anchor="middle">CPU cable</text>
+<text x="350.4" y="430.8" class="b" text-anchor="middle">test card, about 154 × 265 mm</text>
+<rect x="535.2" y="835.6" width="105.6" height="105.6" rx="3" class="part"/>
+<text x="588.0" y="894.4" class="w" text-anchor="middle">FPGA</text>
+<rect x="209.6" y="848.8" width="250.8" height="378.4" rx="6" class="pi"/>
+<text x="335.0" y="1024.0" class="b" text-anchor="middle">Raspberry Pi 4B</text>
+<text x="335.0" y="1045.0" class="b" text-anchor="middle">on top, plugged in</text>
+<text x="335.0" y="1066.0" class="b" text-anchor="middle">upside down</text>
+<rect x="434.0" y="866.4" width="22.0" height="224.4" rx="2" class="part"/>
+<rect x="535.2" y="967.6" width="26.4" height="211.2" rx="2" class="part"/>
+<text x="570.4" y="1038.0" class="t" text-anchor="start">measuring</text>
+<text x="570.4" y="1058.0" class="t" text-anchor="start">header</text>
+<rect x="570.4" y="1192.0" width="220.0" height="39.6" rx="3" class="part"/>
+<text x="680.4" y="1217.8" class="w" text-anchor="middle">CF card</text>
+<rect x="808.0" y="554.0" width="321.2" height="202.4" rx="3" class="sock"/>
+<text x="968.6" y="651.2" class="b" text-anchor="middle">socket board</text>
+<text x="968.6" y="672.2" class="b" text-anchor="middle">(stays later on)</text>
+<rect x="60.0" y="774.0" width="1152.8" height="11.0" rx="0" class="gap"/>
+<text x="1224.8" y="784.3" class="s" text-anchor="start">rear edge</text>
+<text x="60.0" y="1350.0" class="h" text-anchor="start">2. The same from the side, rear of the machine on the left</text>
+<rect x="544.0" y="1643.2" width="704.0" height="7.0" rx="0" class="pcb"/>
+<rect x="533.0" y="1575.0" width="11.0" height="88.0" rx="0" class="panel"/>
+<text x="962.0" y="1631.2" class="t" text-anchor="middle">ZVE, slot 3</text>
+<rect x="544.0" y="1464.6" width="704.0" height="7.0" rx="0" class="pcb"/>
+<rect x="533.0" y="1396.4" width="11.0" height="88.0" rx="0" class="panel"/>
+<text x="962.0" y="1452.6" class="t" text-anchor="middle">KES, slot 5</text>
+<rect x="82.0" y="1553.9" width="1166.0" height="7.0" rx="0" class="pcb"/>
+<text x="962.0" y="1543.9" class="b" text-anchor="middle">test card, slot 4</text>
+<rect x="1186.4" y="1514.3" width="61.6" height="39.6" rx="0" class="part"/>
+<rect x="376.8" y="1546.8" width="105.6" height="7.0" rx="0" class="part"/>
+<rect x="227.2" y="1476.0" width="224.4" height="77.9" rx="2" class="part"/>
+<text x="339.4" y="1524.4" class="w" text-anchor="middle">high header</text>
+<rect x="90.8" y="1476.0" width="79.2" height="70.4" rx="2" class="busx"/>
+<text x="130.4" y="1515.6" class="s" text-anchor="middle">USB</text>
+<rect x="90.8" y="1469.0" width="378.4" height="7.0" rx="0" class="pi"/>
+<text x="280.0" y="1454.0" class="b" text-anchor="middle">Raspberry Pi 4B, outside</text>
+</svg>

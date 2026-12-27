@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1430 1972" width="1430" height="1972"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1430 1300" width="1430" height="1300"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
 .b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
 .grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
 .card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
-.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}.brk{fill:#d9822b;fill-opacity:.85;stroke:#8a3f12;stroke-width:1.2}
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
 <text x="60.0" y="40.0" class="h" text-anchor="start">1. Panel of slot 4 from the rear</text>
 <rect x="60.0" y="180.0" width="843.0" height="100.0" rx="3" class="panel"/>
 <rect x="907.0" y="180.0" width="463.0" height="100.0" rx="3" class="cover"/>
@@ -50,8 +52,8 @@
 <text x="1037.5" y="425.0" class="t" text-anchor="middle">X2, not used</text>
 <rect x="131.0" y="440.0" width="769.0" height="800.0" rx="4" class="card"/>
 <rect x="655.0" y="1190.0" width="220.0" height="100.0" rx="0" class="cab"/>
-<rect x="890.0" y="602.5" width="365.0" height="317.5" rx="0" class="cpu"/>
-<rect x="937.5" y="602.5" width="317.5" height="605.0" rx="0" class="cpu"/>
+<rect x="890.0" y="602.5" width="360.0" height="317.5" rx="0" class="cpu"/>
+<rect x="933.5" y="602.5" width="317.5" height="630.0" rx="0" class="cpu"/>
 <text x="1095.0" y="770.0" class="b" text-anchor="middle">CPU cable,</text>
 <text x="1095.0" y="795.0" class="b" text-anchor="middle">50 wires, about 15 cm</text>
 <rect x="150.0" y="455.0" width="455.0" height="55.0" rx="3" class="part"/>
@@ -75,45 +77,15 @@
 <text transform="translate(770.0,762.5) rotate(-90)" class="w" text-anchor="middle">level shifters CPU</text>
 <text transform="translate(875.0,762.5) rotate(-90)" class="w" text-anchor="middle">CPU cable</text>
 <text x="560.0" y="985.0" class="b" text-anchor="middle">new card, 154 × 160 mm</text>
-<rect x="920.0" y="995.0" width="375.0" height="135.0" rx="3" class="sock"/>
-<text x="1107.5" y="1035.0" class="b" text-anchor="middle">socket board on the ZVE,</text>
-<text x="1107.5" y="1060.0" class="b" text-anchor="middle">one slot below</text>
-<rect x="930.0" y="1100.0" width="363.0" height="70.0" rx="3" class="part"/>
-<text x="1111.5" y="1140.0" class="w" text-anchor="middle">plug, pushed in from the rear</text>
+<rect x="910.0" y="990.0" width="365.0" height="230.0" rx="3" class="sock"/>
+<text x="1092.5" y="1030.0" class="b" text-anchor="middle">socket board on the ZVE,</text>
+<text x="1092.5" y="1055.0" class="b" text-anchor="middle">one slot below</text>
+<rect x="911.0" y="1125.0" width="363.0" height="100.0" rx="3" class="part"/>
+<text x="1092.5" y="1180.0" class="w" text-anchor="middle">plug, pushed in from the rear</text>
 <rect x="60.0" y="1240.0" width="843.0" height="14.0" rx="0" class="panel"/>
 <rect x="907.0" y="1240.0" width="463.0" height="14.0" rx="0" class="cover"/>
 <rect x="655.0" y="1239.0" width="220.0" height="16.0" rx="0" class="cab"/>
 <text x="385.0" y="1276.0" class="s" text-anchor="middle">panel of the card</text>
 <text x="765.0" y="1276.0" class="s" text-anchor="middle">to the CF adapter</text>
 <text x="1135.0" y="1276.0" class="s" text-anchor="middle">cover</text>
-<text x="60.0" y="1315.0" class="h" text-anchor="start">3. Section at the CPU socket, cover removed</text>
-<text x="60.0" y="1345.0" class="s" text-anchor="start">Rear of the machine on the left</text>
-<rect x="620.0" y="1861.0" width="648.0" height="14.4" rx="0" class="pcb"/>
-<rect x="597.5" y="1721.5" width="22.5" height="180.0" rx="0" class="panel"/>
-<text x="1106.0" y="1899.4" class="b" text-anchor="middle">ZVE, slot 3</text>
-<rect x="620.0" y="1495.6" width="648.0" height="14.4" rx="0" class="pcb"/>
-<rect x="597.5" y="1383.1" width="22.5" height="153.0" rx="0" class="panel"/>
-<text x="1106.0" y="1485.6" class="b" text-anchor="middle">KES, slot 5</text>
-<rect x="1052.0" y="1678.3" width="216.0" height="14.4" rx="0" class="ghost"/>
-<text x="1070.0" y="1667.5" class="s" text-anchor="start">new card (left of it)</text>
-<rect x="620.0" y="1748.5" width="99.0" height="112.5" rx="0" class="busx"/>
-<text x="669.5" y="1811.5" class="s" text-anchor="middle">D-Sub</text>
-<rect x="872.0" y="1820.5" width="153.0" height="40.5" rx="0" class="con"/>
-<text x="948.5" y="1847.5" class="w" text-anchor="middle">CPU socket</text>
-<rect x="890.0" y="1744.0" width="18.0" height="38.7" rx="0" class="pin"/>
-<rect x="989.0" y="1744.0" width="18.0" height="38.7" rx="0" class="pin"/>
-<rect x="872.0" y="1782.7" width="153.0" height="37.8" rx="0" class="con"/>
-<text x="948.5" y="1807.0" class="w" text-anchor="middle">spare socket</text>
-<rect x="818.0" y="1729.6" width="243.0" height="14.4" rx="0" class="pcb"/>
-<text x="1070.0" y="1745.8" class="t" text-anchor="start">socket board</text>
-<rect x="818.0" y="1645.0" width="108.0" height="84.6" rx="0" class="con"/>
-<text x="872.0" y="1693.6" class="w" text-anchor="middle">box header</text>
-<rect x="404.0" y="1654.0" width="135.0" height="63.0" rx="3" class="con"/>
-<text x="471.5" y="1691.8" class="w" text-anchor="middle">plug</text>
-<polyline points="552.5,1685.5 800.0,1685.5" class="arrow"/>
-<path d="M404.0,1685.5 C314.0,1685.5 314.0,1600.0 422.0,1600.0 L1052.0,1600.0" class="wire"/>
-<text x="674.0" y="1586.5" class="t" text-anchor="start">CPU cable</text>
-<polyline points="575.0,1718.8 575.0,1538.8" class="dim"/>
-<text x="561.5" y="1568.5" class="s" text-anchor="end">20 mm open</text>
-<text x="60.0" y="1942.0" class="s" text-anchor="start">Panel size measured, screws after the standard. All other sizes: typical values or from photos.</text>
 </svg>

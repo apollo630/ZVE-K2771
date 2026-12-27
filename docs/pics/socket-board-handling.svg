@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 1590" width="1010" height="1590"><style>text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
+.b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
+.grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
+.card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
+.bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
+.wire{fill:none;stroke:#8d9aa7;stroke-width:7}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}.brk{fill:#d9822b;fill-opacity:.85;stroke:#8a3f12;stroke-width:1.2}
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="40.0" y="30.0" class="b" text-anchor="start">1. On the table, once: press the board straight down into the CPU socket.</text>
+<rect x="330.0" y="346.0" width="600.0" height="12.8" rx="0" class="pcb"/>
+<rect x="310.0" y="222.0" width="20.0" height="160.0" rx="0" class="panel"/>
+<rect x="330.0" y="246.0" width="104.0" height="100.0" rx="0" class="busx"/>
+<rect x="266.0" y="274.0" width="40.0" height="44.0" rx="0" class="screw"/>
+<rect x="490.0" y="306.0" width="48.0" height="40.0" rx="0" class="busx"/>
+<rect x="727.6" y="274.0" width="200.0" height="72.0" rx="0" class="busx"/>
+<rect x="566.0" y="310.8" width="146.4" height="35.2" rx="0" class="con"/>
+<rect x="566.0" y="277.2" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="566.0" y="243.6" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="575.6" y="173.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="568.4" y="158.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="698.0" y="173.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="690.8" y="158.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="362.0" y="145.2" width="368.0" height="12.8" rx="0" class="pcb"/>
+<rect x="442.0" y="63.6" width="72.0" height="73.6" rx="0" class="con"/>
+<rect x="526.0" y="93.2" width="4.8" height="52.0" rx="0" class="pin"/>
+<rect x="546.0" y="113.2" width="4.8" height="32.0" rx="0" class="pin"/>
+<rect x="510.0" y="113.2" width="36.8" height="4.8" rx="0" class="pin"/>
+<rect x="510.0" y="93.2" width="20.0" height="4.8" rx="0" class="pin"/>
+<polyline points="578.0,58.0 578.0,126.0" class="arrow"/>
+<polyline points="700.4,58.0 700.4,126.0" class="arrow"/>
+<text x="40.0" y="426.0" class="b" text-anchor="start">2. Put the bracket over the edge of the panel, fix it with bolts and screws.</text>
+<rect x="330.0" y="742.0" width="600.0" height="12.8" rx="0" class="pcb"/>
+<rect x="310.0" y="618.0" width="20.0" height="160.0" rx="0" class="panel"/>
+<rect x="330.0" y="642.0" width="104.0" height="100.0" rx="0" class="busx"/>
+<rect x="266.0" y="670.0" width="40.0" height="44.0" rx="0" class="screw"/>
+<rect x="490.0" y="702.0" width="48.0" height="40.0" rx="0" class="busx"/>
+<rect x="727.6" y="670.0" width="200.0" height="72.0" rx="0" class="busx"/>
+<rect x="566.0" y="706.8" width="146.4" height="35.2" rx="0" class="con"/>
+<rect x="566.0" y="673.2" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="566.0" y="639.6" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="575.6" y="625.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="568.4" y="610.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="698.0" y="625.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="690.8" y="610.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="362.0" y="597.2" width="368.0" height="12.8" rx="0" class="pcb"/>
+<rect x="442.0" y="515.6" width="72.0" height="73.6" rx="0" class="con"/>
+<rect x="526.0" y="545.2" width="4.8" height="52.0" rx="0" class="pin"/>
+<rect x="546.0" y="565.2" width="4.8" height="32.0" rx="0" class="pin"/>
+<rect x="510.0" y="565.2" width="36.8" height="4.8" rx="0" class="pin"/>
+<rect x="510.0" y="545.2" width="20.0" height="4.8" rx="0" class="pin"/>
+<polygon points="302.0,722.0 302.0,610.0 434.0,610.0 434.0,618.0 339.6,618.0 339.6,634.8 331.6,634.8 331.6,617.2 309.2,617.2 309.2,722.0" class="brk"/>
+<rect x="382.0" y="597.2" width="24.0" height="40.0" rx="0" class="screw"/>
+<rect x="371.6" y="584.4" width="44.8" height="12.8" rx="2" class="screw"/>
+<polyline points="154.0,692.4 258.0,692.4" class="arrow"/>
+<polyline points="394.0,510.0 394.0,570.0" class="arrow"/>
+<text x="370.0" y="534.0" class="t" text-anchor="end">screw</text>
+<text x="146.0" y="698.4" class="t" text-anchor="end">bolt</text>
+<text x="40.0" y="822.0" class="b" text-anchor="start">3. In the machine: push the CPU plug in from the rear. To remove it, pull the tab.</text>
+<rect x="330.0" y="1138.0" width="600.0" height="12.8" rx="0" class="pcb"/>
+<rect x="310.0" y="1014.0" width="20.0" height="160.0" rx="0" class="panel"/>
+<rect x="330.0" y="1038.0" width="104.0" height="100.0" rx="0" class="busx"/>
+<rect x="266.0" y="1066.0" width="40.0" height="44.0" rx="0" class="screw"/>
+<rect x="490.0" y="1098.0" width="48.0" height="40.0" rx="0" class="busx"/>
+<rect x="727.6" y="1066.0" width="200.0" height="72.0" rx="0" class="busx"/>
+<rect x="566.0" y="1102.8" width="146.4" height="35.2" rx="0" class="con"/>
+<rect x="566.0" y="1069.2" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="566.0" y="1035.6" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="575.6" y="1021.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="568.4" y="1006.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="698.0" y="1021.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="690.8" y="1006.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="362.0" y="993.2" width="368.0" height="12.8" rx="0" class="pcb"/>
+<rect x="442.0" y="911.6" width="72.0" height="73.6" rx="0" class="con"/>
+<rect x="526.0" y="941.2" width="4.8" height="52.0" rx="0" class="pin"/>
+<rect x="546.0" y="961.2" width="4.8" height="32.0" rx="0" class="pin"/>
+<rect x="510.0" y="961.2" width="36.8" height="4.8" rx="0" class="pin"/>
+<rect x="510.0" y="941.2" width="20.0" height="4.8" rx="0" class="pin"/>
+<polygon points="302.0,1118.0 302.0,1006.0 434.0,1006.0 434.0,1014.0 339.6,1014.0 339.6,1030.8 331.6,1030.8 331.6,1013.2 309.2,1013.2 309.2,1118.0" class="brk"/>
+<rect x="382.0" y="993.2" width="24.0" height="40.0" rx="0" class="screw"/>
+<rect x="371.6" y="980.4" width="44.8" height="12.8" rx="2" class="screw"/>
+<rect x="178.0" y="918.8" width="112.0" height="56.0" rx="2" class="plug"/>
+<path d="M178.0,946.0 C138.0,946.0 138.0,890.0 178.0,890.0 L930.0,890.0" class="wire"/>
+<polyline points="302.0,946.0 426.0,946.0" class="arrow"/>
+<polyline points="130.0,966.0 42.0,966.0" class="arrow"/>
+<polyline points="178.0,966.0 130.0,966.0" class="tab"/>
+<text x="90.0" y="1002.0" class="t" text-anchor="middle">tab</text>
+<text x="40.0" y="1218.0" class="b" text-anchor="start">4. Only on the table: loosen the screws, take the bracket off, lift both ends in turn.</text>
+<rect x="330.0" y="1534.0" width="600.0" height="12.8" rx="0" class="pcb"/>
+<rect x="310.0" y="1410.0" width="20.0" height="160.0" rx="0" class="panel"/>
+<rect x="330.0" y="1434.0" width="104.0" height="100.0" rx="0" class="busx"/>
+<rect x="266.0" y="1462.0" width="40.0" height="44.0" rx="0" class="screw"/>
+<rect x="490.0" y="1494.0" width="48.0" height="40.0" rx="0" class="busx"/>
+<rect x="727.6" y="1462.0" width="200.0" height="72.0" rx="0" class="busx"/>
+<rect x="566.0" y="1498.8" width="146.4" height="35.2" rx="0" class="con"/>
+<rect x="566.0" y="1465.2" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="566.0" y="1431.6" width="146.4" height="32.8" rx="0" class="spare"/>
+<rect x="575.6" y="1369.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="568.4" y="1354.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="698.0" y="1369.2" width="4.8" height="40.0" rx="0" class="pin"/>
+<rect x="690.8" y="1354.0" width="19.2" height="28.0" rx="0" class="spare"/>
+<rect x="362.0" y="1341.2" width="368.0" height="12.8" rx="0" class="pcb"/>
+<rect x="442.0" y="1259.6" width="72.0" height="73.6" rx="0" class="con"/>
+<rect x="526.0" y="1289.2" width="4.8" height="52.0" rx="0" class="pin"/>
+<rect x="546.0" y="1309.2" width="4.8" height="32.0" rx="0" class="pin"/>
+<rect x="510.0" y="1309.2" width="36.8" height="4.8" rx="0" class="pin"/>
+<rect x="510.0" y="1289.2" width="20.0" height="4.8" rx="0" class="pin"/>
+<polyline points="338.0,1374.0 338.0,1286.0" class="arrow"/>
+<polyline points="754.0,1374.0 754.0,1286.0" class="arrow"/>
+</svg>
