@@ -2,13 +2,13 @@
 
 ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-26): V2.6 is in the EPROMs of the machine. All tests GO, the timer error of V2.3 after cold starts is gone** ([results with the EPROMs](#results-with-the-eproms)). Before that it ran from the [test floppy](#test-floppy-the-rom-in-the-ram) without an error, like V2.0 and V2.2 to V2.4 ([results](#results-on-the-machine)): start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0).
+**State (2026-12-27): V2.6 is in the EPROMs of the machine. All tests GO, also after a cold start; the timer error of V2.3 is gone** ([results with the EPROMs](#results-with-the-eproms)). Before that it ran from the [test floppy](#test-floppy-the-rom-in-the-ram) without an error, like V2.0 and V2.2 to V2.4 ([results](#results-on-the-machine)): start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0).
 V2.6 reads the timers in the right order, see [changes in V2.4 to V2.6](#changes-in-v24-to-v26). V2.3 was in the EPROMs on 2026-12-25 and 26; V2.4 and V2.5 never were. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
 
 **Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.6.pdf).
 
-Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). Keep the EPROMs with the [patched ROM](../README.md) as a fallback.
+Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). The ROM used before (V1.1 with patches of Jens for the 1 MiB card) was removed from the repository on 2026-12-27; it is still in the history.
 
 ## What is new
 
@@ -207,7 +207,7 @@ For users:
 - The time for a key is always 3 s. The original counts instructions: 7 s with an 8086, 3 s with a V30 at 3.69 MHz.
 - `B :F3:` with a drive that is not ready ends with a message. The original searches without end.
 - The key also works with the interrupt wiring for the K7672 (receiver or transmitter at IR6). The original [misses it](../../../original/sim/README.md).
-- The bit for the port C test is right with every set-up, and errors in the RAM are reported again. Both are missing in the [patched ROM](../README.md#defective-ram-is-not-reported).
+- The bit for the port C test is right with every set-up, and errors in the RAM are reported again. Both were missing in the patched ROM used before.
 
 For programs:
 
@@ -273,7 +273,7 @@ For a new version change version and date in `title.s` and the document [doc/ACT
 All of them run in the [fast simulation](../../sim/README.md#fast-simulation-emuc) with own test programs: a floppy that prints the parameters it gets from the ROM and compares 16 blocks from all parts of the disk, a program file as from SCP, a kernel that checks its text and data.
 
 - [`test/test_rom.py`](test/test_rom.py): 112 cases. Boot devices and commands, keys, 8086, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, single and random bad accesses to the PIT, timers that are read just before a carry, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
-  hanging, bad floppies and IDE sectors, and the [test floppy](#test-floppy-the-rom-in-the-ram) started by the patched ROM. As a control: the patched ROM fails in 74 of the first 80 cases.
+  hanging, bad floppies and IDE sectors, and the [test floppy](#test-floppy-the-rom-in-the-ram) started by the original ROM V1.1 from its monitor. As a control: the patched ROM used before failed in 74 of the first 80 cases.
 - `test/test_rom.py --random 400 [seed]`: normal starts with random clocks, wait states and delays of all devices over several orders of magnitude. 3200 starts without an error, the last 400 of them with V2.6 (2026-12-25), none with a message about the timers. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
 - By hand, with software that is not in the repository: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
 
@@ -330,7 +330,7 @@ Not possible with the test floppy: the start from the EPROMs and the test of the
 
 ### Results with the EPROMs
 
-**V2.6, since 2026-12-26** (Jens, photo of 18:44): all lines GO, no message about the timers, 992K tested, all 8 checks of the terminal card good, both IDE devices with name and size, a key in the countdown leads to the monitor. The timer error of V2.3 did not come back.
+**V2.6, since 2026-12-26** (Jens, photo of 18:44): all lines GO, no message about the timers, 992K tested, all 8 checks of the terminal card good, both IDE devices with name and size, a key in the countdown leads to the monitor. The timer error of V2.3 did not come back: two power-ons with a warm machine on 2026-12-26 and a cold start in the morning of 2026-12-27, all without an error.
 
 ![Screen of the A7100 after the ACT V2.6 from the EPROMs, all lines GO, then the monitor](../../pics/act-eprom-v2.6-2026-12-26.jpg)
 
@@ -378,13 +378,13 @@ The [CF test floppy](../../cf-test-floppy/README.md) tells more (`B :F3:` starts
 
 ### First test on the machine
 
-Done with the [test floppy](#test-floppy-the-rom-in-the-ram) from 2026-12-23 to 26: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. Done with the EPROMs: starts with RESET and power-on, names and sizes of the IDE devices, key in the countdown, [results](#results-with-the-eproms).
+Done with the [test floppy](#test-floppy-the-rom-in-the-ram) from 2026-12-23 to 26: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. Done with the EPROMs: starts with RESET and power-on, cold and warm, names and sizes of the IDE devices, key in the countdown, [results](#results-with-the-eproms).
 
 Not reported yet:
 
-1. V2.6 after more than 20 minutes without power: the two lines `CPU` good, no message `TIMERS DISAGREED`. V2.3 failed at these starts.
-2. Let MUTOS start from IDE.
-3. Monitor: `Q`, `QS`, `QF`, `OFF`, `B :F3:` with and without a disk.
-4. Start with a floppy: MUTOS, SCP, the IDE boot floppy.
-5. BREAK after the long tone, `A`, `C` and `T` in the PIC test.
-6. Start again when the machine is warm. The check at 15 MHz is only made at the start, so EPROMs that become too slow later can still crash the machine; then use `QS` or faster EPROMs.
+1. Let MUTOS start from IDE.
+2. Monitor: `Q`, `QS`, `QF`, `OFF`, `B :F3:` with and without a disk.
+3. Start with a floppy: MUTOS, SCP, the IDE boot floppy.
+4. BREAK after the long tone, `A`, `C` and `T` in the PIC test.
+
+The check at 15 MHz is only made at the start, so EPROMs that become too slow later can still crash the machine; then use `QS` or faster EPROMs. Two starts with a warm machine were good (2026-12-26).

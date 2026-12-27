@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 EMU = "../sim/build/emu"
 IMAGE = "hwtest.img"
-IDE = "--rom ../rom/ZVE-K2771.10.rom.patched "                          # V30IDE machine with the old, patched ROM
+IDE = "--rom ../../original/roms/ROM_A7100/ZVE-K2771.10/ZVE-K2771.10.rom "     # V30IDE machine with the original ROM, started from the monitor
 NEW = "--rom ../rom/v30ide/build/v30ide.rom "                           # with the new ROM
 KGS = "--kgs-rom ../../original/roms/ROM_KGS_K7070/KGS-K7070-152.rom "    # with the real firmware of the terminal card
 STD = "--rom ../../original/roms/ROM_A7100/ZVE-K2771.10/ZVE-K2771.10.rom --8086 --slow 4.9152 --no-ide "   # A7100
@@ -99,7 +99,7 @@ CASES = [                                           # name, options, start from 
 def run(case):
     name, options, monitor, keys, expected = case
     command = [EMU, *options.split(), "--fd3", IMAGE, "--seconds", "1200", "--idle", "40"]
-    if monitor:
+    if monitor or options.startswith(IDE) and "--8086" not in options:     # the ACT stops with 992 KByte
         command += ["--on", MONITOR, "~B :F3:_"]
     pairs = ["TEST>", *keys] if isinstance(keys, tuple) else ["TEST>", keys]    # texts and the keys after them
     more = [word for i in range(0, len(pairs), 2) for word in ("--on", *pairs[i:i + 2])]

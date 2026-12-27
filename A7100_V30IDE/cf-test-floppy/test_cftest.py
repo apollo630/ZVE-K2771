@@ -9,7 +9,7 @@ import sys
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 EMU = "../sim/build/emu"
-OLD, NEW = "../rom/ZVE-K2771.10.rom.patched", "../rom/v30ide/build/v30ide.rom"
+OLD, NEW = "../../original/roms/ROM_A7100/ZVE-K2771.10/ZVE-K2771.10.rom", "../rom/v30ide/build/v30ide.rom"
 READY = "BOTH DEVICES"                                  # end of the menu
 GOOD = [">>> 0: WORKS", ">>> 1: WORKS"]
 
@@ -31,7 +31,7 @@ CASES = [                                           # name, ROM, options, keys, 
     ("hangs in reset", OLD, "--cf hangs", "~C", one("ALL REGISTERS 80 (BUSY): THE CARD IS IN RESET OR HANGS")),
     ("never seen by device 0", OLD, "--cf mute", "~C", ["BLIND OK, FAST 0 WRONG", "CF CARD-SIM SLAVE 512MB"] + one("CARD WORKS, BUT DEVICE 0 COVERS ITS STATUS: NOT SEEN AT RESET")),
     ("seen after the restart", OLD, "--cf unseen --restart", "~C", one("CARD WORKS, BUT DEVICE 0 COVERS ITS STATUS: NOT SEEN AT RESET")
-     + ["RESTART", "(soft reset)", "CF CARD TEST 1.1", "TEST 1: NO-NAME"] + GOOD, "", "BOTH DEVICES", "~R", "BOTH DEVICES", "~N"),
+     + ["RESTART", "(soft reset)", "CF CARD TEST 1.1", "TEST 1: NO-NAME"] + GOOD, "", "BOTH DEVICES", "~R", "MONITOR  A 7100", "~B:F3:_", "BOTH DEVICES", "~N"),
     ("always busy", OLD, "--cf busy", "~C", one("STAYS BUSY AFTER THE RESET")),
     ("IDENTIFY refused", OLD, "--cf abort", "~C", one("PRESENT, BUT IDENTIFY ENDS WITH AN ERROR")),
     ("no data", OLD, "--cf nodata", "~C", one("PRESENT, BUT NO DATA AFTER IDENTIFY")),
@@ -50,7 +50,10 @@ def main():
     subprocess.run(["cc", "-O2", "-o", EMU, "../sim/emu.c"], check=True)
     bad = 0
     for name, rom, options, keys, expected, *more in CASES:
-        command = [EMU, "--rom", rom, "--fd3", "cftest.img", "--seconds", "200", *options.split(), "--on", READY, keys]
+        command = [EMU, "--rom", rom, "--fd3", "cftest.img", "--seconds", "200", *options.split()]
+        if rom == OLD:                              # its ACT stops with 992 KByte: start from the monitor
+            command += ["--on", "MONITOR  A 7100", "~B:F3:_"]
+        command += ["--on", READY, keys]
         if more:                                    # keys for the second menu, then more texts with their keys
             command += ["--on", ">>> 1", more[0]]
             for at in range(1, len(more), 2):

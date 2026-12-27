@@ -60,7 +60,7 @@
 (property "Sheetfile" "eprom.kicad_sch" (at 84 206.6 0) (effects (font (size 1.27 1.27)) (justify left top) hide))
 (instances (project "A7100_V30IDE" (path "/eb66336e-4d09-5c6c-ab20-beb47bcbcdb2" (page "9")))))
 (text "page 9" (at 86 177 0) (effects (font (size 2.50 2.50) bold (color 60 60 60 1)) (justify left)) (uuid 1e9eb7ec-c15f-5368-8da6-43040c900746))
-(text "CHANGED contents: patched ROM" (at 86 187.5 0) (effects (font (size 1.50 1.50) (color 60 60 60 1)) (justify left)) (uuid 0c1a53d9-8fec-53f6-a21b-f89f051f497c))
+(text "CHANGED contents: new ROM" (at 86 187.5 0) (effects (font (size 1.50 1.50) (color 60 60 60 1)) (justify left)) (uuid 0c1a53d9-8fec-53f6-a21b-f89f051f497c))
 (text "4 x 2764" (at 86 191.5 0) (effects (font (size 1.50 1.50) (color 60 60 60 1)) (justify left)) (uuid 483226df-cb41-57fd-836a-0571b293d99c))
 (text "F8000-FFFFF" (at 86 195.5 0) (effects (font (size 1.50 1.50) (color 60 60 60 1)) (justify left)) (uuid fedbcae8-adb8-5ce9-b45c-5121c7212028))
 (sheet (at 148 172) (size 58 34) (fields_autoplaced) (stroke (width 0.25) (type solid)) (fill (color 0 0 0 0)) (uuid 256a6cb7-a95a-5017-b816-14ce1d44db16)

@@ -99,7 +99,7 @@ The connections are in the [manual](doc/Hardware-Test.md#3-test-plugs). Their so
 
 `test_hwtest.py` runs 58 cases in the [fast simulation](../sim/README.md#fast-simulation-emuc) (needs `build.sh` here and `make` in `../rom/v30ide`), last on 2026-12-25 without an error:
 
-- **good computers:** A7100_V30IDE with the patched and the new ROM; A7100 with the original ROM, 8086 and three OPS, with KGS or ABS, with one OPS at port 42, with ZPS, two OPS and ASP
+- **good computers:** A7100_V30IDE with the original ROM (started from the monitor) and with the new one; A7100 with the original ROM, 8086 and three OPS, with KGS or ABS, with one OPS at port 42, with ZPS, two OPS and ASP
 - **real firmware of the KGS:** all tests, and 1D and 21 alone
 - **faults:** RAM cell, parity bit, address lines, RAM and ROM too slow for 15 MHz, OPS without parity errors, dead counters, rare errors of the 8253, broken interrupt lines, KES diagnosis, AFS, terminal card, unreadable floppy and IDE sectors, slow or missing IDE devices, every channel of the ASP
 

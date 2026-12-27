@@ -42,9 +42,9 @@ Word 19CH = bytes per read operation: 256 for MUTOS, 128 here. With 01H the ROM 
 
 ## Test
 
-- **With the ROM:** complete start in the [simulation of the board](../../original/sim/README.md) with the [patched ROM](../rom/README.md): self test, command `b`, 16 sectors from the floppy, kernel from a model of the IDE
+- **With the ROM:** complete start in the [simulation of the board](../../original/sim/README.md) with the patched ROM used at that time: self test, command `b`, 16 sectors from the floppy, kernel from a model of the IDE
   DOM, jump to the kernel. Text and data arrive unchanged. The ROM gives the loader a stack of only 108 bytes; the loader and the ROM calls use 44 of them.
-- **Alone:** with and without MBR, kernel on the slave, long root directory, missing kernel: all correct. Both ROM addresses are the same in the original and in the patched V1.1.
+- **Alone:** with and without MBR, kernel on the slave, long root directory, missing kernel: all correct. Both ROM addresses are the same in V1.1 and in the [new ROM](../rom/v30ide/README.md#differences-from-the-original-rom).
 - The kernel was a test pattern in a file system made by a script. The IDE model has no timing. The tests were throwaway scripts and are not in the repository.
 
 ## Review (2026-12-22)

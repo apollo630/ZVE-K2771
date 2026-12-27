@@ -11,7 +11,7 @@ Finds out why some CF cards are not recognised as slave beside the DOM. Requeste
 | [`build.sh`](build.sh) | makes `cftest.bin` and the floppy image `cftest.img` (653312 bytes); the finished image is in [`disk-images/`](../disk-images/README.md) |
 | [`test_cftest.py`](test_cftest.py) | runs it in the [fast simulation](../sim/README.md#fast-simulation-emuc) with good, missing and faulty cards |
 
-**It only reads.** The commands are IDENTIFY DEVICE, READ SECTORS (sector 0) and EXECUTE DEVICE DIAGNOSTIC. It works with the ROM V1.1 (original, patched) and with the new ROM.
+**It only reads.** The commands are IDENTIFY DEVICE, READ SECTORS (sector 0) and EXECUTE DEVICE DIAGNOSTIC. It works with the ROM V1.1 (with the 1 MiB card from the monitor: `B :F3:`) and with the new ROM.
 
 ## Use
 

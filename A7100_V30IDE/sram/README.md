@@ -19,7 +19,7 @@ MUTOS 1700 runs unchanged. SCP 1700 and CP/K need a [patched disk](#operation-wi
 - The GAL drives `/XACK` as soon as `/MRDC` or `/MWTC` is active, so the card itself never asks for wait states.
 - Three 74LS245: low byte, high byte, and a swap buffer that puts `/DAT0`–`/DAT7` on the high byte for byte accesses to odd addresses (needed for the KES and the ZVE).
   The data are stored inverted, which does not matter.
-- **No parity, no parity error register** (I/O 00, 02, 40, 42) and no interrupt, unlike the OPS. The self test therefore needs the [patched ROM](../rom/).
+- **No parity, no parity error register** (I/O 00, 02, 40, 42) and no interrupt, unlike the OPS. The self test therefore needs the [new ROM](../rom/v30ide/README.md).
 - `/BPRN` and `/BPRO` are joined on the card, so it does not interrupt the bus priority chain.
 - There is no resistor on the card.
 - The CPU sees 992 KByte: at F8000–FFFFF the ZVE selects its EPROM and starts no system bus cycle. Other bus masters (KES) do reach the RAM there.
@@ -112,4 +112,4 @@ ACT = MRDC * /ADR13 + MRDC * /ADR12 + MRDC * /ADR11
 - Pins 5 to 7 are declared as `/ADR13 /ADR12 /ADR11`. The equation needs 6 of the 7 product terms of this output. All other equations depend on `ACT`, except `RAMWRITE`,
   which has no effect without a chip select.
 - From E0000 to F7FFF the card then does not answer and the bus time-out comes, as in an original machine.
-- 896K is a size that the self test knows. It then runs the parity test, which this card cannot pass, also with the patched ROM. The result is NOGO and the monitor prompt; `B` boots by hand. MUTOS would lose 96 KByte.
+- 896K is a size that the self test knows. It then runs the parity test, which this card cannot pass with the ROM V1.1. The result is NOGO and the monitor prompt; `B` boots by hand. MUTOS would lose 96 KByte.
