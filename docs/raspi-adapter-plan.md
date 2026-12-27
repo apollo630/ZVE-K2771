@@ -212,6 +212,30 @@ Disadvantages:
 
 The way with test card and CM4 card costs about 845–1160 EUR. If the first card has a fault that cannot be repaired by hand, a second run costs about 250–350 EUR in this variant, 350–500 EUR for the CM4 card.
 
+## CF card over USB instead of IDE
+
+Proposal of 2026-12-27 after a question of Jens (does the CF adapter make the card larger and more expensive?). **To be decided by Jens**, together with the [Raspberry Pi 4B on the card](#raspberry-pi-4b-on-the-final-card).
+
+- **Principle:** the emulator must imitate the IDE controller anyway, because the DOM becomes a file. The CF card becomes the second drive of the same imitation: a block device or an image file in Linux. MUTOS sees no difference, and existing CF cards stay readable.
+- **What is no longer needed on the card [C]:** about 26 lines, 2–3 level shifters, the 44-pin connector, the switched supply, and all changes at the present CF adapter.
+- **FPGA pins:** the MachXO2-7000 in TQFP-144 has [114 I/O](https://sg.rs-online.com/web/p/cplds/1684395) [D]. CPU 34, X1 about 33 and Raspberry Pi about 27 make about 95. With 26 more for the CF card it would be about 120, so lines would have to be shared (B4). Without them everything fits.
+- **Size and cost [C]:** the CPU connector can move to the left, so the card could be about 120 instead of 154 mm wide. For two fitted cards this saves about 30–60 EUR. The main advantage is a simpler card with fewer sources of errors; tasks B9, C8 and D4 become much smaller.
+
+| Variant | Result |
+|---|---|
+| Slot panel with a CF socket and another interface than IDE | only found with IDE. Internal USB readers have the [3.5 inch format](https://docs.rs-online.com/905e/0900766b81681af3.pdf) (130 × 105 × 25 mm), too large |
+| **Small external USB reader behind the present slit** | **recommended.** Example [Delock 91007](https://www.delock.com/produkt/91007/merkmale.html?g=569): 56.6 × 43.5 × 13.2 mm, CF I/II and SD, hot swap, Linux 5.11 or newer, [from about 10 EUR](https://geizhals.at/delock-multi-slot-cardreader-91007-a3552929.html). [Delock 91500](https://www.delock.com/produkt/91500/merkmale.html): 58 × 51 × 10 mm, CF I and Micro SD |
+| SD card instead of CF | fits through the slit (24 instead of 43 mm wide), saves nothing |
+| USB to IDE bridge of a 2.5 inch housing with the present adapter | not recommended: made for fixed disks, a changed card is probably only recognised after plugging the bridge again (experience, not proven) |
+| USB stick | possible at any time in addition, only saves the reader |
+| Images on the SD card of the Raspberry Pi, changed in the web interface | possible at any time in addition, no extra cost |
+
+- **Format:** the emulator accepts whole media (as the CF cards today) and image files. For sticks a FAT file system with an image file is proposed: easy to copy on a PC, several images on one stick. Images have a fixed size, so writing to them does not change the FAT.
+- **Cable:** from one of the two USB ports at the panel sideways behind the housing cover, where the CF adapter sits today. So one port remains free.
+  Alternative to be tested with a Raspberry Pi 4B: its USB-C socket inside the machine as a host ([setting](https://techoverflow.net/2021/09/14/how-to-set-raspberry-pi-4-usb-c-to-host-mode), USB 2.0). Then both ports stay free. Not verified: whether the socket supplies the reader if the Raspberry Pi is supplied over the 40-pin header.
+- **Consequences:** Linux is fixed, bare metal alone is no longer possible. An IDE connector cannot be added later without a new card. The choice between CF, stick and web interface can be changed at any time, because it does not affect the card.
+- **To be checked:** how far the CF card sticks out of the slit, how the reader is fastened, time for a write that is really finished on the card, and how the removal of a card is reported to MUTOS.
+
 ## Test set-up
 
 Proposal of 2026-12-27 for the way with the CM4 on the final card. Not needed if the [Raspberry Pi 4B goes onto the final card](#raspberry-pi-4b-on-the-final-card).
@@ -284,6 +308,7 @@ RJ45, USB-C, HDMI, antenna and boot button at the panel. The DOM is removed, the
 | 1 | [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card) and only one card, or CM4 with a separate [test card](#test-set-up)? | Raspberry Pi 4B; after the measurements of 2026-12-27 it fits with about 2 mm on both sides |
 | 2 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
 | 3 | For later, in task D6 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? Only with the Raspberry Pi 4B on the card | closed with two ports; open leaves only about 0.5 mm on each side |
+| 4 | [CF card over USB](#cf-card-over-usb-instead-of-ide) and no IDE connector on the card? | yes, with a small USB reader behind the present slit |
 
 ## Plan
 
