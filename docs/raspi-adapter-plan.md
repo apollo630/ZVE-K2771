@@ -185,7 +185,9 @@ Disadvantages:
 - No antenna socket. WLAN in the closed metal housing is not reliable; Ethernet or a USB WLAN stick at the panel instead.
 - USB-C is inside and stays free; four USB-A sockets are at the panel instead.
 - The SD card can only be changed with the card out. Alternative: start from a USB stick.
-- The panel gets an opening down to its lower edge, because the USB sockets end only 0.3 mm above it.
+- The panel is open down to its lower edge below the USB sockets, because they end only 0.3 mm above it. Above them a bar of about 3.4 mm remains. Alone it is too weak: with 2.5 mm of aluminium (assumed, row 1 of the measurements) it would bend by up to 0.4 mm at 30 N [C].
+  So the panel is fastened to the card with one bracket on each side of the cut-out and one at the right end of the card. The card is still about 137 mm deep behind the cut-out and takes the forces of plugs and handles. Below RJ45 a bar of about 2.5 mm can stay, so only about 34 mm of the lower edge are open.
+  Alternative with a closed lower edge: the sockets stand behind the panel, and only RJ45 and the two USB ports on the side of the KES get openings. Then 8 mm of the panel remain below them, but only two USB ports can be used. Decided in D6.
 - The solder pins on the back of the Raspberry Pi must be shortened with a side cutter.
 
 | Item | EUR, estimated |
@@ -245,7 +247,7 @@ Basis for the fitted cards: a manufacturer names [281 USD](https://jlcpcb.com/bl
 
 | No. | What | Used for | Value from photos or data sheets |
 |---|---|---|---|
-| 1 | Panel: length, height, distance and diameter of the screws, thickness, distance to the board | panel | 262 × 20 mm, 255 mm |
+| 1 | Panel: length, height, distance and diameter of the screws, thickness, material, distance to the board | panel | 262 × 20 mm, 255 mm |
 | 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
 | 3 | Present CF cable: left and right edge, distance from the panel to the CF adapter | CF connector | 120–171 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
