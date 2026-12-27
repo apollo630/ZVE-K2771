@@ -30,19 +30,25 @@
 <text x="171.5" y="585.0" class="w" text-anchor="middle">RJ45</text>
 <rect x="232.5" y="560.0" width="65.5" height="28.5" rx="2" class="con"/>
 <rect x="322.5" y="560.0" width="65.5" height="28.5" rx="2" class="con"/>
-<path fill-rule="evenodd" class="veil" d="M440.0,150.0L1120.0,150.0L1120.0,742.5L440.0,742.5ZM770.0,358.0L1080.0,358.0L1080.0,453.0L770.0,453.0Z"/>
+<path fill-rule="evenodd" class="veil" d="M450.0,150.0L1120.0,150.0L1120.0,742.5L450.0,742.5ZM770.0,358.0L1080.0,358.0L1080.0,453.0L770.0,453.0Z"/>
 <text x="945.0" y="530.0" class="b" text-anchor="middle">housing cover</text>
 <text x="925.0" y="475.0" class="b" text-anchor="middle">opening for TABL</text>
+<rect x="450.0" y="150.0" width="7.5" height="592.5" rx="0" class="wall"/>
 <rect x="472.5" y="150.0" width="265.0" height="8.0" rx="0" class="cut"/>
 <rect x="498.0" y="80.0" width="214.0" height="182.0" rx="3" class="cardcf"/>
 <text x="605.0" y="120.0" class="b" text-anchor="middle">CF card</text>
 <rect x="463.5" y="160.0" width="283.0" height="217.5" rx="4" class="pif"/>
-<text x="605.0" y="245.0" class="b" text-anchor="middle">USB card reader</text>
-<text x="605.0" y="267.0" class="t" text-anchor="middle">56.6 × 43.5 × 13.2 mm</text>
+<text x="605.0" y="225.0" class="b" text-anchor="middle">USB card reader</text>
+<text x="605.0" y="247.0" class="t" text-anchor="middle">56.6 × 43.5 × 13.2 mm</text>
+<rect x="463.5" y="275.0" width="25.0" height="40.0" rx="2" class="con"/>
+<text x="495.0" y="301.0" class="t" text-anchor="start">Mini-B</text>
+<rect x="407.5" y="265.0" width="55.0" height="100.0" rx="5" class="limit"/>
+<polyline points="380.0,190.0 420.0,262.5" class="lead"/>
+<text x="440.0" y="180.0" class="t" text-anchor="end">no space for a plug</text>
 <circle cx="480.0" cy="348.0" r="11" class="screw"/>
 <circle cx="770.0" cy="195.0" r="11" class="screw"/>
 <text x="790.0" y="201.0" class="s" text-anchor="start">two present screws</text>
-<polyline points="355.0,510.0 355.0,495.0 370.0,482.5 590.0,482.5 605.0,465.0 605.0,385.0" class="usb"/>
+<polyline points="355.0,510.0 355.0,495.0 370.0,482.5 590.0,482.5 605.0,465.0 605.0,377.5" class="usb"/>
 <rect x="320.0" y="490.0" width="70.0" height="105.0" rx="5" class="bodyf"/>
 <text x="310.0" y="516.0" class="t" text-anchor="end">plug angled upwards</text>
 <text x="475.0" y="514.0" class="t" text-anchor="start">USB cable</text>
@@ -57,20 +63,19 @@
 <rect x="546.0" y="1619.3" width="270.0" height="14.4" rx="0" class="pcb"/>
 <text x="829.5" y="1634.3" class="b" text-anchor="start">KES, slot 5</text>
 <rect x="330.0" y="970.0" width="13.5" height="666.0" rx="0" class="wall"/>
-<rect x="406.5" y="970.0" width="103.5" height="13.5" rx="0" class="wall"/>
-<rect x="375.0" y="844.0" width="29.7" height="327.6" rx="2" class="cardcf"/>
-<rect x="343.5" y="1024.0" width="13.5" height="306.0" rx="0" class="bead"/>
-<rect x="357.0" y="988.0" width="118.8" height="391.5" rx="5" class="pif"/>
-<rect x="397.5" y="1379.5" width="39.6" height="45.0" rx="2" class="con"/>
-<polyline points="417.3,1424.5 417.3,1510.0 429.0,1537.0 429.0,1636.0" class="usb"/>
-<text x="416.4" y="1222.0" class="b" text-anchor="middle">reader</text>
+<rect x="415.5" y="970.0" width="94.5" height="13.5" rx="0" class="wall"/>
+<rect x="378.1" y="844.0" width="29.7" height="327.6" rx="2" class="cardcf"/>
+<rect x="343.5" y="1024.0" width="9.0" height="306.0" rx="0" class="bead"/>
+<rect x="352.5" y="988.0" width="118.8" height="391.5" rx="5" class="pif"/>
+<polyline points="402.0,1231.0 402.0,1510.0 429.0,1537.0 429.0,1636.0" class="usb"/>
+<text x="440.7" y="1096.0" class="b" text-anchor="middle">reader</text>
 <text x="424.5" y="880.0" class="t" text-anchor="start">CF card, inserted from above</text>
 <text x="312.0" y="988.5" class="t" text-anchor="end">present slit</text>
 <text x="312.0" y="1182.0" class="t" text-anchor="end">foam tape or holder</text>
-<text x="312.0" y="1407.0" class="t" text-anchor="end">USB plug</text>
+<text x="312.0" y="1407.0" class="t" text-anchor="end">cable, soldered to the board</text>
 <text x="312.0" y="1569.0" class="t" text-anchor="end">rear wall of the cover</text>
-<polyline points="475.8,1564.0 523.5,1564.0" class="dim"/>
-<polyline points="475.8,1379.5 475.8,1582.0" class="lead"/>
+<polyline points="471.3,1564.0 523.5,1564.0" class="dim"/>
+<polyline points="471.3,1379.5 471.3,1582.0" class="lead"/>
 <text x="559.5" y="1569.0" class="t" text-anchor="start">about 5 mm free (estimate)</text>
-<text x="40.0" y="1686.0" class="s" text-anchor="start">Taken from photos: positions about 3 mm, depth behind the cover about 20 to 23 mm. Place of the USB socket at the reader not known yet.</text>
+<text x="40.0" y="1686.0" class="s" text-anchor="start">Taken from photos: positions about 3 mm, depth behind the cover about 20 to 23 mm. Reader: pictures in the data sheet.</text>
 </svg>

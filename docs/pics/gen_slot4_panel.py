@@ -591,7 +591,8 @@ def plugs():
 
 
 def reader():
-    """USB card reader for the CF card behind the housing cover. Positions of cover, slit and screws taken from photos, about 3 mm accurate."""
+    """USB card reader for the CF card behind the housing cover. Positions of cover, slit and screws taken from photos, about 3 mm accurate;
+    USB socket and CF slot of the reader taken from the pictures in its data sheet."""
     s, x0, y1 = 5.0, 60, 150                 # mm to units, left edge, upper edge of the cover
 
     def qx(x):
@@ -615,22 +616,28 @@ def reader():
     for x in (68.5, 86.5):
         box(x, 82, 13.1, 5.7, 'con', 2)
     # cover: everything right of the large opening
-    pts = [(110, 0), (246, 0), (246, 118.5), (110, 118.5)]
+    pts = [(112, 0), (246, 0), (246, 118.5), (112, 118.5)]
     out.append('<path fill-rule="evenodd" class="veil" d="M' + 'L'.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in pts) + 'Z' +
                'M' + 'L'.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((176, 41.6), (238, 41.6), (238, 60.6), (176, 60.6))) + 'Z"/>')
     text(qx(211), qy(76), T('housing cover', 'Gehäusedeckel'), 'b')
     text(qx(207), qy(65), T('opening for TABL', 'Öffnung für TABL'), 'b')
+    box(112, 0, 1.5, 118.5, 'wall')          # edge of the large opening, bent inwards
     box(116.5, 0, 53, 1.6, 'cut')
     box(121.6, -14, 42.8, 36.4, 'cardcf', 3)
     text(qx(143), qy(-6), T('CF card', 'CF-Karte'), 'b')
     box(114.7, 2, 56.6, 43.5, 'pif', 4)
-    text(qx(143), qy(19), T('USB card reader', 'USB-Kartenleser'), 'b')
-    text(qx(143), qy(19) + 22, '56,6 × 43,5 × 13,2 mm' if DE else '56.6 × 43.5 × 13.2 mm', 't')
+    text(qx(143), qy(15), T('USB card reader', 'USB-Kartenleser'), 'b')
+    text(qx(143), qy(15) + 22, '56,6 × 43,5 × 13,2 mm' if DE else '56.6 × 43.5 × 13.2 mm', 't')
+    box(114.7, 25, 5, 8, 'con', 2)
+    text(qx(121), qy(29) + 6, 'Mini-B', 't', 'start')
+    box(103.5, 23, 11, 20, 'limit', 5)
+    line([(qx(98), qy(8)), (qx(106), qy(22.5))], 'lead')
+    text(qx(110), qy(6), T('no space for a plug', 'kein Platz für einen Stecker'), 't', 'end')
     for x, y in ((118, 39.6), (176, 9)):
         out.append(f'<circle cx="{qx(x):.1f}" cy="{qy(y):.1f}" r="11" class="screw"/>')
     text(qx(180), qy(9) + 6, T('two present screws', 'zwei vorhandene Schrauben'), 's', 'start')
-    # cable: plug angled upwards, under the edge of the cover, to the lower side of the reader
-    line([(qx(93), qy(72)), (qx(93), qy(69)), (qx(96), qy(66.5)), (qx(140), qy(66.5)), (qx(143), qy(63)), (qx(143), qy(47))], 'usb')
+    # cable: plug angled upwards, under the edge of the cover, through the lower side of the reader to its board
+    line([(qx(93), qy(72)), (qx(93), qy(69)), (qx(96), qy(66.5)), (qx(140), qy(66.5)), (qx(143), qy(63)), (qx(143), qy(45.5))], 'usb')
     box(86, 68, 14, 21, 'bodyf', 5)
     text(qx(84), qy(72) + 6, T('plug angled upwards', 'Stecker nach oben gewinkelt'), 't', 'end')
     text(qx(117), qy(72) + 4, T('USB cable', 'USB-Kabel'), 't', 'start')
@@ -654,23 +661,22 @@ def reader():
         sb(gap + 2.5, y + 15.5, 30, 1.6, 'pcb')
         text(ax(gap + 34), az(y + 16.5) + 6, f'{name}, ' + T('slot', 'Steckplatz') + f' {7 - n}', 'b', 'start')
     sb(0, 0, 1.5, 74, 'wall')
-    sb(8.5, 0, 11.5, 1.5, 'wall')
-    sb(5, -14, 3.3, 36.4, 'cardcf', 2)
-    sb(1.5, 6, 1.5, 34, 'bead')
-    sb(3, 2, 13.2, 43.5, 'pif', 5)
-    sb(7.5, 45.5, 4.4, 5, 'con', 2)
-    line([(ax(9.7), az(50.5)), (ax(9.7), az(60)), (ax(11), az(63)), (ax(11), az(74))], 'usb')
-    text(ax(9.6), az(28), T('reader', 'Leser'), 'b')
+    sb(9.5, 0, 10.5, 1.5, 'wall')
+    sb(5.35, -14, 3.3, 36.4, 'cardcf', 2)
+    sb(1.5, 6, 1, 34, 'bead')
+    sb(2.5, 2, 13.2, 43.5, 'pif', 5)
+    line([(ax(8), az(29)), (ax(8), az(60)), (ax(11), az(63)), (ax(11), az(74))], 'usb')
+    text(ax(12.3), az(14), T('reader', 'Leser'), 'b')
     text(ax(10.5), az(-10), T('CF card, inserted from above', 'CF-Karte, von oben gesteckt'), 't', 'start')
     text(ax(-2), az(1.5) + 5, T('present slit', 'vorhandener Schlitz'), 't', 'end')
     text(ax(-2), az(23) + 5, T('foam tape or holder', 'Klebepad oder Halter'), 't', 'end')
-    text(ax(-2), az(48) + 5, T('USB plug', 'USB-Stecker'), 't', 'end')
+    text(ax(-2), az(48) + 5, T('cable, soldered to the board', 'Kabel, an die Platine gelötet'), 't', 'end')
     text(ax(-2), az(66) + 5, T('rear wall of the cover', 'Rückwand des Deckels'), 't', 'end')
-    line([(ax(16.2), az(66)), (ax(gap), az(66))], 'dim')
-    line([(ax(16.2), az(45.5)), (ax(16.2), az(68))], 'lead')
+    line([(ax(15.7), az(66)), (ax(gap), az(66))], 'dim')
+    line([(ax(15.7), az(45.5)), (ax(15.7), az(68))], 'lead')
     text(ax(gap + 4), az(66) + 5, T('about 5 mm free (estimate)', 'etwa 5 mm frei (geschätzt)'), 't', 'start')
-    text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover about 20 to 23 mm. Place of the USB socket at the reader not known yet.',
-                            'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel etwa 20 bis 23 mm. Lage der USB-Buchse am Leser noch offen.'), 's', 'start')
+    text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover about 20 to 23 mm. Reader: pictures in the data sheet.',
+                            'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel etwa 20 bis 23 mm. Leser: Bilder im Datenblatt.'), 's', 'start')
     return az(74) + 75, 1180
 
 
