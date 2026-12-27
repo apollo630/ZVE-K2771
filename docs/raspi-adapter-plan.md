@@ -187,7 +187,7 @@ Disadvantages:
 - The SD card can only be changed with the card out. Alternative: start from a USB stick.
 - The panel is open down to its lower edge below the USB sockets, because they end only 0.3 mm above it. Above them a bar of about 3.4 mm remains. Alone it is too weak: with 2.5 mm of aluminium (assumed, row 1 of the measurements) it would bend by up to 0.4 mm at 30 N [C].
   So the panel is fastened to the card with one bracket on each side of the cut-out and one at the right end of the card. The card is still about 137 mm deep behind the cut-out and takes the forces of plugs and handles. Below RJ45 a bar of about 2.5 mm can stay, so only about 34 mm of the lower edge are open.
-  Alternative with a closed lower edge: the sockets stand behind the panel, and only RJ45 and the two USB ports on the side of the KES get openings. Then 8 mm of the panel remain below them, but only two USB ports can be used. Decided in D6.
+  Alternative with a closed lower edge: the sockets stand behind the panel, and only RJ45 and the two USB ports on the side of the KES get openings. Then 8 mm of the panel remain below them, but only two USB ports can be used. Left open for later (question 3).
 - The solder pins on the back of the Raspberry Pi must be shortened with a side cutter.
 
 | Item | EUR, estimated |
@@ -270,6 +270,7 @@ RJ45, USB-C, HDMI, antenna and boot button at the panel. The DOM is removed, the
 |---|---|---|
 | 1 | [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card) and only one card, or CM4 with a separate [test card](#test-set-up)? | Raspberry Pi 4B, if rows 5, 6, 8 and 11 of the measurements allow it |
 | 2 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
+| 3 | For later, in task D6 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? Only with the Raspberry Pi 4B on the card | open, with brackets to the card |
 
 ## Plan
 
