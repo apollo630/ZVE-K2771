@@ -168,6 +168,9 @@ Proposal of 2026-12-27, after Jens asked what exactly is too high and found the 
 | Solder pins of the KES, expected | 36 | |
 
   So there are 2.6 mm to the parts of the ZVE, **0.6 mm to its panel** and **1.3 mm to the KES**. Between the panel of the ZVE and the solder pins of the KES are 20.5 mm, the Raspberry Pi needs 18.6 mm. The free space is small, so rows 5, 6, 8 and 11 of the [list of measurements](#to-be-measured-before-the-design) decide; a foil between Raspberry Pi and KES is planned in any case.
+- **Limits for the upper edge of the ZVE panel (row 6) [C]:** up to 16.0 mm above the board everything stays as planned. Up to about 16.6 mm a thicker spacer helps, with 0.6 mm left to the KES. Above that only the variant with a closed lower edge and two USB ports fits (see the disadvantages below).
+- **First measurements of Jens (2026-12-27) [M]:** the solder pins of the ZVE stick out at most 3 mm. The KES is expected to be the same, which gives the 36 mm of the table, but it still has to be measured.
+  The upper edge of the Centronics connector is 4.5 mm below the upper edge of the ZVE panel. According to a photo of 2026-12-24 this fits the metal collar that sticks out of the panel; the flange behind the panel is then about 3 mm below the edge, as assumed. This is only a distance between two parts, so the height of the panel above the board (row 6) is still open.
 - **Position of the sockets** (question of Jens, 2026-12-27). In the first draft, with a header of 11 mm, the USB sockets ended at 15.3 mm, 0.2 mm below the upper edge of the ZVE panel. The sockets were behind this panel, so nothing collided, but thick plugs in the lower ports would have hit it. With the spacer of 0.8 mm the sockets are above the panel and can stand flush with its outer side, so plugs do not enter the opening at all.
   Then RJ45 and all four USB ports can be used, also with plug bodies of 8 mm. If a printer plug is on the Centronics connector of the ZVE at the same time, thick USB plugs in the lower ports may touch it.
 - **A lower header does not help:** low sockets exist (such as the [Samtec SLW series](https://uk.rs-online.com/web/p/pcb-sockets/7679451P)), but the Raspberry Pi hangs upside down. Every millimetre less brings the USB sockets one millimetre closer to the ZVE; below about 11.2 mm they reach behind its panel. A lower header would only make sense without the USB sockets, for example with a Zero 2 W.
@@ -175,7 +178,11 @@ Proposal of 2026-12-27, after Jens asked what exactly is too high and found the 
 ![Sockets of the Raspberry Pi with plugs, between the panels of slots 3 and 5](pics/pi4-plugs.svg)
 
 - **One card instead of two.** The card needs no fast pairs: HDMI, Ethernet, USB and the supplies of the processor are on the Raspberry Pi. This removes the part of the layout that cannot be checked here. The first piece of this card is the test card, and it stays in the machine if it works.
-- **Rescue is easier:** the boot order can be set to [USB before SD card](https://raspberry.tips/en/raspberry-pi-boot-order-generator) (`0xf14`), so a USB stick at the panel starts a rescue system without taking the card out. The boot button is not needed.
+- **Programming and rescue without USB-C** (question of Jens, 2026-12-27). The SD card is written on a PC before it is fitted. After that Linux, emulator and FPGA are updated over the network (RJ45).
+  For the rescue a USB stick at the panel starts a second system, which can write the SD card again ([USB boot](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/boot-msd.adoc)). As a last way the Raspberry Pi can also start from a server in the network.
+  Writing the card directly from a PC with a USB cable works only at the [USB-C socket](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-009276-WP-1-Using%20OTG%20mode%20on%20Raspberry%20Pi%20SBCs.pdf), and only after a [permanent setting](https://github.com/raspberrypi/usbboot) of the chip. It is not needed.
+- **A small boot button at the panel stays.** An earlier version of this plan searched for a USB stick first at every start (`BOOT_ORDER=0xf14`). Without a stick this costs [up to 20 s, at least 5 s](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/eeprom-bootloader.adoc), which does not fit the wanted start time. So the normal order is the SD card first (`0xf41`), and the button on one GPIO with pull-up selects USB first (condition `[gpioN=0]` in the settings of the bootloader).
+  Without the button the stick would only start if the SD card cannot be read at all, not if its Linux is damaged. The GPIO is chosen in B4.
 - **Supply** over the 40-pin header; the [product brief](https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-2-raspberry-pi-4-product-brief.pdf) allows this (5 V, at least 3 A) and names production until at least January 2034.
 - **The 40-pin header keeps other ways open:** a Zero 2 W (flat, no Ethernet), or a CM4 on a bought carrier with the same header, as fallback if the Pi 4B does not fit.
 
@@ -183,7 +190,7 @@ Disadvantages:
 
 - HDMI (micro) is inside the machine, reachable only with the housing open or with a short extension. It is only needed for debugging, the normal way is the web interface.
 - No antenna socket. WLAN in the closed metal housing is not reliable; Ethernet or a USB WLAN stick at the panel instead.
-- USB-C is inside and stays free; four USB-A sockets are at the panel instead.
+- USB-C is inside and stays free; four USB-A sockets are at the panel instead. It must not be connected to a supply or a PC while the card supplies the Raspberry Pi over the header.
 - The SD card can only be changed with the card out. Alternative: start from a USB stick.
 - The panel is open down to its lower edge below the USB sockets, because they end only 0.3 mm above it. Above them a bar of about 3.4 mm remains. Alone it is too weak: with 2.5 mm of aluminium (assumed, row 1 of the measurements) it would bend by up to 0.4 mm at 30 N [C].
   So the panel is fastened to the card with one bracket on each side of the cut-out and one at the right end of the card. The card is still about 137 mm deep behind the cut-out and takes the forces of plugs and handles. Below RJ45 a bar of about 2.5 mm can stay, so only about 34 mm of the lower edge are open.
@@ -251,10 +258,10 @@ Basis for the fitted cards: a manufacturer names [281 USD](https://jlcpcb.com/bl
 | 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
 | 3 | Present CF cable: left and right edge, distance from the panel to the CF adapter | CF connector | 120–171 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
-| 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (Centronics connector and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm |
-| 6 | Panel of the ZVE: upper edge above the component side of the board | Raspberry Pi 4B | 15.5 mm |
+| 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (body of the Centronics connector, the white upright resistor networks beside it and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm |
+| 6 | Panel of the ZVE: upper edge above the component side of the board, left, in the middle and right. **Next measurement** | Raspberry Pi 4B | 15.5 mm; measured so far: 4.5 mm from the Centronics connector to the edge |
 | 7 | Guide rails of slot 4: inner edge left and right, height | socket board, card | right rail begins 2–3 mm inside of the card edge |
-| 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5 and above the CPU socket. **Decides about the Raspberry Pi 4B, with rows 5, 6 and 11** | plug, card | at most 3 mm |
+| 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5 and above the CPU socket. **Decides about the Raspberry Pi 4B, with rows 5, 6 and 11** | plug, card | at most 3 mm; measured at the ZVE: at most 3 mm |
 | 9 | X1: position to the left edge of the card and to the panel; depth of the card | card | 160 mm |
 | 10 | CF adapter: what pin 44 of CN4 is connected to, card detection, side of pin 1 | CF cable | – |
 | 11 | Raspberry Pi 4B, as soon as one is there: height of the USB sockets above the board, position of the two ports, longest solder pin on the back | Raspberry Pi 4B | 16.0 mm, about 2 mm |
