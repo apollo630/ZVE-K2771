@@ -111,13 +111,24 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
 
 - Measuring header with 50 pins on the card: 34 CPU signals, 6 signals of X1 or for debugging, 10 GND, with series resistors. A flat cable leads through the slot of the cover to a pin strip outside. For this the housing cover is taken off.
 - The leads of a logic analyser plug onto the pins (2.54 mm pitch) without clips. 40 channels cover all signals at the same time.
+- **The pin strip follows the logic analyser** (Jens, 2026-12-27): it has 5 pods with 8 inputs each (0 to 7), followed by a GND connection that is required. So the strip has five groups of 9 pins, 0 to 7 and GND, labelled with the number of the pod. The other 5 GND pins of the header are spread over the flat cable.
+- **Not all pods are equally fast:** 40 channels with 10 ns steps, 24 channels with 4 ns (pods 1, 2 and 5), 16 channels with 2 ns (pods 1 and 5). So the signals whose edges matter go to pods 1 and 5. Proposal, fixed in task D4:
+
+| Pod | Finest step | Signals |
+|---|---|---|
+| 1 | 2 ns | `CLK`, `READY`, `RESET`, `/S0`, `/S1`, `/S2`, `/BHE`, `/LOCK` |
+| 5 | 2 ns | `INTR`, `NMI`, `/TEST`, `QS0`, `QS1`, `RQ/GT0`, and from X1 `/XACK`, `/MRDC` |
+| 2 | 4 ns | `AD0`–`AD7` |
+| 3 | 10 ns | `AD8`–`AD15` |
+| 4 | 10 ns | `A16`–`A19`, `/MWTC` from X1, 3 signals for debugging |
+
 - The FPGA can record bus cycles in addition.
 
 Is the present equipment sufficient (logic analyser with 40 channels, 2-channel oscilloscope with 100 MHz, function generator)? **Yes** for all signals at the CPU socket and on X1:
 
 | Task | Judgement |
 |---|---|
-| Bus cycles at 4.9 MHz | One clock is 203 ns. 100 MSa/s on all 40 channels gives 10 ns steps, about 20 samples per clock |
+| Bus cycles at 4.9 MHz | One clock is 203 ns. 100 MSa/s on all 40 channels gives 10 ns steps, about 20 samples per clock. The control signals alone can be recorded with 2 ns |
 | Long recordings | 128K samples are 1.3 ms at 100 MSa/s, or about 26 ms with the CPU clock as external clock |
 | Levels, edges, supplies at power-on | oscilloscope, two signals at a time, the rest with the logic analyser |
 | Raspberry Pi to FPGA (3.3 V, fast) | leads of 25 cm are too long for this. The FPGA records these signals itself |
