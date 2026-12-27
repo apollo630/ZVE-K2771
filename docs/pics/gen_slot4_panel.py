@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Draw the slot 4 card of the Raspberry Pi plan to scale.
 
-Usage: gen_slot4_panel.py en|de panel|socket|fitting|test|pi4|plugs > file.svg
+Usage: gen_slot4_panel.py en|de panel|socket|fitting|test|pi4|plugs|reader > file.svg
 panel: panel and view from above. socket: socket board on the ZVE, from above and in section.
 fitting: fitting ZVE and new card together, seen from the side. test: test set-up.
 pi4: variant with a Raspberry Pi 4B on the card, in section, from above and from the rear.
 plugs: the sockets of this Raspberry Pi with plugs, between the panels of slots 3 and 5.
+reader: USB card reader for the CF card behind the housing cover, from the rear and in section.
 All positions in mm: x from the left end of the panel (seen from the rear), y from the panel into the machine,
 z above the component side of the ZVE. Size and height of the panel are measured, the holes follow the standard for
 6 U panels, connector sizes are typical values, handles, housing and the parts of the ZVE are taken from photos.
@@ -589,12 +590,96 @@ def plugs():
     return bz(P3) + 60, 1360
 
 
+def reader():
+    """USB card reader for the CF card behind the housing cover. Positions of cover, slit and screws taken from photos, about 3 mm accurate."""
+    s, x0, y1 = 5.0, 60, 150                 # mm to units, left edge, upper edge of the cover
+
+    def qx(x):
+        return x0 + (x - 34) * s
+
+    def qy(y):                               # below the upper edge of the cover
+        return y1 + y * s
+
+    def box(x, y, w, h, cls, r=0):
+        rect(qx(x), qy(y), w * s, h * s, cls, r)
+    text(40, 36, T('1. From the rear, housing cover transparent', '1. Von hinten, Gehäusedeckel durchsichtig'), 'h', 'start')
+    names = ('ABG', 'KGS', 'KES', T('new', 'neu'), 'ZVE')
+    for n, name in enumerate(names):
+        box(34, 16 + 20.32 * n, 212, 20, 'panel')
+        text(qx(36), qy(16 + 20.32 * n + 10) + 6, f'{7 - n}: {name}', 'b', 'start')
+    for x, y, w, label in ((86.5, 26, 16, 'VIDEO'), (78, 46, 39, 'PRINT'), (212, 46, 39, 'TABL'), (77.8, 107, 39, 'Centronics')):
+        box(x - w / 2, y - 5, w, 10, 'busx', 6)
+        text(qx(x), qy(y) + 6, label, 's')
+    box(49.3, 78.5, 14, 14, 'con', 2)
+    text(qx(56.3), qy(86) + 5, 'RJ45', 'w')
+    for x in (68.5, 86.5):
+        box(x, 82, 13.1, 5.7, 'con', 2)
+    # cover: everything right of the large opening
+    pts = [(110, 0), (246, 0), (246, 118.5), (110, 118.5)]
+    out.append('<path fill-rule="evenodd" class="veil" d="M' + 'L'.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in pts) + 'Z' +
+               'M' + 'L'.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((176, 41.6), (238, 41.6), (238, 60.6), (176, 60.6))) + 'Z"/>')
+    text(qx(211), qy(76), T('housing cover', 'Gehäusedeckel'), 'b')
+    text(qx(207), qy(65), T('opening for TABL', 'Öffnung für TABL'), 'b')
+    box(116.5, 0, 53, 1.6, 'cut')
+    box(121.6, -14, 42.8, 36.4, 'cardcf', 3)
+    text(qx(143), qy(-6), T('CF card', 'CF-Karte'), 'b')
+    box(114.7, 2, 56.6, 43.5, 'pif', 4)
+    text(qx(143), qy(19), T('USB card reader', 'USB-Kartenleser'), 'b')
+    text(qx(143), qy(19) + 22, '56,6 × 43,5 × 13,2 mm' if DE else '56.6 × 43.5 × 13.2 mm', 't')
+    for x, y in ((118, 39.6), (176, 9)):
+        out.append(f'<circle cx="{qx(x):.1f}" cy="{qy(y):.1f}" r="11" class="screw"/>')
+    text(qx(180), qy(9) + 6, T('two present screws', 'zwei vorhandene Schrauben'), 's', 'start')
+    # cable: plug angled upwards, under the edge of the cover, to the lower side of the reader
+    line([(qx(93), qy(72)), (qx(93), qy(69)), (qx(96), qy(66.5)), (qx(140), qy(66.5)), (qx(143), qy(63)), (qx(143), qy(47))], 'usb')
+    box(86, 68, 14, 21, 'bodyf', 5)
+    text(qx(84), qy(72) + 6, T('plug angled upwards', 'Stecker nach oben gewinkelt'), 't', 'end')
+    text(qx(117), qy(72) + 4, T('USB cable', 'USB-Kabel'), 't', 'start')
+    # section
+    y0 = qy(118) + 230
+    d0, k = 330, 9.0                         # position of the rear wall, mm to units
+
+    def ax(d):                               # distance from the outer side of the rear wall towards the cards
+        return d0 + d * k
+
+    def az(y):
+        return y0 + y * k
+
+    def sb(d, y, w, h, cls, r=0):
+        rect(ax(d), az(y), w * k, h * k, cls, r)
+    text(40, y0 - 160, T('2. Section through the reader, seen from the side', '2. Schnitt durch den Kartenleser, von der Seite'), 'h', 'start')
+    gap = 21.5
+    for n, name in enumerate(names[:3]):
+        y = 16 + 20.32 * n
+        sb(gap, y, 2.5, 20, 'panel')
+        sb(gap + 2.5, y + 15.5, 30, 1.6, 'pcb')
+        text(ax(gap + 34), az(y + 16.5) + 6, f'{name}, ' + T('slot', 'Steckplatz') + f' {7 - n}', 'b', 'start')
+    sb(0, 0, 1.5, 74, 'wall')
+    sb(8.5, 0, 11.5, 1.5, 'wall')
+    sb(5, -14, 3.3, 36.4, 'cardcf', 2)
+    sb(1.5, 6, 1.5, 34, 'bead')
+    sb(3, 2, 13.2, 43.5, 'pif', 5)
+    sb(7.5, 45.5, 4.4, 5, 'con', 2)
+    line([(ax(9.7), az(50.5)), (ax(9.7), az(60)), (ax(11), az(63)), (ax(11), az(74))], 'usb')
+    text(ax(9.6), az(28), T('reader', 'Leser'), 'b')
+    text(ax(10.5), az(-10), T('CF card, inserted from above', 'CF-Karte, von oben gesteckt'), 't', 'start')
+    text(ax(-2), az(1.5) + 5, T('present slit', 'vorhandener Schlitz'), 't', 'end')
+    text(ax(-2), az(23) + 5, T('foam tape or holder', 'Klebepad oder Halter'), 't', 'end')
+    text(ax(-2), az(48) + 5, T('USB plug', 'USB-Stecker'), 't', 'end')
+    text(ax(-2), az(66) + 5, T('rear wall of the cover', 'Rückwand des Deckels'), 't', 'end')
+    line([(ax(16.2), az(66)), (ax(gap), az(66))], 'dim')
+    line([(ax(16.2), az(45.5)), (ax(16.2), az(68))], 'lead')
+    text(ax(gap + 4), az(66) + 5, T('about 5 mm free (estimate)', 'etwa 5 mm frei (geschätzt)'), 't', 'start')
+    text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover about 20 to 23 mm. Place of the USB socket at the reader not known yet.',
+                            'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel etwa 20 bis 23 mm. Lage der USB-Buchse am Leser noch offen.'), 's', 'start')
+    return az(74) + 75, 1180
+
+
 if sys.argv[2] == 'panel':
     panel_view()
     top_view()
     h, w = YT + D * S + 60, X0 * 2 + W * S
 else:
-    h, w = {'socket': socket_board, 'fitting': fitting, 'test': test_setup, 'pi4': pi4, 'plugs': plugs}[sys.argv[2]]()
+    h, w = {'socket': socket_board, 'fitting': fitting, 'test': test_setup, 'pi4': pi4, 'plugs': plugs, 'reader': reader}[sys.argv[2]]()
 CSS = '''text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-size:17px}.h{font-size:24px;font-weight:bold}.s{font-size:16px;fill:#51606f}
 .b{font-size:17px;font-weight:bold}text.w{font-size:16px;fill:#fff}.panel{fill:#d9d6cb;stroke:#77746a;stroke-width:1.5}.cover{fill:#f0e3c8;stroke:#b4541a;stroke-width:1.5}
 .grip{fill:#2b2d30}.con,.part{fill:#28435e;stroke:#0f2236}.led{fill:#3f9c55}.screw{fill:#c9ccd0;stroke:#4b4f55;stroke-width:2}.hole{fill:#4b4f55}.plug{fill:#b4541a}.notch{fill:#fff;stroke:#b4541a;stroke-width:2}.lead{fill:none;stroke:#8592a0;stroke-width:1.2}
@@ -602,7 +687,8 @@ CSS = '''text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-si
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
 .wire{fill:none;stroke:#8d9aa7;stroke-width:7}.wire2{fill:none;stroke:#7f8d9b;stroke-width:5}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
 .zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}
-.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}'''
+.sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}
+.veil{fill:#3a4048;fill-opacity:.32;stroke:#1d2733;stroke-width:2}.wall{fill:#3a4048}.cardcf{fill:#f3c98b;stroke:#b4541a;stroke-width:2}.pif{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.88}.usb{fill:none;stroke:#2f6da3;stroke-width:10;stroke-linejoin:round}'''
 MARK = '<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs>'
 print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}"><style>{CSS}</style>{MARK}'
       '<rect width="100%" height="100%" fill="#fff"/>\n' + '\n'.join(out) + '\n</svg>')

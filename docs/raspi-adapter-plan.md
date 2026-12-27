@@ -74,7 +74,7 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
 - **Card about 154 × 160 mm, only X1.** On the right it ends at about 168 mm, so the space above the CPU socket stays free up to the KES in slot 5. Jens had the same idea (cut-out in the new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works.
   Expected: 4 layers (signal, GND, supply, signal) because of HDMI, Ethernet, USB and FPGA. The level shifters are SMD parts here.
 - **Socket board:** a small board that stays on the ZVE and carries the plug for the CPU cable, see [socket board](#socket-board).
-- **CPU cable:** flat cable, 50 wires, about 20 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. It leaves the socket board towards the inside of the machine (idea of Jens, 2026-12-27), makes a loop with about 4 cm of slack, is folded once and ends at the right edge of the new card.
+- **CPU cable:** flat cable, 50 wires, about 20 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. Jens can press the plugs himself in a vice with smooth jaws, with a flat piece of wood on both sides; afterwards every wire is checked with a multimeter, also against its neighbours. It leaves the socket board towards the inside of the machine (idea of Jens, 2026-12-27), makes a loop with about 4 cm of slack, is folded once and ends at the right edge of the new card.
   Harting specifies at least 50 or 250 mating cycles, depending on the performance level ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. About 78 mm are free for the plug: a 50-pin header of 73 mm fits, one with ejector levers (83 mm and more, same catalogue p. 08.07) does not.
 - **Fitting:** ZVE and new card are connected on the table and go into slots 3 and 4 together. In the machine no plug of the CPU cable is touched. Taking out in reverse order, always both cards.
 
@@ -260,10 +260,24 @@ Proposal of 2026-12-27 after a question of Jens (does the CF adapter make the ca
 | Images on the SD card of the Raspberry Pi, changed in the web interface | possible at any time in addition, no extra cost |
 
 - **Format:** the emulator accepts whole media (as the CF cards today) and image files. For sticks a FAT file system with an image file is proposed: easy to copy on a PC, several images on one stick. Images have a fixed size, so writing to them does not change the FAT.
-- **Cable:** from one of the two USB ports at the panel sideways behind the housing cover, where the CF adapter sits today. So one port remains free.
-  Alternative to be tested with a Raspberry Pi 4B: its USB-C socket inside the machine as a host ([setting](https://techoverflow.net/2021/09/14/how-to-set-raspberry-pi-4-usb-c-to-host-mode), USB 2.0). Then both ports stay free. Not verified: whether the socket supplies the reader if the Raspberry Pi is supplied over the 40-pin header.
 - **Consequences:** Linux is fixed, bare metal alone is no longer possible. An IDE connector cannot be added later without a new card. The choice between CF, stick and web interface can be changed at any time, because it does not affect the card.
-- **To be checked:** how far the CF card sticks out of the slit, how the reader is fastened, time for a write that is really finished on the card, and how the removal of a card is reported to MUTOS.
+- **To be checked:** time for a write that is really finished on the card, and how the removal of a card is reported to MUTOS.
+
+### Reader behind the housing cover
+
+Question of Jens, 2026-12-27: does a reader fit mechanically, also with the cards in the slots, and are there angled USB plugs? **Yes, as far as photos can show it.** Positions are accurate to about 3 mm; the depth is calculated from the perspective of one photo [C, estimate].
+
+![USB card reader behind the housing cover, from the rear and in section](pics/cf-reader.svg)
+
+- **Reader:** [Delock 91007](https://geizhals.at/delock-multi-slot-cardreader-91007-a3552929.html), 56.6 × 43.5 × 13.2 mm, socket Micro-B, so the cable can be changed [D]. The CF slot must be on the 56.6 mm side, a CF card is 42.8 mm wide. The side of the USB socket and the height of the CF slot in the housing are not given in the data sheets.
+  Others: Delock 91500 is flatter (10.3 mm), but has a fixed cable of 8 cm and takes only CF I; [Transcend RDF8](https://cdn.transcend-info.com/products/images/modelpic/331/EN_RDF8_PS_1905.pdf) has 67.6 × 45 × 15.2 mm, too wide; Delock 91005 has 69 × 64 × 14 mm, too large.
+- **Width:** about 64 mm between the large opening and the opening for TABL. **Height:** the reader ends about 45 mm below the upper edge of the cover, today's adapter is about 80 mm long.
+- **Depth:** about 20–23 mm from the rear wall of the cover to the panels. The reader needs about 15 mm with foam tape; today's adapter with plug, cable and DOM needs about 18–20 mm.
+- **Cards in the slots:** the reader is in front of ABG and KGS, whose panels are flat there (VIDEO and PRINT end at about 103 mm, TABL begins at about 188 mm). The KES panel has a screw at about 111 mm, below the reader.
+- **Fastening:** foam tape as today, or a small holder at the two present screws of the adapter (about 118 mm / 40 mm and 176 mm / 9 mm below the upper edge). The lower screw is behind the reader and needs a flat head or is left out. Foam of the right thickness brings the CF slot in line with the slit.
+- **USB plug: angled upwards.** It then lies in front of the flat panel of the KES, and the second USB port and the network plug stay free. Example: [cable of 0.5 m, type A angled up/down, to Micro-B](https://www.berrybase.de/en/easy-usb-2.0-kabel-a-stecker-oben/unten-gewinkelt-micro-b-stecker-schwarz), 4.5 mm thick. A plug angled to the side would cover the second port or touch the edge of the cover (a [typical adapter](https://www.berrybase.de/easy-usb-2.0-900-winkeladapter-a-stecker-a-buchse-links-rechts-schwarz) is 33 mm wide, from the right port to the edge are about 19 mm).
+- **Cable:** through the gap between the edge of the large opening and the panels. If the gap is smaller than the cable, the edge needs a notch. The plug is pulled before the cover is taken off.
+- **Alternative to be tested with a Raspberry Pi 4B:** its USB-C socket inside the machine as a host ([setting](https://techoverflow.net/2021/09/14/how-to-set-raspberry-pi-4-usb-c-to-host-mode), USB 2.0), cable through an opening of the panel behind the cover. Then both ports stay free. Not verified: whether the socket supplies the reader if the Raspberry Pi is supplied over the 40-pin header.
 
 ## Test set-up
 
@@ -324,6 +338,8 @@ Basis for the fitted cards: a manufacturer names [281 USD](https://jlcpcb.com/bl
 | 10 | CF adapter: what pin 44 of CN4 is connected to, card detection, side of pin 1 | CF cable | – |
 | 11 | Raspberry Pi 4B, as soon as one is there: height of the USB sockets above the board, position of the two ports, longest solder pin on the back, side of the latch of the RJ45 socket, front of the RJ45 and USB sockets in front of the board | Raspberry Pi 4B | 16.0 mm, about 2 mm |
 | 12 | Network cable, plugged into any device: how far the latch sticks out of the socket, size of the boot | Raspberry Pi 4B, panel | at least 8 mm needed; boot at most 16 × 15 mm |
+| 13 | Slit for the CF card: width, height, distance from the rear wall of the cover | USB card reader | about 53 mm wide, 1–8 mm from the wall |
+| 14 | Free depth behind the cover: put a ball of modelling clay on the panel of the KGS and one on the edge of the large opening, screw the cover on, measure the thickness | USB card reader and its cable | at the KGS at least 16 mm, at the edge at least 5 mm |
 
 Afterwards the outlines are printed 1:1 and fitted, and the model of the socket board is tried in the machine.
 
