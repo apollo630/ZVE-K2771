@@ -5,7 +5,8 @@ Usage: gen_slot4_panel.py en|de panel|steps > file.svg
 panel: panel, view from above, section at the CPU socket. steps: fitting the card, seen from the rear.
 All positions in mm: x from the left end of the panel (seen from the rear), y from the panel into the machine,
 z above the component side of the ZVE. The size of the panel is measured, the holes follow the standard for
-6 U panels, connector sizes are typical values, the handles are taken from photos. Measure before use
+6 U panels, connector sizes are typical values, handles, housing
+and the parts of the ZVE are taken from photos. Measure before use
 (task A5 of raspi-adapter-plan.md).
 """
 import sys
@@ -14,9 +15,12 @@ DE = sys.argv[1] == 'de'
 S = 5.0                                  # pixels per mm
 X0, YP, YT, YS = 60, 180, 440, 1375      # left margin, top of panel view, of the view from above, of the section
 W, H, D = 262.0, 20.0, 160.0             # panel width and height, depth of the card
-SPLIT = 146.0                            # border between the panel of the card and the cover
+SPLIT = 169.0                            # border between the panel of the card and the cover
 HOLES = (3.0, 258.9)                     # screws of the panel, 255.85 mm apart (standard for 6 U)
 HANDLES = (13.5, 231.0)                  # left ends of the handles, 17.5 mm wide
+WINDOW = (39.0, 112.5)                   # what the closed housing leaves open at slot 4
+CF = (116.0, 50.0)                       # connector of the CF cable (44 pins, 2.0 mm), today's cable is at 120-171
+CENTR, KBD = 77.8, 206.0                 # centres of the D-sub connectors of the ZVE
 out = []
 
 
@@ -56,15 +60,14 @@ def panel_view():
         out.append(f'<circle cx="{px(x):.1f}" cy="{pz(7.5):.1f}" r="{(2.7 if x in HOLES else 1.6) * S}" class="screw"/>')
     bot = 4.5                            # component side of the card above the lower edge of the panel
     items = [                            # left, width, bottom, height, label, row of the label
-        (36, 4, 7, 4, T('boot button', 'Boot-Taster'), 1),
-        (44, 10, 7.5, 3, 'LEDs', 0),
-        (57, 10, bot, 3.5, 'USB-C', 1),
-        (71, 14.5, bot, 7, 'USB-A', 0),
-        (90, 15.5, bot, 6.5, 'HDMI', 1),
-        (110, 16.5, bot, 13.5, 'RJ45', 0),
-        (134, 8, 6, 8, T('antenna', 'Antenne'), 1),
-        (149, 9, H - 4, 4, T('CF supply', 'CF-Strom'), 0),
-        (162, 68, H - 4, 4, T('slot for CF cable and measuring cable', 'Schlitz für CF-Kabel und Messkabel'), 1),
+        (40.5, 4, 7, 4, T('boot button', 'Boot-Taster'), 1),
+        (47.5, 10, 11.5, 3, 'LEDs', 0),
+        (48.5, 9, bot, 3.5, None, 0),
+        (63.2, 15.5, bot, 6.5, 'HDMI', 0),
+        (83, 16.5, bot, 13.5, 'RJ45', 1),
+        (102.5, 8, 6, 8, T('antenna', 'Antenne'), 0),
+        (CF[0] - 2, CF[1] + 4, bot, 10, T('CF cable, 44 wires, with supply', 'CF-Kabel, 44-polig, mit Strom'), 1),
+        (176, 66, H - 4, 4, T('slot for the measuring cable', 'Schlitz für das Messkabel'), 1),
     ]
     for x, w, z, h, s, row in items:
         if s == 'LEDs':
@@ -74,13 +77,18 @@ def panel_view():
             out.append(f'<circle cx="{px(x + w / 2):.1f}" cy="{pz(z + h / 2):.1f}" r="{w / 2 * S}" class="con"/>')
         else:
             rect(px(x), pz(z + h), w * S, h * S, 'con' if z < 10 else 'notch', 2)
+        if s is None:
+            continue
         yl = (120, 90)[row]
         text(px(x + w / 2), yl, s)
         line([(px(x + w / 2), yl + 7), (px(x + w / 2), pz(z + h) - 2)], 'lead')
-    text(px(SPLIT + 55), pz(7), T('cover, removable', 'Deckblech, abnehmbar'), 'b')
-    text(px(SPLIT / 2), pz(0) + 26, T('panel of the card, about 146 mm', 'Blende der Karte, etwa 146 mm'), 's')
-    text(px((SPLIT + W) / 2), pz(0) + 26, T('about 116 mm', 'etwa 116 mm'), 's')
-    text(px(0), pz(0) + 56, T('Total 262 × 20 mm, screws 255.85 mm apart.', 'Gesamt 262 × 20 mm, Schraubenabstand 255,85 mm.'), 's', 'start')
+    text(px(53), pz(bot) + 16, 'USB-C', 's')
+    text(px((SPLIT + W) / 2), pz(7), T('cover, removable', 'Deckblech, abnehmbar'), 'b')
+    for a, b, name in ((WINDOW[0], WINDOW[1], T('reachable with the housing closed', 'bei geschlossenem Gehäuse erreichbar')),
+                       (WINDOW[1] + 1, W, T('behind the housing cover', 'hinter dem Gehäusedeckel'))):
+        line([(px(a), pz(0) + 8), (px(a), pz(0) + 18), (px(b), pz(0) + 18), (px(b), pz(0) + 8)], 'dim')
+        text(px((a + b) / 2), pz(0) + 38, name, 's')
+    text(px(0), pz(0) + 64, T('Total 262 × 20 mm, screws 255.85 mm apart.', 'Gesamt 262 × 20 mm, Schraubenabstand 255,85 mm.'), 's', 'start')
 
 
 def top_view():
@@ -91,42 +99,43 @@ def top_view():
     text(px(63.5), py(D) - 15, T('X1 of the backplane', 'X1 der Rückverdrahtung'), 'w')
     rect(px(148), py(D) - 38, 95 * S, 34, 'busx')
     text(px(195.5), py(D) - 15, T('X2, not used', 'X2, bleibt frei'))
-    rect(px(14.2), py(D), 120 * S, D * S, 'card', 4)
+    rect(px(14.2), py(D), 153.8 * S, D * S, 'card', 4)
     # cables first, the connectors cover their ends; flat cables with their real width
-    rect(px(131), py(154), 82 * S, 51 * S, 'cab')
-    rect(px(162), py(154), 51 * S, 154 * S, 'cab')
-    rect(px(131), py(92.5), 86 * S, 63.5 * S, 'cpu')
-    rect(px(153.5), py(92.5), 63.5 * S, 88 * S, 'cpu')
-    text(px(172), py(128), T('CF cable, 40 wires', 'CF-Kabel, 40-polig'))
-    text(px(174), py(62), T('CPU cable, 50 wires, about 15 cm', 'CPU-Kabel, 50-polig, etwa 15 cm'), 'b')
+    rect(px(CF[0] + 3), py(10), 44 * S, 10 * S + 50, 'cab')
+    rect(px(166), py(127.5), 73 * S, 63.5 * S, 'cpu')
+    rect(px(175.5), py(127.5), 63.5 * S, 121 * S, 'cpu')
+    text(px(207), py(94), T('CPU cable,', 'CPU-Kabel,'), 'b')
+    text(px(207), py(89), T('50 wires, about 15 cm', '50-polig, etwa 15 cm'), 'b')
     parts = [                            # left, distance from the panel, width, depth, label
         (18, 146, 91, 11, T('connector X1: +5 V, GND, system bus', 'Stecker X1: +5 V, Masse, Systembus')),
-        (20, 106, 80, 24, T('level shifters 5 V / 3.3 V', 'Pegelwandler 5 V / 3,3 V')),
-        (70, 58, 30, 30, 'FPGA'),
-        (20, 34, 40, 55, 'CM4'),
-        (107, 72, 9, 71, None),
-        (122, 99, 12, 58.5, None),
-        (122, 25, 12, 71, None),
+        (20, 112, 52, 24, T('level shifters X1', 'Pegelwandler X1')),
+        (78, 131, 71, 9, T('measuring header', 'Messleiste')),
+        (92, 80, 30, 30, 'FPGA'),
+        (22, 38, 40, 55, 'CM4'),
+        (134, 64, 14, 63, None),
+        (156, 60, 12, 71, None),
+        (CF[0], 18, CF[1], 9, T('CF connector', 'CF-Anschluss')),
+        (CF[0], 5, CF[1], 12, T('CF plug', 'CF-Stecker')),
+        (40, 0, 71, 21, T('USB-C, HDMI, RJ45, antenna', 'USB-C, HDMI, RJ45, Antenne')),
     ]
     for x, y, w, h, s in parts:
         rect(px(x), py(y + h), w * S, h * S, 'part', 3)
         if s:
             text(px(x + w / 2), py(y + h / 2) + 5, s, 'w')
-    vtext(px(111.5) + 5, py(107), T('measuring header', 'Messleiste'))
-    vtext(px(128) + 5, py(128), T('CF card', 'CF-Karte'))
-    vtext(px(128) + 5, py(60), T('CPU cable', 'CPU-Kabel'))
-    rect(px(30), py(18), 97 * S, 18 * S, 'part', 3)
-    text(px(78), py(9) + 5, T('panel connectors', 'Anschlüsse an der Blende'), 'w')
-    text(px(62), py(98) + 5, T('new card, 120 × 160 mm', 'neue Karte, 120 × 160 mm'), 'b')
-    rect(px(147), py(49), 86 * S, 27 * S, 'sock', 3)
-    text(px(190), py(42) + 5, T('socket board on the ZVE,', 'Sockelplatine auf der ZVE,'), 'b')
-    text(px(190), py(37) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
-    rect(px(154), py(29), 71 * S, 11 * S, 'part', 3)
-    text(px(189.5), py(23.5) + 5, T('plug, pushed in from the rear', 'Stecker, von hinten gesteckt'), 'w')
+    vtext(px(141) + 5, py(95.5), T('level shifters CPU', 'Pegelwandler CPU'))
+    vtext(px(162) + 5, py(95.5), T('CPU cable', 'CPU-Kabel'))
+    text(px(100), py(52) + 5, T('new card, 154 × 160 mm', 'neue Karte, 154 × 160 mm'), 'b')
+    rect(px(172), py(49), 75 * S, 27 * S, 'sock', 3)
+    text(px(209.5), py(42) + 5, T('socket board on the ZVE,', 'Sockelplatine auf der ZVE,'), 'b')
+    text(px(209.5), py(37) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
+    rect(px(174), py(28), 72.6 * S, 14 * S, 'part', 3)
+    text(px(210.3), py(21) + 5, T('plug, pushed in from the rear', 'Stecker, von hinten gesteckt'), 'w')
     rect(px(0), py(0), SPLIT * S - 2, 14, 'panel')
     rect(px(SPLIT) + 2, py(0), (W - SPLIT) * S - 2, 14, 'cover')
-    text(px(70), py(0) + 36, T('panel of the card', 'Blende der Karte'), 's')
-    text(px(204), py(0) + 36, T('cover', 'Deckblech'), 's')
+    rect(px(CF[0] + 3), py(0) - 1, 44 * S, 16, 'cab')
+    text(px(65), py(0) + 36, T('panel of the card', 'Blende der Karte'), 's')
+    text(px(CF[0] + 25), py(0) + 36, T('to the CF adapter', 'zum CF-Adapter'), 's')
+    text(px(215), py(0) + 36, T('cover', 'Deckblech'), 's')
 
 
 def section():
@@ -147,7 +156,7 @@ def section():
         box(-2.5, z - 4.5, 2.5, 20 if z == 0 else 17, 'panel')
         text(qx(54), qz(z - 1.6) + 24 if z == 0 else qz(z) - 10, name, 'b')
     box(48, 18.7, 24, 1.6, 'ghost')
-    text(qx(50), qz(21.5), T('new card (left half, behind)', 'neue Karte (linke Hälfte, dahinter)'), 's', 'start')
+    text(qx(50), qz(21.5), T('new card (left of it)', 'neue Karte (links daneben)'), 's', 'start')
     box(0, 0, 11, 12.5, 'busx')
     text(qx(5.5), qz(5.5), 'D-Sub', 's')
     box(28, 0, 17, 4.5, 'con')
@@ -191,8 +200,8 @@ def steps():
     titles = [
         T('1. ZVE with the socket board in slot 3. Slot 4 is still open.',
           '1. ZVE mit Sockelplatine steckt in Steckplatz 3. Steckplatz 4 ist noch offen.'),
-        T('2. Push in the new card. The right part stays open, the CPU cable hangs out.',
-          '2. Neue Karte einschieben. Rechts bleibt es offen, das CPU-Kabel hängt heraus.'),
+        T('2. Push in the new card with its cables. The right part stays open, the CPU cable hangs out.',
+          '2. Neue Karte mit ihren Kabeln einschieben. Rechts bleibt es offen, das CPU-Kabel hängt heraus.'),
         T('3. Push the CPU plug through the opening onto the socket board.',
           '3. CPU-Stecker durch die Öffnung in die Sockelplatine stecken.'),
         T('4. Screw the cover, a plain strip of sheet metal, in front of the opening.',
@@ -209,40 +218,41 @@ def steps():
             for x in HOLES:
                 screw(x, yy)
             if yy == y5:
-                text(qx(100), yy + 42, name)
-        for x, w in ((34, 56), (164, 56)):
-            rect(qx(x), y3 + 10, w * k, 12.5 * k, 'busx', 5)
-        text(qx(127), y3 + 42, T('slot 3: ZVE', 'Steckplatz 3: ZVE'))
+                text(qx(75), yy + 42, name)
+        for x in (CENTR, KBD):
+            rect(qx(x - 23.5), y3 + 10, 47 * k, 12.5 * k, 'busx', 5)
+        text(qx((CENTR + KBD) / 2), y3 + 42, T('slot 3: ZVE', 'Steckplatz 3: ZVE'))
         rect(qx(0), y4, W * k - 1, H * k, 'hole')
         if n < 4:                        # box header of the socket board, seen through the opening
-            rect(qx(154), y4 + 11.8 * k, 71 * k, 8.2 * k, 'con', 2)
+            rect(qx(174), y4 + 11.8 * k, 72.6 * k, 8.2 * k, 'con', 2)
         if n == 1:
-            text(qx(189.5), y4 + 11.8 * k + 20, T('header, socket board', 'Wanne der Sockelplatine'), 'w')
+            text(qx(210.3), y4 + 11.8 * k + 20, T('header, socket board', 'Wanne der Sockelplatine'), 'w')
             text(qx(70), y4 + 42, T('slot 4: open', 'Steckplatz 4: offen'), 'w')
         else:
             panel(0, y4, SPLIT)
             handle(HANDLES[0], y4)
             screw(HOLES[0], y4)
-            for x, w, h in ((57, 10, 3.5), (71, 14.5, 7), (90, 15.5, 6.5), (110, 16.5, 13.5)):
+            for x, w, h in ((48.5, 9, 3.5), (63.2, 15.5, 6.5), (83, 16.5, 13.5)):
                 rect(qx(x), y4 + (15.5 - h) * k, w * k, h * k, 'con', 2)
-            text(qx(58), y4 + 16, T('new card', 'neue Karte'), 's', 'start')
+            text(qx(40), y4 + 20, T('new card', 'neue Karte'), 's', 'start')
+            rect(qx(CF[0] - 2), y4 + 5.5 * k, (CF[1] + 4) * k, 10 * k, 'hole', 2)
+            rect(qx(CF[0] + 3), y4 - 9 * k, 44 * k, 21 * k, 'cab')
+            text(qx(CF[0] + 25), y4 + 6, T('CF cable', 'CF-Kabel'))
         if n == 2:
-            rect(qx(158), y4 + 4 * k, 63.5 * k, 30 * k, 'cpu')
-            rect(qx(154), y4 + 34 * k, 71 * k, 7 * k, 'plug', 2)
-            text(qx(189.5), y4 + 34 * k + 18, T('CPU plug', 'CPU-Stecker'), 'w')
-            text(qx(189.5), y4 + 24 * k, T('CPU cable', 'CPU-Kabel'))
+            rect(qx(178.5), y4 + 4 * k, 63.5 * k, 30 * k, 'cpu')
+            rect(qx(174), y4 + 34 * k, 72.6 * k, 7 * k, 'plug', 2)
+            text(qx(210.3), y4 + 34 * k + 18, T('CPU plug', 'CPU-Stecker'), 'w')
+            text(qx(210.3), y4 + 24 * k, T('CPU cable', 'CPU-Kabel'))
         if n == 3:
-            rect(qx(158), y4 + 4 * k, 63.5 * k, 10 * k, 'cpu')
-            rect(qx(154), y4 + 11.8 * k, 71 * k, 8.2 * k, 'plug', 2)
-            text(qx(189.5), y4 + 11.8 * k + 20, T('CPU plug, connected', 'CPU-Stecker, gesteckt'), 'w')
+            rect(qx(178.5), y4 + 4 * k, 63.5 * k, 10 * k, 'cpu')
+            rect(qx(174), y4 + 11.8 * k, 72.6 * k, 8.2 * k, 'plug', 2)
+            text(qx(210.3), y4 + 11.8 * k + 20, T('CPU plug, connected', 'CPU-Stecker, gesteckt'), 'w')
         if n == 4:
             panel(SPLIT, y4, W - SPLIT, 'cover')
             screw(HOLES[1], y4)
             screw(SPLIT + 3.5, y4)
-            rect(qx(160), y4, 68 * k, 4 * k, 'hole')
-            rect(qx(169), y4 - 9 * k, 51 * k, 12 * k, 'cab')
-            text(qx(194.5), y4 - 3.5 * k, T('CF cable', 'CF-Kabel'))
-            text(qx(196), y4 + 46, T('cover', 'Deckblech'), 'b')
+            rect(qx(176), y4, 66 * k, 4 * k, 'hole')
+            text(qx(215), y4 + 46, T('cover', 'Deckblech'), 'b')
         y = y3 + H * k + 34
     return y - 14, x0 * 2 + W * k
 

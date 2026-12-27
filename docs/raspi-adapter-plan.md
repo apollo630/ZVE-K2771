@@ -24,7 +24,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 - **FPGA: Lattice MachXO2, TQFP-144** (accepted by Jens, 2026-12-27; successor MachXO4). It lies between CPLD and FPGA: the configuration is in the internal flash, no extra memory is needed, and the Raspberry Pi can program it. Jens asked for a CPLD as an alternative (2026-12-27): the
   [ATF1508AS](https://www.microchip.com/en-us/product/atf1508as) (5 V, 128 macrocells, in production) would need two or three chips [C] and leaves no room for recording bus cycles. It stays the fallback.
 - **The card is also the memory card on the system bus** (idea of Jens, 2026-12-27) and answers the KES out of the RAM in the Raspberry Pi. The SRAM card is no longer needed, see [KES](#access-of-the-kes-to-the-memory).
-- **Own card of half width in slot 4, short cable to the socket**, see [shape of the card](#shape-of-the-card-panel-and-socket-cable). +5 V and GND come from X1, the card has its own panel. The FPGA must be beside the Raspberry Pi: according to the [PiStorm FAQ](https://pistorm.github.io/faq/hardware/) extension cables fail there. Only the slow 5 V side uses the cable.
+- **Own card in slot 4, about 154 mm wide, short cable to the socket**, see [shape of the card](#shape-of-the-card-panel-and-socket-cable). +5 V and GND come from X1, the card has its own panel. The FPGA must be beside the Raspberry Pi: according to the [PiStorm FAQ](https://pistorm.github.io/faq/hardware/) extension cables fail there. Only the slow 5 V side uses the cable.
 - **RAM in the Raspberry Pi belongs to the basic function.** At 4.9 MHz an access to the SRAM card takes about 1000 ns (5 clocks) [C], today 468 ns [M]. An emulated CPU without own RAM would be slower at memory accesses than the present V30.
 - **Compute Module 4.** GPIO directly at the processor, 4.7 mm high, Ethernet, HDMI, USB, eMMC, antenna socket; one USB 2.0 port; 1.4 A typical ([data sheet](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008168-DS-4-cm4-datasheet.pdf)). A Raspberry Pi 4B only for the test set-up: its USB sockets are about [16 mm high](https://xemstudio.com/objects/raspberry-pi-4-b/), the slot allows 13.5 mm (manual of the ZVE).
   Pi 5 and CM5 are unsuitable: the RP1 adds typically 1 µs per access, reads at least twice that ([RP1 data sheet](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008370-DS-1-rp1-peripherals.pdf)).
@@ -46,7 +46,6 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 - **Switching off by program** (idea of Jens, 2026-12-27): the emulator sees the write that sets PC5 = `SET-DC-OFF` (`OFF` of the monitor, `O CC,20`, power off of MUTOS; also the single-bit command at CE). It holds it back, closes and syncs the images, and only then does
   the real write. The web interface uses the same way. It does not cover the mains switch, a power failure or the switch-off after a fan failure, so the read-only system and prompt writing of the disk image stay necessary. MUTOS must write its own buffers before, as today.
 - **Programming:** normally over the network (Linux, emulator, and the FPGA from the Raspberry Pi). The boot button pulls `nRPIBOOT` of the CM4 Low at power-on; then a PC can write the eMMC over USB-C. This is only for the first installation and for rescue.
-  USB-A and USB-C share the only USB port of the CM4, so only one of them works at a time.
 - With a RAM size of 896K unpatched SCP 1700 and CP/K disks should pass their [RAM search](../A7100_V30IDE/sram/README.md#the-search-loop) [C].
 - Already present: [`emu.c`](../A7100_V30IDE/sim/README.md#fast-simulation-emuc) as the base of the CPU core, and the [simulation of the ZVE](../original/sim/README.md), in which the FPGA design can replace the CPU model.
 - KiCad: current release 10.0.9 (December 2026).
@@ -58,21 +57,38 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 Drawn with [`gen_slot4_panel.py`](pics/gen_slot4_panel.py). The panel measures 262 × 20 mm, the screws are about 255 mm apart (Jens, 2026-12-27, first coarse measurement) [M]. This fits the standard for a panel of 6 U: 261.9 mm, holes 255.85 mm apart, board 233.35 mm
 ([HEITEC](https://elektronik.heitec.de/04-elektronik/03-gehaeusetechnik/Technology-Expertise.pdf)) [D]; 20 mm is the width of 4 HP. So standard panels, screws and brackets should fit [C]. The handles are taken from photos (about 13–31 mm from each end), the connectors have typical sizes [C]; all this is measured in A5.
 
-- **Half width, about 120 × 160 mm, only X1.** Seen from the rear X1 is in the left half and the CPU socket of the ZVE in the right half, about 28–45 mm behind the panel. A card of half width leaves the space above the socket free up to the KES in slot 5. Jens had the same idea (cut-out in the
-  new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works. Expected: 4 layers (signal, GND, supply, signal) because of HDMI, Ethernet, USB and FPGA. The level shifters are SMD parts here, DIP needs too much area.
+Positions along the panel, in mm from its left end, seen from the rear, taken from photos of the machine (about ±3 mm) [C]:
+
+| Position | What |
+|---|---|
+| 39–112 | opening of the closed housing at slot 4. Only connectors in this range can be reached from outside |
+| 113–181 | behind the housing cover, the CF adapter sits here on its inner side |
+| 120–171 | present 40-pin CF cable, comes straight out through the opening for X4 of the ZVE |
+| 180–233 | connectors TABL of the KGS (slot 6) and keyboard of the ZVE (slot 3) |
+| 190–242 | CPU socket of the ZVE, 28–45 mm behind the panel |
+
+- **The CF cable stays where it is today** (Jens, 2026-12-27): further right it would be bent too much and cover TABL. Its connector is in the card at 116–166, so the cable goes straight to the adapter, one slot higher than today. The side of pin 1 is taken from the adapter, so that the cable is not twisted.
+- **44-pin IDE connector instead of 40 pins** (idea of Jens): 2.0 mm pitch, about 50 mm wide instead of 58 mm. Pins 41 and 42 carry +5 V, pin 43 GND ([pinout](https://old.pinouts.ru/HD/Ata44Internal.shtml)) [D], so the separate supply cable is not needed. Pin 44 can carry the card detection [C].
+  The adapter (Delock IDE2CF-A1) has the holes for it at CN4. To change there: solder in a 2 × 22 pin header, remove the transistor circuit for the reset (the FPGA does this), JP3 from slave to master, card detection to pin 44. JP1 (external supply or 44-pin IDE) and JP2 (+5 V) are already right.
+  To be measured before: what pin 44 of CN4 is connected to, and whether the detection uses `/CD1`, `/CD2` or both. The connector on the card is shrouded, because a reversed plug would put +5 V on signal pins.
+- **Card about 154 × 160 mm, only X1.** On the right it ends at about 168 mm, so the space above the CPU socket stays free up to the KES in slot 5. Jens had the same idea (cut-out in the new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works.
+  Expected: 4 layers (signal, GND, supply, signal) because of HDMI, Ethernet, USB and FPGA. The level shifters are SMD parts here.
 - **Socket board:** a small board that stays on the ZVE, in an additional socket that takes the wear. It carries a right-angle box header at the height of the open slot 4.
-- **CPU cable:** flat cable, 50 wires, about 15 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief and ejector levers, no soldered single wires, because Jens fears broken cables. Harting specifies at least 50 or 250 mating cycles, depending on the performance level
-  ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. The ejector levers also keep the force off the pins of the socket.
-- **Fitting:** 1. ZVE with the socket board, 2. new card with its cables already plugged in, 3. the CPU plug from the rear into the socket board, 4. cover. Taking out in reverse order; the cable is always unplugged before a card moves.
+- **CPU cable:** flat cable, 50 wires, about 15 cm: 34 signals, `/AUX-RESET`, GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. Harting specifies at least 50 or 250 mating cycles, depending on the performance level
+  ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. About 78 mm are free for the plug: a 50-pin header of 73 mm fits, one with ejector levers (83 mm and more, same catalogue p. 08.07) does not.
+  So the plug gets a pull tab, and the socket board needs a support that takes the force off the pins of the socket.
+- **Fitting:** 1. ZVE with the socket board, 2. new card with its cables already plugged in, 3. the CPU plug from the rear into the socket board, 4. cover. Taking out in reverse order; the CPU cable is always unplugged before a card moves.
 
 ![Fitting the card in four steps, seen from the rear](pics/slot4-fitting.svg)
 
-- **Panel in two parts.** Left, fixed to the card: boot button, LEDs, USB-C, USB-A, HDMI, RJ45, antenna; they fit side by side. Right: removable cover, a plain strip of sheet metal with one of the two original screws and a small one at the left panel. Without it the CPU plug could not be reached when the card is in. It has an open slot at its upper edge for the CF cable, the CF supply (switched 5 V, GND, card detection) and the measuring cable. No plug has to pass through the slot.
-- To be checked with the socket board and the 1:1 print: height of the stack on the socket, room for the levers at the edge of the card, folding of two or three flat cables between ZVE and KES, a second handle for the left part.
+- **Panel in two parts.** Left, fixed to the card (about 169 mm): boot button, LEDs, USB-C, HDMI, RJ45, antenna, and the opening for the CF cable. Right: removable cover, a plain strip of sheet metal with one of the two original screws and a small one at the left panel. Without it the CPU plug could not be reached when the card is in.
+  It has a slot at its upper edge for the measuring cable.
+- **Only one USB connector fits** into the 73 mm that the housing leaves open, if HDMI, RJ45, antenna and boot button stay there, too. The CM4 has only one USB port anyway. Proposal: USB-C, with an adapter for sticks and keyboards; the boot button also switches the port to device mode for the rescue. Open, see [question 1](#open-questions).
+- To be checked with the socket board and the 1:1 print: height of the stack on the socket, folding of the cables between ZVE and KES, distance from the panel to the CF adapter in the housing cover, a second handle for the card.
 
 ## Measuring with all cards in place
 
-- Measuring header with 50 pins on the card: 34 CPU signals, 6 signals of X1 or for debugging, 10 GND, with series resistors. A flat cable leads through the slot of the cover to a pin strip outside.
+- Measuring header with 50 pins on the card: 34 CPU signals, 6 signals of X1 or for debugging, 10 GND, with series resistors. A flat cable leads through the slot of the cover to a pin strip outside. For this the housing cover is taken off.
 - The leads of a logic analyser plug onto the pins (2.54 mm pitch) without clips. 40 channels cover all signals at the same time.
 - The FPGA can record bus cycles in addition.
 
@@ -105,12 +121,13 @@ So there are three own boards: socket board, test card and the final card. The s
 ## Open questions
 
 Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation (switched supply and card detection, so the CF adapter changes). The SRAM card shall go. MachXO2 instead of a classic CPLD.
-RJ45, USB-A, USB-C, HDMI, antenna and boot button at the panel. 8284, 74S08, 8086 and a logic analyser with 40 channels are there.
+RJ45, USB, HDMI, antenna and boot button at the panel. The DOM is removed, the CF cable stays at its present place. 8284, 74S08, 8086 and a logic analyser with 40 channels are there.
 
 | No. | Question | Proposal |
 |---|---|---|
-| 1 | Is the [test set-up](#test-set-up) with socket board and test card all right? | yes |
-| 2 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
+| 1 | Which USB connector, as only one [fits](#shape-of-the-card-panel-and-socket-cable)? | USB-C |
+| 2 | Is the [test set-up](#test-set-up) with socket board and test card all right? | yes |
+| 3 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
 
 ## Plan
 
