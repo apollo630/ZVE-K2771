@@ -99,7 +99,7 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
 - **Only round pins of about 0.5 mm:** the turned contacts take 0.40 to 0.56 mm [D]. Square pins of 0.64 mm would destroy them.
 - **Pitch:** the pads of the LSI chips on the ZVE have 2.5 mm, chips and usual sockets 2.54 mm. Over 20 pins this makes 0.76 mm. The socket on Jens' card is measured first; if it has 2.5 mm, the board gets pins with this pitch and the spare sockets must be replaced by something else.
 
-- **Plugging, on the table:** plug the CPU cable into both boards, support the ZVE right below the socket, press the socket board straight down. Then push both cards in together, first the ZVE home, then the new card.
+- **Plugging, on the table:** plug the CPU cable into both boards, support the ZVE right below the socket, press the socket board straight down. Then push both cards in together, the new card a little ahead: first the new card home, then the ZVE. With the Raspberry Pi 4B on the card this order is necessary, because its sockets are behind the bent upper edge of the ZVE panel.
 - **Taking out:** loosen both panels, pull the ZVE out of the backplane by about 1 cm, then the new card, then both together. The slack of the cable allows about 4 cm of difference. Hold both cards while carrying them; a card hanging from the cable would pull the board out of the socket.
 - **Pulling the board, on the table:** straight up with the pull strap, or lift both ends in turn by about 1 mm with a flat plastic tool. Only then pull the plug if necessary. The spare sockets stay in the CPU socket. The original socket so sees very few mating cycles (specified: at least 100 [D]).
 - **Check before the order:** Jens fills in the [list of measurements](#to-be-measured-before-the-design), then a model of cardboard or from a 3D printer with the same outline and height is fitted in the machine. The model shows collisions that no drawing from photos can exclude.
@@ -152,31 +152,34 @@ Proposal of 2026-12-27, after Jens asked what exactly is too high and found the 
 ![Raspberry Pi 4B on the card: section, view from above, panel](pics/pi4-on-card.svg)
 
 - **Only two parts are too high [D]:** USB 16.0 mm and RJ45 13.5 mm (just at the limit). All others are low: pin header 8.5 mm, audio 6.0 mm, camera and display connectors 5.5 mm, USB-C 3.2 mm, HDMI 3.0 mm, processor 2.4 mm ([list](https://xemstudio.com/objects/raspberry-pi-4-b/)).
-- **Solution: a cut-out in the card**, about 58 × 23 mm at the rear edge (Jens had suggested a cut-out in the card before). The Raspberry Pi is plugged upside down onto the card with its normal 40-pin header; USB and RJ45 reach down into the cut-out and stand directly at the panel.
-- **Heights above the ZVE [C]:**
+- **Solution: a cut-out in the card**, about 58 × 27 mm at the rear edge (Jens had suggested a cut-out in the card before). The Raspberry Pi is plugged upside down onto the card with its normal 40-pin header; USB and RJ45 reach down into the cut-out and stand a few millimetres behind the panel.
+- **Heights above the ZVE [C]**, with the measured panel of the ZVE:
 
 | Part | From | To |
 |---|---|---|
 | Parts of the ZVE | 0 | at most 13.5 |
-| Panel of the ZVE (slot 3) | −4.5 | 15.5 |
-| USB sockets, reaching down | 32.1 | 16.1 |
-| RJ45, reaching down | 32.1 | 18.6 |
+| Panel of the ZVE (slot 3) | −3.8 | 16.0–16.5, measured |
+| Panel of the new card (slot 4) | about 16.5 | 36.5 |
+| USB sockets, reaching down | 31.3 | 15.3 |
+| RJ45, reaching down | 31.3 | 17.8 |
 | New card, upper side | | 20.3 |
-| Header: socket 8.5, pins of the Raspberry Pi 2.5, spacer 0.8 | 20.3 | 32.1 |
-| Board of the Raspberry Pi | 32.1 | 33.7 |
-| Its solder pins, shortened from about 2 to 1 mm | 33.7 | 34.7 |
+| Header: socket 8.5, pins of the Raspberry Pi 2.5 | 20.3 | 31.3 |
+| Board of the Raspberry Pi | 31.3 | 32.9 |
+| Its solder pins, shortened from about 2 to 1 mm | 32.9 | 33.9 |
 | Solder pins of the KES, expected | 36 | |
 
-  So there are 2.6 mm to the parts of the ZVE, **0.6 mm to its panel** and **1.3 mm to the KES**. Between the panel of the ZVE and the solder pins of the KES are 20.5 mm, the Raspberry Pi needs 18.6 mm. The free space is small, so rows 5, 6, 8 and 11 of the [list of measurements](#to-be-measured-before-the-design) decide; a foil between Raspberry Pi and KES is planned in any case.
-- **Limits for the upper edge of the ZVE panel (row 6) [C]:** up to 16.0 mm above the board everything stays as planned. Up to about 16.6 mm a thicker spacer helps, with 0.6 mm left to the KES. Above that only the variant with a closed lower edge and two USB ports fits (see the disadvantages below).
-- **First measurements of Jens (2026-12-27) [M]:** the solder pins of the ZVE stick out at most 3 mm. The KES is expected to be the same, which gives the 36 mm of the table, but it still has to be measured.
-  The upper edge of the Centronics connector is 4.5 mm below the upper edge of the ZVE panel. According to a photo of 2026-12-24 this fits the metal collar that sticks out of the panel; the flange behind the panel is then about 3 mm below the edge, as assumed. This is only a distance between two parts, so the height of the panel above the board (row 6) is still open.
-- **Position of the sockets** (question of Jens, 2026-12-27). In the first draft, with a header of 11 mm, the USB sockets ended at 15.3 mm, 0.2 mm below the upper edge of the ZVE panel. The sockets were behind this panel, so nothing collided, but thick plugs in the lower ports would have hit it. With the spacer of 0.8 mm the sockets are above the panel and can stand flush with its outer side, so plugs do not enter the opening at all.
-  Then RJ45 and all four USB ports can be used, also with plug bodies of 8 mm. If a printer plug is on the Centronics connector of the ZVE at the same time, thick USB plugs in the lower ports may touch it.
-- **A lower header does not help:** low sockets exist (such as the [Samtec SLW series](https://uk.rs-online.com/web/p/pcb-sockets/7679451P)), but the Raspberry Pi hangs upside down. Every millimetre less brings the USB sockets one millimetre closer to the ZVE; below about 11.2 mm they reach behind its panel. A lower header would only make sense without the USB sockets, for example with a Zero 2 W.
+  So there are **1.8 mm to the parts of the ZVE** and **2.1 mm to the KES**. A foil between Raspberry Pi and KES is planned in any case.
+- **Measurements of Jens (2026-12-27) [M], accuracy 0.5 mm:** upper edge of the ZVE panel 16.0 mm above the board on the left and 16.5 mm on the right (the middle cannot be measured); white resistor network 3 mm below this edge, so 13.0–13.5 mm high; metal collar of the Centronics connector 4.5 mm below the edge; solder pins of the ZVE at most 3 mm.
+  The KES is expected to have the same solder pins, which gives the 36 mm of the table. It is measured before the design (row 8).
+- **Panel closed at the bottom, two USB ports (proposal).** The sockets stand about 1.5 mm behind the panel of slot 4 and so behind the bent upper edge of the ZVE panel. Only RJ45 and the two USB ports on the side of the KES get openings; these are large enough for plug bodies of 16 × 8 mm. Wider USB sticks need a short extension cable.
+  Below the USB opening 6.5 mm of the panel remain, below RJ45 about 2 mm, above both about 5 mm. A printer plug on the Centronics connector does not touch the USB plugs.
+- **Open at the bottom, four USB ports (alternative):** the sockets stand flush with the outer side of the panel and must be above the edge of the ZVE panel. Between this edge (16.5) and the KES (36) are 19.5 mm, the Raspberry Pi needs 18.6 mm. With the best spacer only about 0.5 mm remain on each side.
+  That is as much as the error of the measurement, and cards bend and have some play in the guide rails. Therefore this variant is not recommended any more. The choice stays open (question 3).
+- **Consequence for fitting and removing:** the USB sockets end 0.7–1.2 mm below the upper edge of the ZVE panel. So the new card goes in first and comes out last; it cannot be pulled out alone while the ZVE is in its slot. ZVE and new card leave the machine together anyway.
 
 ![Sockets of the Raspberry Pi with plugs, between the panels of slots 3 and 5](pics/pi4-plugs.svg)
 
+- **A lower header is not needed:** low sockets exist (such as the [Samtec SLW series](https://uk.rs-online.com/web/p/pcb-sockets/7679451P)), but the Raspberry Pi hangs upside down. Every millimetre less brings the USB sockets one millimetre closer to the ZVE, where only 1.8 mm are free. A lower header would only make sense without the USB sockets, for example with a Zero 2 W.
 - **One card instead of two.** The card needs no fast pairs: HDMI, Ethernet, USB and the supplies of the processor are on the Raspberry Pi. This removes the part of the layout that cannot be checked here. The first piece of this card is the test card, and it stays in the machine if it works.
 - **Programming and rescue without USB-C** (question of Jens, 2026-12-27). The SD card is written on a PC before it is fitted. After that Linux, emulator and FPGA are updated over the network (RJ45).
   For the rescue a USB stick at the panel starts a second system, which can write the SD card again ([USB boot](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/boot-msd.adoc)). As a last way the Raspberry Pi can also start from a server in the network.
@@ -190,11 +193,10 @@ Disadvantages:
 
 - HDMI (micro) is inside the machine, reachable only with the housing open or with a short extension. It is only needed for debugging, the normal way is the web interface.
 - No antenna socket. WLAN in the closed metal housing is not reliable; Ethernet or a USB WLAN stick at the panel instead.
-- USB-C is inside and stays free; four USB-A sockets are at the panel instead. It must not be connected to a supply or a PC while the card supplies the Raspberry Pi over the header.
+- USB-C is inside and stays free; two USB-A sockets are at the panel instead. It must not be connected to a supply or a PC while the card supplies the Raspberry Pi over the header.
 - The SD card can only be changed with the card out. Alternative: start from a USB stick.
-- The panel is open down to its lower edge below the USB sockets, because they end only 0.3 mm above it. Above them a bar of about 3.4 mm remains. Alone it is too weak: with 2.5 mm of aluminium (assumed, row 1 of the measurements) it would bend by up to 0.4 mm at 30 N [C].
-  So the panel is fastened to the card with one bracket on each side of the cut-out and one at the right end of the card. The card is still about 137 mm deep behind the cut-out and takes the forces of plugs and handles. Below RJ45 a bar of about 2.5 mm can stay, so only about 34 mm of the lower edge are open.
-  Alternative with a closed lower edge: the sockets stand behind the panel, and only RJ45 and the two USB ports on the side of the KES get openings. Then 8 mm of the panel remain below them, but only two USB ports can be used. Left open for later (question 3).
+- Only two of the four USB ports can be used if the panel is closed at the bottom. They are enough for a rescue stick and one more device, such as a WLAN stick.
+- The sockets are about 4 mm behind the outer side of the panel. Plugs with a thick body or a long latch (RJ45) must be tried with the 1:1 print. The panel is fastened to the card with one bracket on each side of the cut-out and one at the right end of the card.
 - The solder pins on the back of the Raspberry Pi must be shortened with a side cutter.
 
 | Item | EUR, estimated |
@@ -258,10 +260,10 @@ Basis for the fitted cards: a manufacturer names [281 USD](https://jlcpcb.com/bl
 | 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
 | 3 | Present CF cable: left and right edge, distance from the panel to the CF adapter | CF connector | 120–171 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
-| 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (body of the Centronics connector, the white upright resistor networks beside it and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm |
-| 6 | Panel of the ZVE: upper edge above the component side of the board, left, in the middle and right. **Next measurement** | Raspberry Pi 4B | 15.5 mm; measured so far: 4.5 mm from the Centronics connector to the edge |
+| 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (body of the Centronics connector, the white upright resistor networks beside it and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm; measured at the resistor network: 13.0–13.5 mm |
+| 6 | Panel of the ZVE: upper edge above the component side of the board. Still missing: how far its bent upper edge reaches into the machine, from the outer side | Raspberry Pi 4B | measured: 16.0 mm on the left, 16.5 mm on the right (±0.5); bent edge about 3.5 mm |
 | 7 | Guide rails of slot 4: inner edge left and right, height | socket board, card | right rail begins 2–3 mm inside of the card edge |
-| 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5 and above the CPU socket. **Decides about the Raspberry Pi 4B, with rows 5, 6 and 11** | plug, card | at most 3 mm; measured at the ZVE: at most 3 mm |
+| 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5 and above the CPU socket. With the closed panel up to about 4.5 mm fit | plug, card | at most 3 mm; measured at the ZVE: at most 3 mm |
 | 9 | X1: position to the left edge of the card and to the panel; depth of the card | card | 160 mm |
 | 10 | CF adapter: what pin 44 of CN4 is connected to, card detection, side of pin 1 | CF cable | – |
 | 11 | Raspberry Pi 4B, as soon as one is there: height of the USB sockets above the board, position of the two ports, longest solder pin on the back | Raspberry Pi 4B | 16.0 mm, about 2 mm |
@@ -275,9 +277,9 @@ RJ45, USB-C, HDMI, antenna and boot button at the panel. The DOM is removed, the
 
 | No. | Question | Proposal |
 |---|---|---|
-| 1 | [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card) and only one card, or CM4 with a separate [test card](#test-set-up)? | Raspberry Pi 4B, if rows 5, 6, 8 and 11 of the measurements allow it |
+| 1 | [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card) and only one card, or CM4 with a separate [test card](#test-set-up)? | Raspberry Pi 4B; after the measurements of 2026-12-27 it fits with about 2 mm on both sides |
 | 2 | Which ROM stays in the sockets? | V2.6, V1.1 as a file |
-| 3 | For later, in task D6 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? Only with the Raspberry Pi 4B on the card | open, with brackets to the card |
+| 3 | For later, in task D6 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? Only with the Raspberry Pi 4B on the card | closed with two ports; open leaves only about 0.5 mm on each side |
 
 ## Plan
 

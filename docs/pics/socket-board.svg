@@ -133,14 +133,14 @@
 <text x="40.0" y="1155.8" class="s" text-anchor="start">Rear of the machine on the left</text>
 <rect x="230.0" y="1197.0" width="855.0" height="15.2" rx="0" class="pcb"/>
 <rect x="230.0" y="1212.2" width="855.0" height="28.5" rx="0" class="zve"/>
-<rect x="206.2" y="1183.8" width="23.8" height="56.1" rx="0" class="panel"/>
-<rect x="206.2" y="1242.7" width="23.8" height="190.0" rx="0" class="panel"/>
+<rect x="206.2" y="1183.8" width="23.8" height="49.4" rx="0" class="panel"/>
+<rect x="206.2" y="1236.0" width="23.8" height="190.0" rx="0" class="panel"/>
 <text x="1104.0" y="1210.7" class="b" text-anchor="start">KES, slot 5</text>
 <text x="192.0" y="1335.8" class="t" text-anchor="end">panel of slot 4,</text>
 <text x="192.0" y="1356.8" class="t" text-anchor="end">one piece</text>
 <path d="M971.0,1367.1 L1085.0,1367.1" class="wire"/>
 <rect x="230.0" y="1582.8" width="855.0" height="15.2" rx="0" class="pcb"/>
-<rect x="206.2" y="1435.5" width="23.8" height="190.0" rx="0" class="panel"/>
+<rect x="206.2" y="1428.8" width="23.8" height="190.0" rx="0" class="panel"/>
 <rect x="230.0" y="1464.0" width="123.5" height="118.8" rx="0" class="busx"/>
 <text x="291.8" y="1540.2" class="s" text-anchor="middle">keyboard</text>
 <rect x="154.0" y="1497.2" width="47.5" height="52.2" rx="0" class="screw"/>

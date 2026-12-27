@@ -17,37 +17,38 @@
 <rect x="190.0" y="143.0" width="1078.0" height="33.0" rx="0" class="zve"/>
 <text x="806.0" y="166.0" class="t" text-anchor="middle">solder pins of the KES, expected down to 36</text>
 <text x="806.0" y="117.4" class="b" text-anchor="middle">KES, slot 5</text>
-<rect x="162.5" y="401.5" width="27.5" height="220.0" rx="0" class="panel"/>
-<rect x="162.5" y="178.2" width="27.5" height="220.0" rx="0" class="panel"/>
-<rect x="162.5" y="110.0" width="27.5" height="64.9" rx="0" class="panel"/>
-<rect x="160.3" y="218.9" width="31.9" height="180.4" rx="0" class="gapw"/>
-<rect x="443.0" y="348.7" width="825.0" height="17.6" rx="0" class="pcb"/>
+<rect x="162.5" y="393.8" width="27.5" height="220.0" rx="0" class="panel"/>
+<rect x="162.5" y="393.8" width="38.5" height="16.5" rx="0" class="panel"/>
+<rect x="162.5" y="110.0" width="27.5" height="57.2" rx="0" class="panel"/>
+<rect x="162.5" y="150.7" width="38.5" height="16.5" rx="0" class="panel"/>
+<rect x="162.5" y="319.0" width="27.5" height="71.5" rx="0" class="panel"/>
+<rect x="162.5" y="170.5" width="27.5" height="53.9" rx="0" class="panel"/>
+<rect x="487.0" y="348.7" width="781.0" height="17.6" rx="0" class="pcb"/>
 <text x="850.0" y="386.3" class="b" text-anchor="middle">new card, slot 4</text>
-<rect x="195.5" y="201.3" width="935.0" height="17.6" rx="0" class="pi"/>
-<rect x="228.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="283.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="338.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="536.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="646.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="756.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="866.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="976.5" y="190.3" width="6.6" height="11.0" rx="0" class="pin"/>
-<text x="1147.0" y="217.8" class="b" text-anchor="start">Raspberry Pi 4B</text>
-<rect x="162.5" y="218.9" width="192.5" height="176.0" rx="2" class="con"/>
-<text x="258.2" y="311.9" class="w" text-anchor="middle">USB, 16 high</text>
-<rect x="492.5" y="339.9" width="561.0" height="8.8" rx="0" class="busx"/>
-<rect x="492.5" y="246.4" width="561.0" height="93.5" rx="2" class="part"/>
-<text x="773.0" y="298.7" class="w" text-anchor="middle">pin header, 40 pins</text>
-<rect x="492.5" y="218.9" width="561.0" height="27.5" rx="0" class="spare"/>
+<rect x="239.5" y="210.1" width="935.0" height="17.6" rx="0" class="pi"/>
+<rect x="272.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="327.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="382.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="580.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="690.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="800.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="910.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<rect x="1020.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
+<text x="1191.0" y="226.6" class="b" text-anchor="start">Raspberry Pi 4B</text>
+<rect x="206.5" y="227.7" width="192.5" height="176.0" rx="2" class="con"/>
+<text x="302.2" y="320.7" class="w" text-anchor="middle">USB, 16 high</text>
+<rect x="536.5" y="255.2" width="561.0" height="93.5" rx="2" class="part"/>
+<text x="817.0" y="307.5" class="w" text-anchor="middle">pin header, 40 pins</text>
+<rect x="536.5" y="227.7" width="561.0" height="27.5" rx="0" class="spare"/>
 <polyline points="190.0,423.5 1268.0,423.5" class="limit"/>
 <polyline points="190.0,176.0 1268.0,176.0" class="limit"/>
-<text x="146.0" y="415.2" class="b" text-anchor="end">gap 2.6</text>
-<polyline points="151.5,409.2 201.0,409.2" class="dim"/>
-<text x="146.0" y="189.1" class="b" text-anchor="end">gap 1.3</text>
-<polyline points="151.5,183.1 201.0,183.1" class="dim"/>
+<text x="146.0" y="419.6" class="b" text-anchor="end">gap 1.8</text>
+<polyline points="151.5,413.6 201.0,413.6" class="dim"/>
+<text x="146.0" y="193.5" class="b" text-anchor="end">gap 2.1</text>
+<polyline points="151.5,187.5 201.0,187.5" class="dim"/>
 <text x="40.0" y="675.6" class="h" text-anchor="start">2. Card in slot 4 from above</text>
 <rect x="125.3" y="699.6" width="707.5" height="736.0" rx="4" class="card"/>
-<rect x="267.0" y="1329.8" width="266.8" height="105.8" rx="0" class="cut"/>
+<rect x="267.0" y="1311.4" width="266.8" height="124.2" rx="0" class="cut"/>
 <rect x="142.8" y="713.4" width="418.6" height="50.6" rx="3" class="part"/>
 <text x="352.1" y="744.7" class="w" text-anchor="middle">X1: +5 V, GND, system bus</text>
 <rect x="152.0" y="810.0" width="239.2" height="110.4" rx="3" class="part"/>
@@ -62,39 +63,47 @@
 <text transform="translate(810.2,908.9) rotate(-90)" class="w" text-anchor="middle">CPU cable</text>
 <rect x="593.6" y="1311.4" width="230.0" height="41.4" rx="3" class="part"/>
 <text x="708.6" y="1338.1" class="w" text-anchor="middle">CF connector</text>
-<rect x="271.6" y="1042.3" width="257.6" height="391.0" rx="6" class="pi"/>
-<rect x="276.2" y="1074.5" width="23.0" height="234.6" rx="2" class="part"/>
-<text x="418.8" y="1132.0" class="b" text-anchor="middle">Raspberry Pi 4B</text>
-<text x="418.8" y="1154.0" class="t" text-anchor="middle">upside down</text>
-<rect x="282.2" y="1349.1" width="73.6" height="98.0" rx="2" class="con"/>
-<text x="319.0" y="1404.1" class="w" text-anchor="middle">RJ45</text>
-<rect x="370.5" y="1366.6" width="69.0" height="80.5" rx="2" class="con"/>
-<text x="405.0" y="1412.8" class="w" text-anchor="middle">USB</text>
-<rect x="453.3" y="1366.6" width="69.0" height="80.5" rx="2" class="con"/>
-<text x="487.8" y="1412.8" class="w" text-anchor="middle">USB</text>
-<rect x="510.8" y="1073.1" width="23.0" height="41.4" rx="1" class="con"/>
-<text x="543.0" y="1099.8" class="s" text-anchor="start">USB-C</text>
-<rect x="510.8" y="1145.8" width="23.0" height="32.2" rx="1" class="con"/>
-<text x="543.0" y="1167.9" class="s" text-anchor="start">Micro-HDMI</text>
-<rect x="510.8" y="1207.9" width="23.0" height="32.2" rx="1" class="con"/>
-<text x="400.4" y="1321.8" class="s" text-anchor="middle">cut-out in the card</text>
-<rect x="60.0" y="1435.6" width="218.5" height="11.5" rx="0" class="panel"/>
-<rect x="526.9" y="1435.6" width="738.3" height="11.5" rx="0" class="panel"/>
+<rect x="271.6" y="1023.9" width="257.6" height="391.0" rx="6" class="pi"/>
+<rect x="276.2" y="1056.1" width="23.0" height="234.6" rx="2" class="part"/>
+<text x="418.8" y="1113.6" class="b" text-anchor="middle">Raspberry Pi 4B</text>
+<text x="418.8" y="1135.6" class="t" text-anchor="middle">upside down</text>
+<rect x="282.2" y="1330.7" width="73.6" height="98.0" rx="2" class="con"/>
+<text x="319.0" y="1385.7" class="w" text-anchor="middle">RJ45</text>
+<rect x="370.5" y="1348.2" width="69.0" height="80.5" rx="2" class="con"/>
+<text x="405.0" y="1394.4" class="w" text-anchor="middle">USB</text>
+<rect x="453.3" y="1348.2" width="69.0" height="80.5" rx="2" class="con"/>
+<text x="487.8" y="1394.4" class="w" text-anchor="middle">USB</text>
+<rect x="510.8" y="1054.7" width="23.0" height="41.4" rx="1" class="con"/>
+<text x="543.0" y="1081.4" class="s" text-anchor="start">USB-C</text>
+<rect x="510.8" y="1127.4" width="23.0" height="32.2" rx="1" class="con"/>
+<text x="543.0" y="1149.5" class="s" text-anchor="start">Micro-HDMI</text>
+<rect x="510.8" y="1189.5" width="23.0" height="32.2" rx="1" class="con"/>
+<text x="400.4" y="1303.4" class="s" text-anchor="middle">cut-out in the card</text>
+<rect x="60.0" y="1435.6" width="1205.2" height="11.5" rx="0" class="panel"/>
+<rect x="284.5" y="1435.6" width="69.0" height="11.5" rx="0" class="cut"/>
+<rect x="363.6" y="1435.6" width="163.3" height="11.5" rx="0" class="cut"/>
 <text x="40.0" y="1515.1" class="h" text-anchor="start">3. Panel from the rear</text>
 <rect x="60.0" y="1547.1" width="1205.2" height="92.0" rx="3" class="panel"/>
 <rect x="1122.6" y="1555.4" width="80.5" height="64.4" rx="6" class="grip"/>
 <rect x="122.1" y="1555.4" width="80.5" height="75.9" rx="6" class="grip"/>
 <circle cx="73.8" cy="1604.6" r="12.4" class="screw"/>
 <circle cx="1250.9" cy="1604.6" r="12.4" class="screw"/>
-<rect x="282.2" y="1564.1" width="73.6" height="62.1" rx="2" class="con"/>
-<text x="319.0" y="1596.3" class="w" text-anchor="middle">RJ45</text>
-<rect x="370.5" y="1564.1" width="69.0" height="73.6" rx="2" class="con"/>
-<text x="405.0" y="1596.3" class="w" text-anchor="middle">USB</text>
-<rect x="453.3" y="1564.1" width="69.0" height="73.6" rx="2" class="con"/>
-<text x="487.8" y="1596.3" class="w" text-anchor="middle">USB</text>
-<rect x="584.4" y="1571.5" width="248.4" height="46.0" rx="2" class="hole"/>
-<text x="708.6" y="1599.1" class="w" text-anchor="middle">CF cable</text>
+<rect x="284.5" y="1571.0" width="69.0" height="58.4" rx="2" class="con"/>
+<text x="319.0" y="1603.2" class="w" text-anchor="middle">RJ45</text>
+<rect x="363.6" y="1569.6" width="163.3" height="39.6" rx="2" class="con"/>
+<text x="405.0" y="1595.4" class="w" text-anchor="middle">USB</text>
+<text x="487.8" y="1595.4" class="w" text-anchor="middle">USB</text>
+<rect x="246.3" y="1584.8" width="18.4" height="18.4" rx="3" class="grip"/>
+<circle cx="543.0" cy="1594.0" r="6.0" class="led"/>
+<circle cx="558.2" cy="1594.0" r="6.0" class="led"/>
+<circle cx="573.4" cy="1594.0" r="6.0" class="led"/>
+<polyline points="255.5,1541.1 255.5,1583.8" class="lead"/>
+<text x="255.5" y="1537.1" class="s" text-anchor="middle">boot button</text>
+<polyline points="558.2,1541.1 558.2,1587.0" class="lead"/>
+<text x="558.2" y="1537.1" class="s" text-anchor="middle">LEDs</text>
+<rect x="584.4" y="1574.7" width="248.4" height="46.0" rx="2" class="hole"/>
+<text x="708.6" y="1602.3" class="w" text-anchor="middle">CF cable</text>
 <polyline points="239.4,1647.1 239.4,1657.1 577.5,1657.1 577.5,1647.1" class="dim"/>
 <text x="408.4" y="1677.1" class="s" text-anchor="middle">reachable with the housing closed</text>
-<text x="40.0" y="1711.1" class="s" text-anchor="start">Heights of the Raspberry Pi from drawings, free space from the manual and photos. To be measured before the design.</text>
+<text x="40.0" y="1711.1" class="s" text-anchor="start">Heights of the Raspberry Pi from drawings, panel of the ZVE measured to 0.5 mm. Everything is measured again before the design.</text>
 </svg>

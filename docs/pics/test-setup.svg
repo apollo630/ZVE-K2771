@@ -44,10 +44,10 @@
 <text x="1224.8" y="784.3" class="s" text-anchor="start">rear edge</text>
 <text x="60.0" y="1350.0" class="h" text-anchor="start">2. The same from the side, rear of the machine on the left</text>
 <rect x="544.0" y="1643.2" width="704.0" height="7.0" rx="0" class="pcb"/>
-<rect x="533.0" y="1575.0" width="11.0" height="88.0" rx="0" class="panel"/>
+<rect x="533.0" y="1571.9" width="11.0" height="88.0" rx="0" class="panel"/>
 <text x="962.0" y="1631.2" class="t" text-anchor="middle">ZVE, slot 3</text>
 <rect x="544.0" y="1464.6" width="704.0" height="7.0" rx="0" class="pcb"/>
-<rect x="533.0" y="1396.4" width="11.0" height="88.0" rx="0" class="panel"/>
+<rect x="533.0" y="1393.3" width="11.0" height="88.0" rx="0" class="panel"/>
 <text x="962.0" y="1452.6" class="t" text-anchor="middle">KES, slot 5</text>
 <rect x="82.0" y="1553.9" width="1166.0" height="7.0" rx="0" class="pcb"/>
 <text x="962.0" y="1543.9" class="b" text-anchor="middle">test card, slot 4</text>

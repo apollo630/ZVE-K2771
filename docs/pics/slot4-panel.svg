@@ -21,23 +21,23 @@
 <circle cx="340.0" cy="215.0" r="7.5" class="led"/>
 <text x="322.5" y="120.0" class="t" text-anchor="middle">LEDs</text>
 <polyline points="322.5,127.0 322.5,205.5" class="lead"/>
-<rect x="302.5" y="240.0" width="45.0" height="17.5" rx="2" class="con"/>
-<rect x="376.0" y="225.0" width="77.5" height="32.5" rx="2" class="con"/>
+<rect x="302.5" y="243.5" width="45.0" height="17.5" rx="2" class="con"/>
+<rect x="376.0" y="228.5" width="77.5" height="32.5" rx="2" class="con"/>
 <text x="414.8" y="120.0" class="t" text-anchor="middle">HDMI</text>
-<polyline points="414.8,127.0 414.8,223.0" class="lead"/>
-<rect x="475.0" y="190.0" width="82.5" height="67.5" rx="2" class="con"/>
+<polyline points="414.8,127.0 414.8,226.5" class="lead"/>
+<rect x="475.0" y="193.5" width="82.5" height="67.5" rx="2" class="con"/>
 <text x="516.2" y="90.0" class="t" text-anchor="middle">RJ45</text>
-<polyline points="516.2,97.0 516.2,188.0" class="lead"/>
+<polyline points="516.2,97.0 516.2,191.5" class="lead"/>
 <circle cx="592.5" cy="230.0" r="20.0" class="con"/>
 <text x="592.5" y="120.0" class="t" text-anchor="middle">antenna</text>
 <polyline points="592.5,127.0 592.5,208.0" class="lead"/>
-<rect x="630.0" y="207.5" width="270.0" height="50.0" rx="2" class="con"/>
+<rect x="630.0" y="211.0" width="270.0" height="50.0" rx="2" class="con"/>
 <text x="765.0" y="90.0" class="t" text-anchor="middle">CF cable, 44 wires, with supply</text>
-<polyline points="765.0,97.0 765.0,205.5" class="lead"/>
+<polyline points="765.0,97.0 765.0,209.0" class="lead"/>
 <rect x="920.0" y="180.0" width="280.0" height="20.0" rx="2" class="notch"/>
 <text x="1060.0" y="90.0" class="t" text-anchor="middle">slot for the measuring cable</text>
 <polyline points="1060.0,97.0 1060.0,178.0" class="lead"/>
-<text x="325.0" y="273.5" class="s" text-anchor="middle">USB-C</text>
+<text x="325.0" y="277.0" class="s" text-anchor="middle">USB-C</text>
 <polyline points="255.0,288.0 255.0,298.0 622.5,298.0 622.5,288.0" class="dim"/>
 <text x="438.8" y="318.0" class="s" text-anchor="middle">reachable with the housing closed</text>
 <polyline points="627.5,288.0 627.5,298.0 1370.0,298.0 1370.0,288.0" class="dim"/>

@@ -7,7 +7,7 @@ fitting: fitting ZVE and new card together, seen from the side. test: test set-u
 pi4: variant with a Raspberry Pi 4B on the card, in section, from above and from the rear.
 plugs: the sockets of this Raspberry Pi with plugs, between the panels of slots 3 and 5.
 All positions in mm: x from the left end of the panel (seen from the rear), y from the panel into the machine,
-z above the component side of the ZVE. The size of the panel is measured, the holes follow the standard for
+z above the component side of the ZVE. Size and height of the panel are measured, the holes follow the standard for
 6 U panels, connector sizes are typical values, handles, housing and the parts of the ZVE are taken from photos.
 Measure everything again before use (task A5 of raspi-adapter-plan.md).
 """
@@ -24,7 +24,9 @@ CF = (116.0, 50.0)                       # connector of the CF cable (44 pins, 2
 CENTR, KBD = 77.8, 206.0                 # centres of the D-sub connectors of the ZVE
 SB = (170.0, 73.0, 28.0, 40.0)           # socket board: left, width, distance from the panel, depth
 ROWS = (31.0, 46.3)                      # pin rows of the CPU socket, distance from the panel
-PI = 32.1                                # component side of the Raspberry Pi 4B: card at 20.3, header 11.0, spacer 0.8
+PI = 31.3                                # component side of the Raspberry Pi 4B: card at 20.3, header 11.0
+BACK = 1.5                               # its sockets begin this far behind the panel, behind the bent edge of the ZVE panel
+P3, P4, P5 = -3.8, 16.5, 36.8            # lower edges of the panels in slots 3 to 5; upper edge of the ZVE panel measured: 16.0-16.5
 KES = 36.0                               # expected end of the solder pins of the KES
 SBZ = 16.5                               # lower side of the socket board, the ZVE allows parts up to 13.5 mm
 out = []
@@ -64,7 +66,7 @@ def panel_view():
     text(px(HANDLES[0] + 8.75), pz(H / 2) + 5, T('handle', 'Griff'), 'w')
     for x in HOLES:
         out.append(f'<circle cx="{px(x):.1f}" cy="{pz(7.5):.1f}" r="{2.7 * S}" class="screw"/>')
-    bot = 4.5                            # component side of the card above the lower edge of the panel
+    bot = 3.8                            # component side of the card above the lower edge of the panel
     items = [                            # left, width, bottom, height, label, row of the label
         (40.5, 4, 7, 4, T('boot button', 'Boot-Taster'), 1),
         (47.5, 10, 11.5, 3, 'LEDs', 0),
@@ -150,7 +152,7 @@ def stack(qx, qz, s, lift=0, names=False):
         if names:
             text(qx(y), qz(z) + 5, T(en, de), cls)
     box(0, -1.6, 160 if not names else 90, 1.6, 'pcb')
-    box(-2.5, -4.5, 2.5, 20, 'panel')
+    box(-2.5, P3, 2.5, 20, 'panel')
     box(0, 0, 13, 12.5, 'busx')
     name(6.5, 5, 'keyboard', 'Tastatur', 's')
     box(-8, 3.5, 5, 5.5, 'screw')
@@ -235,8 +237,8 @@ def socket_board():
     text(40, top - 28, T('Rear of the machine on the left', 'Die Rückseite des Rechners ist links'), 's', 'start')
     rect(ax(0), az(40.6), 90 * s2, 1.6 * s2, 'pcb')
     rect(ax(0), az(39), 90 * s2, 3 * s2, 'zve')
-    rect(ax(-2.5), az(42), 2.5 * s2, 5.9 * s2, 'panel')
-    rect(ax(-2.5), az(35.8), 2.5 * s2, 20 * s2, 'panel')
+    rect(ax(-2.5), az(42), 2.5 * s2, (42 - P5) * s2, 'panel')
+    rect(ax(-2.5), az(P4 + 20), 2.5 * s2, 20 * s2, 'panel')
     text(ax(92), az(39.8) + 6, T('KES, slot 5', 'KES, Steckplatz 5'), 'b', 'start')
     text(ax(-4), az(26), T('panel of slot 4,', 'Slotblech von'), 't', 'end')
     text(ax(-4), az(26) + 21, T('one piece', 'Platz 4, einteilig'), 't', 'end')
@@ -260,10 +262,10 @@ def fitting():
     steps_ = [                           # title, lift of the socket board, position of ZVE and card, machine drawn
         (T('1. On the table: press the socket board straight down into the CPU socket. The CPU cable is plugged in at both ends.',
            '1. Auf dem Tisch: Sockelplatine gerade in den 8086-Sockel drücken. Das CPU-Kabel steckt schon an beiden Enden.'), 8, 0, 0, False),
-        (T('2. Push both cards into slots 3 and 4 together.',
-           '2. Beide Karten zusammen in die Steckplätze 3 und 4 schieben.'), 0, -60, -60, True),
-        (T('3. Press the ZVE home first, then the new card. The loop of the cable takes up the difference.',
-           '3. Zuerst die ZVE ganz eindrücken, dann die neue Karte. Die Kabelschlaufe gleicht den Unterschied aus.'), 0, 0, -10, True),
+        (T('2. Push both cards into slots 3 and 4 together, the new card a little ahead.',
+           '2. Beide Karten zusammen in die Steckplätze 3 und 4 schieben, die neue Karte etwas voraus.'), 0, -62, -56, True),
+        (T('3. Press the new card home first, then the ZVE. The loop of the cable takes up the difference.',
+           '3. Zuerst die neue Karte ganz eindrücken, dann die ZVE. Die Kabelschlaufe gleicht den Unterschied aus.'), 0, -10, 0, True),
         (T('4. Fasten both panels. To take the cards out, do the same in reverse order.',
            '4. Beide Slotbleche anschrauben. Ausbau genau umgekehrt.'), 0, 0, 0, True),
     ]
@@ -281,12 +283,12 @@ def fitting():
         text(40, y0 + 32, title, 'b', 'start')
         if machine:
             box(0, 39, 160, 1.6, 'pcb')
-            box(-2.5, 36.1, 2.5, 5.9, 'panel')
-            text(qx(80), qz(37) + 2, T('KES, slot 5', 'KES, Steckplatz 5'), 's')
+            box(-2.5, P5, 2.5, 42 - P5, 'panel')
+            text(qx(80), qz(36.3) + 4, T('KES, slot 5', 'KES, Steckplatz 5'), 's')
             box(161, -4.5, 4, 46.5, 'bus')
             text(qx(167), qz(20), T('backplane', 'Rückverdrahtung'), 't', 'start')
         box(0, 18.7, 160, 1.6, 'ghost', 0, dc)
-        box(-2.5, 15.8, 2.5, 20, 'panel', 0, dc)
+        box(-2.5, P4, 2.5, 20, 'panel', 0, dc)
         stack(lambda y: qx(y, dz), qz, s, lift)
         z = 22.7 + lift
         out.append(f'<path d="M{qx(78, dz):.1f},{qz(z):.1f} C{qx(92, dz):.1f},{qz(z):.1f} {qx(94, dz):.1f},{qz(15.5):.1f} {qx(104, dz):.1f},{qz(15.5):.1f} '
@@ -302,17 +304,18 @@ def fitting():
             for y in ROWS:
                 line([(qx(y), qz(42)), (qx(y), qz(29.5))], 'arrow')
         if n == 2:
-            for z in (13, 25):
-                line([(qx(-13, dz), qz(z)), (qx(-3.5, dz), qz(z))], 'arrow')
+            for z, off in ((1, dz), (25, dc)):
+                line([(qx(-12, off), qz(z)), (qx(-3.5, off), qz(z))], 'arrow')
         if n == 3:
-            line([(qx(-22), qz(5)), (qx(-10), qz(5))], 'arrow')
-            text(qx(-23), qz(5) + 6, T('first', 'zuerst'), 't', 'end')
-            line([(qx(-28), qz(25)), (qx(-14), qz(25))], 'arrow')
-            text(qx(-29), qz(25) + 6, T('then', 'danach'), 't', 'end')
+            line([(qx(-22), qz(25)), (qx(-4), qz(25))], 'arrow')
+            text(qx(-23), qz(25) + 6, T('first', 'zuerst'), 't', 'end')
+            line([(qx(-32), qz(1)), (qx(-20), qz(1))], 'arrow')
+            text(qx(-33), qz(1) + 6, T('then', 'danach'), 't', 'end')
         y0 = qz(-4.5) + 16
-    text(40, y0 + 18, T('Green dashed: the new card lies to the left of the CPU socket, not above it.',
-                        'Grün gestrichelt: Die neue Karte liegt links neben dem 8086-Sockel, nicht darüber.'), 's', 'start')
-    return y0 + 36, 1370
+    text(40, y0 + 18, T('Green dashed: the new card lies to the left of the CPU socket, not above it. It goes first, because the sockets of the',
+                        'Grün gestrichelt: Die neue Karte liegt links neben dem 8086-Sockel, nicht darüber. Sie geht voraus, weil die Buchsen des'), 's', 'start')
+    text(40, y0 + 40, T('Raspberry Pi 4B are behind the bent edge of the ZVE panel.', 'Raspberry Pi 4B hinter der umgebogenen Kante des ZVE-Slotblechs sitzen.'), 's', 'start')
+    return y0 + 58, 1370
 
 
 def test_setup():
@@ -367,7 +370,7 @@ def test_setup():
     text(60, zt - 38, T('2. The same from the side, rear of the machine on the left', '2. Dasselbe von der Seite, Rückseite des Rechners links'), 'h', 'start')
     for z, name in ((0, T('ZVE, slot 3', 'ZVE, Steckplatz 3')), (40.6, T('KES, slot 5', 'KES, Steckplatz 5'))):
         sb(0, z - 1.6, 160, 1.6, 'pcb')
-        sb(-2.5, z - 4.5, 2.5, 20, 'panel')
+        sb(-2.5, z + P3, 2.5, 20, 'panel')
         text(ax(95), az(z) - 12, name, 't')
     sb(-105, 18.7, 265, 1.6, 'pcb')
     text(ax(95), az(20.3) - 10, T('test card, slot 4', 'Testkarte, Steckplatz 4'), 'b')
@@ -405,24 +408,26 @@ def pi4():
     sb(0, kes, 98, 3, 'zve')
     text(ax(56), az(37) + 1, T('solder pins of the KES, expected down to 36', 'Lötstifte der KES, erwartet bis 36'), 't')
     text(ax(56), az(40.6) - 8, T('KES, slot 5', 'KES, Steckplatz 5'), 'b')
-    for z in (-4.5, 15.8, 36.1):
-        sb(-2.5, z, 2.5, 20 if z < 36 else 5.9, 'panel')
-    sb(-2.7, 15.7, 2.9, face - 15.7, 'gapw')
-    sb(23, card - 1.6, 75, 1.6, 'pcb')
+    sb(-2.5, P3, 2.5, 20, 'panel')
+    sb(-2.5, P3 + 18.5, 3.5, 1.5, 'panel')
+    sb(-2.5, P5, 2.5, 42 - P5, 'panel')
+    sb(-2.5, P5, 3.5, 1.5, 'panel')
+    sb(-2.5, P4, 2.5, face - 8.3 - P4, 'panel')
+    sb(-2.5, face + .3, 2.5, P4 + 19.7 - face, 'panel')
+    sb(27, card - 1.6, 71, 1.6, 'pcb')
     text(ax(60), az(card - 1.6) + 20, T('new card, slot 4', 'neue Karte, Steckplatz 4'), 'b')
-    sb(.5, face, 85, 1.6, 'pi')
-    for y in (3.5, 8.5, 13.5, 31.5, 41.5, 51.5, 61.5, 71.5):
+    sb(BACK + 3, face, 85, 1.6, 'pi')
+    for y in (7.5, 12.5, 17.5, 35.5, 45.5, 55.5, 65.5, 75.5):
         sb(y, face + 1.6, .6, 1, 'pin')
-    text(ax(87), az(face + .1), 'Raspberry Pi 4B', 'b', 'start')
-    sb(-2.5, face - 16, 17.5, 16, 'con', 2)
-    text(ax(6.2), az(face - 8) + 5, T('USB, 16 high', 'USB, 16 hoch'), 'w')
-    sb(27.5, card, 51, .8, 'busx')
-    sb(27.5, card + .8, 51, 8.5, 'part', 2)
-    text(ax(53), az(card + 5) + 5, T('pin header, 40 pins', 'Steckleiste, 40-polig'), 'w')
-    sb(27.5, card + 9.3, 51, 2.5, 'spare')
+    text(ax(91), az(face + .1), 'Raspberry Pi 4B', 'b', 'start')
+    sb(BACK, face - 16, 17.5, 16, 'con', 2)
+    text(ax(BACK + 8.7), az(face - 8) + 5, T('USB, 16 high', 'USB, 16 hoch'), 'w')
+    sb(31.5, card, 51, 8.5, 'part', 2)
+    text(ax(57), az(card + 4.2) + 5, T('pin header, 40 pins', 'Steckleiste, 40-polig'), 'w')
+    sb(31.5, card + 8.5, 51, 2.5, 'spare')
     line([(ax(0), az(13.5)), (ax(98), az(13.5))], 'limit')
     line([(ax(0), az(kes)), (ax(98), az(kes))], 'limit')
-    for z1, z2, en, de in ((13.5, face - 16, 'gap 2.6', 'Luft 2,6'), (face + 2.6, kes, 'gap 1.3', 'Luft 1,3')):
+    for z1, z2, en, de in ((13.5, face - 16, 'gap 1.8', 'Luft 1,8'), (face + 2.6, kes, 'gap 2.1', 'Luft 2,1')):
         text(ax(-4), az((z1 + z2) / 2) + 6, T(en, de), 'b', 'end')
         line([(ax(-3.5), az((z1 + z2) / 2)), (ax(1), az((z1 + z2) / 2))], 'dim')
     # view from above
@@ -443,7 +448,7 @@ def pi4():
     text(40, yt - 24, T('2. Card in slot 4 from above', '2. Karte in Steckplatz 4 von oben'), 'h', 'start')
     left = 46.0                          # left edge of the Raspberry Pi
     box(14.2, 0, 153.8, 160, 'card', 4)
-    box(left - 1, 0, 58, 23, 'cut')
+    box(left - 1, 0, 58, 27, 'cut')
     box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
     box(20, 112, 52, 24, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
     box(76, 131, 73, 9, 'part', 3, T('measuring header', 'Messleiste'))
@@ -453,42 +458,50 @@ def pi4():
     box(156, 78, 12, 73, 'part', 3)
     vtext(qx(162) + 5, qy(114.5), T('CPU cable', 'CPU-Kabel'))
     box(CF[0], 18, CF[1], 9, 'part', 3, T('CF connector', 'CF-Anschluss'))
-    box(left, .5, 56, 85, 'pi', 6)
-    box(left + 1, 27.5, 5, 51, 'part', 2)
-    text(qx(left + 32), qy(66), 'Raspberry Pi 4B', 'b')
-    text(qx(left + 32), qy(66) + 22, T('upside down', 'kopfüber'), 't')
+    box(left, BACK + 3, 56, 85, 'pi', 6)
+    box(left + 1, 31.5, 5, 51, 'part', 2)
+    text(qx(left + 32), qy(70), 'Raspberry Pi 4B', 'b')
+    text(qx(left + 32), qy(70) + 22, T('upside down', 'kopfüber'), 't')
     for x, w, d, n in ((2.3, 16, 21.3, 'RJ45'), (21.5, 15, 17.5, 'USB'), (39.5, 15, 17.5, 'USB')):
-        box(left + x, -2.5, w, d, 'con', 2, n)
-    for y, w, n in ((74.3, 9, 'USB-C'), (59.5, 7, 'Micro-HDMI'), (46, 7, None)):
+        box(left + x, BACK, w, d, 'con', 2, n)
+    for y, w, n in ((78.3, 9, 'USB-C'), (63.5, 7, 'Micro-HDMI'), (50, 7, None)):
         box(left + 52, y - w / 2, 5, w, 'con', 1)
         if n:
             text(qx(left + 59), qy(y) + 6, n, 's', 'start')
-    text(qx(left + 28), qy(23) - 8, T('cut-out in the card', 'Aussparung in der Karte'), 's')
-    box(0, -2.5, left + 1.5, 2.5, 'panel')
-    box(left + 55.5, -2.5, W - left - 55.5, 2.5, 'panel')
+    text(qx(left + 28), qy(27) - 8, T('cut-out in the card', 'Aussparung in der Karte'), 's')
+    box(0, -2.5, W, 2.5, 'panel')
+    box(left + 2.8, -2.5, 15, 2.5, 'cut')
+    box(left + 20, -2.5, 35.5, 2.5, 'cut')
     # panel
     yp = qy(-2.5) + 100
     text(40, yp - 32, T('3. Panel from the rear', '3. Slotblech von hinten'), 'h', 'start')
 
     def pz(z):
-        return yp + (35.8 - z) * k
-    rect(qx(0), pz(35.8), W * k, H * k, 'panel', 3)
-    rect(qx(HANDLES[1]), pz(34), 17.5 * k, 14 * k, 'grip', 6)
-    rect(qx(HANDLES[0]), pz(34), 17.5 * k, 16.5 * k, 'grip', 6)
+        return yp + (P4 + 20 - z) * k
+    rect(qx(0), pz(P4 + 20), W * k, H * k, 'panel', 3)
+    rect(qx(HANDLES[1]), pz(P4 + 18.2), 17.5 * k, 14 * k, 'grip', 6)
+    rect(qx(HANDLES[0]), pz(P4 + 18.2), 17.5 * k, 16.5 * k, 'grip', 6)
     for x in HOLES:
-        out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(23.3):.1f}" r="{2.7 * k:.1f}" class="screw"/>')
-    rect(qx(left + 2.3), pz(face), 16 * k, 13.5 * k, 'con', 2)
+        out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(P4 + 7.5):.1f}" r="{2.7 * k:.1f}" class="screw"/>')
+    rect(qx(left + 2.8), pz(face), 15 * k, 12.7 * k, 'con', 2)
     text(qx(left + 10.3), pz(face - 7), 'RJ45', 'w')
+    rect(qx(left + 20), pz(face + .3), 35.5 * k, 8.6 * k, 'con', 2)
     for x in (21.5, 39.5):
-        rect(qx(left + x), pz(face), 15 * k, 16 * k, 'con', 2)
-        text(qx(left + x + 7.5), pz(face - 7), 'USB', 'w')
+        text(qx(left + x + 7.5), pz(face - 5.3), 'USB', 'w')
+    rect(qx(40.5), pz(face - 3), 4 * k, 4 * k, 'grip', 3)
+    for x in (105, 108.3, 111.6):
+        out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(face - 5):.1f}" r="{1.3 * k:.1f}" class="led"/>')
+    line([(qx(42.5), pz(P4 + 20) - 6), (qx(42.5), pz(face - 3) - 1)], 'lead')
+    text(qx(42.5), pz(P4 + 20) - 10, T('boot button', 'Boot-Taster'), 's')
+    line([(qx(108.3), pz(P4 + 20) - 6), (qx(108.3), pz(face - 3.7) - 1)], 'lead')
+    text(qx(108.3), pz(P4 + 20) - 10, 'LEDs', 's')
     rect(qx(CF[0] - 2), pz(30.5), 54 * k, 10 * k, 'hole', 2)
     text(qx(CF[0] + 25), pz(24.5), T('CF cable', 'CF-Kabel'), 'w')
-    line([(qx(WINDOW[0]), pz(15.8) + 8), (qx(WINDOW[0]), pz(15.8) + 18), (qx(WINDOW[1]), pz(15.8) + 18), (qx(WINDOW[1]), pz(15.8) + 8)], 'dim')
-    text(qx(sum(WINDOW) / 2), pz(15.8) + 38, T('reachable with the housing closed', 'bei geschlossenem Gehäuse erreichbar'), 's')
-    text(40, pz(15.8) + 72, T('Heights of the Raspberry Pi from drawings, free space from the manual and photos. To be measured before the design.',
-                              'Höhen des Raspberry Pi aus Zeichnungen, freier Platz aus Handbuch und Fotos. Vor dem Entwurf wird nachgemessen.'), 's', 'start')
-    return pz(15.8) + 92, 1345
+    line([(qx(WINDOW[0]), pz(P4) + 8), (qx(WINDOW[0]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 8)], 'dim')
+    text(qx(sum(WINDOW) / 2), pz(P4) + 38, T('reachable with the housing closed', 'bei geschlossenem Gehäuse erreichbar'), 's')
+    text(40, pz(P4) + 72, T('Heights of the Raspberry Pi from drawings, panel of the ZVE measured to 0.5 mm. Everything is measured again before the design.',
+                              'Höhen des Raspberry Pi aus Zeichnungen, Slotblech der ZVE auf 0,5 mm gemessen. Vor dem Entwurf wird alles nachgemessen.'), 's', 'start')
+    return pz(P4) + 92, 1345
 
 
 def plugs():
@@ -506,27 +519,27 @@ def plugs():
     usb, left = PI - 16, 46.0            # lower end of the USB sockets, left edge of the Raspberry Pi
     text(40, 36, T('1. From the rear', '1. Von hinten'), 'h', 'start')
     text(40, 64, T('dashed: plug bodies, USB at most 8 mm thick', 'gestrichelt: Körper der Stecker, USB höchstens 8 mm dick'), 's', 'start')
-    for z in (-4.5, 15.8, 36.1):
+    for z in (P3, P4, P5):
         box(34, z, 82, 20, 'panel')
     text(qx(75), az(46), T('slot 5: KES', 'Steckplatz 5: KES'), 'b')
     text(qx(39), az(24.5), T('slot 4', 'Platz 4'), 'b')
     text(qx(36), az(10), T('slot 3:', 'Platz 3:'), 'b', 'start')
     text(qx(36), az(10) + 21, 'ZVE', 'b', 'start')
-    box(CENTR - 27, 0.5, 54, 12, 'busx', 6)
+    box(CENTR - 27, 1.7, 54, 10, 'busx', 6)
     text(qx(CENTR), az(6), 'Centronics', 't')
-    box(left + 2.3, PI - 13.5, 16, 13.5, 'con', 2)
+    box(left + 2.8, PI - 12.7, 15, 12.7, 'con', 2)
     box(left + 4.4, PI - 11, 11.8, 8.5, 'hole')
     text(qx(left + 10.3), az(PI + 1.2), 'RJ45', 't')
-    box(left + 3.6, PI - 12.7, 13.4, 11.5, 'body', 4)
+    box(left + 3.6, PI - 12.4, 13.4, 11.5, 'body', 4)
+    box(left + 20, PI - 8.3, 35.5, 8.6, 'con', 2)
+    text(qx(left + 38), az(PI + 1.2), T('USB, two ports', 'USB, zwei Anschlüsse'), 't')
+    text(qx(left + 38), az(PI - 12.6), T('lower ports covered', 'untere Anschlüsse verdeckt'), 's')
     for x in (21.5, 39.5):
-        box(left + x, usb, 15, 16, 'con', 2)
-        text(qx(left + x + 7.5), az(PI + 1.2), 'USB', 't')
-        for c in (4, 12):
-            box(left + x + .95, usb + c - 2.85, 13.1, 5.7, 'hole')
-            box(left + x - .5, usb + c - 3.95, 16, 7.9, 'body', 4)
+        box(left + x + .95, PI - 4 - 2.85, 13.1, 5.7, 'hole')
+        box(left + x - .5, PI - 4 - 3.95, 16, 7.9, 'body', 4)
     # section
-    y0 = az(-4.5) + 110
-    x1 = 520
+    y0 = az(P3) + 110
+    x1 = 580
 
     def ax(y):
         return x1 + y * s
@@ -540,33 +553,38 @@ def plugs():
     sb(0, -1.6, 40, 1.6, 'pcb')
     sb(0, 39, 40, 1.6, 'pcb')
     sb(0, KES, 40, 3, 'zve')
-    sb(0, .5, 13, 12, 'busx')
-    sb(-8, .5, 8, 12, 'busx')
-    sb(-2.5, -4.5, 2.5, 20, 'panel')
-    sb(-2.5, 36.1, 2.5, 6.9, 'panel')
-    sb(-2.5, PI + .3, 2.5, 35.8 - PI - .3, 'panel')
-    sb(23, 18.7, 17, 1.6, 'pcb')
-    sb(27.5, 20.3, 12.5, .8, 'busx')
-    sb(27.5, 21.1, 12.5, 8.5, 'part')
-    sb(27.5, 29.6, 12.5, 2.5, 'spare')
-    sb(.5, PI, 39.5, 1.6, 'pi')
-    for y in (3.5, 8.5, 13.5, 31.5, 36.5):
+    sb(0, .9, 13, 12.5, 'busx')
+    sb(-8, 2.3, 8, 9.3, 'busx')
+    sb(-2.5, P3, 2.5, 20, 'panel')
+    sb(-2.5, P3 + 18.5, 3.5, 1.5, 'panel')
+    sb(-2.5, P5, 2.5, 43 - P5, 'panel')
+    sb(-2.5, P5, 3.5, 1.5, 'panel')
+    sb(-2.5, P4, 2.5, PI - 8.3 - P4, 'panel')
+    sb(-2.5, PI + .3, 2.5, P4 + 19.7 - PI, 'panel')
+    sb(27, 18.7, 13, 1.6, 'pcb')
+    sb(31.5, 20.3, 8.5, 8.5, 'part')
+    sb(31.5, 28.8, 8.5, 2.5, 'spare')
+    sb(BACK + 3, PI, 40 - BACK - 3, 1.6, 'pi')
+    for y in (7.5, 12.5, 17.5, 35.5):
         sb(y, PI + 1.6, .6, 1, 'pin')
-    sb(-2.5, usb, 17.5, 16, 'con', 2)
-    text(ax(6.5), bz(usb + 8) + 6, T('USB socket', 'USB-Buchse'), 'w')
-    for c in (4, 12):
-        sb(-24.5, usb + c - 3.95, 22, 7.9, 'bodyf', 6)
-        text(ax(-13.5), bz(usb + c) + 6, T('USB plug', 'USB-Stecker'), 't')
-    for z, en, de in ((40, 'KES, slot 5', 'KES, Steckplatz 5'), (32.9, 'Raspberry Pi 4B', 'Raspberry Pi 4B'), (24.6, 'header', 'Steckleiste'),
+    sb(BACK, usb, 17.5, 16, 'con', 2)
+    text(ax(BACK + 8.7), bz(usb + 8) + 6, T('USB socket', 'USB-Buchse'), 'w')
+    sb(BACK - 22, PI - 4 - 3.95, 22, 7.9, 'bodyf', 6)
+    text(ax(BACK - 13.5), bz(PI - 4) + 6, T('USB plug', 'USB-Stecker'), 't')
+    for z, en, de in ((40, 'KES, slot 5', 'KES, Steckplatz 5'), (32.1, 'Raspberry Pi 4B', 'Raspberry Pi 4B'), (24.6, 'header', 'Steckleiste'),
                       (19.5, 'new card, slot 4', 'neue Karte, Steckplatz 4'), (-.8, 'ZVE, slot 3', 'ZVE, Steckplatz 3')):
         text(ax(41), bz(z) + 6, T(en, de), 'b', 'start')
-    text(ax(6.5), bz(5.8), 'Centronics', 's')
-    line([(ax(-3.2), bz(15.5)), (ax(-29), bz(15.5))], 'limit')
-    text(ax(-29.5), bz(15.5) + 6, T('panel of the ZVE 15.5', 'Slotblech ZVE 15,5'), 't', 'end')
-    text(ax(-29.5), bz(18.2) + 6, T('USB down to 16.1', 'USB bis 16,1'), 't', 'end')
-    text(40, bz(-4.5) + 40, T('Upper edge of the panel from photos, about ±1 mm. Position of the two USB ports estimated. To be measured before the design.',
-                              'Oberkante des Slotblechs aus Fotos, etwa ±1 mm. Lage der beiden USB-Anschlüsse geschätzt. Vor dem Entwurf wird nachgemessen.'), 's', 'start')
-    return bz(-4.5) + 60, 1260
+    text(ax(6.5), bz(6.5), 'Centronics', 's')
+    line([(ax(-3.2), bz(P3 + 20)), (ax(-29), bz(P3 + 20))], 'limit')
+    text(ax(-29.5), bz(P3 + 20) + 14, T('panel of the ZVE 16.0–16.5', 'Slotblech ZVE 16,0–16,5'), 't', 'end')
+    line([(ax(-3.2), bz(P4 + 2.5)), (ax(-29), bz(P4 + 2.5))], 'lead')
+    text(ax(-29.5), bz(P4 + 2.5) + 2, T('panel closed at the bottom', 'Blende unten geschlossen'), 't', 'end')
+    line([(ax(20), bz(13.5)), (ax(40), bz(13.5))], 'limit')
+    text(ax(41), bz(13.5) + 6, T('highest part of the ZVE 13.5', 'höchstes Teil der ZVE 13,5'), 's', 'start')
+    text(ax(41), bz(KES + .8) + 6, T('solder pins of the KES 36', 'Lötstifte der KES 36'), 's', 'start')
+    text(40, bz(P3) + 40, T('Panel of the ZVE measured to 0.5 mm. Its bent edge and the position of the USB ports are estimated. To be measured before the design.',
+                            'Slotblech der ZVE auf 0,5 mm gemessen. Seine umgebogene Kante und die Lage der USB-Anschlüsse sind geschätzt. Wird nachgemessen.'), 's', 'start')
+    return bz(P3) + 60, 1360
 
 
 if sys.argv[2] == 'panel':
