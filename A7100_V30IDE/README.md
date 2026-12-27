@@ -1,10 +1,10 @@
 # A7100_V30IDE
 
 Modification of a ZVE K2771 by Jens: NEC V30 at 15 MHz instead of the 8086, IDE interface on a piggyback board, separate 1 MiB SRAM
-board (A7100_SRAM), patched ROM. The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
+board (A7100_SRAM), [new ROM](rom/v30ide/README.md). The machine runs MUTOS 1700 with an own IDE driver. The unmodified card is in
 [`../original/`](../original/README.md).
 
-**Status (2026-12-26): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The [patched ROM](rom/README.md) is filed and explained. The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. The [new ROM](rom/v30ide/README.md) V2.6 is in the EPROMs since 2026-12-26, all tests GO. The timer error of V2.3 after cold starts is gone; its cause was the order in which the ROM read the timers ([proof](timer-test-floppy/README.md#results-of-version-12)).**
+**Status (2026-12-27): the [schematic](schematic/README.md) of the complete modified card is done ([PDF](schematic/A7100_V30IDE.pdf)). The IDE driver is [reviewed](mutos-ide-driver.md), its source stays out of the repository. The [boot floppy](boot-floppy/README.md) is filed and tested in the simulation. All data announced by Jens have arrived. The [new ROM](rom/v30ide/README.md) V2.6 is in the EPROMs since 2026-12-26, all tests GO, also after a cold start. The timer error of V2.3 after cold starts is gone; its cause was the order in which the ROM read the timers ([proof](timer-test-floppy/README.md#results-of-version-12)).**
 
 ## Folders
 
@@ -18,8 +18,7 @@ Folders are created when their data arrive.
 | [`zve-changes.md`](zve-changes.md) | all changes on the ZVE: cut tracks, wires, replaced or removed parts, jumpers | present |
 | [`memory-timing.md`](memory-timing.md) | measured memory accesses at 3.75 and 15 MHz with OPS and SRAM card, where the wait states come from | present |
 | [`cf-hotplug.md`](cf-hotplug.md) | why only SanDisk cards can be inserted during operation and why the master gets read errors, tests and proposals | present |
-| [`rom/`](rom/README.md) | patched ROM: images, tools of Jens, every patch explained | present |
-| [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | V2.6 is in the EPROMs of the machine (2026-12-26), all tests GO |
+| [`rom/v30ide/`](rom/v30ide/README.md) | **new ROM**: runs at 15 MHz, self test for this machine, boots from floppies and IDE. Sources, manual, tests. [Reasons and findings](rom/new-rom-plan.md), also if the machine can run [at 15 MHz only](rom/new-rom-plan.md#15-mhz-only) | V2.6 is in the EPROMs of the machine (2026-12-26), all tests GO, also after a cold start (2026-12-27) |
 | [`measure-floppy/`](measure-floppy/README.md) | floppy that measures the card at both clocks, with the results of the machine; start floppy that boots other floppies at 15 MHz | present |
 | [`timer-test-floppy/`](timer-test-floppy/README.md) | floppy that tests the timer chip at both clocks. It found the [cause](timer-test-floppy/README.md#cause) of the timer error after a cold start: the PIT holds only one latched value at a time | done (2026-12-25): 1.2 compared the old and the new order of the accesses on the machine, 1319 errors against 0 |
 | [`hardware-test-floppy/`](hardware-test-floppy/README.md) | floppy with 33 hardware tests like the Robotron floppy LACS, for a standard A7100 and for this machine, with a [reference manual](hardware-test-floppy/doc/Hardware-Test-V1.2.pdf) | 1.2 (2026-12-25), passes in the simulation and on the machine (2026-12-26: 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 also good; tests with plugs not run) |
@@ -39,12 +38,12 @@ Folders are created when their data arrive.
    (`../original/schematics/K2771.10/kicad/netlist/`), so that original and modification cannot drift apart.
 3. Check the list against the piggyback board, the ROM and the photos.
 4. Generate the schematic of the modified card and compare its netlist with the list. (Steps 1–4 done for the ZVE and the piggyback board.)
-5. Disassemble the ROM changes against the commented sources of V1.1. (Done: [rom/README.md](rom/README.md).)
+5. Disassemble the ROM changes against the commented sources of V1.1. (Done. The patched ROM is replaced by the [new ROM](rom/v30ide/README.md) and was removed on 2026-12-27.)
 
 ## Findings
 
 - **1 MiB RAM on real hardware:** the [photo of 2023-10-22](sram/pics/IMG_20231022_174628_436.jpg) shows `TOTAL MEMORY = 992K`, exactly what the simulation predicts for the
-  original ROM. The patched ROM then prints `BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST` and continues; the simulation of the patched image shows the same.
+  original ROM. The patched ROM used at that time then prints `BAD RAM OR UNEXPECTED RAM SIZE, SKIP PARITY TEST` and continues; the simulation of the patched image shows the same.
 - The same photo shows MUTOS 1700 V1.1 with 880k, `V30 IDE Based E000`, and two flash disks (master: IDE DOM, 125 MiB; slave: CF card, 977 MiB).
 - **PCLK:** the D71011 gives half the CPU clock, so the USART gets 7.5 MHz at its CLK input in fast mode (original 2.4576 MHz). That is more than the
   8251A is specified for (from memory, to be checked with the data sheet; the CMOS version MSM82C51A-2 allows 6.25 MHz). The baud rate comes from the PIT and does not change. The keyboard works at 15 MHz in MUTOS and SCP.

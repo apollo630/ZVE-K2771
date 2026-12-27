@@ -20,7 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "..", "build", "test")
 SIM = os.path.join(HERE, "..", "..", "..", "sim")
 ROM = os.path.join(HERE, "..", "build", "v30ide.rom")
-OLD_ROM = os.path.join(HERE, "..", "..", "ZVE-K2771.10.rom.patched")
+OLD_ROM = os.path.join(HERE, "..", "..", "..", "..", "original", "roms", "ROM_A7100", "ZVE-K2771.10", "ZVE-K2771.10.rom")
+# The ACT of the original ROM stops with 992 KByte, so the floppy is started from the monitor
+START_RAM = "--rom {old} --fd3 {ram} --on 'MONITOR  A 7100, V1.1' '~B:F3:_' "
 
 START = ["A C T - A7100 CONFIDENCE TEST, V2.6 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
@@ -165,11 +167,11 @@ CASES = [
     ("KES hangs", "--kes-op 1e6", ["KES . ? - - - - - NOGO", SLOW + ". ? - - - - - NOGO", "ROM FF", ":I0: . KINGSTON"] + NOGO + ["!:F0:"]),
     ("KES starts slowly", "--kes-start 900 --fd3 {floppy}", ["KES . . . . . . . GO", "BLOCKS GOOD"]),
     ("KES needs 1.3 ms after the reset", "--kes-start 0.8 --kes-first 0.5 --fd3 {floppy}", ["KES . . . . . . . GO", "BLOCKS GOOD"]),
-    # Floppy that runs the ROM in the RAM, started by the patched ROM
-    ("RAM floppy, then IDE", "--rom {old} --fd3 {ram} --hd0 {ide} --idle 30", RAM_COPY + IDE + BOOT + [KERNEL, "!NOGO", "!NO DEVICE"]),
-    ("RAM floppy, then another floppy", "--rom {old} --fd3 {ram} --change {floppy} --on STARTING '~~~^' --idle 30", RAM_COPY + BOOT + ["BOOTING FROM :F3:", "PARAMETER () BLOCKS GOOD", "!NOGO"]),
-    ("RAM floppy, fitted EPROMs too slow", "--rom {old} --fd3 {ram} --rom-slow 1000 --idle 30", ["V30IDE FROM RAM", "CPU 15.00 MHz . . ? ? . STAYING AT 3.69 MHz NOGO"] + NOGO),
-    ("RAM floppy, damaged", "--rom {old} --fd3 {badram}", ["LOADING", "THE FLOPPY IS DAMAGED", "!STARTING"]),
+    # Floppy that runs the ROM in the RAM, started by the original ROM V1.1
+    ("RAM floppy, then IDE", START_RAM + "--hd0 {ide} --idle 30", RAM_COPY + IDE + BOOT + [KERNEL, "!NOGO", "!NO DEVICE"]),
+    ("RAM floppy, then another floppy", START_RAM + "--change {floppy} --on STARTING '~~~^' --idle 30", RAM_COPY + BOOT + ["BOOTING FROM :F3:", "PARAMETER () BLOCKS GOOD", "!NOGO"]),
+    ("RAM floppy, fitted EPROMs too slow", START_RAM + "--rom-slow 1000 --idle 30", ["V30IDE FROM RAM", "CPU 15.00 MHz . . ? ? . STAYING AT 3.69 MHz NOGO"] + NOGO),
+    ("RAM floppy, damaged", START_RAM.replace("{ram}", "{badram}"), ["LOADING", "THE FLOPPY IS DAMAGED", "!STARTING"]),
     ("RAM floppy with OPS", "--ops 3 --fd3 {ram} --keys C " + AT + "B:F3:_", ["NO RAM AT F0000", "!LOADING"]),
     ("floppy with bad cylinders", "--fd-bad 3,10 --fd3 {floppy}", ["BOOTING FROM :F3:", "*Bad Read operation*", "*Break* at F800:"]),
 ]

@@ -11,7 +11,7 @@ import sys
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 EMU = "../sim/build/emu"
-OLD, NEW = "../rom/ZVE-K2771.10.rom.patched", "../rom/v30ide/build/v30ide.rom"
+OLD, NEW = "../../original/roms/ROM_A7100/ZVE-K2771.10/ZVE-K2771.10.rom", "../rom/v30ide/build/v30ide.rom"
 WAYS = ["ALL SLOW", "ALL 15MHz", "ONE SLOW", "ONE 15MHz"]
 ALL, FAST, LATCHED = set(WAYS), {"ALL 15MHz", "ONE 15MHz"}, {"ALL SLOW", "ALL 15MHz"}
 
@@ -23,7 +23,7 @@ SOME = "ALL"            # errors, but only in the rows ALL; in which of them, de
 LATCHES = "--pit-latches 3 "
 CASES = [
     ("PIT as on the card, new ROM", NEW, "", [None, SOME, None], [None, SOME, None], r"[+]"),
-    ("PIT as on the card, patched ROM", OLD, "", [None, SOME, None], [None, SOME, None], r"[+]"),
+    ("PIT as on the card, original ROM", OLD, "", [None, SOME, None], [None, SOME, None], r"[+]"),
     ("PIT that holds all values", NEW, LATCHES, NOTHING, NOTHING, None),
     ("timer 2: bit 5 is wrong in 1 of 100 readings", NEW, LATCHES + "--pit-bit 2,5,0.01", [None, ALL, None], NOTHING, r"-32\*"),
     ("timer 1: bit 3 is wrong in 1 of 100 readings", NEW, LATCHES + "--pit-bit 1,3,0.01", NOTHING, [None, ALL, None], r"[+-]6[0-8]\*"),
@@ -35,7 +35,8 @@ CASES = [
 
 def run(case):
     name, rom, options, pair2, pair1, size = case
-    text = subprocess.run([EMU, "--rom", rom, "--fd3", "timertest.img", "--seconds", "200", "--idle", "20", *options.split()], capture_output=True, text=True).stdout
+    start = ["--on", "MONITOR  A 7100", "~B:F3:_"] if rom == OLD else []    # its ACT stops with 992 KByte: start from the monitor
+    text = subprocess.run([EMU, "--rom", rom, "--fd3", "timertest.img", "--seconds", "200", "--idle", "20", *options.split(), *start], capture_output=True, text=True).stdout
     rows = []
     for line in text.splitlines():                      # columns: 0 time, 4 way, 13 to 27 three numbers, 29 sizes, 46 to 60 three numbers, 62 sizes
         found = re.search(r" s \| ( *\d+ )((?:ALL|ONE) (?:SLOW |15MHz))(.*)$", line)

@@ -72,7 +72,7 @@ def decoder(p):
 
 
 def eprom(p):
-    p.note(74, 200, "Patched ROM: other contents, same circuit. The differences are described in A7100_V30IDE/rom/README.md.")
+    p.note(74, 200, "New ROM: other contents, same circuit. Described in A7100_V30IDE/rom/v30ide/README.md.")
 
 
 def parallel(p):
@@ -148,7 +148,7 @@ CHANGES = (
     ("6", "3, 12", "EODI, EDDS", ("Two pins that the original does not use: EODI pin 12 = /AIOWC, EDDS pin 40 (PA4) = SELCLK. The other wires of",
                                    "the piggyback board join existing nets.")),
     ("7", "15", "X1:C11", ("IDE-LED on a contact that the original does not use.",)),
-    ("-", "9", "EPROMs", ("Patched ROM, no change of the circuit. GJDI (8288) and EDDS (8255) were replaced by the same type.",)),
+    ("-", "9", "EPROMs", ("New ROM, no change of the circuit. GJDI (8288) and EDDS (8255) were replaced by the same type.",)),
 )
 
 
@@ -228,7 +228,7 @@ o.BOXES.update({
     "cpu": (115, 32, 80, 36, ("CHANGED: V30 in maximum mode", "8288 for the system bus, 8288 for the local bus", "8289 bus arbiter")),
     "connectors": (325, 32, 70, 96, ("CHANGED: IDE LED on X1:C11", "X1: system bus MMS 16", "X2: local bus extension", "X4: test connector")),
     "decoder": (20, 172, 58, 34, ("CHANGED: /LB-ADR through the GAL", "PROM 74S571 for EPROM and ZPS", "chip selects of 00C0-00DE")),
-    "eprom": (84, 172, 58, 34, ("CHANGED contents: patched ROM", "4 x 2764", "F8000-FFFFF")),
+    "eprom": (84, 172, 58, 34, ("CHANGED contents: new ROM", "4 x 2764", "F8000-FFFFF")),
     "parallel": (276, 172, 58, 34, ("CHANGED: clock selection, soft reset", "8255", "X5: printer")),
     "inta": (20, 226, 58, 28, ("CHANGED: INTA glitch fix", "one-shot 10 ms")),
     "changes": (148, 226, 58, 28, ("NEW: list of all changes", "plugs BU1, BCN1, BCN3, BCN4")),

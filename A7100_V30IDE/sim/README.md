@@ -95,8 +95,8 @@ Runs a ROM image and programs from floppies in a fraction of the real time: the 
 
 ```
 mkdir -p build && cc -O2 -o build/emu emu.c
-./build/emu --rom ../rom/ZVE-K2771.10.rom.patched                                     # self test, ends in the monitor
-./build/emu --rom ../rom/ZVE-K2771.10.rom.patched --fd3 ../measure-floppy/measure.img  # floppy in F3
+./build/emu --rom ../rom/v30ide/build/v30ide.rom                                      # self test, ends in the monitor
+./build/emu --rom ../rom/v30ide/build/v30ide.rom --fd3 ../disk-images/cftest.img      # floppy in F3
 ./build/emu --rom ROM --fd3 SCP.IMG --keys '~~~~_~~DIR_'                               # types keys: _ = RETURN, ~ = wait 2 s
 ./build/emu --rom ROM --slow 15 ...                                                    # 15 MHz from the first instruction on
 ./build/emu --rom ../rom/v30ide/build/v30ide.rom --hd0 DISK --on 'MONITOR  A' 'B_'     # types B as soon as this text is on the screen
@@ -139,7 +139,7 @@ commands, ports and tones.
 The first two lines were used to adjust the model, the others are a check. The rule that had to be found: when a V30 jumps, it first finishes the prefetch that has begun, and the fetch at the new address starts six clocks later. So `LOOP` needs
 16 clocks per turn at an even address with one wait state, 20 at an odd one, and 21 in the SRAM card at 15 MHz.
 
-**What runs** (patched ROM, slow clock; with `--slow 15` and a [changed ROM](../rom/new-rom-plan.md#15-mhz-only), also completely at 15 MHz): ACT, monitor, SCP 1700 V2.2 (`DIR`, `PIP` with writing, BASIC), CP/K 86 V2.2,
+**What runs** (ROM V1.1 with patches for the 1 MiB card, slow clock; with `--slow 15` and a [changed ROM](../rom/new-rom-plan.md#15-mhz-only), also completely at 15 MHz): ACT, monitor, SCP 1700 V2.2 (`DIR`, `PIP` with writing, BASIC), CP/K 86 V2.2,
 the IDE boot loader and the MUTOS 1700 kernel until it starts its first program (no root file system for tests). The [new ROM](../rom/v30ide/README.md) starts all of them, too. The disk images are third-party software and not in the repository.
 
 `test_cpu.py` runs random instructions in `emu.c` and in Unicorn and compares registers, flags and memory: 0 differences in 2 × 30,000 instructions. Known differences between the 8086 and later CPUs are left out, clock counts cannot be compared.

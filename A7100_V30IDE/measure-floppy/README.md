@@ -15,7 +15,7 @@ Two small programs that start from a floppy, as preparation for a [new ROM](../r
 
 ## Results on the machine
 
-Photo of Jens, 2026-12-23. ZVE with V30, piggyback board V1.1, SRAM card, patched ROM in AT28C64 with 150 ns, KES, Gotek as F3.
+Photo of Jens, 2026-12-23. ZVE with V30, piggyback board V1.1, SRAM card, ROM V1.1 with patches for the RAM in AT28C64 with 150 ns, KES, Gotek as F3.
 
 ```
 IDE 0: ready after 2 ms, PQI IDE DiskOnModule, 125 MByte, 0 errors
@@ -55,7 +55,7 @@ IDE 1: ready after 2 ms, SanDisk SDCFH-128 , 122 MByte, 0 errors
 3. It takes about half a minute, 10 s more if the second IDE device is missing and its data lines float. Then the monitor is back.
 
 If it hangs, the last line on the screen tells where. A printer at the Centronics port should be off, it would get up to 32 characters (the ACT writes to it, too).
-The program needs a V30, 336 KByte of RAM and the ROM V1.1 (original or patched). With another ROM it leaves out the lines that call the ROM.
+The program needs a V30, 336 KByte of RAM and the ROM V1.1. With another ROM it leaves out the lines that call the ROM.
 
 ## What the lines mean
 
@@ -90,7 +90,7 @@ differ from those of the slow read), `other ROM`.
 3. The clock stays at 15 MHz until the next reset or until the system changes it.
 
 It opens the drive with a copy of the KES driver of the ROM, in which only the limit in `kes_reset` is higher, and then jumps into the boot routine of the ROM (F800:07A5, behind `find_device`) with the state that this routine expects.
-So the system starts as usual, only at 15 MHz. The program needs a V30 and the ROM V1.1 (original or patched), otherwise it stops with a message.
+So the system starts as usual, only at 15 MHz. The program needs a V30 and the ROM V1.1, otherwise it stops with a message.
 
 **Result on the machine (Jens, 2026-12-23): SCP 1700 and MUTOS 1700 both start at 15 MHz.** The simulation had shown the same. Before that, Jens had started SCP with the slow clock and switched to 15 MHz in BASIC (`OUT 206,132`, `OUT 206,148`);
 after that reading and writing a floppy worked (`PIP TEST.CMD=PIP.CMD[V]`, image compared). MUTOS has run at 15 MHz for several hours, also with floppies, without errors (Jens, 2026-12-23), so a second measurement with a warm machine is not needed.

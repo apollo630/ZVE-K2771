@@ -358,7 +358,7 @@ The jumpers of the modified card have the factory setting (Jens, 2026-12-22). Th
 ## 6. SRAM card
 
 - Design by Jens. Received on 2026-12-22 as `A7100_SRAM_V1.1.zip`, filed for information. Left out of the repository, still in the zip file in the shared project folder: KiCad backup files and footprint cache, zipped copy of the Gerber files,
-  the IDA database of the ROM (may contain licence data), the ROM files (identical to [`../rom/`](../A7100_V30IDE/rom)), duplicate photos and photos of the room. The date in the file of `DSC02661` is wrong.
+  the IDA database of the ROM (may contain licence data), the ROM files (the patched ROM V1.1, removed from the repository on 2026-12-27), duplicate photos and photos of the room. The date in the file of `DSC02661` is wrong.
 - Checked on 2026-12-22: the nets of the PCB file agree with the schematic drawing for address, data and control lines, and the fuse map `ctrl.jed` agrees with the equations in `ctrl.pld` (both read by hand). Not measured on hardware.
 - **SCP 1700 and CP/K:** the guess of Jens that the systems look for the end of the RAM without a limit is right (solved 2026-12-22). Examined on images of his disks "SCP 1700 V2.2" and "CP/K 86 V 2.2" (not in the repository, third-party software).
 - Switch between 896K and 1 MiB: the logic was checked for all input combinations; not built, not compiled.

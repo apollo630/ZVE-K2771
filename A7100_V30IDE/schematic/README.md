@@ -31,4 +31,4 @@ python3 A7100_V30IDE/tools/check_v30ide.py
 
 - The jumpers (dashed orange) show the factory setting of the A7100, which the modified card keeps.
 - Four additional SMD capacitors on the piggyback board are only mentioned as text, without a value.
-- The contents of the EPROMs differ ([patched ROM](../rom/README.md)), the circuit does not.
+- The contents of the EPROMs differ ([new ROM](../rom/v30ide/README.md)), the circuit does not.
