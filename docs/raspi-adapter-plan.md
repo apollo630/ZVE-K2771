@@ -25,7 +25,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
   [ATF1508AS](https://www.microchip.com/en-us/product/atf1508as) (5 V, 128 macrocells, in production) would need two or three chips [C] and leaves no room for recording bus cycles. It stays the fallback.
 - **The card is also the memory card on the system bus** (idea of Jens, 2026-12-27) and answers the KES out of the RAM in the Raspberry Pi. The SRAM card is no longer needed, see [KES](#access-of-the-kes-to-the-memory).
 - **Own card in slot 4, about 154 mm wide, short cable to the socket**, see [shape of the card](#shape-of-the-card-panel-and-socket-cable). +5 V and GND come from X1, the card has its own panel. The FPGA must be beside the Raspberry Pi: according to the [PiStorm FAQ](https://pistorm.github.io/faq/hardware/) extension cables fail there. Only the slow 5 V side uses the cable.
-- **RAM in the Raspberry Pi belongs to the basic function.** At 4.9 MHz an access to the SRAM card takes about 1000 ns (5 clocks) [C], today 468 ns [M]. An emulated CPU without own RAM would be slower at memory accesses than the present V30.
+- **RAM in the Raspberry Pi belongs to the basic function.** At 4.9 MHz an access to the SRAM card takes about 1000 ns (5 clocks) [C], today 468 ns [M]. An emulated CPU without own RAM would be slower at memory accesses than the present V30. The limit is the bus, not the Raspberry Pi, see [speed](#speed-and-origin-of-the-cpu-emulation).
 - **Compute Module 4.** GPIO directly at the processor, 4.7 mm high, Ethernet, HDMI, USB, eMMC, antenna socket; one USB 2.0 port; 1.4 A typical ([data sheet](https://pip-assets.raspberrypi.com/categories/634-raspberry-pi-compute-module-4/documents/RP-008168-DS-4-cm4-datasheet.pdf)). The USB sockets of a Raspberry Pi 4B are about [16 mm high](https://xemstudio.com/objects/raspberry-pi-4-b/), the slot allows 13.5 mm (manual of the ZVE), so it does not fit on a normal card. With a cut-out in the card it probably does, see [Raspberry Pi 4B on the final card](#raspberry-pi-4b-on-the-final-card).
   Pi 5 and CM5 are unsuitable: the RP1 adds typically 1 µs per access, reads at least twice that ([RP1 data sheet](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008370-DS-1-rp1-peripherals.pdf)).
 - **Linux first, bare metal only if measurements ask for it.** The emulator runs on a reserved core and is written without dependence on Linux.
@@ -83,6 +83,35 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
 - **Panel in one piece** over the whole width with both original screws and both handles: boot button, LEDs, USB-C, HDMI, RJ45, antenna, the opening for the CF cable, and a slot at the upper edge for the measuring cable. The earlier version with a removable cover is not needed any more, because nothing has to be plugged in through slot 4.
 - **Only one USB connector fits** into the 73 mm that the housing leaves open, if HDMI, RJ45, antenna and boot button stay there, too. The CM4 has only one USB port anyway. Decided by Jens (2026-12-27): USB-C, with an adapter for sticks and keyboards; the boot button also switches the port to device mode for the rescue.
 - To be checked with the socket board and the 1:1 print: height of the stack on the socket, loop and fold of the CPU cable between ZVE and KES while both cards are pushed in, distance from the panel to the CF adapter in the housing cover.
+
+## CPU cable: type, reflections, crosstalk
+
+Question of Jens, 2026-12-27.
+
+- **Type:** ordinary flat cable with 50 wires, 1.27 mm pitch, stranded 28 AWG, about 20 cm, two pressed plugs with 2.54 mm pitch and strain relief. An internal 50-wire SCSI flat cable has the same pitch and plugs ([SCSI-2, chapter 5](https://www.staff.uni-mainz.de/tacke/scsi/SCSI2-05.html)), but often it is too long and has more plugs. Round external SCSI cables are too stiff.
+- **Values:** 102 ohm between two GND wires, 4.86 ns/m, 47.5 pF/m ([3M 3365](https://www.farnell.com/datasheets/190363.pdf)) [D]. So 20 cm are 1 ns and about 10 pF.
+- **Calculated with [cable-noise.py](cable-noise.py) [C]:** 20 bus lines switch together, 35 signals and 15 GND wires. Simplified model, good for comparing, not for exact values.
+
+| Order of the wires | Series resistors | Largest noise on a quiet line | Noise on `CLK` | Bus settled |
+|---|---|---|---|---|
+| as the pins of the 8086, GND at the end | 47 ohm | 1.4–1.8 V, at `NMI` | 0.8–1.0 V | after more than 70 ns |
+| **groups between GND wires** | none | 0.4–0.9 V | 0.1 V | 35–66 ns |
+| **groups between GND wires** | **47 ohm** | **0.2–0.4 V** | below 0.1 V | 14–18 ns |
+
+- **Consequences for the design (D3):** the order of the wires is chosen by us, not taken from the socket. `CLK` lies between two GND wires; `NMI` and the other control lines are separated from the bus; bus lines in groups of two or three between GND wires. Series resistors of about 47 ohm on the card and on the socket board, level shifters with 3.3 V outputs and without needlessly fast edges.
+- Reflections are not critical: one clock lasts 203 ns. Only edges of `CLK` and `NMI` matter at every moment. `CLK` and `NMI` are checked with the oscilloscope in the test set-up (C3, C4).
+
+## Speed and origin of the CPU emulation
+
+Questions of Jens, 2026-12-27.
+
+- **Slower than today only without own RAM.** Then every memory access goes over the bus of the ZVE at 4.9 MHz. With the RAM in the Raspberry Pi only real inputs and outputs use the bus (KGS, KES, ports, EPROMs if selected). The speed of the emulated CPU does not depend on the 4.9 MHz.
+- **Rough estimate for a Raspberry Pi 4B with Linux: like a V30 with 150–300 MHz**, 10 to 20 times the present speed [C], to be measured in B2:
+  - `emu.c` with all its time calculations runs 41 million instructions per second on a server with a 2.3 GHz Xeon (784 million in 19.2 s, ROM V2.6 and boot of SCP at 200 MHz) [M]. The V30 at 15 MHz makes 0.96 million per second in the same simulation.
+  - Geekbench 6, one core: [Raspberry Pi 4 at 1.5 GHz 340](https://www.raspberrypi.com/news/benchmarking-raspberry-pi-5/), [a Xeon of this type 940](https://browser.geekbench.com/v6/cpu/baseline/1173153). So about 15 million per second.
+  - A core without the exact clock counting should be faster, a load on the other cores and accesses to the bus make it slower. Screen and floppy do not become faster.
+- **Free emulations of the V30:** [NEC core of MAME](https://git.redump.net/mame/plain/src/devices/cpu/nec/nec.cpp?h=xtal) (V20, V30, V33; BSD-3-Clause); [Neko Project II kai](https://github.com/AZO234/NP2kai) (PC-98, MIT licence, mentions the V30, not checked further); [MartyPC](https://github.com/dbalsom/martypc) (V20, preliminary).
+- **Recommendation: the own core out of `emu.c`** (B1). It already starts SCP and the kernel of MUTOS and knows the cards of the machine. It is checked with [test data recorded from a real V20](https://codeberg.org/virtualxt/v20), usually 10,000 tests per instruction. V20 and V30 have the same microcode except for the INTA cycles ([source](https://martypc.blogspot.com/2024/05/exploring-nec-v20-cpu.html)), the bus cycles differ. The MAME core is a second reference.
 
 ## Socket board
 
@@ -317,9 +346,9 @@ Each task fits into one thread. After each phase Jens decides about the next one
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
 | **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated · A5 space and supply: [list of measurements](#to-be-measured-before-the-design) filled in by Jens, 1:1 print, model of the socket board · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
-| **B Simulation** | B1 V30 core out of `emu.c`, instruction tests · B2 speed on a Pi 4 · B3 size and package of the MachXO2 · B4 pin list and protocol between Raspberry Pi and FPGA; pins are scarce, CPU, X1 and CF card must share lines · B5 read, write, READY, reset · B6 interrupts, HALT, NMI, minimum distances · B7 memory card for the KES, also together with CPU accesses · B8 FPGA design in the ZVE simulation · B9 IDE channel | self test ends with GO in the simulation |
+| **B Simulation** | B1 V30 core out of `emu.c`, tests with the recorded data of a V20 · B2 speed on a Pi 4 · B3 size and package of the MachXO2 · B4 pin list and protocol between Raspberry Pi and FPGA; pins are scarce, CPU, X1 and CF card must share lines · B5 read, write, READY, reset · B6 interrupts, HALT, NMI, minimum distances · B7 memory card for the KES, also together with CPU accesses · B8 FPGA design in the ZVE simulation · B9 IDE channel | self test ends with GO in the simulation |
 | **C Test set-up** | C1 socket board and flat cable · C2 test card for slot 4 with FPGA, level shifters and measuring header · C3 ZVE back to 4.9 MHz by plugging, reference measurement at the socket · C4 first bus cycles · C5 CPU emulated with the SRAM card, self test · C6 RAM in the Raspberry Pi without the SRAM card, KES test, SCP and MUTOS from floppy · C7 DOM as a file · C8 CF card · C9 start time and jitter, Linux or bare metal | MUTOS runs for several hours; no board is ordered before |
-| **D Board** | D1 schematic: supply and power-up order · D2 CM4 (own circuit or bought carrier), panel, recovery · D3 FPGA, level shifters, socket cable · D4 CF channel, LED, reset, reserve, measuring header · D5 independent check of the schematic · D6 mechanics, cable path, panel, 1:1 print fitted by Jens · D7 layout · D8 independent check of the layout · D9 production data, order by Jens · D10 start-up in steps | the board does everything the test set-up did |
+| **D Board** | D1 schematic: supply and power-up order · D2 CM4 (own circuit or bought carrier), panel, recovery · D3 FPGA, level shifters, socket cable with [order of the wires](#cpu-cable-type-reflections-crosstalk) · D4 CF channel, LED, reset, reserve, measuring header · D5 independent check of the schematic · D6 mechanics, cable path, panel, 1:1 print fitted by Jens · D7 layout · D8 independent check of the layout · D9 production data, order by Jens · D10 start-up in steps | the board does everything the test set-up did |
 | **E System** | E1 Linux: read-only, fast start, clean switching off, update with fallback · E2 configuration: ROM, RAM size, images · E3 clock switch and speeds · E4 web interface · E5 final soldering on the ZVE | – |
 
 Possible later: emulation of PIT and PPI, network for MUTOS, floppies as files.
