@@ -540,30 +540,11 @@ MUTOS has to write its buffers before every way of switching off or restarting, 
 
 **Remote switch-on, checked for side effects** (question of Jens, 2026-12-28): one, and it exists today, too.
 
-- **After a remote switch-on the RESET key does nothing** (tried by Jens, 2026-12-28). In normal operation it sometimes needs two or three short presses or one long press. According to the block diagram in the operating manual (p. 84) the key pulls `/AUX-RESET` directly, and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start. The cause is open, see [RESET key](#reset-key-of-the-front-board).
+- **After a remote switch-on the RESET key does nothing** (tried by Jens, 2026-12-28). In normal operation it sometimes needs two or three short presses or one long press. According to the block diagram in the operating manual (p. 84) the key pulls `/AUX-RESET` directly, and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start. The cause is open; possible causes and tests are in [front-board.md](front-board.md#reset-key-of-the-machine).
 - **Effect on the new card:** the reset by key is missing after such a start, as today. The reset of the web interface replaces it. A Linux that was halted for maintenance cannot be woken by RESET then, only by the mains switch.
 - The reset of the web interface does not use the key or the front board, it pulls `/INIT` at X1. So it works after every kind of start.
 - **Two rules for the emulator:** a switch-off that has begun is finished even if RESET is pressed meanwhile; and the write to PC5 is the very last step, because the voltage falls right after it.
 - The web interface cannot switch the machine on from standby. This stays with the V.24 interface, as decided.
-
-### RESET key of the front board
-
-Not a part of the new card, but found on the way (Jens, 2026-12-28). There is no circuit diagram of the front board; the photos of Jens show the parts and a piece of the solder side. They stay out of the repository.
-
-**Behaviour:** normal operation: two or three short presses or one long press. After a remote switch-on: no effect.
-
-- **"Short does not work, long works" fits a weak pull-down [C].** C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) holds `/AUX-RESET`. The key has to discharge it below the threshold of the 8284; the operating manual calls this "Kondensator-Entladung" (p. 86). A healthy output needs a few milliseconds. If it needs several 100 ms, the output is weak: aged Hall IC, too low supply of the key, or a bad connection.
-- **Supply of the key:** Hall ICs such as the [B 461 G](https://telcontar.net/KBK/HFO/Hall_ICs), used in keys of this kind, are specified for 4.75–5.25 V only [D]. Which IC is in this key is not known.
-- **Possible weak spot on the photo:** the blue wire for the HDD LED is soldered to the wide track around the key. Directly beside the joint the track looks interrupted or covered by flux. Not certain; an ohmmeter shows it.
-- **After a remote switch-on [C, a guess]:** if the V.24 signal for `SET-DC-ON` stays active after the start, it holds both flip-flops of the front board. If the key acts over one of them, and not directly as in the block diagram, it is blocked for this time.
-
-| Step | What | Result |
-|---|---|---|
-| 1 | After a remote switch-on hold the key for 5 s | works: only the weak output |
-| 2 | After a remote switch-on pull the V.24 plug, then press the key | works: the signal that stays active blocks the key |
-| 3 | Machine off: ohmmeter across the joint of the blue wire, from pad to pad of the wide track | must be 0 Ω |
-| 4 | Oscilloscope at `/AUX-RESET` (plus pole of C3 or 8284 pin 11), press the key | healthy: below 0.5 V within a few ms. Slow fall or a level of 1–3 V: weak output |
-| 5 | Supply of the key, after mains on and after a remote switch-on | 4.75–5.25 V in both cases |
 
 ### Daily states of the disk image
 
