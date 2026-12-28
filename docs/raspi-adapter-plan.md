@@ -637,7 +637,7 @@ No question is left that the rough planning needs. The [measurements](#to-be-mea
 
 ## Plan
 
-Each task fits into one thread. After each phase Jens decides about the next one. FPGA, schematic, layout and debugging: high effort; documentation and small programs: medium. **Nothing is started without the word of Jens.**
+Each task fits into one thread. After each phase Jens decides about the next one. FPGA, schematic, layout and debugging: high effort; documentation and small programs: medium. **Nothing is started without the word of Jens.** **All orders are placed by Jens himself** (rule of 2026-12-28); Claude only prepares parts lists and production data. The actual costs are kept in a list in the German version of the plan.
 
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
