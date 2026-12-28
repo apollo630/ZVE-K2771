@@ -331,7 +331,7 @@ def pi4():
     for x in (104.2, 198):
         box(x, 0, 8, 8, 'grip')                 # metal brackets between card and panel
         out.append(f'<circle cx="{qx(x + 4):.1f}" cy="{qy(4):.1f}" r="{1.2 * k:.1f}" class="screw"/>')
-    text(qx(219), qy(12), T('strip of the card', 'Streifen der Karte'), 's')
+    text(qx(214), qy(12), T('strip of the card', 'Streifen der Karte'), 's')
     box(0, -2.5, W, 2.5, 'panel')
     box(left + 1.8, -2.5, 17, 2.5, 'cut')
     box(left + 20.2, -2.5, 35.5, 2.5, 'cut')

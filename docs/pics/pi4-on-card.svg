@@ -101,7 +101,7 @@
 <circle cx="557.7" cy="1417.2" r="5.5" class="screw"/>
 <rect x="970.8" y="1398.8" width="36.8" height="36.8" rx="0" class="grip"/>
 <circle cx="989.2" cy="1417.2" r="5.5" class="screw"/>
-<text x="1067.4" y="1380.4" class="s" text-anchor="middle">strip of the card</text>
+<text x="1044.4" y="1380.4" class="s" text-anchor="middle">strip of the card</text>
 <rect x="60.0" y="1435.6" width="1205.2" height="11.5" rx="0" class="panel"/>
 <rect x="279.9" y="1435.6" width="78.2" height="11.5" rx="0" class="cut"/>
 <rect x="364.5" y="1435.6" width="163.3" height="11.5" rx="0" class="cut"/>
