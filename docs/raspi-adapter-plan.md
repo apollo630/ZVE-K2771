@@ -339,6 +339,24 @@ Checked without a finding: wires of the CPU cable (31 signals, 1 spare, 18 GND),
 
 The largest risks that remain: the 2 mm of space above and below the Raspberry Pi, its temperature, and the +5 V at slot 4. All three are measured before the card is ordered, the temperature in the machine only afterwards (F6).
 
+## Gaps and ideas (proposal, 2026-12-28)
+
+Jens asked whether something important was forgotten and which ideas should be taken into account now. **Proposal, his answer is open.**
+
+| | Topic | Proposal | Where |
+|---|---|---|---|
+| **Gap** | **The Raspberry Pi fails.** The ZVE in its original state has no IDE interface, so with the original 8086 and the SRAM card the machine starts from floppy only; the disk images can only be read on a PC | the rescue stick is a complete, bootable copy of system and images and is refreshed by the system itself; the second fitted card is the spare part; the way back to 8086 and SRAM card is described in the manual | G1, G6, E8 |
+| **Gap** | **A halted Raspberry Pi** (web interface, boot button) starts again only after switching the A7100 off and on | `GPIO3` = SCL Low wakes a halted Raspberry Pi 4 ([`WAKE_ON_GPIO`](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/eeprom-bootloader.adoc), default 1) [D]. The line goes to the FPGA anyway for the programming. The FPGA pulls it for a moment when `/INIT` comes from outside and the sign of life is missing | C1, C2 |
+| **Gap** | **Supply voltages and temperature** are not watched, although the supply is old and +5 V at slot 4 is one of the largest risks | a small ADC at the I²C bus for +5 V, +12 V (X1:B12, C12) and −12 V (X1:B14, C14, only over a divider with high resistance), and a temperature sensor near the Raspberry Pi; shown in the web interface with a warning | E1, E3, G4 |
+| Idea, card | small display or other extension | a free 4-pin I²C connector (3.3 V) | E3 |
+| Idea, software | **Console in the browser.** The emulator sees every character that goes to the KGS (ports 0200, 0202) and answers the USART of the keyboard itself. So the text can be shown in the browser, and keys can be sent. Graphics of the ABG are left out at first | second output and input of the emulator, provided for in B1; the screen of the A7100 works as before | B1, G4 |
+| Idea, software | **Debugger and logic analyser:** breakpoints, single step, memory, record of the last bus cycles from the FPGA | interface for it in the core from the beginning, also useful for the start-up in phase F | B1, C2, G4 |
+| Idea, software | **Daily states of the disk images**, back with one click | copies that share unchanged blocks; the file system of the data partition must be able to do this, so it is chosen in B3 | B3, G1 |
+| Later | **Switching on from the network.** The front board has a circuit for it: `SET-DC-ON`, circuit 125 of the V.24 interface of the ASP ([manual](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)). The mains switch stays on | a small external module with its own supply at the V.24 connector; not possible from the card, because it has no voltage then | – |
+| Later | 8087 | in the emulator; its interrupt has a place at IR0 of the PIC | – |
+
+Cost on the card: about 5–10 EUR [C]. The console in the browser gives full access to the operating system, so it is behind the password of the web interface.
+
 ## One card without a test card: critical check
 
 Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropped.** With it the final layout would again be a second, untested board; with one card exactly that is tested which is used later. Conditions:
@@ -369,12 +387,13 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 | X1: `/IORC`, `/IOWC`, `/BUSY`, `/INTA` | 4 |
 | X1: `/INT0`–`/INT7` | 8 |
 | Control of the level shifters | about 6 |
-| Raspberry Pi | about 23 |
+| Raspberry Pi, bus | about 23 |
+| Raspberry Pi, I²C (programming, wake-up) | 2 |
 | Driver of `/INIT`, oscillator, JTAG | 6 |
 | Debugging signals for the measuring header | 3 |
-| **Sum** | **about 107 of 114** |
+| **Sum** | **about 109 of 114** |
 
-- **Found in the review of 2026-12-28:** the 3 debugging signals, the 3 LEDs of the panel and the 3 spare inputs were missing in the count; with all of them it would be 113 of 114. So LEDs and spare inputs go to a port expander at the I²C bus of the Raspberry Pi (they are slow), only the debugging signals stay at the FPGA.
+- **Found in the review of 2026-12-28:** the 3 debugging signals, the 3 LEDs of the panel and the 3 spare inputs were missing in the count; with all of them it would be 113 of 114, or 115 with the two I²C pins, which were counted on 2026-12-28, too. So LEDs and spare inputs go to a port expander at the I²C bus of the Raspberry Pi (they are slow), only the debugging signals stay at the FPGA.
 - **Programming by the Raspberry Pi:** JTAG would need 4 more GPIO pins, which are not there. The MachXO2 can also be programmed over I²C ([reference design of Lattice](https://www.latticesemi.com/products/designsoftwareandip/intellectualproperty/referencedesigns/referencedesign04/machxo2i2cembeddedprogrammingaccessfirmware)) [D], on the bus that the clock chip needs anyway. To be checked in C1: whether an empty chip accepts this. The JTAG header stays for the first programming and as a rescue.
 - `QS0`, `QS1` and `RQ/GT0` of the CPU are left out: on the ZVE they only go to the test connector X4.
 - If pins are still short: `/INT0`–`/INT7` over a shift register, a delay of 1 µs does not matter there. A larger package (BGA) cannot be inspected or repaired by hand and is avoided.
@@ -578,7 +597,8 @@ No question is left that the rough planning needs. The [measurements](#to-be-mea
 | No. | Question | Proposal |
 |---|---|---|
 | 1 | For later, in task E5 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? | closed with two ports; open leaves only about 0.5 mm on each side |
-| 2 | Small FPGA board for the [link test](#review-of-2026-12-28) in phase B, about 20–30 EUR? | yes; decided at the end of phase A |
+| 2 | Shall the [gaps and ideas](#gaps-and-ideas-proposal-2026-12-28) be taken into the plan? | yes, the three gaps and the four ideas for card and software |
+| 3 | Small FPGA board for the [link test](#review-of-2026-12-28) in phase B, about 20–30 EUR? | yes; decided at the end of phase A |
 
 ## Plan
 
