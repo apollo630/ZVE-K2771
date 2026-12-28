@@ -366,7 +366,7 @@ Cost on the card: about 5–10 EUR [C].
 
 ### LEDs and display
 
-Questions of Jens, 2026-12-28. The meaning of the LEDs is a proposal, his answer is open.
+Questions of Jens, 2026-12-28. **Both decided by him on the same day.**
 
 | LED at the panel | Off | On | Flashing |
 |---|---|---|---|
@@ -376,7 +376,7 @@ Questions of Jens, 2026-12-28. The meaning of the LEDs is a proposal, his answer
 
 - READY uses the sign of life of the emulator, so it also works when Linux hangs. It shares one of the 3 debugging signals of the measuring header, no further FPGA pin is needed.
 - CF off does not replace `umount`: the emulator does not know if MUTOS still has the card mounted.
-- **No display** (recommendation): a module costs only about 7 USD ([0.91 inch](https://www.waveshare.com/0.91inch-oled-module.htm), 36 × 12.5 mm [D]), but in the visible part of the panel (39–112 mm) only about 10 mm are free, the panel is at the rear, and the web interface shows the same. The I²C connector stays for it. The Raspberry Pi gets a fixed name in the home network (mDNS), so its address need not be shown.
+- **No display:** a module costs only about 7 USD ([0.91 inch](https://www.waveshare.com/0.91inch-oled-module.htm), 36 × 12.5 mm [D]), but in the visible part of the panel (39–112 mm) only about 10 mm are free, the panel is at the rear, and the web interface shows the same. The I²C connector stays for it. The Raspberry Pi gets a fixed name in the home network (mDNS), so its address need not be shown.
 
 ### Link test: accessories
 
@@ -442,7 +442,7 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 | Debugging signals for the measuring header | 3 |
 | **Sum** | **about 111 of 114** |
 
-- **Found in the review of 2026-12-28:** the 3 debugging signals, the 3 LEDs of the panel and the 3 spare inputs were missing in the count; with all of them it would be 113 of 114, or 115 with the two I²C pins, which were counted on 2026-12-28, too. So LEDs and spare inputs go to a port expander at the I²C bus of the Raspberry Pi (they are slow), only the debugging signals stay at the FPGA.
+- **Found in the review of 2026-12-28:** the 3 debugging signals, the 3 LEDs of the panel and the 3 spare inputs were missing in the count; with all of them it would be 113 of 114, or 115 with the two I²C pins, which were counted on 2026-12-28, too. So two of the LEDs and the spare inputs go to a port expander at the I²C bus of the Raspberry Pi (they are slow), only the debugging signals stay at the FPGA; one of them also drives the LED READY, see [LEDs](#leds-and-display).
 - **Programming by the Raspberry Pi:** JTAG would need 4 more GPIO pins, which are not there. The MachXO2 can also be programmed over I²C ([reference design of Lattice](https://www.latticesemi.com/products/designsoftwareandip/intellectualproperty/referencedesigns/referencedesign04/machxo2i2cembeddedprogrammingaccessfirmware)) [D], on the bus that the clock chip needs anyway. To be checked in C1: whether an empty chip accepts this. The JTAG header stays for the first programming and as a rescue.
 - `QS0`, `QS1` and `RQ/GT0` of the CPU are left out: on the ZVE they only go to the test connector X4.
 - If pins are still short: `/INT0`–`/INT7` over a shift register, a delay of 1 µs does not matter there. A larger package (BGA) cannot be inspected or repaired by hand and is avoided.
