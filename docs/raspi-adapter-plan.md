@@ -1,6 +1,6 @@
 # Raspberry Pi in the 8086 socket: assessment and draft plan
 
-Status (2026-12-28): **draft, planning only, nothing is to be developed yet** (Jens). Answers to the questions of Jens of 2026-12-28 are included: [reset without a wire](#reset-over-init-no-wire-to-the-zve), [measuring header](#measuring-with-all-cards-in-place), [panel](#making-the-panel), [switching off and updates](#switching-off-write-protection-updates), [more ports](#more-ports-later). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
+Status (2026-12-28): **draft, planning only, nothing is to be developed yet** (Jens). Answers to the questions of Jens of 2026-12-28 are included: [reset without a wire](#reset-over-init-no-wire-to-the-zve), [measuring header](#measuring-with-all-cards-in-place), [panel](#making-the-panel), [switching off and updates](#switching-off-write-protection-updates), [more ports](#more-ports-later), [RUN LED](#run-led-as-bright-as-today). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
 Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** conclusion or estimate, not tested.
 
 ## Requirements of Jens (2026-12-27)
@@ -18,6 +18,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 11. Schematic and layout in the current KiCad, if possible without SMD parts, or SMD parts fitted by the manufacturer.
 12. The adapter board must be right the first time and have all connectors that will be needed later.
 13. Added in the evening: reserve for an emulation of more parts of the ZVE (timer, PIC), and no line of X1 may be missing in the end.
+14. Added on 2026-12-28: the `RUN` LED stays [as bright as today](#run-led-as-bright-as-today).
 
 ## Recommendations
 
@@ -278,12 +279,36 @@ Question of Jens, 2026-12-27: which lines of X1 could still be needed, so that t
 - **`/IORC` and `/IOWC` open a way out:** if the emulation of the CPU failed, the card could still serve a real V30 in the socket as RAM and as IDE controller with images and CF reader.
 - **An own bus master in slot 4 is not possible without a change of the backplane [C].** The priority chain runs KES (slot 5), KGS (6), ZVE (3), slot 7, slot 4. The ABG in slot 7 has no X1, so the chain is open there. It is not needed: all accesses of the emulated CPU go through the ZVE, which is a bus master already.
 - **X2 of slot 4** is the secondary bus of the KES with the floppy controller. It would only be needed to imitate the floppy station behind the real KES. Not planned, because floppies as files are emulated in Linux without any bus.
-- **RUN LED of the machine:** it is lit by the status lines `/S0`–`/S2`, the brighter the more bus cycles there are (operating manual, p. 87). With the RAM in the Raspberry Pi there are fewer, so it will probably be darker [C]. HALT stays red if the FPGA gives out the halt status.
+- **RUN LED of the machine:** needs no line of X1, see [RUN LED as bright as today](#run-led-as-bright-as-today).
 - **Reserve pads:** every line of X1 ends at least at a labelled hole, and so do the free pins of the FPGA behind a spare 5 V tolerant switch. A line that was forgotten then costs a wire, not a new card. The connector itself has through-hole pins that can be reached, too.
 - **After power-on all drivers are off** (resistors at their enable inputs) until the FPGA is configured, so that the card never disturbs the bus.
 
 **Emulating timer and PIC later** (question of Jens, 2026-12-27) needs no more hardware than these lines. The emulator works in software: it answers the ports of the timer itself, masks its input in the real PIC and makes the tick on its own, without cycles on the slow bus. The real PIC can stay as the collector for the sources that exist only on the ZVE (keyboard, BREAK, printer).
 An interrupt under MUTOS now needs about six bus accesses, roughly 10 µs [C, estimate]; the gain is small, but the preparation costs nothing.
+
+## RUN LED as bright as today
+
+Requirement of Jens, 2026-12-28: `RUN` must not become darker. **It needs no wire and no change of the ZVE, only logic in the FPGA.**
+
+- **How the LED works:** `/S0`–`/S2` go from the CPU socket to the front panel. The passive state is dark, HALT is red, all other codes are green; the share of time that is not passive gives the brightness (operating manual, p. 87).
+- **Why it would be darker:** accesses to the RAM in the Raspberry Pi never reach the socket. The FPGA cannot just give out a status for them: the same lines go to both 8288 and to the 8289 of the ZVE, and every status code starts a real bus cycle there.
+- **Solution: fill cycles.** While the emulated CPU runs and no real access is waiting, the FPGA fetches words from the EPROMs of the ZVE (F8000–FFFFF) and throws them away. The EPROMs are local, reading them has no side effects.
+- **HALT:** the FPGA gives out the halt status like the 8086 and makes no fill cycles, so the LED is red as today.
+- **The LED stays honest:** the emulator gives the FPGA a sign of life. If it stops, the fill cycles stop, too, and `RUN` goes dark.
+- **Never write in a fill cycle:** a write to F8000–FFFFF would let EPROM and CPU drive the data bus against each other.
+
+Checked in the simulation of the ZVE at 4.9 MHz, not yet on the machine:
+
+| Case | Result |
+|---|---|
+| Fill cycles without a pause | 1017 ns per cycle with 1 wait state, status active 71 % of the time |
+| Fill cycles with 2 idle clocks | status active 50 %. The pause sets the brightness |
+| For comparison: the CPU fetches from the system RAM without a pause | 1222 ns per cycle, status active 76 % |
+| System bus during fill cycles | never requested. A second bus master needs 580 ns per cycle with and without them, 400 cycles without an error |
+| RAM, PIC mask and interrupt acknowledge directly between fill cycles | 200 values and 20 vectors correct, every second vector after HALT (4 idle clocks before the acknowledge) |
+
+- **Price:** a real access waits at most for the end of the running fill cycle, about 1 µs. The RAM in the Raspberry Pi is not affected.
+- **Setting:** the present brightness is measured on the machine first (share of time in which `/S0`–`/S2` are not all High, in MUTOS at rest and under load), then the pause of the FPGA is set to it.
 
 ## One card without a test card: critical check
 
@@ -528,10 +553,10 @@ Each task fits into one thread. After each phase Jens decides about the next one
 |---|---|---|
 | **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated; also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
 | **B Raspberry Pi alone** | B1 V30 core out of `emu.c`, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only with two system areas, start time, clean and hard switching off · B4 web interface, first version · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards | it is fast enough and fits |
-| **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation | self test ends with GO in the simulation |
-| **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement | the machine runs with the CPU at the end of the cable |
+| **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances, [fill cycles for the RUN LED](#run-led-as-bright-as-today) · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation | self test ends with GO in the simulation |
+| **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement, also of the RUN LED | the machine runs with the CPU at the end of the cable |
 | **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
-| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 | MUTOS runs for several hours |
+| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test, RUN LED as bright as in D3 · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 | MUTOS runs for several hours |
 | **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, copies of the images · G2 configuration: ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
 
 Phases B, C and D do not depend on each other and can be done in any order. Possible later: emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
