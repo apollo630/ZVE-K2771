@@ -543,7 +543,7 @@ MUTOS has to write its buffers before every way of switching off or restarting, 
 
 **Remote switch-on, checked for side effects** (question of Jens, 2026-12-28): one, and it exists today, too.
 
-- **After a remote switch-on the RESET key does nothing** (tried by Jens, 2026-12-28). In normal operation it sometimes needs two or three short presses or one long press. According to the block diagram in the operating manual (p. 84) the key pulls `/AUX-RESET` directly, and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start. The cause is open; possible causes and tests are in [front-board.md](front-board.md#reset-key-of-the-machine).
+- **After a remote switch-on the RESET key does nothing** (tried by Jens, 2026-12-28). In normal operation it sometimes needs two or three short presses or one long press. The cause is on the front board: the soft reset of the ZVE works in this state, the contact of the key is worn, and the key acts over a circuit on the board, not directly on `/AUX-RESET`. Details and tests are in [front-board.md](front-board.md#reset-key-of-the-machine).
 - **Effect on the new card:** the reset by key is missing after such a start, as today. The reset of the web interface replaces it. A Linux that was halted for maintenance cannot be woken by RESET then, only by the mains switch.
 - The reset of the web interface does not use the key or the front board, it pulls `/INIT` at X1. So it works after every kind of start.
 - **Two rules for the emulator:** a switch-off that has begun is finished even if RESET is pressed meanwhile; and the write to PC5 is the very last step, because the voltage falls right after it.

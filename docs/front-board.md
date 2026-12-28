@@ -48,7 +48,7 @@ From both sides of the spare board, laid on top of each other [P]:
 
 ## RESET key of the machine
 
-**Behaviour [J], 2026-12-28:** in normal operation two or three short presses or one long press are needed. After a remote switch-on (`SET-DC-ON`) the key does nothing. According to the block diagram it pulls `/AUX-RESET` directly, and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start.
+**Behaviour [J], 2026-12-28:** in normal operation two or three short presses or one long press are needed. After a remote switch-on (`SET-DC-ON`) the key does nothing. The block diagram shows it directly at `/AUX-RESET`, which is not true (see below), and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start.
 
 The key was already unreliable before the change for the HDD LED [J]. So this change is not the cause.
 
@@ -58,18 +58,17 @@ The key was already unreliable before the change for the HDD LED [J]. So this ch
 |---|---|
 | **Worn contact of the key** | **proven for the key of the spare board** (1.5 to 10 kΩ instead of a few ohms), very probable for the key of the machine, which is the same type and has the same symptoms. With C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) and the pull-up R15 the line only falls slowly, and it may stop above the threshold of the 8284 [C]. This also fits the bad curve that Jens once saw at the output of the front board |
 | `SET-DC-ON` stays active and holds the flip-flops | excluded by the test with the pulled V.24 plug, provided that the open input of the ASP counts as inactive [C] |
-| The key does not act directly on `/AUX-RESET`, but over logic whose state is different after a remote switch-on | open. A worn contact does not explain why the key fails always after a remote switch-on, and only sometimes otherwise. From the photos the track of the key seems to end at a transistor beside X4, with a resistor on it (likely, partly hidden, not measured) [P]. Then the key acts over this transistor, and what 2.8 kΩ do depends on this stage. Step 3 and the schematic decide |
+| The key does not act directly on `/AUX-RESET`, but over a circuit whose state is different after a remote switch-on | **the first part is proven:** the signal pin has no contact to any pin of X4 (measured by Jens on the spare board, 2026-12-28). The block diagram is simplified here. From the photos the track of the key seems to end at a transistor beside X4, with a resistor on it [P]. What is different after a remote switch-on is open, the schematic has to show it |
 | Joint of the blue wire (HDD LED) | not the original cause. On the photo the GND track looks interrupted at this joint, or covered by flux; on the spare board it is whole. Worth a check when the board is out |
 
-Next steps. The points A and B and the contacts of X4 are marked in the picture `messpunkte-reset-taster.png` in the project files:
+Next steps. The points A and B are marked in the picture `messpunkte-reset-taster.png` in the project files:
 
 | Step | What | Result |
 |---|---|---|
 | 1 | Board out, ohmmeter: from the joint of the blue wire to pin 7 of the 74LS04 | must be 0 Ω |
 | 2 | Spare board, key pressed (Jens, 2026-12-28): 2.8 kΩ, after 20 presses 1.5 kΩ, **after isopropyl alcohol 10 kΩ**. **So do not clean the key of the machine.** Next: open the key of the spare board and renew the contact surface | below about 100 Ω: do the same on the board of the machine. Else replace the key |
-| 3 | Spare board: signal pin (A) to all 26 contacts of X4 | 0 Ω at one contact: the key acts directly on the line. Nowhere: there is logic in between |
-| 4 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
-| 5 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key, after mains on and after a remote switch-on | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
+| 3 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
+| 4 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key, after mains on and after a remote switch-on | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
 
 **Repair of a key with conductive rubber**
 
