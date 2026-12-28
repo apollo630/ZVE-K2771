@@ -142,9 +142,14 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
 
 Questions of Jens, 2026-12-28: manufacturer, material, print, handles, use of an existing panel.
 
-- **First choice: the panel of an OPS** (idea of Jens). It has the right size, screws and handles, bent edges that make it stiff, and no opening except a hole of a few millimetres in the middle (photo). The wide one is needed (20.32 mm, no. 1.56.700595.7/01), not the narrow one of slot 2. Jens' machine had such an OPS in slot 4 earlier.
-  Work: openings for RJ45 (17 × 16 mm), USB (35 × 12 mm) and the measuring header (65 × 7 mm), five small holes; drill and file with the 1:1 print glued on. The openings are larger than the plugs, so 0.5 mm of error is acceptable. By calculation its bent edges have at least 0.5 mm of distance to the sockets [C]. Try with a panel of cardboard first.
-- **New panel:** [Schaeffer AG](https://www.schaeffer-ag.de/en/industries/avid-hobbyists), Berlin, from one piece, no minimum order; aluminium, anodized, from [1.5 mm](https://www.schaeffer-ag.de/fpd-doc/en/fpd_elements_mainplate_material_alumnium.htm), engraved or UV printed [D]. 2 mm is proposed. About 40–80 EUR [C, guess]; the free program of the manufacturer shows the exact price. The handles come from the OPS panel, they are only screwed on.
+- **Recommended: a new panel, ordered.** Jens is not sure how well he can file and drill (2026-12-28), and the openings are difficult: only about 1.5 mm of metal remain above RJ45 and USB and about 2 mm below RJ45. The panel of slot 4 stays original, and the lettering is made with the panel.
+  - [Schaeffer AG](https://www.schaeffer-ag.de/en/industries/avid-hobbyists), Berlin, from one piece, no minimum order, usually [5–8 working days](https://www.schaeffer-ag.de/en/support/price-and-shipping), engraved or UV printed, tolerance [0.05–0.10 mm](https://www.schaeffer-ag.de/en/support/faq) [D].
+  - **About 60–90 EUR plus shipping** [C], from [their examples](https://www.schaeffer-ag.de/produkte/produktgalerie): 165 × 49 mm, 2 mm, engraved 57.94 EUR; 320 × 100 mm, 1.5 mm, printed 79.63 EUR [D, 2026-12-28]. Their free program shows the exact price.
+  - Proposal: aluminium 2 mm, natural anodized, black lettering, like the panels of ZVE, KES and OPS. Black with white lettering would match ABG and KGS.
+  - It is flat. The bent edges of the original panels are missing, so the brackets of the card must hold it on both sides of the openings and at the right end. On the other hand no bent edge comes near the sockets.
+  - **It is ordered last,** when the finished card with the Raspberry Pi is in the slot and a pattern of cardboard fits. Until then the tests run without a panel.
+- **The OPS panel in slot 4** (blank, wide version 20.32 mm, no. 1.56.700595.7/01; [present cards](../A7100_V30IDE/machine-configuration.md)) is the pattern for measuring and lends its two handles and screws. It is not changed.
+- **Reserve: file the OPS panel** (first idea of Jens). It has the right size and bent edges that make it stiff, and no opening except a hole of a few millimetres in the middle. Work: openings for RJ45 (17 × 16 mm), USB (35 × 12 mm) and the measuring header (65 × 7 mm), five small holes; drill and file with the 1:1 print glued on. The openings are larger than the plugs, so 0.5 mm of error is acceptable. By calculation its bent edges have at least 0.5 mm of distance to the sockets [C]. Its print (OPS K 3571, 256 k) would stay.
 - **Handles from a shop:** the present ones are a Robotron part. voelkner and Conrad were searched on 2026-12-28 and have nothing that fits, only handles for 2 or 3 U. A complete set with grey handles for 6 U and 4 HP exists ([Schroff 20818-025](https://de.farnell.com/schroff/20818-025/card-frame-plug-in-6u-4hp/dp/1455899), 21.28 EUR without VAT, 4 weeks), but looks different, and its screws would have to be compared.
 - In earlier drawings the two handles had different heights. This was an error of the drawing, the photos show equal handles.
 
@@ -420,9 +425,10 @@ Disadvantages:
 | Counter board for the test of socket board and cable | 5–10 |
 | Card with cut-out, 2 of 5 fitted | 250–350 |
 | Raspberry Pi 4B, 1 GB ([44.20 EUR](https://geizhals.de/raspberry-pi-4-modell-b-a2081093.html), 2026-12-27) to 2 GB | 45–85 |
-| Connectors, panel, cables | 50–70 |
+| Connectors, cables, small parts | 50–70 |
+| Panel, [ordered](#making-the-panel) | 60–90 |
 | Card reader and extension | about 21 |
-| **Everything** | **about 410–595** |
+| **Everything** | **about 470–685** |
 
 The first plan with test card and CM4 card would have cost about 845–1160 EUR. If the card has a fault that cannot be repaired by hand, a second run costs about 250–350 EUR. This is the risk that takes the place of the test card.
 
@@ -516,7 +522,7 @@ Step 5 separates faults of the bus from faults of the emulated CPU. The function
 
 | No. | What | Used for | Value from photos or data sheets |
 |---|---|---|---|
-| 1 | Panel, best at the OPS panel that will be used: length, height, distance and diameter of the screws, thickness, material (magnet), depth of the bent edges, position of the hole in the middle, fastening of the handles, distance to the board | panel | 262 × 20 mm, 255 mm |
+| 1 | Panel, at the OPS panel of slot 4: length, height, distance and diameter of the screws, thickness, material (magnet), depth of the bent edges, position of the hole in the middle, fastening of the handles, distance to the board | panel | 262 × 20 mm, 255 mm |
 | 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
 | 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (body of the Centronics connector, the white upright resistor networks beside it and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm; measured at the resistor network: 13.0–13.5 mm |
@@ -543,7 +549,7 @@ No question is left that the rough planning needs. The [measurements](#to-be-mea
 | No. | Question | Proposal |
 |---|---|---|
 | 1 | For later, in task E5 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? | closed with two ports; open leaves only about 0.5 mm on each side |
-| 2 | Is a wide OPS panel there that may be drilled, or shall a new one be made (asked on 2026-12-28)? | [OPS panel](#making-the-panel) |
+| 2 | Panel: order a new one, or file the OPS panel of slot 4 (asked on 2026-12-28)? | [order a new one](#making-the-panel), when the card is tested |
 
 ## Plan
 
@@ -556,7 +562,7 @@ Each task fits into one thread. After each phase Jens decides about the next one
 | **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances, [fill cycles for the RUN LED](#run-led-as-bright-as-today) · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation | self test ends with GO in the simulation |
 | **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement, also of the RUN LED | the machine runs with the CPU at the end of the cable |
 | **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
-| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test, RUN LED as bright as in D3 · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 | MUTOS runs for several hours |
+| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test, RUN LED as bright as in D3 · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 · F7 panel: pattern of cardboard at the finished card, then order by Jens | MUTOS runs for several hours |
 | **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, copies of the images · G2 configuration: ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
 
 Phases B, C and D do not depend on each other and can be done in any order. Possible later: emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
