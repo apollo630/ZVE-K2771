@@ -15,7 +15,7 @@ PODS = [
 ]
 FILL = ['#cfe3f5', '#fbe3c0', '#d5ecd2', '#e6dcf3', '#f8d3d0']
 P, X0, Y1, Y2, R = 52, 76, 262, 324, 19   # pitch, first column, rows, radius of a pin
-W, H = 2 * X0 + 24 * P, 536
+W, H = 2 * X0 + 25.9 * P, 536
 
 
 def t(en, de):
@@ -49,10 +49,15 @@ for n, (pod, step, sig) in enumerate(PODS):
         text(px + 6, Y1 - 30 if up else Y2 + 30, name, 18, 600, 'start' if up else 'end', turn=True)
     for y in (Y1, Y2):
         pin(x + 4 * P, y, 'GND', True)
+gx = X0 + 25.9 * P
+out.append(f'<rect x="{gx - 22}" y="{Y1 - 22}" width="44" height="{Y2 - Y1 + 44}" rx="22" fill="none" stroke="#1d2733" stroke-width="9"/>')
+text(gx, Y1 - 48, 'GND', 18, 700)
+text(gx, Y2 + 52, t('loop for the', 'Bügel für'), 15, color='#51606f')
+text(gx, Y2 + 71, t('oscilloscope', 'das Oszi'), 15, color='#51606f')
 a, b, y = X0, X0 + 24 * P, 470
 out.append(f'<path d="M{a} {y}H{b}M{a} {y - 7}v14M{b} {y - 7}v14" stroke="#51606f" stroke-width="2" fill="none"/>')
-text((a + b) / 2, y + 24, t('60.96 mm between the first and the last pin, slot in the panel about 65 × 7 mm',
-                            '60,96 mm vom ersten bis zum letzten Stift, Öffnung im Slotblech etwa 65 × 7 mm'), 17, color='#51606f')
+text((a + b) / 2, y + 24, t('60.96 mm between the first and the last pin, slot in the panel about 72 × 7 mm with the GND loop',
+                            '60,96 mm vom ersten bis zum letzten Stift, Öffnung im Slotblech etwa 72 × 7 mm mit Massebügel'), 17, color='#51606f')
 text((a + b) / 2, y + 48, t('Both pins of the last column of each pod are GND, one GND lead is enough, two are better',
                             'Beide Stifte der letzten Spalte jedes Pods sind GND, eine Masseleitung genügt, zwei sind besser'), 17, color='#51606f')
 print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="DejaVu Sans, Arial, sans-serif">'
