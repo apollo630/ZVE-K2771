@@ -184,16 +184,20 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
   **The long flat cable and the pin strip outside of the earlier plan are dropped**, no extra board is needed. In normal operation the housing cover protects the pins; it is taken off for measuring.
 - 40 channels cover all signals at the same time: 31 CPU signals, 6 of X1, 3 for debugging.
 - **The header follows the logic analyser** (Jens, 2026-12-27): it has 5 pods with 8 inputs each (0 to 7), followed by a GND connection that is required. So each pod gets a block of 2 × 5 pins: 8 signals and 2 GND. The numbers of the pods are printed on the card and the panel.
-- **Buffers and series resistors** (question of Jens, 2026-12-28: reflections and ringing?). Calculated with [probe-noise.py](probe-noise.py) for leads of 25 cm and 10 pF per input (assumption, to be compared with the manual of the analyser) [C]:
+- **Fit of the leads** (question of Jens, 2026-12-28: do they fit, and not too loosely?):
+  - The manufacturer of the analyser specifies its leads for standard square pins of 0.025" (0.64 mm) [D]. The opening is just under 1 mm (estimate of Jens); a photo shows a second sheet inside it, probably the spring that clamps the pin [C].
+  - So the header must have **square pins of 0.64 mm, gold plated, with a mating length of about 6 mm**, for example [Samtec TSW-125-08-G-D-RA](https://www.digikey.co.uk/en/products/detail/samtec-inc/TSW-125-08-G-D-RA/1101699) (5.84 mm, active on 2026-12-28 [D]). Thinner pins, as in headers with a pitch of 2 mm, are not allowed. The BKL 10120178 has only [4 mm](https://www.bkl-electronic.de/stiftleiste-2-x-25-polig-abgewinkelt-vergolde-raster-2-54mm-10120178), too short.
+  - **Tight is only the space side by side:** the sleeves are about 2.3 mm thick (photos, ± 0.3 mm), the pitch is 2.54 mm. At the pods the inputs are further apart, so that proves nothing. Test by Jens before E3: 10 leads as a block of 2 × 5 on a normal header (measurement 16). In the slot of 65 × 7 mm two rows of sleeves need about 64 × 5.1 mm.
+- **Buffers and series resistors** (question of Jens, 2026-12-28: reflections and ringing?). Calculated with [probe-noise.py](probe-noise.py) for leads of 25 cm, 3 pF per input (data sheet of the analyser [D]) and two GND leads per pod, as delivered [C]:
 
 | Series resistor | One line switches, for example `CLK` | Three lines switch | Seven lines switch |
 |---|---|---|---|
-| none | 0.6 V on a quiet line, rings for 20 ns | 1.9 V, more than 130 ns | 4.5 V, more than 140 ns |
-| 47 ohm | 0.5 V, 3 ns | 1.4 V, 110 ns | 3.4 V, more than 140 ns |
-| **220 ohm** | **0.25 V, 7 ns** | **0.8 V, 30 ns** | 1.8 V, 80 ns |
-| 330 ohm | 0.2 V, 11 ns | 0.65 V, 13 ns | 1.5 V, 60 ns |
+| none | 0.5 V on a quiet line, rings for 20 ns | 1.5 V, about 140 ns | 3.6 V, more than 140 ns |
+| 47 ohm | 0.4 V, 5 ns | 1.3 V, 105 ns | 2.9 V, more than 140 ns |
+| 220 ohm | 0.3 V, 5 ns | 0.8 V, 20 ns | 1.9 V, 90 ns |
+| **330 ohm** | **0.25 V, 5 ns** | **0.7 V, 20 ns** | **1.7 V, 60 ns** |
 
-  - The weak point is the single GND lead of a pod, which all 8 inputs share, not the reflection. At 4.9 MHz (203 ns per clock) it is uncritical with 220–330 ohm. Shortly after an edge of the address and data bus a quiet line of the same pod can show a false pulse; the bus is only read much later.
+  - The weak point are the GND leads of a pod, which all 8 inputs share, not the reflection. The second GND lead helps only a little, but both are plugged. At 4.9 MHz (203 ns per clock) it is uncritical with 330 ohm. Shortly after an edge of the address and data bus a quiet line of the same pod can show a false pulse; the bus is only read much later.
   - So `CLK` and the control lines share no pod with the bus, as in the table below.
   - **Three buffers of the type [SN74LVC16244A](https://www.ti.com/product/SN74LVC16244A)** (48 lines, 5 V tolerant inputs at 3.3 V, delay at most 4.1 ns [D]) drive the header. It would also work with resistors only, but with buffers the machine runs the same with and without the analyser, and a short circuit while plugging does no harm. The buffers can be switched off with a jumper.
   - The analyser sees clean logic levels then. Real levels and edges are measured with the oscilloscope at the socket board and the counter board (D3).
@@ -481,6 +485,7 @@ Step 5 separates faults of the bus from faults of the emulated CPU. The function
 | 13 | Slit for the CF card: width, height, distance from the rear wall of the cover; inside of the cover: distance from the bent edge of the large opening to the opening for TABL and to the left end of the slit | USB card reader | slit about 53 mm wide, 1–8 mm from the wall, at least 3–7 mm needed; 62–64 mm between edge and opening |
 | 14 | Free depth behind the cover: put a ball of modelling clay on the panel of the KGS and one on the edge of the large opening, screw the cover on, measure the thickness | USB card reader and its cable | at the KGS at least 16 mm, at the edge at least 5 mm |
 | 15 | +5 V on X1 (a11 against b13) with all cards running, at a card beside slot 4, best also at slot 4 itself; with the oscilloscope during a floppy access | supply of the Raspberry Pi | 5.0 V; at least 4.85 V needed |
+| 16 | Leads of the logic analyser: 10 leads as a block of 2 × 5 on a normal header (2.54 mm, pins 0.64 mm). Do all fit side by side, do they hold when pulled slightly? Thickness of the sleeves | measuring header | sleeves about 2.3 mm (± 0.3), at most 2.5 mm fit |
 
 Rows 3 and 10 (CF cable, CF adapter) are dropped since the CF card is used over USB.
 

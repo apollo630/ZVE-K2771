@@ -1,13 +1,13 @@
 """Leads of the logic analyser at the measuring header of the Raspberry Pi card (raspi-adapter-plan.md).
 
 One pod: 8 signal leads and 1 or 2 GND leads of 25 cm, as coupled inductances (0.28 uH each, coupling 0.6), input of the
-analyser 10 pF against the GND of the pod. Buffer 3.3 V, 20 ohm, edges of 1.5 ns. The quiet line is held Low by its buffer.
-Inductance, coupling and input capacitance are estimates, so the results are only good for comparing series resistors.
+analyser 3 pF (its data sheet) against the GND of the pod. Buffer 3.3 V, 20 ohm, edges of 1.5 ns. The quiet line is held Low by its buffer.
+Inductance and coupling are estimates, so the results are only good for comparing series resistors.
 
 Usage: python3 probe-noise.py      (needs numpy, about 10 seconds)"""
 import numpy as np
 
-LEAD, COUPLING, INPUT, VOLTS, RISE, DRIVER = 0.28e-6, 0.6, 10e-12, 3.3, 1.5e-9, 20
+LEAD, COUPLING, INPUT, VOLTS, RISE, DRIVER = 0.28e-6, 0.6, 3e-12, 3.3, 1.5e-9, 20
 DT, END, START = 2e-11, 150e-9, 5e-9
 
 
