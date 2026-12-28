@@ -79,7 +79,7 @@ Jens does not want to solder anything to the ZVE after it is back in its origina
 Questions of Jens, 2026-12-28.
 
 - **`OFF` is a convenience, not a condition.** Caught by the emulator it closes the images and stops Linux. If it is not possible (mains switch, crash, fan failure), the read-only system cannot be damaged, because it is never written in operation. That is the reason for the write protection, it is not a protection against attacks.
-- **Images** lie on a partition of their own. The emulator reports a written sector or a flush only when the data are on the card, and nothing stays in a buffer of Linux for longer than about 1 s. A hard switch-off is then about as risky as today with the DOM: what MUTOS has not written yet is lost. SD cards can lose more at a power failure than the block that is being written [C], so the image is also copied to another place regularly (G1).
+- **Images** lie on a partition of their own. The emulator reports a written sector or a flush only when the data are on the card, and nothing stays in a buffer of Linux for longer than about 1 s. A hard switch-off is then about as risky as today with the DOM: what MUTOS has not written yet is lost. SD cards can lose more at a power failure than the block that is being written [C], so there are daily states and a download of the image in the web interface (G1).
 - **Two more ways to stop cleanly:** the web interface, and the boot button pressed for 3 s in operation. Both switch off the whole machine like `OFF`, see [switching on, off and reset](#switching-on-off-and-reset).
 - **Security updates:** the write protection does not have to be removed for them. There are **two system areas, A and B**: the update is written into the area that is not running, and the next start tries it. The bootloader of the Raspberry Pi has this built in ([`autoboot.txt`, `tryboot_a_b`](https://www.raspberrypi.com/documentation/computers/config_txt.html)) [D]. A power failure during the update does no harm. An UNLOCK/LOCK port, as Jens proposed, is possible, too, but then the running system is open for writing for minutes.
 - **Decided by Jens on 2026-12-28: security updates run automatically.** Planned (B3, G1):
@@ -281,16 +281,19 @@ Question of Jens, 2026-12-27: which lines of X1 could still be needed, so that t
 | **`/IORC`, `/IOWC`** | c1, c2 | the card can answer I/O addresses itself | **new, to the FPGA** |
 | **`/INT0`–`/INT7`** | a/b/c 7–9 (b9 is GND) | emulated PIC sees the interrupts of the other cards; emulated devices can raise interrupts in the real PIC | to the FPGA, **both directions** (open drain) |
 | **`/BUSY`, `/INTA`** | b3, c3 | shows who uses the bus, debugging; reserve for an emulated slave PIC | **new, to the FPGA** |
-| `/BREQ`, `/CBRQ`, `/BCLK`, `/CCLK` | c4, b4, b1, c26 | only if the card itself becomes a bus master | reserve pads |
-| `/LOCK`, `/INH1`, `/INH2`, `/ADR14`–`/ADR17` | a26, b15, c15, c23, a24, b24, a25 | not used by any card of the A7100 (p. 28); `/ADR14`–`/ADR17` are held inactive on the backplane | reserve pads |
+| **`/CBRQ`, `/BCLK`** | b4, b1 | with `/BUSY` they show the arbitration between ZVE and KES (p. 28): which master waits for the bus | **to the FPGA since 2026-12-28**, read only. `/BCLK` is the clock of all arbiters, so it gets a series resistor directly at X1 |
+| `/BREQ`, `/CCLK` | c4, c26 | `/BREQ` belongs to a parallel arbiter (p. 73), the A7100 works with the serial chain; no use for `/CCLK` | reserve pads |
+| `/LOCK`, `/INH1`, `/INH2` | a26, b15, c15 | not used by any card of the A7100 | open solder bridges beside the last 3 free pins of the FPGA (behind the 5 V tolerant switch): a drop of solder instead of a wire |
+| `/ADR14`–`/ADR17` | c23, a24, b24, a25 | held inactive on the backplane | reserve pads |
 | +5 V, GND | a11, a12, a14, a15, c24, c25; b2, b6, b9, b13, b17, b20, b23, b26, b29, b32 | supply | all contacts connected |
 | +12 V | b12, c12 | [supply monitoring](#gaps-and-ideas); reserve: a step-down module for the Raspberry Pi, if +5 V is too low at slot 4 | divider, reserve pads |
 | −12 V | b14, c14 | [supply monitoring](#gaps-and-ideas) | divider with high resistance |
 | reserved lines | a6, c6, a13, c13 | – | not connected |
 | `/PFIN`, ALE | a5, c5 | exist only on the ZVE, no line on the backplane | not available in slot 4. A power fail can still arrive as `NMI` at the CPU socket |
 
-- **Checked again contact by contact on 2026-12-28** (question of Jens): table p. 72, board file of the SRAM card and netlist of the ZVE agree in all contacts that they use. 54 contacts go to the FPGA, 42 do not: bridge a3–a4; 11 reserve pads (b1, b4, c4, c26, a26, b15, c15, c23, a24, b24, a25); +12 V, −12 V (2 each); +5 V (6); GND (10); reserved (a6, c6, a13, c13); no bus connection (a5, b5, c5, a10, b11).
-  The SRAM card uses 58 contacts. **14 contacts at the FPGA are not proved by the SRAM card in the machine:** `/INT0`–`/INT7`, `/INIT`, `/IORC`, `/IOWC`, `/BUSY`, `/INTA` (manual and netlist of the ZVE agree) and c11 (free in both). They are checked one by one in E4.
+- **Checked again contact by contact on 2026-12-28** (question of Jens): table p. 72, board file of the SRAM card and netlist of the ZVE agree in all contacts that they use. With `/CBRQ` and `/BCLK` 56 contacts go to the FPGA, 40 do not: bridge a3–a4; 3 solder bridges (a26, b15, c15); 6 reserve pads (c4, c26, c23, a24, b24, a25); +12 V, −12 V (2 each); +5 V (6); GND (10); reserved (a6, c6, a13, c13); no bus connection (a5, b5, c5, a10, b11).
+  The SRAM card uses 58 contacts. **16 contacts at the FPGA are not proved by the SRAM card in the machine:** `/INT0`–`/INT7`, `/INIT`, `/IORC`, `/IOWC`, `/BUSY`, `/INTA`, `/CBRQ`, `/BCLK` (manual and netlist of the ZVE agree) and c11 (free in both). They are checked one by one in E4.
+- **Fixed connection or pad?** (question of Jens, 2026-12-28) All 11 reserve lines do not fit, about 5 pins were free. The two with a use are connected; they show the case that is the largest risk in the logic, KES and emulated CPU waiting for each other. The last 3 pins stay free for the final pin list (C1). If C1 needs more, `/BCLK` goes back to a pad first.
 - **`/IORC` and `/IOWC` open a way out:** if the emulation of the CPU failed, the card could still serve a real V30 in the socket as RAM and as IDE controller with images and CF reader.
 - **An own bus master in slot 4 is not possible without a change of the backplane [C].** The priority chain runs KES (slot 5), KGS (6), ZVE (3), slot 7, slot 4. The ABG in slot 7 has no X1, so the chain is open there. It is not needed: all accesses of the emulated CPU go through the ZVE, which is a bus master already.
 - **X2 of slot 4** is the secondary bus of the KES with the floppy controller. It would only be needed to imitate the floppy station behind the real KES. Not planned, because floppies as files are emulated in Linux without any bus.
@@ -355,9 +358,9 @@ Jens asked on 2026-12-28 whether something important was forgotten and which ide
 | 8087 | **accepted, for later** | in the emulator; its interrupt has a place at IR0 of the PIC. Nothing on the card | after G |
 | Small FPGA board for the link test | **accepted** | see [accessories](#link-test-accessories) | B6 |
 | Switching on from the network | dropped | Jens already does it with a PC over the V.24 interface (`SET-DC-ON`, circuit 125, [manual](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)); it keeps working | – |
-| The Raspberry Pi fails | proposal explained, answer open | [spare parts](#spare-parts) | E8, G1, G6 |
-| Switching on, off, reset; waking a halted Raspberry Pi | proposal explained, answer open | [table](#switching-on-off-and-reset) | C1, C2, B4, G4 |
-| Daily states of the disk image | proposal explained, answer open | [states](#daily-states-of-the-disk-image) | B3, G1 |
+| Spare concept if the Raspberry Pi fails (stick that refreshes itself, way back to the 8086) | **rejected** | the boot button and a rescue stick made by hand stay, as planned before | – |
+| Switching on, off, reset; waking a halted Raspberry Pi | **decided** | [table](#switching-on-off-and-reset) | C1, C2, B4, G4 |
+| Daily states of the disk image | **decided** | [states](#daily-states-of-the-disk-image) | B3, G1 |
 
 Cost on the card: about 5–10 EUR [C].
 
@@ -366,17 +369,6 @@ Cost on the card: about 5–10 EUR [C].
 - A board such as the Tang Nano 9K has the programmer on it ([maker](https://en.wiki.sipeed.com/hardware/en/tang/Tang-Nano-9K/Nano-9K.html)) [D]. Needed in addition: a USB-C cable, pin strips (often delivered unsoldered, about 48 pins to solder), about 30 short wires with female ends; together about 5 EUR [C]. The Raspberry Pi supplies and programs it over USB; the tools (Yosys, nextpnr, openFPGALoader) are free.
 - **Pins 79–86 have 1.8 V** and must not be connected to the Raspberry Pi ([guide](https://learn.lushaylabs.com/getting-setup-with-the-tang-nano-9k/)) [D]. Before buying: check the pin list for about 25 free pins with 3.3 V, and that the board is still sold.
 - It tests protocol, speed and delays. It does not find faults in the layout or the pin numbers of the card; E4 and E7 are there for that.
-
-### Spare parts
-
-The FPGA cannot replace the Raspberry Pi: CPU and RAM are in the Raspberry Pi, the FPGA has only a few KByte of memory.
-
-| Defect | Way out |
-|---|---|
-| SD card, or its Linux | the rescue stick stays in the second USB port. It is a complete, bootable copy of system and images and refreshed by the system itself. The Raspberry Pi starts from it if the SD card cannot be read, or with the boot button. Nothing is taken out |
-| Raspberry Pi | a new Pi 4B on the same card, with the same SD card or stick |
-| Card | the second fitted card |
-| Until the spare part is there | original 8086 back into the socket, SRAM card in. The ZVE in its original state has no IDE interface, so the machine starts from floppy only; the images can be read on a PC. The way is described in the manual and tried once in F2 |
 
 ### Switching on, off and reset
 
@@ -389,7 +381,7 @@ The FPGA cannot replace the Raspberry Pi: CPU and RAM are in the Raspberry Pi, t
 | Web interface "reset" | the card pulls `/INIT`, same effect as the RESET key |
 | Web interface "restart Linux" | images closed, Linux starts again, then a reset of the A7100 |
 | Linux is halted (only for maintenance) | RESET wakes it: `GPIO3` = SCL Low starts a halted Raspberry Pi 4 ([`WAKE_ON_GPIO`](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/eeprom-bootloader.adoc), default 1) [D]. The FPGA pulls the line for a moment when `/INIT` comes from outside and the sign of life is missing. The line goes to the FPGA anyway |
-| Mains switch off without `OFF` | no danger for Linux (read-only). The images lose what MUTOS has not written yet, as with the DOM today. A small risk remains if the SD card is just writing [C]; stick and daily states are the protection |
+| Mains switch off without `OFF` | no danger for Linux (read-only). The images lose what MUTOS has not written yet, as with the DOM today. A small risk remains if the SD card is just writing [C]; daily states and a download of the image are the protection |
 
 MUTOS has to write its buffers before every way of switching off or restarting, as today; the emulator cannot do this for it.
 
@@ -398,7 +390,7 @@ MUTOS has to write its buffers before every way of switching off or restarting, 
 - **What:** the image that replaces the DOM (125 MiB). The CF card is saved as an image only on request in the web interface.
 - **When:** at the first start of a day, before the emulated CPU starts. The image is at rest then, and it also works after a hard switch-off. In addition a button "save now".
 - **How many:** proposal 14 daily and 12 monthly states, at most 3.3 GB even as full copies. With a file system that shares unchanged blocks a copy takes no noticeable time; it is chosen in B3.
-- Going back restarts the emulated CPU. The states lie on the same SD card, so they protect against mistakes, not against a defect; the stick is there for that.
+- Going back restarts the emulated CPU. The states lie on the same SD card, so they protect against mistakes, not against a defect. For that the image can be downloaded in the web interface.
 
 ## One card without a test card: critical check
 
@@ -427,14 +419,14 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 | CPU socket: `AD0`–`AD15`, `A16`–`A19`, `/BHE`, `/S0`–`/S2`, `CLK`, `READY`, `RESET`, `INTR`, `NMI`, `/TEST`, `/LOCK` | 31 |
 | X1: 20 lines for address, then data | 20 |
 | X1: `/BHEN`, `/MRDC`, `/MWTC`, `/XACK`, `/INIT`, LED | 6 |
-| X1: `/IORC`, `/IOWC`, `/BUSY`, `/INTA` | 4 |
+| X1: `/IORC`, `/IOWC`, `/BUSY`, `/INTA`, `/CBRQ`, `/BCLK` | 6 |
 | X1: `/INT0`–`/INT7` | 8 |
 | Control of the level shifters | about 6 |
 | Raspberry Pi, bus | about 23 |
 | Raspberry Pi, I²C (programming, wake-up) | 2 |
 | Driver of `/INIT`, oscillator, JTAG | 6 |
 | Debugging signals for the measuring header | 3 |
-| **Sum** | **about 109 of 114** |
+| **Sum** | **about 111 of 114** |
 
 - **Found in the review of 2026-12-28:** the 3 debugging signals, the 3 LEDs of the panel and the 3 spare inputs were missing in the count; with all of them it would be 113 of 114, or 115 with the two I²C pins, which were counted on 2026-12-28, too. So LEDs and spare inputs go to a port expander at the I²C bus of the Raspberry Pi (they are slow), only the debugging signals stay at the FPGA.
 - **Programming by the Raspberry Pi:** JTAG would need 4 more GPIO pins, which are not there. The MachXO2 can also be programmed over I²C ([reference design of Lattice](https://www.latticesemi.com/products/designsoftwareandip/intellectualproperty/referencedesigns/referencedesign04/machxo2i2cembeddedprogrammingaccessfirmware)) [D], on the bus that the clock chip needs anyway. To be checked in C1: whether an empty chip accepts this. The JTAG header stays for the first programming and as a rescue.
@@ -642,7 +634,6 @@ No question is left that the rough planning needs. The [measurements](#to-be-mea
 | No. | Question | Proposal |
 |---|---|---|
 | 1 | For later, in task E5 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? | closed with two ports; open leaves only about 0.5 mm on each side |
-| 2 | Do the ways for [spare parts](#spare-parts), [switching on, off and reset](#switching-on-off-and-reset) and the [daily states](#daily-states-of-the-disk-image) fit? | yes, as described |
 
 ## Plan
 
@@ -651,11 +642,11 @@ Each task fits into one thread. After each phase Jens decides about the next one
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
 | **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated; also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
-| **B Raspberry Pi alone** | B1 V30 core out of `emu.c` with a brake for the slow clock, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only with two system areas, start time, clean and hard switching off · B4 web interface, first version · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards · B6 [link test](#review-of-2026-12-28) between Raspberry Pi and a small FPGA board, protocol from C1 | it is fast enough and fits, the link works |
+| **B Raspberry Pi alone** | B1 V30 core out of `emu.c` with a brake for the slow clock and an interface for debugger and console, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only with two system areas, start time, clean and hard switching off · B4 web interface, first version, with [switching off and reset](#switching-on-off-and-reset) · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards · B6 [link test](#review-of-2026-12-28) between Raspberry Pi and a small FPGA board, protocol from C1 | it is fast enough and fits, the link works |
 | **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances, [fill cycles for the RUN LED](#run-led-as-bright-as-today) · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation | self test ends with GO in the simulation |
 | **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement, also of the RUN LED | the machine runs with the CPU at the end of the cable |
-| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
+| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO`, solder bridges and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, supply monitoring, I²C connector, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
 | **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test, RUN LED as bright as in D3 · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 · F7 panel: pattern of cardboard at the finished card, then order by Jens | MUTOS runs for several hours |
-| **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, copies of the images · G2 configuration: ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds, final setting · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
+| **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, [daily states](#daily-states-of-the-disk-image) of the image · G2 configuration: ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds, final setting · G4 web interface complete: console, debugger, bus record, voltages and temperature · G5 final soldering on the ZVE · G6 manual | – |
 
-Phases B, C and D can be done in any order, with one exception: B6 needs the protocol of C1. The card (E) needs all of them. Possible later: emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
+Phases B, C and D can be done in any order, with one exception: B6 needs the protocol of C1. The card (E) needs all of them. Possible later: 8087, emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
