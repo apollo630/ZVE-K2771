@@ -278,7 +278,7 @@ X1:C11 → front panel board A8 (its connection to B9 was cut) → driver transi
 because the CPU runs during a disk access. [J] The [original front board](../original/pics/A7100-front-board.jpg) before the change has a red LED only for HALT (Jens, 2026-12-24).
 
 **X1:C11 is free** (checked 2026-12-22): the operating manual p. 72 lists it as "keine Busverbindung", and the netlist has no connection there. The neighbours are
-C10 = `/INIT` and C12 = +12 V. The contacts of the front panel board cannot be checked, we have no circuit diagram of it.
+C10 = `/INIT` and C12 = +12 V. The contacts of the front panel board cannot be checked against an original circuit diagram, we have only a [draft](../original/front-board/README.md) of our own.
 
 ### Divide error (solved)
 

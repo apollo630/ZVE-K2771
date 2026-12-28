@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "zve")(type "KiCad")(uri "${KIPRJMOD}/zve.kicad_sym")(options "")(descr "ZVE K2771 Robotron types"))
+)
