@@ -108,7 +108,7 @@ def assign_refs(plist):
 
 
 class Design(g.Design):
-    date, rev = "2026-12-28", "draft 3"
+    date, rev = "2026-12-28", "draft 4"
 
     def __init__(self):
         self.parts, order = read_netlists()
@@ -223,7 +223,6 @@ def monitor(d):
     p.put("S1.1", 60, 112)
     p.put("S1.4", 96, 110)
     p.text(30, 98, "RESET key: conductive rubber contact to GND", 1.5)
-    p.text(30, 126, "The other end of R19 is hidden below the loudspeaker. Candidate: /AUX-RESET (X4:B02).", 1.3, color=RED)
     # power fail input
     p.put("R8.2", 60, 150)
     p.put("R11.1", 84, 150)

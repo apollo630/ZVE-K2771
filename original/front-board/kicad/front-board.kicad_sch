@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid 33b472a9-ade8-53d3-a9f2-e1918c838a7a)
 (paper "A3")
-(title_block (title "A7100 front board - draft, traced from photos") (date "2026-12-28") (rev "draft 3") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "Source: original/front-board/tracks"))
+(title_block (title "A7100 front board - draft, traced from photos") (date "2026-12-28") (rev "draft 4") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "Source: original/front-board/tracks"))
 (lib_symbols)
 (sheet (at 30 50) (size 110 60) (fields_autoplaced) (stroke (width 0.25) (type solid)) (fill (color 0 0 0 0)) (uuid 4e7054d0-c162-5af6-a2bc-7e1d97249e7c)
 (property "Sheetname" "RESET key, 5 V monitoring, threshold switches" (at 32 60.5 0) (effects (font (size 1.50 1.50) bold) (justify left)))
