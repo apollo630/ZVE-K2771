@@ -1,6 +1,6 @@
 # Raspberry Pi in the 8086 socket: assessment and draft plan
 
-Status (2026-12-28): **draft, planning only, nothing is to be developed yet** (Jens). Answers to the questions of Jens of 2026-12-28 are included: [reset without a wire](#reset-over-init-no-wire-to-the-zve), [measuring header](#measuring-with-all-cards-in-place), [panel](#making-the-panel), [switching off and updates](#switching-off-write-protection-updates), [more ports](#more-ports-later), [RUN LED](#run-led-as-bright-as-today). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
+Status (2026-12-28): **draft, planning only, nothing is to be developed yet** (Jens). Answers to the questions of Jens of 2026-12-28 are included: [reset without a wire](#reset-over-init-no-wire-to-the-zve), [measuring header](#measuring-with-all-cards-in-place), [panel](#making-the-panel), [switching off and updates](#switching-off-write-protection-updates), [more ports](#more-ports-later), [RUN LED](#run-led-as-bright-as-today), and to his 20 points of the afternoon: [ports](#ports), [settings](#settings-in-the-web-interface), [counter board](#counter-board), [contacts](#contacts-in-series-and-ground), [measurements](#to-be-measured-before-the-design). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
 Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** conclusion or estimate, not tested.
 
 ## Requirements of Jens (2026-12-27)
@@ -39,7 +39,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 
 ## Findings for the design
 
-- **No wire for the clock switch:** the emulator sees every write to C8 and CE. It must also return bit 4 when port A is read, because R3 of the piggyback board is gone. No wire to the ZVE is left except the CPU cable, see [reset](#reset-over-init-no-wire-to-the-zve). The IDE LED is driven by the new card at X1:C11 of slot 4; Jens moves the wire at the backplane from slot 3 to slot 4 (2026-12-27).
+- **No wire for the clock switch:** the emulator sees every write to C8 and CE. It must also return bit 4 when port A is read, because R3 of the piggyback board is gone. No wire to the ZVE is left except the CPU cable and a plugged [GND wire](#contacts-in-series-and-ground), see [reset](#reset-over-init-no-wire-to-the-zve). The IDE LED is driven by the new card at X1:C11 of slot 4; Jens moves the wire at the backplane from slot 3 to slot 4 (2026-12-27).
 - **Going back in two steps:** first only by plugging: 8284 into the socket DLBG, `/LBADDRIN` and `/LBADROUT` bridged at the plug for CN1. The soldering comes last, so the present state can be restored until then.
 - **CF card over USB, as second drive of the emulated IDE controller.** The DOM cannot [cover its status](../A7100_V30IDE/cf-hotplug.md#cisco-and-no-name-cards) any more, because both drives exist only in the emulator.
 - The V30 must be emulated, not only the 8086: the boot loader of the V30IDE uses `INSW`.
@@ -71,7 +71,7 @@ Jens does not want to solder anything to the ZVE after it is back in its origina
 - **The card sees every reset at `/INIT`**, also a mains failure, a fan failure and `OFF`, a moment before the 5 V fall. This is much too short to stop Linux, but the emulator stops writing to the images at once.
 - The emulator sees the write to PA5 with which the IDE driver of MUTOS [restarts the machine](../A7100_V30IDE/zve-changes.md#soft-reset-no-5) today, and pulls the line then.
 - The RESET key works as before: the card sees `/INIT` and `RESET`.
-- **Reserve:** one wire of the CPU cable stays free and ends at a pin of the socket board. It could be connected to `/AUX-RESET` by a spare socket below the 8284 (pin 11), or with a clip at X4:B02, for example [MICRO-KLEPS](https://www.voelkner.de/products/13413/SKS-Hirschmann-MICRO-KLEPS-sw-Krokodilklemme-Steckanschluss-0.64mm-CAT-I-Schwarz.html?group=3) (0.64 mm pin, for a pitch of 1.27 mm, 5.50 EUR, in stock on 2026-12-28).
+- **Reserve:** one wire of the CPU cable is free on the new card (only the [counter board](#counter-board) uses it, for +5 V) and ends at a jumper of the socket board. It could be connected to `/AUX-RESET` by a spare socket below the 8284 (pin 11), or with a clip at X4:B02, for example [MICRO-KLEPS](https://www.voelkner.de/products/13413/SKS-Hirschmann-MICRO-KLEPS-sw-Krokodilklemme-Steckanschluss-0.64mm-CAT-I-Schwarz.html?group=3) (0.64 mm pin, for a pitch of 1.27 mm, 5.50 EUR, in stock on 2026-12-28).
   The clip is not recommended: if it slips, it can touch `SET-DC-OFF` beside it, and the machine switches off.
 
 ### Switching off, write protection, updates
@@ -79,7 +79,7 @@ Jens does not want to solder anything to the ZVE after it is back in its origina
 Questions of Jens, 2026-12-28.
 
 - **`OFF` is a convenience, not a condition.** Caught by the emulator it closes the images and stops Linux. If it is not possible (mains switch, crash, fan failure), the read-only system cannot be damaged, because it is never written in operation. That is the reason for the write protection, it is not a protection against attacks.
-- **Images** lie on a partition of their own. The emulator reports a written sector or a flush only when the data are on the card, and nothing stays in a buffer of Linux for longer than about 1 s. A hard switch-off is then about as risky as today with the DOM: what MUTOS has not written yet is lost. SD cards can lose more at a power failure than the block that is being written [C], so there are daily states and a download of the image in the web interface (G1).
+- **Images** lie on a partition of their own. The emulator reports a written sector or a flush only when the data are on the card, and nothing stays in a buffer of Linux for longer than about 1 s. A hard switch-off is then about as risky as today with the DOM: what MUTOS has not written yet is lost. SD cards can lose more at a power failure than the block that is being written [C], so daily states can be switched on, and the image can be downloaded in the web interface (G1).
 - **Two more ways to stop cleanly:** the web interface, and the boot button pressed for 3 s in operation. Both switch off the whole machine like `OFF`, see [switching on, off and reset](#switching-on-off-and-reset).
 - **Security updates:** the write protection does not have to be removed for them. There are **two system areas, A and B**: the update is written into the area that is not running, and the next start tries it. The bootloader of the Raspberry Pi has this built in ([`autoboot.txt`, `tryboot_a_b`](https://www.raspberrypi.com/documentation/computers/config_txt.html)) [D]. A power failure during the update does no harm. An UNLOCK/LOCK port, as Jens proposed, is possible, too, but then the running system is open for writing for minutes.
 - **Decided by Jens on 2026-12-28: security updates run automatically.** Planned (B3, G1):
@@ -93,17 +93,60 @@ Questions of Jens, 2026-12-28.
   1. Some minutes after switching on Linux looks for updates, if there is a network. It copies the running area to the idle one and updates it there (for example with [unattended-upgrades](https://github.com/mvo5/unattended-upgrades)), with low priority and not on the core of the emulator. If the machine is switched off meanwhile, it starts again next time.
   2. At the next switch-on the running area sees that the other one is ready and restarts once into it (`tryboot`), before the emulated CPU starts. The other cards are not held in reset. This start takes about 10–20 s longer [C, to be measured in B3].
   3. The new area tests itself: emulator, link to the FPGA, timing on the core of the emulator. Only then it becomes the standard. Otherwise the next start, warm or cold, uses the old area; the flag is valid for one start only ([explanation](https://ubuntu.com/hardware/docs/boards/explanations/piboot-ab/)) [D]. A hardware watchdog covers a kernel that hangs.
+  - **The start after an update is signalled at the front** (question of Jens, 2026-12-28): the FPGA lets the `RUN` LED flash. It keeps its configuration and its supply while Linux restarts, so it does not need the Raspberry Pi for this. It uses the [fill cycles](#run-led-as-bright-as-today): half a second with, half a second without. Slow flashing (1 per second) = Linux is starting, fast flashing (4 per second) = an update is being taken over, please wait. READY at the rear flashes in the same way.
+    After 2 minutes without a sign of life the fast flashing ends and READY shows the fault. A loudspeaker tone is possible, too: the FPGA sets PC6 of the PPI by itself; one short tone before the restart, default off. As soon as the KGS has finished its self test (about 9 s), a line of text on the screen is possible. All this is logic only, no part on the card. Tested in C3.
   - In everyday use this is almost invisible. The web interface shows the state and has two switches: automatic updates off, and back to the previous area.
   - Kernel and firmware come from the archive of Raspberry Pi, probably without a separate mark for security updates; so they are included and the timing test decides [C, to be checked in B3].
   - Not automatic: emulator, FPGA, bootloader in the EEPROM of the Raspberry Pi, and a new Debian version. Debian 13 has support until August 2028 and long-term support until June 2030 ([Debian](https://www.debian.org/releases/trixie/)) [D].
 - Against attacks: only the web interface (with a password) and SSH (with a key) are open, only for the home network, no port forwarding in the router.
+
+### Ports
+
+All I/O addresses that matter for the card (question of Jens, 2026-12-28). Sources: [address table](../original/docs/a7100-system.md#addresses-146) of the manual, netlist, `emu.c`, [IDE board](../A7100_V30IDE/ide-board/README.md). Final version in A4.
+
+- **real:** the FPGA makes a bus cycle to the real chip or card.
+- **observed:** a real cycle, and the emulator evaluates it in addition.
+- **emulated:** answered in software, no bus cycle.
+
+| Address | Device | Kind | What the emulator does |
+|---|---|---|---|
+| 0000, 0002, 0040, 0042 | parity error registers of the OPS cards | real; emulated as an option | no OPS card is fitted, so the bus time-out answers as today. Option for the original ROM V1.1: emulated parity registers, `emu.c` has them already |
+| 00C0, 00C2 | PIC | real | later possible: emulated |
+| 00C8 | PPI port A | **observed** | write: PA4 = clock switch, PA5 = soft reset (the card pulls `/INIT`). Read: bit 4 = state of the clock switch is inserted, the other bits come from the printer |
+| 00CA | PPI port B | real | printer data |
+| 00CC | PPI port C | **observed** | PC5 = `SET-DC-OFF`: held back until the images are closed. PC6 (tone) and PC7 (NMI mask) go through |
+| 00CE | PPI control word | **observed** | mode of port A, and single-bit commands for PC5 |
+| 00D0, 00D2, 00D4, 00D6 | PIT, counters 0–2, control word | real | minimum distance between two accesses; later possible: emulated |
+| 00D8, 00DA | USART of the keyboard: data; mode, command, status | **observed** | keys from the browser are inserted, minimum distance |
+| 0100, 0101 | KES, wake-up port of channel 1 and 2 | **observed** | the reset time of the KES is kept with a fast CPU; the data go over the memory, not over ports |
+| 0102, 0103 | second KES | real | not fitted, time-out |
+| 0200, 0202 | KGS or ABS: status, data | **observed** | text for the console in the browser. The card occupies 0200–02FF |
+| 0300–031F | ASP with V.24 and IFSS | real | nothing |
+| 0320–033F | second ASP | real | not fitted, time-out |
+| 0400–04FF | second KGS or ABS | real | not fitted, time-out |
+| E000–EFFF | IDE controller | **emulated** | the range of the present decoder, except the own functions below. Used: E010–E01E (8 registers of the command block, 16 bit data at E010) and E02C (alternate status, device control), only even addresses. E00x stays unused |
+| E130–E13F | own functions, new | **emulated** | proposal below. With address bits 4 and 5 at 1 the IDE decoder of today selects no register block, so a read there does no harm on the present machine either |
+| all others, for example FFFF | nothing | real | time-out after about 10 ms and FF, as today. Programs use it to find out what is fitted |
+
+**Own functions, proposal** (even addresses, 8 bit, fixed in A4):
+
+| Address | Read | Write |
+|---|---|---|
+| E130 | identification, always A7 | – |
+| E132 | identification, always 5A. Both values together show that the emulator is there | – |
+| E134 | version of the interface | – |
+| E136 | time, next byte of 4 (seconds since 1970, in the word order that MUTOS uses for a `long`) | any value: take over the time, start at the first byte |
+| E138 | state: bit 0 CF card present, bit 1 update waiting, bit 2 voltage or temperature warning | – |
+| E13A–E13E | reserved, for example for the exchange of files | reserved |
+
+Soft reset, switching off and clock switch need no own ports, they keep their places at 00C8 and 00CC.
 
 ### More ports later
 
 Question of Jens, 2026-12-28: can logical ports be added later (clock, network, unlocking of Linux)? **Yes** [C, checked against the address and interrupt tables]:
 
 - The emulator sees every `IN` and `OUT` and decides whether it goes to the bus or is answered in software. A new port is a change of the program, nothing on the card.
-- **Addresses:** used are 0000–0042, 00C0–00DE, 0100–0103, 0200–02FF, 0300–033F, 0400–04FF ([table](../original/docs/a7100-system.md#addresses-146)) and E010–E0FF of the IDE controller. Proposal for own functions: E100–E1FF. The software answers before anything reaches the bus, so incomplete address decoding of the cards does not matter.
+- **Addresses:** used are 0000–0042, 00C0–00DE, 0100–0103, 0200–02FF, 0300–033F, 0400–04FF and E000–EFFF, see [ports](#ports). Proposal for own functions: E130–E13F. The software answers before anything reaches the bus, so incomplete address decoding of the cards does not matter.
 - **Interrupts:** `/INT1`, `/INT2`, `/INT4` and `/INT6` are not connected to the PIC in the A7100, all eight lines are connected to the FPGA. With an emulated PIC any vector is possible.
 - **Clock:** the Raspberry Pi 4B has no battery clock. A clock chip with a battery is now part of the card (E3), not only a header; without network the time would be wrong otherwise.
   Linux corrects it over the network, and the emulator offers the time at a port as seconds since 1970, in the word order that MUTOS uses for a `long`. A small program at the start of MUTOS reads it and sets the clock. The 8086 has no protection of the ports, so no driver is needed; whether the C compiler has a function for port access is checked in F4. Everything that uses the V.24 port of the ASP keeps working, because the ASP stays.
@@ -174,7 +217,7 @@ Question of Jens, 2026-12-27.
 | **groups between GND wires** | none | 0.4–0.9 V | 0.1 V | 35–66 ns |
 | **groups between GND wires** | **47 ohm** | **0.2–0.4 V** | below 0.1 V | 14–18 ns |
 
-- **Consequences for the design (D1, E2):** the order of the wires is chosen by us, not taken from the socket. `CLK` lies between two GND wires; `NMI` and the other control lines are separated from the bus; bus lines in groups of two or three between GND wires. Series resistors of about 47 ohm on the card and on the socket board, level shifters with 3.3 V outputs and without needlessly fast edges.
+- **Consequences for the design (D1, E2):** the order of the wires is chosen by us, not taken from the socket. `CLK` lies between two GND wires; `NMI` and the other control lines are separated from the bus; bus lines in groups of two or three between GND wires. Series resistors of 47 to 100 ohm on the card and on the socket board (larger ones because of the [GND pins of the socket](#contacts-in-series-and-ground)), level shifters with 3.3 V outputs and without needlessly fast edges.
 - Reflections are not critical: one clock lasts 203 ns. Only edges of `CLK` and `NMI` matter at every moment. `CLK` and `NMI` are checked with the oscilloscope with the original CPU at the end of the cable (D3), before the card is ordered.
 
 ## Speed and origin of the CPU emulation
@@ -202,12 +245,47 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
   Below the board are parts of the EPROMs, the wire-wrap pins beside the CPU, some resistors and two capacitors, and one end of the 8251. The keyboard connector is no longer covered. The wires at the wire-wrap pins must be pressed down.
 - **Room above and beside [C]:** highest point about 28 mm, the KES begins at about 36 mm. The cable no longer runs back over the board. On the right the board ends about 2 mm before the guide rail of slot 4. The new card does not use this rail, so it could be removed if it is in the way.
 - **Only round pins of about 0.5 mm:** the turned contacts take 0.40 to 0.56 mm [D]. Square pins of 0.64 mm would destroy them.
-- **Pitch:** the pads of the LSI chips on the ZVE have 2.5 mm, chips and usual sockets 2.54 mm. Over 20 pins this makes 0.76 mm. The socket on Jens' card is measured first; if it has 2.5 mm, the board gets pins with this pitch and the spare sockets must be replaced by something else.
+- **Pitch: 2.54 mm, settled** (Jens, 2026-12-28). The original ZVE has no sockets at all, neither for the CPU nor for the EPROMs; the CPU was soldered in, with pads at 2.5 mm. Jens fitted a socket with 2.54 mm, which was hard to solder in. So usual spare sockets and pin strips fit. So every solder joint of this socket gets a continuity test (row 4).
 
 - **Plugging, on the table:** plug the CPU cable into both boards, support the ZVE right below the socket, press the socket board straight down. Then push both cards in together, the new card a little ahead: first the new card home, then the ZVE. With the Raspberry Pi 4B on the card this order is necessary, because its sockets are behind the bent upper edge of the ZVE panel.
 - **Taking out:** loosen both panels, pull the ZVE out of the backplane by about 1 cm, then the new card, then both together. The slack of the cable allows about 4 cm of difference. Hold both cards while carrying them; a card hanging from the cable would pull the board out of the socket.
 - **Pulling the board, on the table:** straight up with the pull strap, or lift both ends in turn by about 1 mm with a flat plastic tool. Only then pull the plug if necessary. The spare sockets stay in the CPU socket. The original socket so sees very few mating cycles (specified: at least 100 [D]).
 - **Check before the order:** Jens fills in the [list of measurements](#to-be-measured-before-the-design), then a model of cardboard or from a 3D printer with the same outline and height is fitted in the machine. The model shows collisions that no drawing from photos can exclude.
+
+**Pull strap:** a strip of strong polyester tape or webbing, about 10 mm wide, goes through the two holes at the ends of the board and forms a flat loop above it. In the machine it lies flat on the board, at most 1–2 mm thick. On the table: hold the ZVE down, first lift both ends of the board in turn by about 1 mm with a flat plastic tool, then pull the loop straight up with one finger. The force (up to about 40 N) goes into both ends of the board, not into the cable or the plug. It is not conductive and can be renewed.
+
+### Contacts in series and ground
+
+Question of Jens, 2026-12-28: can the many sockets (CPU socket and two spare sockets) make problems?
+
+- **Contact resistance: no.** Each contact adds about 10 milliohm, the signals carry a few milliamperes. The extra length is about 12 mm, compared with 200 mm of cable.
+- **Reliability: a small risk.** Four contacts per line instead of one (CPU socket, two spare sockets, plug), so about 160 instead of 40. Rules: only turned, gold-plated contacts; the board is plugged and pulled rarely; the pins are cleaned before; after plugging, all 40 lines are checked with the ohmmeter between the board and the ZVE (D3). The self test finds a missing address or data line.
+- **Ground: a real point, found with this question [C].** The 8086 has only two GND pins (1 and 20). The return current of all lines flows through them, and every socket makes this path longer. If 20 bus lines switch at once, the GND of the socket board moves against the GND of the ZVE for a few nanoseconds (estimate, `cable-noise.py`):
+
+| Edge of the drivers | CPU socket only | with two spare sockets | with two spare sockets and an additional GND wire |
+|---|---|---|---|
+| 2 ns | 1.0 V | 1.6 V | 1.2 V |
+| 5 ns | 0.4 V | 0.7 V | 0.5 V |
+| 10 ns | 0.2 V | 0.35 V | 0.25 V |
+
+  Address and data are only taken over about 100 ns later, so they do not suffer. `CLK`, `NMI`, `READY` and `/S0`–`/S2` must not see a false edge. Therefore:
+  1. The edges at the bus lines are made slow, at least 5 ns: larger series resistors (about 100 ohm) or slow drivers (D1, E2). There is enough time, one clock lasts 203 ns.
+  2. The FPGA filters `CLK` and `NMI`: a level only counts after about 20 ns.
+  3. The socket board gets a pin for one additional GND wire. It is plugged onto a wire-wrap pin of the ZVE that carries GND, nothing is soldered. GND pins according to the netlist: X701, X703, X709, X723, X725, X726, X729, X733, X736, X831, X925. Which one is near and long enough: row 20 of the measurements.
+  4. If the heights allow it, only one spare socket is used.
+  5. D3 measures it with the oscilloscope: GND of the ZVE against GND of the socket board.
+
+### Counter board
+
+![Cable test with the counter board, counter board from above, pull strap](pics/counter-board.svg)
+
+Questions of Jens, 2026-12-28: what is it, what does it look like, when is it ordered?
+
+- **Purpose:** it takes the place of the new card for one test (D3). The original 8086 sits on it, at the far end of the CPU cable, and the machine must run as before. If it does, socket board, sockets and cable are proved before the expensive card is ordered. If not, only a few euros are lost.
+- **Look:** a small board of about 75 × 45 mm, 2 layers, only through-hole parts: 50-pin box header for the CPU cable, 40-pin socket for the 8086, series resistors as on the later card, two capacitors, test points for `CLK`, `NMI`, `READY`, `RESET` and +5 V with GND beside them, a GND loop. No logic. During the test it lies in the empty space of slot 4 on an insulating sheet, because the cable is only 20 cm long.
+- **+5 V was missing in the plan:** the 8086 needs up to 340 mA from pin 40, but the cable had no wire for it. Solution: the one spare wire of the cable carries +5 V, switched with a jumper on the socket board. The jumper is only plugged for this test. On the new card the wire ends at an open pad, so the two supplies are never connected. 20 cm of this wire have about 45 milliohm, so about 15 mV are lost.
+- `MN/MX` (pin 33) is connected to GND on the board. `QS0`, `QS1`, `/RD` and `RQ/GT1` stay open, `RQ/GT0` has a pull-up in the 8086.
+- **Order:** together with the socket board, in one order, in task D2, so after the trial layout (C6). Cost about 5–10 EUR. Afterwards it is kept as a tool: with it the original CPU can run at the cable at any time, to find out whether a fault lies in the card or in the ZVE.
 
 ## Measuring with all cards in place
 
@@ -279,7 +357,8 @@ The KES is a bus master: it reads its commands from the memory on the system bus
 **Solution: the card in slot 4 takes the place of the memory card.** It takes address, `/MRDC` and `/MWTC` from X1, reads or writes the byte in the RAM of the Raspberry Pi and answers with `/XACK`. Emulated CPU and KES then use the same memory, no area needs a special treatment.
 
 - **Time:** the KES waits as long as `/XACK` is missing (KES manual, 3.3.5) and calculates with 600 ns for the memory, about 2 µs per byte (3.1.8) [D]. No time limit of the KES was found in the manual (raw OCR text read). A slower answer only makes the transfer longer [C].
-- **Danger of a deadlock [C]:** the KES keeps the bus while it waits for `/XACK`. If the emulated CPU waits for the same bus at this moment and the Raspberry Pi serves nothing else, both wait for ever. So the interface between Raspberry Pi and FPGA must never block; the KES is also served while a CPU cycle is waiting.
+- **Danger of a deadlock [C]:** the KES keeps the bus while it waits for `/XACK`. If the emulated CPU waits for the same bus at this moment and the Raspberry Pi serves nothing else, both wait for ever. Example: the KES has the bus and wants to write a byte of a sector into the memory, so into the Raspberry Pi. At the same moment the emulated CPU wants to write a character to the KGS and waits until the bus is free. If the emulator only waits for its own cycle, nobody answers the KES, the KES never releases the bus, and the CPU cycle never ends. So the interface between Raspberry Pi and FPGA must never block; the KES is also served while a CPU cycle is waiting. Tested in A3 (`emu.c`), B6 (real link) and C4 (simulation).
+- **EPROMs of the KES:** Jens has their contents (2026-12-28). They are not in the project files yet; only the ROM of the KGS is in the repository. Task A3 needs them to look for time limits of the firmware that the manual does not name, for example while it waits for the memory or for the end of a DMA transfer.
 - **The SRAM card must be out when this function is on**, because it answers every address. The function can be switched off in the FPGA, then the SRAM card works as before.
 - Fallback if it does not work: SRAM card in slot 2, and the areas of the running KES command are accessed over the bus.
 - Pins: the KES needs 20 address lines, 8 data lines and about 5 control signals. `/DAT8`–`/DATF` and `/BHEN` are connected, too, so that the card can also serve the original CPU with words, see [lines of X1](#lines-of-x1).
@@ -376,9 +455,50 @@ Jens asked on 2026-12-28 whether something important was forgotten and which ide
 | Switching on from the network | dropped | Jens already does it with a PC over the V.24 interface (`SET-DC-ON`, circuit 125, [manual](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)); it keeps working | – |
 | Spare concept if the Raspberry Pi fails (stick that refreshes itself, way back to the 8086) | **rejected** | the boot button and a rescue stick made by hand stay, as planned before | – |
 | Switching on, off, reset; waking a halted Raspberry Pi | **decided** | [table](#switching-on-off-and-reset) | C1, C2, B4, G4 |
-| Daily states of the disk image | **decided** | [states](#daily-states-of-the-disk-image) | B3, G1 |
+| Daily states of the disk image | **decided**, default off | [states](#daily-states-of-the-disk-image) | B3, G1 |
 
 Cost on the card: about 5–10 EUR [C].
+
+### Settings in the web interface
+
+Question of Jens, 2026-12-28. Everything is stored in the data area, so it survives updates. "Reset" = the emulated computer starts again after the change, "at once" = during operation.
+
+| Group | Setting | Choice | Default | Takes effect |
+|---|---|---|---|---|
+| **Computer** | processor | V30 or 8086 | V30 | reset |
+| | clock, slow | 4.9 MHz, adjustable | 4.9 MHz | at once |
+| | clock, fast | any value, or without a brake | 15 MHz as today; final value in G3 | at once |
+| | clock switch | by the program (PA4), always slow, always fast | by the program | at once |
+| | **RAM size** | 128K to 896K in steps of 128K, or 992K (everything below the EPROMs) | 992K, as today | reset |
+| | parity registers of the OPS cards | off, emulated | off | reset |
+| | ROM | EPROMs of the ZVE (V2.6), or a file (V1.1, others) | EPROMs | reset |
+| **Drives** | master (was the DOM) | image file, none | image of the DOM | reset |
+| | slave | CF reader, image file, none | CF reader | reset; the card itself can be changed at any time |
+| | write protection, for each drive | on, off | off | reset |
+| | minimum time of a status read while busy | 0–1 ms | 0.1 ms | at once |
+| | **daily states** | on, off; number of days and months | **off**; 14 and 12 | next start |
+| **Display** | brightness of `RUN` | pause between fill cycles | as measured in D3 | at once |
+| | `RUN` flashes while Linux starts or an update is taken over | on, off | on | next start |
+| | tone before the restart of an update | on, off | off | next start |
+| **Measuring** | FPGA 1, 2, 3 at pod 5 | any signal that the FPGA knows | FPGA 3 = LED READY | at once |
+| | record of the bus cycles | off, on, start condition | off | at once |
+| **Card** | memory for KES and CPU at X1 | on; off = SRAM card | on | reset |
+| | CPU emulation | on; off = only memory card, original CPU in the socket | on | reset |
+| **System** | automatic security updates | on, off | on | at once |
+| | back to the previous system area | – | – | restart of Linux |
+| | time zone, time server, time port as local time or UTC | | Germany, on, local time | at once |
+| | network: name, automatic or fixed address | | `a7100`, automatic | restart of Linux |
+| | password of the web interface, SSH key | | set at the first start | at once |
+| | limits of the warnings for voltages and temperature | | 4.75 V, 75 °C | at once |
+
+**Buttons:** switch off, reset, restart Linux, save the image now, go back to a state, download or upload an image or a ROM, update emulator or FPGA and back to the previous version, save and load all settings.
+
+**Only shown:** state of the machine, clock, voltages, temperature, CF card, version of all parts, last updates, log.
+
+- **RAM size:** above the limit the card does not answer, neither to the emulated CPU nor to the KES, so the bus time-out comes as in an original machine. At 896K unpatched SCP and CP/K disks should pass their [RAM search](../A7100_V30IDE/sram/README.md#the-search-loop) [C].
+- **ROM V1.1 as a file:** with a size that it knows it tests the parity of the OPS cards and stops with NOGO without them. For this case the parity registers can be emulated.
+- **If a setting prevents the start:** the web interface runs in Linux and does not depend on the emulator, so a wrong RAM size or a bad ROM file can always be corrected there. Only a wrong network address could lock the user out; then the rescue stick resets the settings.
+- The web interface is part of B4 (first version), G2 and G4.
 
 ### LEDs and display
 
@@ -399,26 +519,39 @@ Questions of Jens, 2026-12-28. **Both decided by him on the same day.**
 - A board such as the Tang Nano 9K has the programmer on it ([maker](https://en.wiki.sipeed.com/hardware/en/tang/Tang-Nano-9K/Nano-9K.html)) [D]. Needed in addition: a USB-C cable, pin strips (often delivered unsoldered, about 48 pins to solder), about 30 short wires with female ends; together about 5 EUR [C]. The Raspberry Pi supplies and programs it over USB; the tools (Yosys, nextpnr, openFPGALoader) are free.
 - **Pins 79–86 have 1.8 V** and must not be connected to the Raspberry Pi ([guide](https://learn.lushaylabs.com/getting-setup-with-the-tang-nano-9k/)) [D]. Before buying: check the pin list for about 25 free pins with 3.3 V, and that the board is still sold.
 - It tests protocol, speed and delays. It does not find faults in the layout or the pin numbers of the card; E4 and E7 are there for that.
+- **What the board is used for** (question of Jens, 2026-12-28): only task B6, on the table, connected to the Raspberry Pi and to nothing else. In detail: the protocol of C1, the speed and the longest delay while Linux is under load, KES requests while a CPU cycle waits (the FPGA board plays the KES), the sign of life with the flashing LED, and the restart of Linux while the FPGA keeps running.
+  Never at the ZVE or at X1: its pins do not stand 5 V. Later it is a tool: a fault of the link in F1 can be compared with it. It is a chip of another manufacturer (Gowin), so programming over I²C and the final pins are tested only on the card.
 
 ### Switching on, off and reset
 
 | Action | What happens |
 |---|---|
 | Mains switch on, or `SET-DC-ON` at the V.24 interface | +5 V appears, the Raspberry Pi starts by itself |
+| Standby after `OFF` or `O CC,20` (LED `REMOTE` green) | the card has no +5 V, so Raspberry Pi and web interface are off. Only `SET-DC-ON` or the mains switch start the machine, the RESET key has no function, as today (Jens, 2026-12-28) |
 | `OFF` of the monitor or power off of MUTOS (PC5) | the emulator closes the images, then does the real write, the machine switches off. The normal way |
 | Web interface "switch off", or boot button for 3 s | the same as `OFF` |
 | RESET key of the front board | as before: `/INIT` for all cards, the emulated CPU starts again, Linux keeps running |
 | Web interface "reset" | the card pulls `/INIT`, same effect as the RESET key |
 | Web interface "restart Linux" | images closed, Linux starts again, then a reset of the A7100 |
 | Linux is halted (only for maintenance) | RESET wakes it: `GPIO3` = SCL Low starts a halted Raspberry Pi 4 ([`WAKE_ON_GPIO`](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/eeprom-bootloader.adoc), default 1) [D]. The FPGA pulls the line for a moment when `/INIT` comes from outside and the sign of life is missing. The line goes to the FPGA anyway |
-| Mains switch off without `OFF` | no danger for Linux (read-only). The images lose what MUTOS has not written yet, as with the DOM today. A small risk remains if the SD card is just writing [C]; daily states and a download of the image are the protection |
+| Mains switch off without `OFF` | no danger for Linux (read-only). The images lose what MUTOS has not written yet, as with the DOM today. A small risk remains if the SD card is just writing [C]; the download of the image and, if switched on, the daily states are the protection |
 
 MUTOS has to write its buffers before every way of switching off or restarting, as today; the emulator cannot do this for it.
 
+**Remote switch-on, checked for side effects** (question of Jens, 2026-12-28): none found [C, from the operating manual p. 83–87].
+
+- In standby RESET and DC-OFF flip-flop are set. `SET-DC-ON` clears both and the start is the same as after mains on, so the card cannot see a difference. The RESET key should work again after that; Jens tries this once on the present machine (A6).
+- The reset of the web interface does not use the key or the front board, it pulls `/INIT` at X1. So it works after every kind of start.
+- "Halted Raspberry Pi is woken by RESET" only concerns a running machine with a halted Linux. In standby there is nothing to wake.
+- **Two rules for the emulator:** a switch-off that has begun is finished even if RESET is pressed meanwhile; and the write to PC5 is the very last step, because the voltage falls right after it.
+- The web interface cannot switch the machine on from standby. This stays with the V.24 interface, as decided.
+
 ### Daily states of the disk image
 
+**Can be switched on and off in the web interface, default: off** (Jens, 2026-12-28). "Save now" and the download work in both cases.
+
 - **What:** the image that replaces the DOM (125 MiB). The CF card is saved as an image only on request in the web interface.
-- **When:** at the first start of a day, before the emulated CPU starts. The image is at rest then, and it also works after a hard switch-off. In addition a button "save now".
+- **When:** if switched on, at the first start of a day, before the emulated CPU starts. The image is at rest then, and it also works after a hard switch-off. In addition a button "save now".
 - **How many:** proposal 14 daily and 12 monthly states, at most 3.3 GB even as full copies. With a file system that shares unchanged blocks a copy takes no noticeable time; it is chosen in B3.
 - Going back restarts the emulated CPU. The states lie on the same SD card, so they protect against mistakes, not against a defect. For that the image can be downloaded in the web interface.
 
@@ -465,6 +598,52 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 - **Level shifters:** 74LVC16245A with 3.3 V supply for the bus lines with a common direction (5 V tolerant, TTL levels, 24 mA, no current into an unsupplied chip). Not 74LVC16T245 with 5 V on the bus side: it expects 3.5 V for High, the bus only guarantees 2.4 V.
   For single lines and open-drain lines such as `/INTn` a switch like the [SN74CB3T3245](https://www.ti.com/product/SN74CB3T3245): 5 V in, 3.3 V out, both directions without a direction line [D]. About 6–7 chips.
 
+### Signals of the 8086 socket, checked pin by pin
+
+Question of Jens, 2026-12-28. Compared with the data sheet of the 8086 and the netlist of the ZVE (Q330): **no signal is missing.**
+
+| Pins | Signal | Cable |
+|---|---|---|
+| 2–16, 39 | `AD0`–`AD15` | 16 lines |
+| 35–38 | `A16`–`A19` (status `S3`–`S6` later in the cycle) | 4 lines |
+| 26, 27, 28 | `/S0`, `/S1`, `/S2` | 3 lines |
+| 34, 29 | `/BHE`, `/LOCK` | 2 lines |
+| 19, 21, 22, 23 | `CLK`, `RESET`, `READY`, `/TEST` | 4 lines |
+| 17, 18 | `NMI`, `INTR` | 2 lines |
+| 1, 20 | GND | 18 wires |
+| 40 | +5 V | not to the card, because it is supplied by X1; only for the counter board |
+| 24, 25 | `QS1`, `QS0` | no. On the ZVE they only go to the test connector X4 (A9, B10); pads on the socket board |
+| 31 | `RQ/GT0` | no. Only at X4 (A12), nobody requests the bus there; pad on the socket board |
+| 30, 32 | `RQ/GT1`, `/RD` | not connected on the ZVE |
+| 33 | `MN/MX` | fixed to GND on the ZVE |
+
+Sum: 31 signals. `QS0`, `QS1` and `RQ/GT0` would matter for a real 8087. The 8087 is emulated later, so they are not needed.
+
+### How the emulation becomes a bus cycle
+
+Question of Jens, 2026-12-28. Two different clocks have to be kept apart:
+
+1. **The emulator calculates, without the bus.** It executes the program with the RAM of the Raspberry Pi. Only for a real port, the EPROMs or an interrupt it gives the FPGA an order: "write the byte 41 to port 0202".
+2. **The FPGA makes the cycle, tied to `CLK` of the ZVE.** It sees each edge of the real 4.9 MHz clock and works through the states of the 8086: status `/S0`–`/S2`, T1 address, T2 change of direction, T3 data and check of `READY`, wait states `Tw` as long as `READY` is Low, T4 end. The delays after each edge are fixed in its logic, in steps of about 10 ns, and lie within the limits of the data sheet of the 8086. For the ZVE this looks like an original 8086.
+3. **The result goes back**, the emulator continues.
+
+- If Linux is late, the order comes later. The ZVE only sees a longer pause between two complete cycles, as with an 8086 that is calculating. A cycle that has begun never waits for the Raspberry Pi, because the FPGA has address and data before it starts.
+- The opposite direction is different: if the KES reads from the RAM in the Raspberry Pi, the bus waits for `/XACK`, see [KES](#access-of-the-kes-to-the-memory).
+- **The speed of programs** has nothing to do with the FPGA. In the slow mode the emulator counts the clocks of every instruction (`emu.c` has the tables of 8086 and V30) and brakes itself with the timer of the Raspberry Pi. This is right on average over some microseconds, not for every single instruction.
+
+### Reprogramming the FPGA
+
+Question of Jens, 2026-12-28: **yes, the card stays in the slot and the housing stays closed.** Planned:
+
+1. Upload the new file in the web interface. MUTOS is shut down before, the emulator closes the images.
+2. Linux writes the file over I²C into the internal flash and reads it back. The FPGA still works with the old configuration meanwhile, because it runs out of its RAM. Duration: less than about a minute [C].
+3. The FPGA loads the new configuration, a few milliseconds. All its pins are off during this time: pull-ups keep the CPU lines passive and the drivers of X1 are switched off, so nothing is driven.
+4. The card resets the whole machine over `/INIT`. A KES that wanted to use the memory in these milliseconds starts again, too.
+
+- If the voltage fails in step 2, the FPGA is empty. Whether it can then be programmed over I²C again is checked in C1; the JTAG header always works, but for it the card must be taken out.
+- The old file is kept, "back to the previous version" is one click.
+- Emulator and web interface are updated in the same way, without touching the FPGA.
+
 ### Development tools for the FPGA
 
 Question of Jens, 2026-12-28: does it work under Linux? **Yes.**
@@ -483,7 +662,7 @@ Question of Jens, 2026-12-28: does it work under Linux? **Yes.**
   Planned: a heatsink of about 6 mm and openings in the card near the processor (E5). The temperature is measured on the table (B2) and in the machine (F6).
 - **The lines between Raspberry Pi and FPGA cannot be probed**; the FPGA records them itself.
 - **The cut-out weakens the card:** the panel is held on both sides of it, on the left by the handle, on the right by a bracket.
-- **Headers and pads for later:** JTAG, serial console (3.3 V), 5 V input for the bench test, a clock chip with battery at I²C, three spare 5 V tolerant inputs with wire pins at the port expander (for example for signals of the wire-wrap field of the ZVE), [measuring header](#measuring-with-all-cards-in-place) with buffers, the reserve pads of X1.
+- **Headers and pads for later:** JTAG, serial console (3.3 V), 5 V input for the bench test, a clock chip with battery at I²C, three spare 5 V tolerant inputs with wire pins at the port expander. They are pins on the card where nothing is connected at first (question of Jens, 2026-12-28): if a signal of the ZVE is needed later that is neither at the CPU socket nor on X1, for example a jumper pin or the tone, a single wire with a plug can be led there and Linux can read its level. Only for slow signals, because they are read over I²C, [measuring header](#measuring-with-all-cards-in-place) with buffers, the reserve pads of X1.
 
 ## Raspberry Pi 4B on the final card
 
@@ -589,6 +768,8 @@ Question of Jens, 2026-12-27: can the card be changed during operation with the 
 - **Old blocks in the buffer cache** of MUTOS after a change (review, point 3) cannot be seen by the emulator. Workaround: before the next `mount`, read more blocks from the block device of the master than the cache holds. A small change in the driver would solve it.
 - `/dev/cf` must not be opened while the card is mounted (review, point 2).
 - **Requirement for the emulator: the time-outs of the driver are counted loops** (65535 turns, about 0.5 s at 15 MHz). On a CPU 10 to 20 times faster they end after 25–50 ms, too early for a busy card. So a status read while BSY is set must take a minimum time, for example 0.1 ms (then about 6.5 s). The driver stays unchanged.
+- **Why this still matters with a card at USB, and slow and fast cards** (Jens, 2026-12-28): the loop is in the driver of MUTOS and runs on the emulated CPU, it knows nothing of USB. What it waits for is the emulated BSY bit. This bit is set until the reader has really finished. A fast card finishes after a few polls and loses nothing. A slow card may take up to about 6.5 s instead of 25–50 ms. The same holds for the image of the DOM, if the SD card is just busy.
+  The minimum time can be changed in the [settings](#settings-in-the-web-interface). B5 tests a slow and a fast card, F5 repeats it with MUTOS.
 
 ### Reader behind the housing cover
 
@@ -623,7 +804,7 @@ Each step only starts when the one before is good. This order replaces the test 
 |---|---|---|
 | 1 | Speed of the emulation, start time, web interface, card reader | Raspberry Pi 4B alone on the table |
 | 2 | FPGA design together with the ZVE: self test of the ROM ends with GO | simulation only |
-| 3 | **Socket board and cable: the original 8086 runs at the far end of the 20 cm cable.** Levels and edges at `CLK` and `NMI`, mechanics, fitting and removing | socket board, cable and a small **counter board** (50-pin header, 40-pin socket, resistors), made in the same order for a few euros |
+| 3 | **Socket board and cable: the original 8086 runs at the far end of the 20 cm cable.** Levels and edges at `CLK` and `NMI`, mechanics, fitting and removing | socket board, cable and a small [**counter board**](#counter-board), made in the same order for a few euros |
 | 4 | New card on the table: supplies, fuse, programming of the FPGA, lines to the Raspberry Pi | card, bench supply with current limit |
 | 5 | **Card only as memory card:** the original 8086 still works in its socket, the SRAM card is out. Checks X1, `/XACK`, byte and word accesses, the KES, and the [reset over `/INIT`](#reset-over-init-no-wire-to-the-zve). The 8086 starts before Linux is ready and finds no memory then, so in this step the card holds `/INIT` until the memory answers. Every answer must come within 10 ms, otherwise the time-out of the ZVE ends the cycle with wrong data | card in slot 4 |
 | 6 | CPU emulated, self test of the ROM | CPU cable |
@@ -636,6 +817,10 @@ Step 1 also contains the [link test](#review-of-2026-12-28) with a small FPGA bo
 - **Socket board and counter board: 2 layers. Card: 4 layers** (signal, GND, supply, signal). The original ZVE has 6.
 - **Can Claude design it? With limits.** Schematic, pin lists and FPGA logic can be checked by program and in the simulation of the ZVE. The card has no fast pairs, because HDMI, Ethernet and USB stay on the Raspberry Pi.
   Not verifiable without hardware: noise, heat and the mechanical fit. So nobody can promise that the first board is right. Protection: the tests in steps, 1:1 model, two independent checks (E4, E7), a **trial layout** directly after C1 (accepted by Jens on 2026-12-28), and a review before the order by a colleague of Jens with experience in analog RF design. The card is not ordered without this review.
+- **What the simulation covers** (question of Jens, 2026-12-28): the simulation of phase C contains the logic of the ZVE, of the other cards and of the FPGA, with the delays of the chips. **It contains no board layout.** Lengths of tracks, crosstalk, GND and supply do not appear in it. The layout is made afterwards in KiCad (C6 provisional, E6 final). How it is covered:
+  - **Wiring:** in E4 and E7 the netlist is exported from KiCad and put into the simulation, as it was done with the ZVE ([`gen_verilog.py`](../original/sim/README.md)). Exchanged or missing lines of the real schematic then show up in the self test. New since this question, not planned before.
+  - **Lengths:** a track of 100 mm delays by about 0.7 ns. That does not matter for the bus with 203 ns per clock. For the link to the Raspberry Pi the lengths are taken from the finished layout and added in the timing check.
+  - **Noise, GND, heat:** calculated roughly (`cable-noise.py`, `probe-noise.py`), then review by the colleague with RF experience and measurements in D3 and F1.
 - **Honest estimate** (question of Jens, 2026-12-28, gut feeling, not calculated): FPGA logic and timing about 90 %, if the link test succeeds; first card runs with at most small wire corrections: about 60–70 %. Weak points are placement, routing of GND, noise and heat.
 - **Number of boards** (question of Jens, 2026-12-27: a single, partly fitted board at a low price?). One fitted card is possible at [AISLER](https://aisler.net/products/assembly) (bare boards: sets of 3) and [Eurocircuits](https://www.eurocircuits.com/services/pcb-assembly-capabilities/). JLCPCB makes 5 boards and fits [at least 2 of them](https://deltaproto.com/pcb-assembly-netherlands-compared).
   Bare boards for comparison (4 layers, 100 × 80 mm, same source, October 2026): JLCPCB 25.50 USD for 5, AISLER 45.26 EUR without VAT for 3, Eurocircuits 168.08 EUR for 2. Parts and set-up cost more than the boards, so one card is probably not cheaper than two of five [C].
@@ -644,26 +829,31 @@ Step 1 also contains the [link test](#review-of-2026-12-28) with a small FPGA bo
 
 ## To be measured before the design
 
-**No board is designed or ordered before its rows of this list are complete** (Jens, 2026-12-27: measure everything again exactly before building): rows 4, 5, 7 and 8 for the socket board, all rows except 13 and 14 for the card. Rows 13 and 14 belong to the card reader (B5), row 11 needs the Raspberry Pi (B2). All positions in this document come from photos and have an error of about 2–3 mm. Tool: calliper; result to 0.1 mm where possible.
+**No board is designed or ordered before its rows of this list are complete** (Jens, 2026-12-27: measure everything again exactly before building): rows 4, 5, 7, 8, 17, 19 and 20 for the socket board, all rows except 13 and 14 for the card. **Checked again for completeness on 2026-12-28** (Jens wants no late surprise): rows 17–21 are new, rows 4, 11 and 12 have more points. Rows 13 and 14 belong to the card reader (B5), row 11 needs the Raspberry Pi (B2). All positions in this document come from photos and have an error of about 2–3 mm. Tool: calliper; result to 0.1 mm where possible.
 
 | No. | What | Used for | Value from photos or data sheets |
 |---|---|---|---|
 | 1 | Panel, at the OPS panel of slot 4: length, height, distance and diameter of the screws, thickness, material (magnet), depth of the bent edges, position of the hole in the middle, openings for the feet of the handles, position and diameter of their screws, distance to the board | panel | 262 × 20 mm, 255 mm |
 | 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
-| 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
+| 4 | CPU socket: first to last contact of one row, distance of the rows, height above the board, distance to the right edge of the card and to the panel. **Kind of contact: round (turned) or flat springs.** Continuity of all 40 contacts to the ZVE | socket board | pitch 2.54 mm (Jens), so 48.3 mm; 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
 | 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (body of the Centronics connector, the white upright resistor networks beside it and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm; measured at the resistor network: 13.0–13.5 mm |
 | 6 | Panel of the ZVE: upper edge above the component side of the board, and how far its bent upper edge reaches into the machine, from the outer side | Raspberry Pi 4B | measured: 16.0 mm on the left, 16.5 mm on the right (±0.5); bent edge about 4 mm (roughly) |
 | 7 | Guide rails of slot 4: inner edge left and right, height | socket board, card | right rail begins 2–3 mm inside of the card edge |
 | 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5 and above the CPU socket. With the closed panel up to about 4.5 mm fit | plug, card | at most 3 mm; measured at the ZVE: at most 3 mm |
 | 9 | X1: position to the left edge of the card and to the panel; depth of the card | card | 160 mm |
-| 11 | Raspberry Pi 4B, as soon as one is there (task B2, before the card is designed): height of the USB sockets above the board, position of the two ports, longest solder pin and microSD socket on the back, side of the latch of the RJ45 socket, front of the RJ45 and USB sockets in front of the board | Raspberry Pi 4B | 16.0 mm, about 2 mm |
-| 12 | Network cable, plugged into any device: how far the latch sticks out of the socket, size of the boot | Raspberry Pi 4B, panel | at least 8 mm needed; boot at most 16 × 15 mm |
+| 11 | Raspberry Pi 4B, as soon as one is there (task B2, before the card is designed): height of the USB sockets above the board, position of the two ports, longest solder pin and microSD socket on the back, side of the latch of the RJ45 socket, front of the RJ45 and USB sockets in front of the board; height and position of the processor, mounting holes | Raspberry Pi 4B, heatsink | 16.0 mm, about 2 mm |
+| 12 | Network cable, plugged into any device: how far the latch sticks out of the socket, size of the boot. Thickness of the USB plugs that are used, at most 8 mm fit | Raspberry Pi 4B, panel | at least 8 mm needed; boot at most 16 × 15 mm |
 | 13 | Slit for the CF card: width, height, distance from the rear wall of the cover; inside of the cover: distance from the bent edge of the large opening to the opening for TABL and to the left end of the slit | USB card reader | slit about 53 mm wide, 1–8 mm from the wall, at least 3–7 mm needed; 62–64 mm between edge and opening |
 | 14 | Free depth behind the cover: put a ball of modelling clay on the panel of the KGS and one on the edge of the large opening, screw the cover on, measure the thickness | USB card reader and its cable | at the KGS at least 16 mm, at the edge at least 5 mm |
 | 15 | +5 V on X1 (a11 against b13) with all cards running, at a card beside slot 4, best also at slot 4 itself; with the oscilloscope during a floppy access | supply of the Raspberry Pi | 5.0 V; at least 4.85 V needed |
 | 16 | Ground clips of the oscilloscope probes: width and thickness with insulation | pitch of the two GND loops, length of the slot in the panel | 10 mm pitch planned, estimated |
+| 17 | **Distance of the slots:** component side of the ZVE to component side of the KES, front and rear; thickness of the boards | all heights in this plan are calculated with it | 2 × 20.32 = 40.64 mm |
+| 18 | **Free depth behind the housing cover at slot 4**, between 112 and 205 mm from the left edge (modelling clay as in row 14) | pins of the measuring header, GND loops, screws of the bracket: they must not touch the closed cover | not known; 20–23 mm estimated at the KGS |
+| 19 | **Way of the CPU cable:** highest part of the ZVE between the CPU socket and the backplane, free room beside slot 4 there, distance from the socket to the plug of the backplane | length and loop of the cable, position of its connector on the card | not known; parts of the ZVE at most 13.5 mm high |
+| 20 | **GND pin near the CPU:** which of the wire-wrap pins with GND (X725, X726, X733, X736, X925, X723) is nearest, its free length and thickness; check with the ohmmeter | additional GND wire of the socket board | at least 5 mm free, 0.6–1 mm thick |
+| 21 | **X1 at slot 4, machine switched off, ohmmeter:** c11 is free, c10 (`/INIT`) and the GND and +5 V contacts are connected to slot 3, a3 and a4 (priority chain) | card, IDE LED | as in the manual |
 
-Rows 3 and 10 (CF cable, CF adapter) are dropped since the CF card is used over USB. Row 16 (leads of the logic analyser on a 2.54 mm header) is done.
+Rows 3 and 10 (CF cable, CF adapter) are dropped since the CF card is used over USB. The leads of the logic analyser on a 2.54 mm header are tried, they fit.
 
 Afterwards the outlines are printed 1:1 and fitted, and the model of the socket board is tried in the machine.
 
@@ -683,12 +873,12 @@ Each task fits into one thread. After each phase Jens decides about the next one
 
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
-| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated; also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
+| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS, and with the program in the EPROMs of the KES · A4 final [table of ports](#ports) and [settings](#settings-in-the-web-interface); also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine, RESET key after a remote switch-on | design, KES solution and connectors are fixed |
 | **B Raspberry Pi alone** | B1 V30 core out of `emu.c` with a brake for the slow clock and an interface for debugger and console, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only with two system areas, start time, clean and hard switching off · B4 web interface, first version, with [switching off and reset](#switching-on-off-and-reset) · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards · B6 [link test](#review-of-2026-12-28) between Raspberry Pi and a small FPGA board, protocol from C1 | it is fast enough and fits, the link works |
 | **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances, [fill cycles for the RUN LED](#run-led-as-bright-as-today) · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation · C6 directly after C1: trial layout of the card, placed and routed provisionally, to see whether it is feasible, before the socket board is ordered | self test ends with GO in the simulation |
 | **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement, also of the RUN LED | the machine runs with the CPU at the end of the cable |
-| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO`, solder bridges and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, supply monitoring, I²C connector, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
+| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO`, solder bridges and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, supply monitoring, I²C connector, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card, netlist from KiCad in the simulation · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout, netlist and lengths of the tracks in the simulation · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
 | **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test, RUN LED as bright as in D3 · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 · F7 panel: pattern of cardboard at the finished card, then order by Jens | MUTOS runs for several hours |
-| **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, [daily states](#daily-states-of-the-disk-image) of the image · G2 configuration: ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds, final setting · G4 web interface complete: console, debugger, bus record, voltages and temperature · G5 final soldering on the ZVE · G6 manual | – |
+| **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, [daily states](#daily-states-of-the-disk-image) of the image · G2 [configuration](#settings-in-the-web-interface): ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds, final setting · G4 web interface complete: console, debugger, bus record, voltages and temperature · G5 final soldering on the ZVE · G6 manual | – |
 
 Phases B, C and D can be done in any order, with these exceptions: B6 needs the protocol of C1, and the socket board (D2) is ordered only after the trial layout C6. The card (E) needs all of them. Possible later: 8087, emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
