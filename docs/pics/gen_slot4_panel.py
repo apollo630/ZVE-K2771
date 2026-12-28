@@ -20,7 +20,7 @@ W, H, D = 262.0, 20.0, 160.0             # panel width and height, depth of the 
 HOLES = (3.0, 258.9)                     # screws of the panel, 255.85 mm apart (standard for 6 U)
 HANDLES = (13.5, 231.0)                  # left ends of the handles, 17.5 mm wide
 WINDOW = (39.0, 112.5)                   # what the closed housing leaves open at slot 4
-SLOT = (112.8, 72.5)                     # slot of the panel for the measuring header (2 x 25 pins, 63.5 mm) and the GND loop, behind the housing cover
+SLOT = (112.8, 82.5)                     # slot of the panel for the measuring header (2 x 25 pins, 63.5 mm) and two GND loops, behind the housing cover
 CENTR, KBD = 77.8, 206.0                 # centres of the D-sub connectors of the ZVE
 SB = (170.0, 73.0, 28.0, 40.0)           # socket board: left, width, distance from the panel, depth
 ROWS = (31.0, 46.3)                      # pin rows of the CPU socket, distance from the panel
@@ -304,7 +304,8 @@ def pi4():
     box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
     box(20, 112, 52, 24, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
     box(SLOT[0] + 1, 1, 63.5, 8, 'part', 3, T('measuring header', 'Messleiste'))
-    box(180, 2, 3.5, 5, 'grip', 2)            # GND loop for the oscilloscope
+    for x in (180, 190):                      # GND loops for the oscilloscope, one per channel
+        box(x, 2, 3.5, 5, 'grip', 2)
     box(116, 12, 50, 8, 'part', 3, T('buffers', 'Puffer'))
     box(18, 45, 24, 24, 'part', 3, 'FPGA')
     box(134, 78, 14, 50, 'part', 3)
@@ -327,10 +328,10 @@ def pi4():
     for x in HANDLES:
         box(x + 2, 0, 13.5, 13, 'grip', 2)       # foot of the handle, screwed to the corner of the card
         out.append(f'<circle cx="{qx(x + 8.7):.1f}" cy="{qy(6.5):.1f}" r="{1.6 * k:.1f}" class="screw"/>')
-    for x in (104.2, 188):
+    for x in (104.2, 198):
         box(x, 0, 8, 8, 'grip')                 # metal brackets between card and panel
         out.append(f'<circle cx="{qx(x + 4):.1f}" cy="{qy(4):.1f}" r="{1.2 * k:.1f}" class="screw"/>')
-    text(qx(210), qy(8), T('strip of the card', 'Streifen der Karte'), 's')
+    text(qx(219), qy(12), T('strip of the card', 'Streifen der Karte'), 's')
     box(0, -2.5, W, 2.5, 'panel')
     box(left + 1.8, -2.5, 17, 2.5, 'cut')
     box(left + 20.2, -2.5, 35.5, 2.5, 'cut')
@@ -361,8 +362,9 @@ def pi4():
     for row in (22.2, 24.7):
         for i in range(25):
             out.append(f'<circle cx="{qx(SLOT[0] + 2.3 + 2.54 * i):.1f}" cy="{pz(row):.1f}" r="{.45 * k:.1f}" class="hole"/>')
-    rect(qx(180), pz(25.2), 3.5 * k, 3.5 * k, 'grip', 4)
-    for x in (108.2, 192):
+    for x in (180, 190):
+        rect(qx(x), pz(25.2), 3.5 * k, 3.5 * k, 'grip', 4)
+    for x in (108.2, 202):
         out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(24):.1f}" r="{1.3 * k:.1f}" class="screw"/>')
     text(qx(SLOT[0] + SLOT[1] / 2), pz(P4 + 20) - 10, T('slot with the measuring header', 'Schlitz mit der Messleiste'), 's')
     line([(qx(WINDOW[0]), pz(P4) + 8), (qx(WINDOW[0]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 8)], 'dim')

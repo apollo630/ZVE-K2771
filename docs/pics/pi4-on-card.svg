@@ -66,6 +66,7 @@
 <rect x="583.5" y="1394.2" width="292.1" height="36.8" rx="3" class="part"/>
 <text x="729.5" y="1418.6" class="w" text-anchor="middle">measuring header</text>
 <rect x="888.0" y="1403.4" width="16.1" height="23.0" rx="2" class="grip"/>
+<rect x="934.0" y="1403.4" width="16.1" height="23.0" rx="2" class="grip"/>
 <rect x="593.6" y="1343.6" width="230.0" height="36.8" rx="3" class="part"/>
 <text x="708.6" y="1368.0" class="w" text-anchor="middle">buffers</text>
 <rect x="142.8" y="1118.2" width="110.4" height="110.4" rx="3" class="part"/>
@@ -98,9 +99,9 @@
 <circle cx="1162.6" cy="1405.7" r="7.4" class="screw"/>
 <rect x="539.3" y="1398.8" width="36.8" height="36.8" rx="0" class="grip"/>
 <circle cx="557.7" cy="1417.2" r="5.5" class="screw"/>
-<rect x="924.8" y="1398.8" width="36.8" height="36.8" rx="0" class="grip"/>
-<circle cx="943.2" cy="1417.2" r="5.5" class="screw"/>
-<text x="1026.0" y="1398.8" class="s" text-anchor="middle">strip of the card</text>
+<rect x="970.8" y="1398.8" width="36.8" height="36.8" rx="0" class="grip"/>
+<circle cx="989.2" cy="1417.2" r="5.5" class="screw"/>
+<text x="1067.4" y="1380.4" class="s" text-anchor="middle">strip of the card</text>
 <rect x="60.0" y="1435.6" width="1205.2" height="11.5" rx="0" class="panel"/>
 <rect x="279.9" y="1435.6" width="78.2" height="11.5" rx="0" class="cut"/>
 <rect x="364.5" y="1435.6" width="163.3" height="11.5" rx="0" class="cut"/>
@@ -123,7 +124,7 @@
 <text x="255.5" y="1537.1" class="s" text-anchor="middle">boot button</text>
 <polyline points="558.2,1541.1 558.2,1563.1" class="lead"/>
 <text x="558.2" y="1537.1" class="s" text-anchor="middle">LEDs</text>
-<rect x="578.9" y="1590.8" width="333.5" height="32.2" rx="0" class="notch"/>
+<rect x="578.9" y="1590.8" width="379.5" height="32.2" rx="0" class="notch"/>
 <circle cx="589.5" cy="1612.9" r="2.1" class="hole"/>
 <circle cx="601.1" cy="1612.9" r="2.1" class="hole"/>
 <circle cx="612.8" cy="1612.9" r="2.1" class="hole"/>
@@ -175,9 +176,10 @@
 <circle cx="858.2" cy="1601.4" r="2.1" class="hole"/>
 <circle cx="869.9" cy="1601.4" r="2.1" class="hole"/>
 <rect x="888.0" y="1599.1" width="16.1" height="16.1" rx="4" class="grip"/>
+<rect x="934.0" y="1599.1" width="16.1" height="16.1" rx="4" class="grip"/>
 <circle cx="557.7" cy="1604.6" r="6.0" class="screw"/>
-<circle cx="943.2" cy="1604.6" r="6.0" class="screw"/>
-<text x="745.6" y="1537.1" class="s" text-anchor="middle">slot with the measuring header</text>
+<circle cx="989.2" cy="1604.6" r="6.0" class="screw"/>
+<text x="768.6" y="1537.1" class="s" text-anchor="middle">slot with the measuring header</text>
 <polyline points="239.4,1647.1 239.4,1657.1 577.5,1657.1 577.5,1647.1" class="dim"/>
 <text x="408.4" y="1677.1" class="s" text-anchor="middle">reachable with the housing closed</text>
 <text x="40.0" y="1711.1" class="s" text-anchor="start">Heights of the Raspberry Pi from drawings, panel of the ZVE measured to 0.5 mm. Everything is measured again before the design.</text>
