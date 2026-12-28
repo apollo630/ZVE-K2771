@@ -57,14 +57,16 @@
 <text x="1009.9" y="1265.8" class="b" text-anchor="middle">one slot below</text>
 <rect x="842.9" y="1063.0" width="334.0" height="105.8" rx="3" class="part"/>
 <text x="1009.9" y="1121.9" class="w" text-anchor="middle">plug, faces the inside</text>
-<rect x="125.3" y="699.6" width="707.5" height="736.0" rx="4" class="card"/>
+<polygon points="125.3,1435.6 883.4,1435.6 883.4,1320.6 832.8,1320.6 832.8,699.6 125.3,699.6" class="card"/>
 <rect x="267.0" y="1306.8" width="266.8" height="128.8" rx="0" class="cut"/>
 <rect x="142.8" y="713.4" width="418.6" height="50.6" rx="3" class="part"/>
 <text x="352.1" y="744.7" class="w" text-anchor="middle">X1: +5 V, GND, system bus</text>
 <rect x="152.0" y="810.0" width="239.2" height="110.4" rx="3" class="part"/>
 <text x="271.6" y="871.2" class="w" text-anchor="middle">level shifters X1</text>
-<rect x="409.6" y="791.6" width="335.8" height="41.4" rx="3" class="part"/>
-<text x="577.5" y="818.3" class="w" text-anchor="middle">measuring header</text>
+<rect x="583.5" y="1394.2" width="292.1" height="36.8" rx="3" class="part"/>
+<text x="729.5" y="1418.6" class="w" text-anchor="middle">measuring header</text>
+<rect x="607.4" y="1343.6" width="230.0" height="36.8" rx="3" class="part"/>
+<text x="722.4" y="1368.0" class="w" text-anchor="middle">buffers</text>
 <rect x="142.8" y="1118.2" width="110.4" height="110.4" rx="3" class="part"/>
 <text x="198.0" y="1179.4" class="w" text-anchor="middle">FPGA</text>
 <rect x="676.4" y="846.8" width="64.4" height="230.0" rx="3" class="part"/>
@@ -94,8 +96,8 @@
 <rect x="364.5" y="1435.6" width="163.3" height="11.5" rx="0" class="cut"/>
 <text x="40.0" y="1515.1" class="h" text-anchor="start">3. Panel from the rear</text>
 <rect x="60.0" y="1547.1" width="1205.2" height="92.0" rx="3" class="panel"/>
-<rect x="1122.6" y="1555.4" width="80.5" height="64.4" rx="6" class="grip"/>
-<rect x="122.1" y="1555.4" width="80.5" height="75.9" rx="6" class="grip"/>
+<rect x="122.1" y="1556.3" width="80.5" height="73.6" rx="6" class="grip"/>
+<rect x="1122.6" y="1556.3" width="80.5" height="73.6" rx="6" class="grip"/>
 <circle cx="73.8" cy="1604.6" r="12.4" class="screw"/>
 <circle cx="1250.9" cy="1604.6" r="12.4" class="screw"/>
 <rect x="279.9" y="1554.0" width="78.2" height="75.4" rx="2" class="con"/>
@@ -104,15 +106,65 @@
 <text x="405.0" y="1589.4" class="w" text-anchor="middle">USB</text>
 <text x="487.8" y="1589.4" class="w" text-anchor="middle">USB</text>
 <rect x="246.3" y="1584.8" width="18.4" height="18.4" rx="3" class="grip"/>
-<circle cx="543.0" cy="1594.0" r="6.0" class="led"/>
-<circle cx="558.2" cy="1594.0" r="6.0" class="led"/>
-<circle cx="573.4" cy="1594.0" r="6.0" class="led"/>
+<circle cx="543.0" cy="1570.1" r="6.0" class="led"/>
+<circle cx="558.2" cy="1570.1" r="6.0" class="led"/>
+<circle cx="573.4" cy="1570.1" r="6.0" class="led"/>
 <polyline points="255.5,1541.1 255.5,1583.8" class="lead"/>
 <text x="255.5" y="1537.1" class="s" text-anchor="middle">boot button</text>
-<polyline points="558.2,1541.1 558.2,1587.0" class="lead"/>
+<polyline points="558.2,1541.1 558.2,1563.1" class="lead"/>
 <text x="558.2" y="1537.1" class="s" text-anchor="middle">LEDs</text>
-<rect x="584.4" y="1547.1" width="303.6" height="18.4" rx="0" class="notch"/>
-<text x="736.2" y="1537.1" class="s" text-anchor="middle">slot for the measuring cable</text>
+<rect x="578.9" y="1590.8" width="301.3" height="32.2" rx="0" class="notch"/>
+<circle cx="589.5" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="601.1" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="612.8" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="624.5" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="636.2" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="647.9" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="659.6" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="671.2" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="682.9" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="694.6" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="706.3" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="718.0" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="729.7" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="741.4" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="753.0" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="764.7" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="776.4" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="788.1" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="799.8" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="811.5" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="823.1" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="834.8" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="846.5" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="858.2" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="869.9" cy="1612.9" r="2.1" class="hole"/>
+<circle cx="589.5" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="601.1" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="612.8" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="624.5" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="636.2" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="647.9" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="659.6" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="671.2" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="682.9" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="694.6" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="706.3" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="718.0" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="729.7" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="741.4" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="753.0" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="764.7" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="776.4" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="788.1" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="799.8" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="811.5" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="823.1" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="834.8" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="846.5" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="858.2" cy="1601.4" r="2.1" class="hole"/>
+<circle cx="869.9" cy="1601.4" r="2.1" class="hole"/>
+<text x="729.5" y="1537.1" class="s" text-anchor="middle">slot with the measuring header</text>
 <polyline points="239.4,1647.1 239.4,1657.1 577.5,1657.1 577.5,1647.1" class="dim"/>
 <text x="408.4" y="1677.1" class="s" text-anchor="middle">reachable with the housing closed</text>
 <text x="40.0" y="1711.1" class="s" text-anchor="start">Heights of the Raspberry Pi from drawings, panel of the ZVE measured to 0.5 mm. Everything is measured again before the design.</text>

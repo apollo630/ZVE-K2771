@@ -1,6 +1,6 @@
 # Raspberry Pi in the 8086 socket: assessment and draft plan
 
-Status (2026-12-27): **draft, planning only, nothing is to be developed yet** (Jens). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
+Status (2026-12-28): **draft, planning only, nothing is to be developed yet** (Jens). Answers to the questions of Jens of 2026-12-28 are included: [reset without a wire](#reset-over-init-no-wire-to-the-zve), [measuring header](#measuring-with-all-cards-in-place), [panel](#making-the-panel), [switching off and updates](#switching-off-write-protection-updates), [more ports](#more-ports-later). Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
 Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** conclusion or estimate, not tested.
 
 ## Requirements of Jens (2026-12-27)
@@ -38,7 +38,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 
 ## Findings for the design
 
-- **No wire for the clock switch:** the emulator sees every write to C8 and CE. It must also return bit 4 when port A is read, because R3 of the piggyback board is gone. Only one wire to the ZVE remains: `/AUX-RESET` (X4:B02). The IDE LED is driven by the new card at X1:C11 of slot 4; Jens moves the wire at the backplane from slot 3 to slot 4 (2026-12-27).
+- **No wire for the clock switch:** the emulator sees every write to C8 and CE. It must also return bit 4 when port A is read, because R3 of the piggyback board is gone. No wire to the ZVE is left except the CPU cable, see [reset](#reset-over-init-no-wire-to-the-zve). The IDE LED is driven by the new card at X1:C11 of slot 4; Jens moves the wire at the backplane from slot 3 to slot 4 (2026-12-27).
 - **Going back in two steps:** first only by plugging: 8284 into the socket DLBG, `/LBADDRIN` and `/LBADROUT` bridged at the plug for CN1. The soldering comes last, so the present state can be restored until then.
 - **CF card over USB, as second drive of the emulated IDE controller.** The DOM cannot [cover its status](../A7100_V30IDE/cf-hotplug.md#cisco-and-no-name-cards) any more, because both drives exist only in the emulator.
 - The V30 must be emulated, not only the 8086: the boot loader of the V30IDE uses `INSW`.
@@ -46,11 +46,44 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 - Until the Raspberry Pi is ready, pull-ups keep `/S0`–`/S2` High (passive). Without 3.3 V no current may flow into FPGA or Raspberry Pi.
 - The 28 GPIOs hardly leave room for a serial console and the programming of the FPGA: the pin list comes before the schematic.
 - **Switching off by program** (idea of Jens, 2026-12-27): the emulator sees the write that sets PC5 = `SET-DC-OFF` (`OFF` of the monitor, `O CC,20`, power off of MUTOS; also the single-bit command at CE). It holds it back, closes and syncs the images, and only then does
-  the real write. The web interface uses the same way. It does not cover the mains switch, a power failure or the switch-off after a fan failure, so the read-only system and prompt writing of the disk image stay necessary. MUTOS must write its own buffers before, as today.
+  the real write. The web interface uses the same way. It does not cover the mains switch, a power failure or the switch-off after a fan failure, see [switching off](#switching-off-write-protection-updates). MUTOS must write its own buffers before, as today.
 - **Programming:** over the network (Linux, emulator, and the FPGA from the Raspberry Pi). The SD card is written on a PC before it is fitted; for the rescue a USB stick and the boot button at the panel.
 - With a RAM size of 896K unpatched SCP 1700 and CP/K disks should pass their [RAM search](../A7100_V30IDE/sram/README.md#the-search-loop) [C].
 - Already present: [`emu.c`](../A7100_V30IDE/sim/README.md#fast-simulation-emuc) as the base of the CPU core, and the [simulation of the ZVE](../original/sim/README.md), in which the FPGA design can replace the CPU model.
 - KiCad: current release 10.0.9 (December 2026).
+
+### Reset over `/INIT`, no wire to the ZVE
+
+Jens does not want to solder anything to the ZVE after it is back in its original state and asked for a clip at X4 (2026-12-28). **Neither is needed.**
+
+- The ZVE makes its own `RESET` out of the bus line: the 8284 drives `/INIT` through an open-collector gate (FNAW), and the inverters FNCW make `RESET` and `/RESET` for the CPU socket, PPI, USART, bus arbiter and INTA flip-flop **from the line `/INIT`** (netlist, sheet 1). `/INIT` is on X1:C10 in every slot.
+- So the card pulls `/INIT` Low for at least 10 ms, with a small transistor that is off until the FPGA is ready. This resets the ZVE and all other cards, as the soft reset at `/AUX-RESET` does today. Checked in the [simulation of the ZVE](../original/sim/README.md) on 2026-12-28: with `/INIT` held Low from outside, `RESET` is active; it goes back when the line is released. On the machine it is tested in step 5 of the [tests](#tests-in-steps-instead-of-a-test-card): the self test must start again.
+- The emulator sees the write to PA5 with which the IDE driver of MUTOS [restarts the machine](../A7100_V30IDE/zve-changes.md#soft-reset-no-5) today, and pulls the line then.
+- The RESET key works as before: the card sees `/INIT` and `RESET`.
+- **Reserve:** one wire of the CPU cable stays free and ends at a pin of the socket board. It could be connected to `/AUX-RESET` by a spare socket below the 8284 (pin 11), or with a clip at X4:B02, for example [MICRO-KLEPS](https://www.voelkner.de/products/13413/SKS-Hirschmann-MICRO-KLEPS-sw-Krokodilklemme-Steckanschluss-0.64mm-CAT-I-Schwarz.html?group=3) (0.64 mm pin, for a pitch of 1.27 mm, 5.50 EUR, in stock on 2026-12-28).
+  The clip is not recommended: if it slips, it can touch `SET-DC-OFF` beside it, and the machine switches off.
+
+### Switching off, write protection, updates
+
+Questions of Jens, 2026-12-28.
+
+- **`OFF` is a convenience, not a condition.** Caught by the emulator it closes the images and stops Linux. If it is not possible (mains switch, crash, fan failure), the read-only system cannot be damaged, because it is never written in operation. That is the reason for the write protection, it is not a protection against attacks.
+- **Images** lie on a partition of their own. The emulator reports a written sector or a flush only when the data are on the card, and nothing stays in a buffer of Linux for longer than about 1 s. A hard switch-off is then about as risky as today with the DOM: what MUTOS has not written yet is lost. SD cards can lose more at a power failure than the block that is being written [C], so the image is also copied to another place regularly (G1).
+- **Two more ways to stop cleanly:** the web interface, and the boot button pressed for 3 s in operation.
+- **Security updates:** the write protection does not have to be removed for them. There are **two system areas, A and B**: the update is written into the area that is not running, the next start uses it, and if the emulator does not report itself there, the bootloader goes back to the old area. The bootloader of the Raspberry Pi has this built in ([`autoboot.txt`, `tryboot_a_b`](https://www.raspberrypi.com/documentation/computers/config_txt.html)) [D]. A power failure during the update does no harm.
+- An UNLOCK/LOCK port, as Jens proposed, is possible, too, but then the running system is open for writing for minutes. Better: the port only asks for the state of the update and starts it. Proposal: Linux looks for updates by itself and shows them, a click or the port installs them. They never start by themselves while the machine works, because a new kernel can change the timing.
+- Against attacks: only the web interface (with a password) and SSH (with a key) are open, only for the home network, no port forwarding in the router.
+
+### More ports later
+
+Question of Jens, 2026-12-28: can logical ports be added later (clock, network, unlocking of Linux)? **Yes** [C, checked against the address and interrupt tables]:
+
+- The emulator sees every `IN` and `OUT` and decides whether it goes to the bus or is answered in software. A new port is a change of the program, nothing on the card.
+- **Addresses:** used are 0000–0042, 00C0–00DE, 0100–0103, 0200–02FF, 0300–033F, 0400–04FF ([table](../original/docs/a7100-system.md#addresses-146)) and E010–E0FF of the IDE controller. Proposal for own functions: E100–E1FF. The software answers before anything reaches the bus, so incomplete address decoding of the cards does not matter.
+- **Interrupts:** `/INT1`, `/INT2`, `/INT4` and `/INT6` are not connected to the PIC in the A7100, all eight lines are connected to the FPGA. With an emulated PIC any vector is possible.
+- **Clock:** the Raspberry Pi 4B has no battery clock. A clock chip with a battery is now part of the card (E3), not only a header; without network the time would be wrong otherwise.
+- **The scarce resource are the 28 GPIO pins:** about 23 for the FPGA, 2 for the console, 1 for the boot button, 2 for the clock chip. That is all of them, C1 has to confirm it. Later hardware uses USB or free pins of the FPGA.
+- **Network:** the hardware is there, but MUTOS and SCP need own programs or a driver for it. The simplest start is a port for exchanging files.
 
 ## Shape of the card, panel and socket cable
 
@@ -64,20 +97,31 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
 | Position | What |
 |---|---|
 | 39–112 | opening of the closed housing at slot 4. Only connectors in this range can be reached from outside |
-| 113–181 | behind the housing cover, where the CF card sits. Free in the new panel, used for the slot of the measuring cable |
+| 113–181 | behind the housing cover, where the CF card sits. Free in the new panel, used for the slot with the measuring header |
 | 180–233 | connectors TABL of the KGS (slot 6) and keyboard of the ZVE (slot 3) |
 | 190–242 | CPU socket of the ZVE, 28–45 mm behind the panel |
 
-- **Card at most 154 × 160 mm, only X1.** On the right it ends at about 168 mm, so the space above the CPU socket stays free up to the KES in slot 5. Jens had the same idea (cut-out in the new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works. Without the CF connector about 120 mm could be enough; the width is fixed with the mechanics (E5).
+- **Card at most 154 × 160 mm, only X1.** On the right it ends at about 168 mm, so the space above the CPU socket stays free up to the KES in slot 5. Jens had the same idea (cut-out in the new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works. Without the CF connector about 120 mm could be enough; the width is fixed with the mechanics (E5). Only directly behind the panel (up to 25 mm deep) it reaches to about 179 mm, for the measuring header. The socket board begins 28 mm behind the panel.
 - **Socket board:** a small board that stays on the ZVE and carries the plug for the CPU cable, see [socket board](#socket-board).
-- **CPU cable:** flat cable, 50 wires, about 20 cm: 31 signals of the CPU, `/AUX-RESET`, the rest GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. Jens can press the plugs himself in a vice with smooth jaws, with a flat piece of wood on both sides; afterwards every wire is checked with a multimeter, also against its neighbours. It leaves the socket board towards the inside of the machine (idea of Jens, 2026-12-27), makes a loop with about 4 cm of slack, is folded once and ends at the right edge of the new card.
+- **CPU cable:** flat cable, 50 wires, about 20 cm: 31 signals of the CPU, one spare wire, the rest GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. Jens can press the plugs himself in a vice with smooth jaws, with a flat piece of wood on both sides; afterwards every wire is checked with a multimeter, also against its neighbours. It leaves the socket board towards the inside of the machine (idea of Jens, 2026-12-27), makes a loop with about 4 cm of slack, is folded once and ends at the right edge of the new card.
   Harting specifies at least 50 or 250 mating cycles, depending on the performance level ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. About 78 mm are free for the plug: a 50-pin header of 73 mm fits, one with ejector levers (83 mm and more, same catalogue p. 08.07) does not.
 - **Fitting:** ZVE and new card are connected on the table and go into slots 3 and 4 together. In the machine no plug of the CPU cable is touched. Taking out in reverse order, always both cards.
 
 ![Fitting both cards together in four steps, seen from the side](pics/slot4-fitting.svg)
 
-- **Panel in one piece** over the whole width with both original screws and both handles: boot button, LEDs, RJ45, two USB ports, and a slot at the upper edge for the measuring cable. The earlier version with a removable cover is not needed any more, because nothing has to be plugged in through slot 4.
+- **Panel in one piece** over the whole width with both original screws and both handles: boot button, LEDs, RJ45, two USB ports, and a slot of about 65 × 7 mm in which the measuring header can be reached. The earlier version with a removable cover is not needed any more, because nothing has to be plugged in through slot 4.
+- **The handles are held by the card:** one screw goes through handle, panel and corner of the card (photos). On the left this works with the new card, on the right a small angle takes the place of the missing corner.
 - To be checked with the socket board and the 1:1 print: height of the stack on the socket, loop and fold of the CPU cable between ZVE and KES while both cards are pushed in.
+
+### Making the panel
+
+Questions of Jens, 2026-12-28: manufacturer, material, print, handles, use of an existing panel.
+
+- **First choice: the panel of an OPS** (idea of Jens). It has the right size, screws and handles, bent edges that make it stiff, and no opening except a hole of a few millimetres in the middle (photo). The wide one is needed (20.32 mm, no. 1.56.700595.7/01), not the narrow one of slot 2. Jens' machine had such an OPS in slot 4 earlier.
+  Work: openings for RJ45 (17 × 16 mm), USB (35 × 12 mm) and the measuring header (65 × 7 mm), five small holes; drill and file with the 1:1 print glued on. The openings are larger than the plugs, so 0.5 mm of error is acceptable. By calculation its bent edges have at least 0.5 mm of distance to the sockets [C]. Try with a panel of cardboard first.
+- **New panel:** [Schaeffer AG](https://www.schaeffer-ag.de/en/industries/avid-hobbyists), Berlin, from one piece, no minimum order; aluminium, anodized, from [1.5 mm](https://www.schaeffer-ag.de/fpd-doc/en/fpd_elements_mainplate_material_alumnium.htm), engraved or UV printed [D]. 2 mm is proposed. About 40–80 EUR [C, guess]; the free program of the manufacturer shows the exact price. The handles come from the OPS panel, they are only screwed on.
+- **Handles from a shop:** the present ones are a Robotron part. voelkner and Conrad were searched on 2026-12-28 and have nothing that fits, only handles for 2 or 3 U. A complete set with grey handles for 6 U and 4 HP exists ([Schroff 20818-025](https://de.farnell.com/schroff/20818-025/card-frame-plug-in-6u-4hp/dp/1455899), 21.28 EUR without VAT, 4 weeks), but looks different, and its screws would have to be compared.
+- In earlier drawings the two handles had different heights. This was an error of the drawing, the photos show equal handles.
 
 ## CPU cable: type, reflections, crosstalk
 
@@ -130,9 +174,23 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
 
 ## Measuring with all cards in place
 
-- Measuring header with 50 pins on the card: 31 CPU signals, 6 signals of X1, 3 for debugging, 10 GND, with series resistors. A flat cable leads through the slot of the panel to a pin strip outside. For this the housing cover is taken off.
-- The leads of a logic analyser plug onto the pins (2.54 mm pitch) without clips. 40 channels cover all signals at the same time.
-- **The pin strip follows the logic analyser** (Jens, 2026-12-27): it has 5 pods with 8 inputs each (0 to 7), followed by a GND connection that is required. So the strip has five groups of 9 pins, 0 to 7 and GND, labelled with the number of the pod. The other 5 GND pins of the header are spread over the flat cable.
+- **The measuring header sits at the rear edge of the card, behind a slot in the panel** (2026-12-28): right-angle, 2 × 25 pins, 2.54 mm pitch. The leads of the logic analyser (25 cm, female ends) are plugged onto it directly, without clips. Jens had asked how the 40 signals and the GND connections reach the analyser and whether an extra board is needed.
+  **The long flat cable and the pin strip outside of the earlier plan are dropped**, no extra board is needed. In normal operation the housing cover protects the pins; it is taken off for measuring.
+- 40 channels cover all signals at the same time: 31 CPU signals, 6 of X1, 3 for debugging.
+- **The header follows the logic analyser** (Jens, 2026-12-27): it has 5 pods with 8 inputs each (0 to 7), followed by a GND connection that is required. So each pod gets a block of 2 × 5 pins: 8 signals and 2 GND. The numbers of the pods are printed on the card and the panel.
+- **Buffers and series resistors** (question of Jens, 2026-12-28: reflections and ringing?). Calculated with [probe-noise.py](probe-noise.py) for leads of 25 cm and 10 pF per input (assumption, to be compared with the manual of the analyser) [C]:
+
+| Series resistor | One line switches, for example `CLK` | Three lines switch | Seven lines switch |
+|---|---|---|---|
+| none | 0.6 V on a quiet line, rings for 20 ns | 1.9 V, more than 130 ns | 4.5 V, more than 140 ns |
+| 47 ohm | 0.5 V, 3 ns | 1.4 V, 110 ns | 3.4 V, more than 140 ns |
+| **220 ohm** | **0.25 V, 7 ns** | **0.8 V, 30 ns** | 1.8 V, 80 ns |
+| 330 ohm | 0.2 V, 11 ns | 0.65 V, 13 ns | 1.5 V, 60 ns |
+
+  - The weak point is the single GND lead of a pod, which all 8 inputs share, not the reflection. At 4.9 MHz (203 ns per clock) it is uncritical with 220–330 ohm. Shortly after an edge of the address and data bus a quiet line of the same pod can show a false pulse; the bus is only read much later.
+  - So `CLK` and the control lines share no pod with the bus, as in the table below.
+  - **Three buffers of the type [SN74LVC16244A](https://www.ti.com/product/SN74LVC16244A)** (48 lines, 5 V tolerant inputs at 3.3 V, delay at most 4.1 ns [D]) drive the header. It would also work with resistors only, but with buffers the machine runs the same with and without the analyser, and a short circuit while plugging does no harm. The buffers can be switched off with a jumper.
+  - The analyser sees clean logic levels then. Real levels and edges are measured with the oscilloscope at the socket board and the counter board (D3).
 - **Not all pods are equally fast:** 40 channels with 10 ns steps, 24 channels with 4 ns (pods 1, 2 and 5), 16 channels with 2 ns (pods 1 and 5). So the signals whose edges matter go to pods 1 and 5. Proposal, fixed in task E3:
 
 | Pod | Finest step | Signals |
@@ -176,7 +234,7 @@ Question of Jens, 2026-12-27: which lines of X1 could still be needed, so that t
 | Lines | Contacts | What for | In the card |
 |---|---|---|---|
 | `/ADR0`–`/ADR13`, `/DAT0`–`/DATF`, `/BHEN`, `/MRDC`, `/MWTC`, `/XACK` | a/b/c 16–23, 27–32, b25, a1, a2, b10 | memory card for the KES, and for the original CPU | to the FPGA |
-| `/INIT` | c10 | reset by the ZVE | to the FPGA |
+| `/INIT` | c10 | reset by the ZVE, and [reset by the card](#reset-over-init-no-wire-to-the-zve) | to the FPGA, both directions: input, and a transistor that pulls it Low |
 | no bus line | c11 | IDE LED | from the FPGA; +12 V is at the neighbour c12 |
 | **`/BPRN`, `/BPRO`** | a3, a4 | priority chain of the bus masters | **bridge on the card. It was missing in the plan.** Every slave must close the chain (operating manual p. 68), the SRAM card does it, too |
 | **`/IORC`, `/IOWC`** | c1, c2 | the card can answer I/O addresses itself | **new, to the FPGA** |
@@ -229,7 +287,7 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 | X1: `/INT0`–`/INT7` | 8 |
 | Control of the level shifters | about 6 |
 | Raspberry Pi | about 23 |
-| `/AUX-RESET`, oscillator, JTAG | 6 |
+| Driver of `/INIT`, oscillator, JTAG | 6 |
 | **Sum** | **about 104 of 114** |
 
 - `QS0`, `QS1` and `RQ/GT0` of the CPU are left out: on the ZVE they only go to the test connector X4.
@@ -245,7 +303,7 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
   Planned: a heatsink of about 6 mm and openings in the card near the processor (E5). The temperature is measured on the table (B2) and in the machine (F6).
 - **The lines between Raspberry Pi and FPGA cannot be probed**; the FPGA records them itself.
 - **The cut-out weakens the card:** brackets to the panel on both sides of it, and one at the right end.
-- **Headers and pads for later:** JTAG, serial console (3.3 V), 5 V input for the bench test, I²C and free GPIO (for example a clock chip, because the Raspberry Pi has no battery clock), three spare 5 V tolerant inputs with wire pins (for example for signals of the wire-wrap field of the ZVE), measuring header with 50 pins, the reserve pads of X1.
+- **Headers and pads for later:** JTAG, serial console (3.3 V), 5 V input for the bench test, a clock chip with battery at I²C, three spare 5 V tolerant inputs with wire pins (for example for signals of the wire-wrap field of the ZVE), [measuring header](#measuring-with-all-cards-in-place) with buffers, the reserve pads of X1.
 
 ## Raspberry Pi 4B on the final card
 
@@ -382,7 +440,7 @@ Each step only starts when the one before is good. This order replaces the test 
 | 2 | FPGA design together with the ZVE: self test of the ROM ends with GO | simulation only |
 | 3 | **Socket board and cable: the original 8086 runs at the far end of the 20 cm cable.** Levels and edges at `CLK` and `NMI`, mechanics, fitting and removing | socket board, cable and a small **counter board** (50-pin header, 40-pin socket, resistors), made in the same order for a few euros |
 | 4 | New card on the table: supplies, fuse, programming of the FPGA, lines to the Raspberry Pi | card, bench supply with current limit |
-| 5 | **Card only as memory card:** the original 8086 still works in its socket, the SRAM card is out. Checks X1, `/XACK`, byte and word accesses, and the KES | card in slot 4 |
+| 5 | **Card only as memory card:** the original 8086 still works in its socket, the SRAM card is out. Checks X1, `/XACK`, byte and word accesses, the KES, and the [reset over `/INIT`](#reset-over-init-no-wire-to-the-zve) | card in slot 4 |
 | 6 | CPU emulated, self test of the ROM | CPU cable |
 | 7 | SCP and MUTOS from floppy, then DOM as a file, then the CF card | card reader |
 
@@ -404,7 +462,7 @@ Step 5 separates faults of the bus from faults of the emulated CPU. The function
 
 | No. | What | Used for | Value from photos or data sheets |
 |---|---|---|---|
-| 1 | Panel: length, height, distance and diameter of the screws, thickness, material, distance to the board | panel | 262 × 20 mm, 255 mm |
+| 1 | Panel, best at the OPS panel that will be used: length, height, distance and diameter of the screws, thickness, material (magnet), depth of the bent edges, position of the hole in the middle, fastening of the handles, distance to the board | panel | 262 × 20 mm, 255 mm |
 | 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
 | 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (body of the Centronics connector, the white upright resistor networks beside it and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm; measured at the resistor network: 13.0–13.5 mm |
@@ -431,6 +489,7 @@ No question is left that the rough planning needs. The [measurements](#to-be-mea
 | No. | Question | Proposal |
 |---|---|---|
 | 1 | For later, in task E5 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? | closed with two ports; open leaves only about 0.5 mm on each side |
+| 2 | Is a wide OPS panel there that may be drilled, or shall a new one be made (asked on 2026-12-28)? | [OPS panel](#making-the-panel) |
 
 ## Plan
 
@@ -439,11 +498,11 @@ Each task fits into one thread. After each phase Jens decides about the next one
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
 | **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS · A4 table of ports: real, observed or emulated; also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
-| **B Raspberry Pi alone** | B1 V30 core out of `emu.c`, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only, start time, clean switching off · B4 web interface, first version · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards | it is fast enough and fits |
+| **B Raspberry Pi alone** | B1 V30 core out of `emu.c`, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only with two system areas, start time, clean and hard switching off · B4 web interface, first version · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards | it is fast enough and fits |
 | **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation | self test ends with GO in the simulation |
 | **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement | the machine runs with the CPU at the end of the cable |
-| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset, headers, measuring header · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
+| **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
 | **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 | MUTOS runs for several hours |
-| **G System** | G1 update with fallback, rescue stick · G2 configuration: ROM, RAM size, images · G3 clock switch and speeds · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
+| **G System** | G1 update with two system areas and fallback, rescue stick, copies of the images · G2 configuration: ROM, RAM size, images · G3 clock switch and speeds · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
 
 Phases B, C and D do not depend on each other and can be done in any order. Possible later: emulation of timer, PIC and PPI, network for MUTOS, floppies as files.

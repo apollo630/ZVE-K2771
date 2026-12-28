@@ -20,7 +20,7 @@ W, H, D = 262.0, 20.0, 160.0             # panel width and height, depth of the 
 HOLES = (3.0, 258.9)                     # screws of the panel, 255.85 mm apart (standard for 6 U)
 HANDLES = (13.5, 231.0)                  # left ends of the handles, 17.5 mm wide
 WINDOW = (39.0, 112.5)                   # what the closed housing leaves open at slot 4
-SLOT = (114.0, 66.0)                     # slot of the panel for the measuring cable (50 wires, 63.5 mm), behind the housing cover
+SLOT = (112.8, 65.5)                     # slot of the panel for the measuring header (2 x 25 pins, 63.5 mm), behind the housing cover
 CENTR, KBD = 77.8, 206.0                 # centres of the D-sub connectors of the ZVE
 SB = (170.0, 73.0, 28.0, 40.0)           # socket board: left, width, distance from the panel, depth
 ROWS = (31.0, 46.3)                      # pin rows of the CPU socket, distance from the panel
@@ -298,11 +298,12 @@ def pi4():
     text(qx(206.5), qy(43) + 5, T('socket board on the ZVE,', 'Sockelplatine auf der ZVE,'), 'b')
     text(qx(206.5), qy(38) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
     box(170.2, 58, 72.6, 23, 'part', 3, T('plug, faces the inside', 'Stecker, zeigt nach innen'))
-    box(14.2, 0, 153.8, 160, 'card', 4)
+    out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (179, 0), (179, 25), (168, 25), (168, 160), (14.2, 160))) + '" class="card"/>')
     box(left - 1, 0, 58, 28, 'cut')
     box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
     box(20, 112, 52, 24, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
-    box(76, 131, 73, 9, 'part', 3, T('measuring header', 'Messleiste'))
+    box(SLOT[0] + 1, 1, 63.5, 8, 'part', 3, T('measuring header', 'Messleiste'))
+    box(119, 12, 50, 8, 'part', 3, T('buffers', 'Puffer'))
     box(18, 45, 24, 24, 'part', 3, 'FPGA')
     box(134, 78, 14, 50, 'part', 3)
     vtext(qx(141) + 5, qy(103), T('level shifters CPU', 'Pegelwandler CPU'))
@@ -331,8 +332,8 @@ def pi4():
     def pz(z):
         return yp + (P4 + 20 - z) * k
     rect(qx(0), pz(P4 + 20), W * k, H * k, 'panel', 3)
-    rect(qx(HANDLES[1]), pz(P4 + 18.2), 17.5 * k, 14 * k, 'grip', 6)
-    rect(qx(HANDLES[0]), pz(P4 + 18.2), 17.5 * k, 16.5 * k, 'grip', 6)
+    for x in HANDLES:
+        rect(qx(x), pz(P4 + 18), 17.5 * k, 16 * k, 'grip', 6)
     for x in HOLES:
         out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(P4 + 7.5):.1f}" r="{2.7 * k:.1f}" class="screw"/>')
     rect(qx(left + 1.8), pz(35), 17 * k, 16.4 * k, 'con', 2)
@@ -342,13 +343,16 @@ def pi4():
         text(qx(left + x + 7.5), pz(face - 4), 'USB', 'w')
     rect(qx(40.5), pz(face - 3), 4 * k, 4 * k, 'grip', 3)
     for x in (105, 108.3, 111.6):
-        out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(face - 5):.1f}" r="{1.3 * k:.1f}" class="led"/>')
+        out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(31.5):.1f}" r="{1.3 * k:.1f}" class="led"/>')
     line([(qx(42.5), pz(P4 + 20) - 6), (qx(42.5), pz(face - 3) - 1)], 'lead')
     text(qx(42.5), pz(P4 + 20) - 10, T('boot button', 'Boot-Taster'), 's')
-    line([(qx(108.3), pz(P4 + 20) - 6), (qx(108.3), pz(face - 3.7) - 1)], 'lead')
+    line([(qx(108.3), pz(P4 + 20) - 6), (qx(108.3), pz(32.8) - 1)], 'lead')
     text(qx(108.3), pz(P4 + 20) - 10, 'LEDs', 's')
-    rect(qx(SLOT[0]), pz(P4 + 20), SLOT[1] * k, 4 * k, 'notch')
-    text(qx(SLOT[0] + SLOT[1] / 2), pz(P4 + 20) - 10, T('slot for the measuring cable', 'Schlitz für das Messkabel'), 's')
+    rect(qx(SLOT[0]), pz(27), SLOT[1] * k, 7 * k, 'notch')
+    for row in (22.2, 24.7):
+        for i in range(25):
+            out.append(f'<circle cx="{qx(SLOT[0] + 2.3 + 2.54 * i):.1f}" cy="{pz(row):.1f}" r="{.45 * k:.1f}" class="hole"/>')
+    text(qx(SLOT[0] + SLOT[1] / 2), pz(P4 + 20) - 10, T('slot with the measuring header', 'Schlitz mit der Messleiste'), 's')
     line([(qx(WINDOW[0]), pz(P4) + 8), (qx(WINDOW[0]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 8)], 'dim')
     text(qx(sum(WINDOW) / 2), pz(P4) + 38, T('reachable with the housing closed', 'bei geschlossenem Gehäuse erreichbar'), 's')
     text(40, pz(P4) + 72, T('Heights of the Raspberry Pi from drawings, panel of the ZVE measured to 0.5 mm. Everything is measured again before the design.',
