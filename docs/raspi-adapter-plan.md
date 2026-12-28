@@ -223,6 +223,10 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
   | lower row | 1 | 3 | 5 | 7 | GND |
 
   All five blocks are the same and lie in the order pod 1, 2, 3, 4, 5 from left to right. So the leads keep the order that they have at the pod, and one or two GND leads can be used. Number of the pod, "0" and "GND" are printed on the panel and the card.
+
+  ![Measuring header seen from the rear, with the signals of all pods](pics/measuring-header.svg)
+
+  Drawn with [`gen_measuring_header.py`](pics/gen_measuring_header.py).
 - **Fit of the leads** (question of Jens, 2026-12-28: do they fit, and not too loosely?):
   - The manufacturer of the analyser specifies its leads for standard square pins of 0.025" (0.64 mm) [D]. The opening is just under 1 mm (estimate of Jens); a photo shows a second sheet inside it, probably the spring that clamps the pin [C].
   - So the header must have **square pins of 0.64 mm, gold plated, with a mating length of about 6 mm**, for example [Samtec TSW-125-08-G-D-RA](https://www.digikey.co.uk/en/products/detail/samtec-inc/TSW-125-08-G-D-RA/1101699) (5.84 mm, active on 2026-12-28 [D]). Thinner pins, as in headers with a pitch of 2 mm, are not allowed. The BKL 10120178 has only [4 mm](https://www.bkl-electronic.de/stiftleiste-2-x-25-polig-abgewinkelt-vergolde-raster-2-54mm-10120178), too short.
