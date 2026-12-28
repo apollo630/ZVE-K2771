@@ -15,7 +15,7 @@ Status 2026-12-28: **draft, only a few points measured.** Traced from photos of 
 | red `?` at a pin | connection not known: the track runs below a part, or no track was found |
 | `GND` at D1.7, D5.7, D9.1, D10.1, D10.8 | not seen, taken from the pinout ([assumed.txt](tracks/assumed.txt)) |
 
-58 nets with 222 pins are drawn, about 160 pins are still open. So the schematic shows the parts and many local connections,
+59 nets with 224 pins are drawn, about 160 pins are still open. So the schematic shows the parts and many local connections,
 but **not yet the complete path of any function** (fan monitoring, remote switch-on, RESET).
 
 - The board carries no reference numbers. The ones in the schematic were given for it, from top left to bottom right.
@@ -32,8 +32,10 @@ but **not yet the complete path of any function** (fan monitoring, remote switch
   at 5PH, so they keep their state while the computer is switched off by remote. 74S10 and the threshold switches D11 to D13 are at 5P.
 - **Monitoring of 5P:** Q2 with V1 and R6 drives the line named `5P-GOOD` here (R12 to GND, R9 and C34 to the threshold switch D11).
   The outputs of D11 and D13 are joined.
-- **RESET key:** contact between one signal pin and GND. The signal pin has no contact to X4, so the key works over the logic of the
-  board. The track disappears below the LED block. Resistance from the signal pin on the board without supply, key released:
+- **RESET key:** contact between one signal pin and GND. **The signal pin goes to R19 (100 Ω)** beside the loudspeaker (measured). The other
+  end of R19 disappears below the loudspeaker. Candidate, not proven: the via 36.2/27.2, which comes from X4:B02 `/AUX-RESET`; this would
+  agree with the block diagram of the operating manual. No 0 Ω connection to X4, to the points below the LED block, to D3 and to R12.
+  Resistance from the signal pin on the board without supply, key released:
 
   | To | Measured |
   |---|---|
@@ -45,7 +47,6 @@ but **not yet the complete path of any function** (fan monitoring, remote switch
 
   So none of these points is on the net of the key. The first two values both leave about 6 kΩ between the key and 5PH: a pull-up resistor that has
   not been found, or a path through an IC. The value 1.1 kΩ of R20 follows from this, it has the same print as R21.
-  Not measured yet: the line `5P-GOOD` (R9/R12).
 - The status signals `/S0L`, `/S1L` and `/S2L` of the ZVE go to the 74S10, which drives the LEDs. `TONE` goes to the 74LS123.
 - X4:A8 is joined with X4:B9 and has the resistor R27 to 5P.
 
@@ -54,8 +55,8 @@ D7.4 to C12, D7.8 to D8.10/C12.2. The track from D7.13 to C12 is cut there. A bo
 
 ## How to change it
 
-1. Correct or add tracks in `tracks/solder-side.txt` and `tracks/component-side.txt`; a measured connection is one line with both
-   end points. Parts are in `tracks/parts.txt`, holes without a part in `tracks/vias.txt`.
+1. Correct or add tracks in `tracks/solder-side.txt` and `tracks/component-side.txt`; a measured connection is a
+   line with two pins in `tracks/measured.txt`. Parts are in `tracks/parts.txt`, holes without a part in `tracks/vias.txt`.
 2. `python3 nets.py` calculates the nets.
 3. `python3 gen_front_board.py` draws the KiCad project and the PDF (needs `kicad-cli`). The placement is in the page functions there.
    Never edit the `.kicad_sch` files.

@@ -69,10 +69,12 @@ def calculate():
         return k
 
     tracks, ends, doubtful = [], [], []
-    for line in open(os.path.join(HERE, "assumed.txt")):
-        if line.strip() and line[0] != "#":
-            pin, net = line.split()
-            parent[find(pin)] = find(next(p for p, n in NAMES if n == net))
+    nets_by_name = {n: p for p, n in NAMES}
+    for name in ("assumed.txt", "measured.txt"):
+        for line in open(os.path.join(HERE, name)):
+            if line.strip() and line[0] != "#":
+                pin, other = line.split()  # the second word is a net name or a pin
+                parent[find(pin)] = find(nets_by_name.get(other, other))
     for side in ("solder-side", "component-side"):
         for line in open(os.path.join(HERE, side + ".txt")):
             assumed = line.startswith("#Q ")

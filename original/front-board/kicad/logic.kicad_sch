@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid e01e8f71-98f4-50e8-a942-1005bbf7aa88)
 (paper "A3")
-(title_block (title "Flip-flops, gates, start-up timing, loudspeaker") (date "2026-12-28") (rev "draft 2") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "traced from photos, change level /06"))
+(title_block (title "Flip-flops, gates, start-up timing, loudspeaker") (date "2026-12-28") (rev "draft 3") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "traced from photos, change level /06"))
 (lib_symbols
 (symbol "zve:74S74" (pin_names (offset 0.762)) (in_bom yes) (on_board yes)
 (property "Reference" "D" (at 0 0 0) (effects (font (size 1.27 1.27))))

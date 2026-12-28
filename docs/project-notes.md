@@ -382,8 +382,8 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 **Schematic of the front board** (wish of Jens, started 2026-12-28). A [draft](../original/front-board/README.md) in KiCad exists, traced from photos of both sides
 of his spare board (level /06). It has all parts, but about 160 of 384 pins are open, because tracks run below parts. The next step is the ohmmeter: Jens can measure on the spare board.
 Every measured connection is one line in `original/front-board/tracks/`, then `nets.py` and `gen_front_board.py`. Traps found while tracing: tracks that pass close to a solder point look
-connected, so nets are matched by the end points only; the drawing numbers of the parts are our own. The RESET key has no contact to X4 (measured by Jens, 2026-12-28), it works over the logic of the board; its
-net is not found yet.
+connected, so nets are matched by the end points only; the drawing numbers of the parts are our own. The RESET key goes to R19 = 100 Ω (measured by Jens, 2026-12-28), what follows
+behind R19 is not found yet. A continuity tester does not beep through such a resistor, so measure in the ohm range.
 
 **A7100_V30IDE** (started 2026-12-22). Known from Jens: the 8086 is replaced by a NEC V30 at 15 MHz, an IDE interface sits on a
 piggyback board, a separate board holds 1 MiB of SRAM, a new ROM runs at 15 MHz. (Before that the original ROM was patched for the RAM; its floppy driver fails at 15 MHz, so ROM and boot ran at 3.6864 MHz and MUTOS switched to 15 MHz.)
@@ -472,4 +472,4 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    it answers to `R`.
 7. The graphics of the terminal card (KGS with ABG) are not part of the simulations; the text functions and the ASP are only in the fast one, as far as the hardware tests need them; the ASP manual has been read only in its technical data, the ABG manual in parts.
 8. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.
-9. Front board: where does the signal of the RESET key go (not to X4, R1, R20, R25 or C5; about 6 kΩ to 5PH), and what is the pinout of the E355D? See the [draft schematic](../original/front-board/README.md).
+9. Front board: where does the signal of the RESET key go behind R19 (100 Ω, measured; candidate `/AUX-RESET`), and what is the pinout of the E355D? See the [draft schematic](../original/front-board/README.md).
