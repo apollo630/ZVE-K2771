@@ -42,7 +42,7 @@ From both sides of the spare board, laid on top of each other [P]:
 
 - **GND** is the wide track along the lower and left edge of the component side. It goes to pin 7 of the 74LS04 and of the 74LS08 and forms a ring around the pins of the RESET key.
 - **RESET key:** four pins are at the GND ring, only one pin carries a signal. This track goes to a via at the LED block; the rest is hidden below key and LED block. Probably it reaches the 100 kΩ resistor beside the key, which goes to +5 V [C].
-- **Contact or Hall IC?** Jens knows the key as a Hall key. A Hall IC needs a supply, and none can be seen at its pins on the solder side. In the block diagram of the operating manual (p. 84) the key is a plain contact to 0 V. So it may be a mechanical key, or the supply is on the hidden part of the component side. Not decided.
+- **Contact or Hall IC?** Jens knows the key as a Hall key. A Hall IC needs a supply. Two more pins sit in the middle below the key, 2.5 mm apart, without a track on the solder side [P]. They may be the supply of a Hall IC or belong to a lamp under the transparent cap. The block diagram (p. 84) shows a plain contact to 0 V, and the text (p. 87) speaks of the "RESET-Kontakt". Not decided, see measurement 5.
 
 ## RESET key of the machine
 
@@ -50,22 +50,26 @@ From both sides of the spare board, laid on top of each other [P]:
 
 The key was already unreliable before the change for the HDD LED [J]. So this change is not the cause.
 
-| Possible cause | Why |
-|---|---|
-| **Worn contact, or aged Hall IC** (most probable) | "Several presses or a long one" is typical of a contact with a high resistance. C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) holds `/AUX-RESET` and must be discharged below the threshold of the 8284; the manual calls it "Kondensator-Entladung" (p. 86). A good output needs a few milliseconds |
-| `SET-DC-ON` stays active | Only for the case after a remote switch-on: if the V.24 signal is held after the start, it holds both flip-flops. If the key acts over one of them, it is blocked for this time |
-| Joint of the blue wire (HDD LED): not the original cause | The wire is soldered to the GND ring where the track to one GND pin of the key turns the corner. On the photo the track looks interrupted there, or covered by flux; on the spare board it is whole. Worth a check with the ohmmeter when the board is out, because a break would make the key worse |
+**Tested by Jens on 2026-12-28, both without success after a remote switch-on:** key held for 5 s; V.24 plug pulled, then key pressed.
 
-Tests, the simple ones first:
+| Possible cause | State |
+|---|---|
+| `SET-DC-ON` stays active and holds the flip-flops | **excluded** by the test with the pulled V.24 plug, provided that the open input of the ASP counts as inactive [C] |
+| Worn contact or aged Hall IC | still the most probable reason for the several presses: C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) must be discharged below the threshold of the 8284 ("Kondensator-Entladung", p. 86). It does **not** explain that 5 s have no effect after a remote switch-on, but only then |
+| The key does not act directly on `/AUX-RESET`, but over logic whose state is different after a remote switch-on | new, would explain it. The block diagram is simplified and may hide this. Measurement 4 decides |
+| Joint of the blue wire (HDD LED) | not the original cause. On the photo the GND track looks interrupted at this joint, or covered by flux; on the spare board it is whole. Worth a check when the board is out |
+
+Next steps. The points A to E and the contacts of X4 are marked in the picture `messpunkte-reset-taster.png` in the project files:
 
 | Step | What | Result |
 |---|---|---|
-| 1 | After a remote switch-on hold the key for 5 s | works: weak contact or output |
-| 2 | After a remote switch-on pull the V.24 plug, then press the key | works: the signal that stays active blocks the key |
-| 3 | Board out, ohmmeter: from the joint of the blue wire to pin 7 of the 74LS04 | must be 0 Ω |
-| 4 | Board out, ohmmeter from the signal pin of the key to GND, key pressed; the same on the spare board | a few ohms: mechanical key, contact good. High or changing value: worn contact. No change on both boards: Hall key |
-| 5 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
-| 6 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
+| 1 | After a remote switch-on restart with the soft reset of the ZVE ([no. 5](../A7100_V30IDE/zve-changes.md#soft-reset-no-5)), which pulls the same line `/AUX-RESET` | works: ZVE and line are good, the cause is on the front board |
+| 2 | Board out, ohmmeter: from the joint of the blue wire to pin 7 of the 74LS04 | must be 0 Ω |
+| 3 | Spare board, ohmmeter from the signal pin (A) to GND (B), key released and pressed several times; later the same on the board of the machine | a few ohms: mechanical key, contact good. High or changing value: worn contact. No change: Hall key, or logic in between |
+| 4 | Spare board: signal pin (A) to all 26 contacts of X4 | 0 Ω at one contact: the key acts directly on the line. Nowhere: there is logic in between |
+| 5 | Spare board: the two middle pins (C, D) to GND (B) and to +5 V (E = pin 14 of the 74S74) | 0 Ω to +5 V: supply of a Hall IC |
+| 6 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
+| 7 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key, after mains on and after a remote switch-on | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
 
 The new Raspberry Pi card does not depend on the key: the reset of its web interface pulls `/INIT` ([plan](raspi-adapter-plan.md#switching-on-off-and-reset)).
 
