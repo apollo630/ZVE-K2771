@@ -23,7 +23,7 @@ Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** co
 ## Recommendations
 
 - **An FPGA between Raspberry Pi and socket.** The socket has 34 used signals at 5 V, the Raspberry Pi 28 pins at 3.3 V. The FPGA makes the bus cycles, so delays of the Raspberry Pi only make a cycle later, not wrong.
-- **FPGA: Lattice MachXO2, TQFP-144** (accepted by Jens, 2026-12-27; successor MachXO4; type and delivery checked again on 2026-12-28, see [second review](#second-review-of-2026-12-28-the-expensive-card)). It lies between CPLD and FPGA: the configuration is in the internal flash, no extra memory is needed, and the Raspberry Pi can program it. Jens asked for a CPLD as an alternative (2026-12-27): the
+- **FPGA: Lattice MachXO2, TQFP-144** (accepted by Jens, 2026-12-27; successor MachXO4). **Proposed on 2026-12-28 because of the lead time: Gowin GW1N-9 instead, decision open**, see [delivery of the FPGA](#delivery-of-the-fpga). It lies between CPLD and FPGA: the configuration is in the internal flash, no extra memory is needed, and the Raspberry Pi can program it. Jens asked for a CPLD as an alternative (2026-12-27): the
   [ATF1508AS](https://www.microchip.com/en-us/product/atf1508as) (5 V, 128 macrocells, in production) would need two or three chips [C] and leaves no room for recording bus cycles. It stays the fallback.
 - **The card is also the memory card on the system bus** (idea of Jens, 2026-12-27) and answers the KES out of the RAM in the Raspberry Pi. The SRAM card is no longer needed, see [KES](#access-of-the-kes-to-the-memory).
 - **Own card in slot 4, short cable to the socket**, see [shape of the card](#shape-of-the-card-panel-and-socket-cable). +5 V and GND come from X1, the card has its own panel. The FPGA must be beside the Raspberry Pi: according to the [PiStorm FAQ](https://pistorm.github.io/faq/hardware/) extension cables fail there. Only the slow 5 V side uses the cable.
@@ -475,13 +475,38 @@ Jens asked for another critical check of the whole plan, above all of the decisi
 | 1 | **The FPGA was completely full.** Counted with the pin list of the chip, 106 pins can be used for signals, and exactly 106 were needed. A single forgotten signal would have ended the plan during the schematic | `/INT0`–`/INT7` share the pins for address and data of X1. **8 pins stay free**, and 8 more lines of X1 can be read, see [FPGA pins](#fpga-pins-and-level-shifters) |
 | 2 | **An empty FPGA pulls all its pins weakly to Low** ([data sheet](https://www.latticesemi.com/api/document/download?id=38834), 2.12.1) [D]. The enable inputs of the level shifters are active at Low, so ordinary pull-ups of 10 kohm might not have kept the drivers off X1 | pull-ups of at most 2.2 kohm at every enable input, checked before the card sees X1 for the first time |
 | 3 | **Mechanics, heat and +5 V would have been tried for the first time with the finished card.** These are the faults that cannot be repaired | proposal: the counter board becomes a [sample of the card](#counter-board), about 30–45 EUR more. **Decision of Jens open** |
-| 4 | The FPGA is the only part without a replacement. On 2026-12-28 [Digi-Key](https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LCMXO2-7000HC-4TG144C/2785707) has 739 pieces (27.12 USD, "active"), but Mouser and TME have [none](https://www.findchips.com/search/LCMXO2-7000HC-4TG144C), and the lead time is 40 weeks [D] | the design must also fit into the LCMXO2-4000HC (22.72 USD). It has the same pins, bank by bank (compared in the database of the free tools). Stock is checked in C1; Jens orders the FPGA through the [parts service of the manufacturer](https://jlcpcb.com/help/article/how-to-use-my-own-parts-for-pcb-assembly-order) before the layout is finished |
+| 4 | The FPGA is the only part without a replacement. On 2026-12-28 [Digi-Key](https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LCMXO2-7000HC-4TG144C/2785707) has 739 pieces (27.12 USD, "active"), but Mouser and TME have [none](https://www.findchips.com/search/LCMXO2-7000HC-4TG144C), and the lead time is 40 weeks [D] | the design must also fit into the LCMXO2-4000HC (22.72 USD). It has the same pins, bank by bank (compared in the database of the free tools). Stock is checked in C1; Jens orders the FPGA through the [parts service of the manufacturer](https://jlcpcb.com/help/article/how-to-use-my-own-parts-for-pcb-assembly-order) before the layout is finished. Checked further after the objection of Jens, see [delivery of the FPGA](#delivery-of-the-fpga) |
 | 5 | **Read data could be gone when the FPGA sees the clock edge.** The 8086 takes the data at the falling edge of `CLK` and needs them for only 10 ns after it; the 8288 ends the command [5–35 ns](https://users.ece.northwestern.edu/~ypa448/Microp/80c86.pdf) after the same edge [D]. Because of cable, level shifter and filter the FPGA sees the edge about 30–50 ns late [C] | the FPGA stores the bus every 10 ns and uses the value from before the edge, see [bus cycle](#how-the-emulation-becomes-a-bus-cycle) |
 | 6 | Series resistors of about 100 ohm on the card and on the socket board, 200 ohm together, are too much for `/S0`–`/S2`. On the ZVE these lines feed two 8288, the 8289, a latch and a gate, about 3 mA together [C]. Low would have been about 0.7 V, 0.8 V is allowed | one resistor of at most 100 ohm, at the end that drives the line. For X1 about 33 ohm were missing completely; the 74LVC types have much faster edges than the 74LS245 of the SRAM card |
 | 7 | Fuse, overvoltage protection and slow start of the +5 V were three open points | one chip can do all three, for example the [TPS25947](https://www.ti.com/product/TPS25947): 5.5 A, 28 mohm, limits the voltage to 5.7 V within about 5 µs, adjustable start, no current back into the bus [D]. Beside it the pads of an ordinary fuse as a bypass |
 | 8 | Programming a blank FPGA over I²C was open | **settled: a blank MachXO2 has JTAG, SPI and I²C switched on** ([Lattice, 5.14](https://0x04.net/~mwk/doc/lattice/machxo2/FPGA-TN-02155-4-6-MachXO2-Programming-and-Configuration-User-Guide.pdf)) [D]. It then also reacts to `SN` and `PROGRAMN`: both get a pull-up and no other signal. It uses the I²C address 40 hex, which no other chip on the card may have |
 | 9 | No tool for the JTAG header was in the plan or in the cost table | the Raspberry Pi 1B of Jens has 3.3 V pins and could do it with free programs, 0 EUR [C, tried in B6]; otherwise a USB adapter for about 15 EUR |
 | 10 | The text about the RESET key was out of date | corrected: the key pulls `/AUX-RESET` to GND over 100 ohm, [measured on the spare board](front-board.md#reset-key-of-the-machine) |
+
+### Delivery of the FPGA
+
+Jens, 2026-12-28: a lead time of 40 weeks for the FPGA is not acceptable. **It is the time from the factory when no dealer has stock; it does not apply to two pieces out of a stock of 739.** But the only part without a second source should not depend on this. **Decision of Jens open: change to the Gowin GW1N-9 (proposal) or buy the MachXO2 early.**
+
+| | Lattice LCMXO2-7000HC, TQFP-144 | Gowin GW1N-UV9LQ144C6/I5, LQFP-144 |
+|---|---|---|
+| Stock on 2026-12-28 [D] | [Digi-Key](https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LCMXO2-7000HC-4TG144C/2785707) 739; [other dealers](https://www.findchips.com/search/LCMXO2-7000HC-4TG144C) 120 (Arrow), 9 (Newark), Mouser and TME none. LCSC had [27](https://lcsc.com/product-detail/Programmable-Logic-Device-CPLDs-FPGAs_Lattice-LCMXO2-7000HC-4TG144C_C7296622.html) in November | [Mouser](https://www.mouser.com/ProductDetail/GOWIN-Semiconductor/GW1N-UV9LQ144C6-I5?qs=wnTfsH77Xs6ZjqbxJ7rkAw%3D%3D) 47, the only authorized dealer found |
+| Lead time of the factory [D] | 40 weeks | **4 weeks** |
+| Price for one [D] | 27.12 USD | 41.09 USD, about 28 USD more for two cards |
+| Pins for signals | 115, of these 106 usable | [121](https://www.mouser.com/datasheet/2/1033/DS100E-3364107.pdf) [D], without JTAG, `JTAGSEL_N`, `RECONFIG_N`, `DONE`, `READY` and the two `MODE` pins 111; 115 if the bus of the Raspberry Pi shares the 4 JTAG pins |
+| Free with the present pin list (about 100) | 6 | **11 to 15** |
+| Pins of an empty chip | weakly Low, needs strong pull-ups at the enable inputs | high-impedance with weak pull-ups [D], which already keeps the drivers off |
+| Logic, memory | 6,864 LUT, 240 kbit | 8,640 LUT, 468 kbit [D] |
+| Configuration | internal flash | internal flash |
+| Supply | 3.3 V | 3.3 V (type UV; the type LV needs 1.2 V) [D] |
+| Free tools under Linux | own build needed for this type | **the ready packages work.** Trial on 2026-12-28 with 105 pins and a trace memory: through to the bitstream, estimated 173 MHz, 50–100 MHz are needed |
+| Tools of the manufacturer | Diamond, Ubuntu 22.04, license for one year | [Education edition](https://en.wiki.sipeed.com/hardware/en/tang/common-doc/install-the-ide.html) without license, runs under Linux [D]; whether it contains this package is checked in C1 |
+| Same type on the board for B6 | no | **yes**, the Tang Nano 9K has the GW1NR-9, so the link is tested with the same logic |
+| Programming by the Raspberry Pi | over I²C, settled | over JTAG. No GPIO pins are free, so four lines of the bus have to serve as JTAG, switched with `JTAGSEL_N` [C]; to be tried in B6. I²C is not confirmed for this chip |
+
+- **Against the Gowin chip:** one dealer, a new way of programming, less experience in public. For both: the chip is bought as soon as the simulation passes (end of phase C), before the layout is finished.
+- **Way to the manufacturer:** JLCPCB buys at other dealers and keeps the parts in its warehouse until the cards are ordered, [9–20 working days](https://jlcpcb.com/help/article/How-to-use-JLCPCB-Global-Sourcing-Parts-Service) [D]; this runs beside the layout. Or Jens buys the chips and [sends them in](https://jlcpcb.com/help/article/How-to-consign-parts-to-JLCPCB): 2 % of the value, at least 10 USD, plus customs [D].
+- **Not better:** Altera MAX 10 [10M08SAE144](https://www.digikey.com/en/products/detail/10M08SAE144C8G/544-3132-ND/5284856), 101 pins and 59 weeks [D]. Types without internal flash (Spartan-6, iCE40, ECP5) need a second chip for the configuration.
+- **Other chips, three samples at Digi-Key [D]:** level shifter SN74LVC16245A 149 pieces, switch SN74CB3T3245 5,954, protection TPS259474 40,775. The factory names 26 weeks for all three, which shows how little this number says when there is stock. The LVC16245A is also made by Nexperia with the same pins. All parts are checked again in C1 and before the order.
 
 ### Are there cheaper or safer ways?
 
@@ -944,12 +969,13 @@ Afterwards the outlines are printed 1:1 and fitted, and the model of the socket 
 
 Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation and is used over USB, without a CF slot on the card. The DOM is removed. The SRAM card shall go. MachXO2 instead of a classic CPLD. One card with the Raspberry Pi 4B and no test card; a second production run is accepted as the risk. A network cable is enough, no WLAN. ROM V2.6 stays in the sockets, V1.1 is a file in Linux. On 2026-12-28: security updates run automatically; `RUN` stays as bright as today; the panel is ordered, the OPS panel stays original; the card has the strip for the right handle, or the aluminium angle if the strip costs more than 40 EUR. The Raspberry Pi 4B is bought after the rough planning is finished, not before. 8284, 74S08, 8086 and a logic analyser with 40 channels are there.
 
-One question is open for the rough planning (No. 2). The [measurements](#to-be-measured-before-the-design) are part of phase A.
+Two questions are open for the rough planning (No. 2 and 3). The [measurements](#to-be-measured-before-the-design) are part of phase A.
 
 | No. | Question | Proposal |
 |---|---|---|
 | 1 | For later, in task E5 (Jens, 2026-12-27): lower edge of the panel [open below the USB sockets](#raspberry-pi-4b-on-the-final-card) with four USB ports, or closed with two? | closed with two ports; open leaves only about 0.5 mm on each side |
 | 2 | Counter board as a [sample of the card](#counter-board) with its final outline, about 30–45 EUR more (asked on 2026-12-28)? | yes |
+| 3 | FPGA: [Gowin GW1N-9 instead of the MachXO2](#delivery-of-the-fpga), because of the lead time (asked on 2026-12-28)? | yes; the pin list, the programming and the tools in this plan are then changed from the MachXO2 to the Gowin chip |
 
 ## Plan
 
