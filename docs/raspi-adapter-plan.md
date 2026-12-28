@@ -140,6 +140,8 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
   - **The new card does the same** at both corners, which is why it has the strip on the right. The ordered panel gets the same openings as the OPS panel.
   - **Two metal brackets in addition:** between USB and measuring header (about 108 mm), and to the right of the measuring header (about 185 mm). Example: [Schroff 60807-181](https://origin-nvent.nvent.com/sites/default/files/acquiadam_assets/2023-04/7_4_schroff_cat_pcb_acc_de.pdf), die-cast zinc, two M2.5 threads [D]; dimensions, price and shop are checked in E5.
   - **Why the strip is needed:** without it the right handle would hang on the panel alone, about 70 mm beside the end of the card. X1 needs up to [90 N](https://hallaweb.jlab.org/tech/Detectors/public_html/manuals/data_sheets-manuals/G-I/H/harting/e_din_04.pdf) [D]. With half of it at the right handle, a flat aluminium panel of 2 mm would have a bending stress of about 240 MPa and could stay bent; the strip of 16 mm has about 50 MPa on its own and bends by about 0.5 mm [C].
+  - **Cost of the strip** (concern of Jens, 2026-12-28): manufacturers usually charge the enclosing rectangle, 233 × 160 instead of 154 × 160 mm, about 0.06 m² more for 5 boards. With 4 layers that is about 5–11 USD ([71 USD/m²](https://jlcpcb.com/news/discount-on-quality-4-layer-pcbs) in 2024; about 170 USD/m² out of the [comparison](https://deltaproto.com/pcb-assembly-netherlands-compared) of October 2026), with reserve for shipping and size surcharges 10–30 EUR [C]. Parts and assembly do not change.
+  - **Alternative without the strip:** an aluminium angle 15 × 15 × 2 mm, about 7 cm long, behind the panel, screwed to panel and card, carries the right handle (about 30 MPa, 0.1 mm of bending at 45 N [C]). The card is then about 176 mm wide. It needs sawing and exact drilling. **Before the layout (E5) both widths are compared in the price calculator of the manufacturer; above 40 EUR of difference the angle is taken.**
   - **Forces at the plugs:** the Raspberry Pi is screwed to the card with its own spacers. Push and pull at LAN and USB go into the card, and from there over handles and brackets to the two outer screws of the panel, not to the thin metal at the openings.
 - To be checked with the socket board and the 1:1 print: height of the stack on the socket, loop and fold of the CPU cable between ZVE and KES while both cards are pushed in.
 
@@ -429,11 +431,12 @@ Disadvantages:
 | Socket board, connectors, cable | 40–60 |
 | Counter board for the test of socket board and cable | 5–10 |
 | Card with cut-out, 2 of 5 fitted | 250–350 |
+| Strip of the card for the right handle | 10–30 |
 | Raspberry Pi 4B, 1 GB ([44.20 EUR](https://geizhals.de/raspberry-pi-4-modell-b-a2081093.html), 2026-12-27) to 2 GB | 45–85 |
 | Connectors, cables, small parts | 50–70 |
 | Panel, [ordered](#making-the-panel) | 60–90 |
 | Card reader and extension | about 21 |
-| **Everything** | **about 470–685** |
+| **Everything** | **about 480–715** |
 
 The first plan with test card and CM4 card would have cost about 845–1160 EUR. If the card has a fault that cannot be repaired by hand, a second run costs about 250–350 EUR. This is the risk that takes the place of the test card.
 
