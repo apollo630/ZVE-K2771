@@ -19,7 +19,6 @@ IDE interface and clock generator for the NEC V30 on the CPU card ZVE K2771.10. 
 - **IDE:** GAL U4 decodes I/O `Exxx` with the strobes `/IORC` and `/AIOWC`. `/IDEVALID` enables the data buffers, makes READY active and pulls `/LB-ADR` (in through `/LBADDRIN`, out through `/LBADROUT`), so that the system bus drivers stay off.
 - No interrupt, no DMA, no IORDY.
 - An IDE access takes more than 4 clocks at 15 MHz. The I/O range `Exxx` does not collide with the AMX P516.
-- The text note in the [schematic PDF](kicad/a7100_v30ide.pdf) is older than the one in the KiCad file and gives other statements on these two points and on the self test. The KiCad file and the GAL sources are correct.
 - U3 (NE555) stretches the pulses for the IDE LED. The LED shows accesses of the CPU (`/IDEVALID`), also if no device answers. The signals DASP and PDIAG of the devices (pins 39 and 34) are not connected.
 - CN4 supplies the IDE devices with 5 V: pin 1, beside the IDE connector, is +5 V, pins 2 and 3 are GND.
 - Assembly: the debug connector J1 is fitted. Four additional SMD capacitors are on the solder side, at the two GALs, the D71011 and the 8284 plug.
