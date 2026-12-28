@@ -364,6 +364,20 @@ Jens asked on 2026-12-28 whether something important was forgotten and which ide
 
 Cost on the card: about 5–10 EUR [C].
 
+### LEDs and display
+
+Questions of Jens, 2026-12-28. The meaning of the LEDs is a proposal, his answer is open.
+
+| LED at the panel | Off | On | Flashing |
+|---|---|---|---|
+| READY (green), from the FPGA | no voltage, or FPGA not configured | the emulated CPU runs | waiting for Linux or the emulator |
+| CF (yellow), over the port expander | no access | reading or writing, do not pull the card | – |
+| ATTENTION (red), over the port expander | all right | fault, for example SD card or emulator | warning: voltage too low, temperature too high |
+
+- READY uses the sign of life of the emulator, so it also works when Linux hangs. It shares one of the 3 debugging signals of the measuring header, no further FPGA pin is needed.
+- CF off does not replace `umount`: the emulator does not know if MUTOS still has the card mounted.
+- **No display** (recommendation): a module costs only about 7 USD ([0.91 inch](https://www.waveshare.com/0.91inch-oled-module.htm), 36 × 12.5 mm [D]), but in the visible part of the panel (39–112 mm) only about 10 mm are free, the panel is at the rear, and the web interface shows the same. The I²C connector stays for it. The Raspberry Pi gets a fixed name in the home network (mDNS), so its address need not be shown.
+
 ### Link test: accessories
 
 - A board such as the Tang Nano 9K has the programmer on it ([maker](https://en.wiki.sipeed.com/hardware/en/tang/Tang-Nano-9K/Nano-9K.html)) [D]. Needed in addition: a USB-C cable, pin strips (often delivered unsoldered, about 48 pins to solder), about 30 short wires with female ends; together about 5 EUR [C]. The Raspberry Pi supplies and programs it over USB; the tools (Yosys, nextpnr, openFPGALoader) are free.
