@@ -1,11 +1,11 @@
-"""Draws the cable test with the counter board and the pull strap of the socket board (raspi-adapter-plan.md).
+"""Draws the cable test with the counter board (sample of the card) and the pull strap of the socket board (raspi-adapter-plan.md).
 
 Usage: python3 gen_counter_board.py en|de > counter-board.svg"""
 import sys
 
 DE = sys.argv[1:] == ['de']
 T = lambda en, de: de if DE else en
-W, H = 1180, 1010
+W, H = 1180, 1110
 out = []
 FILL = {'board': '#2f7d43', 'zve': '#d9dee4', 'part': '#28435e', 'socket': '#5d7389', 'cable': '#aeb9c5', 'res': '#c9a15a', 'gnd': '#1d2733',
         'strap': '#c2571a', 'pcb': '#dcebdc', 'chip': '#3a3f46'}
@@ -41,50 +41,74 @@ box(300, 126, 66, 36, 'part')
 out.append(f'<path d="M366 144 C 470 80, 600 80, 690 144" fill="none" stroke="{FILL["cable"]}" stroke-width="11"/>')
 text(528, 78, T('CPU cable, 50 wires, 20 cm', 'CPU-Kabel, 50 Adern, 20 cm'), 16)
 box(660, 164, 400, 12, 'board', 2)
-text(860, 200, T('counter board, in the empty slot 4 on an insulating sheet', 'Gegenplatine, im leeren Steckplatz 4, isoliert'), 16)
+text(860, 200, T('counter board (sample of the card), plugged into slot 4', 'Gegenplatine (Maßmuster), im Steckplatz 4 gesteckt'), 16)
 box(690, 126, 66, 36, 'part')
 box(830, 146, 180, 17, 'socket', 2)
 box(822, 118, 196, 26, 'chip', 2)
 text(920, 137, T('original 8086', 'originaler 8086'), 15, color='#fff')
 text(860, 228, T('Later the new card takes the place of the counter board.', 'Später tritt die neue Karte an die Stelle der Gegenplatine.'), 15, color='#51606f')
 
-# 2. counter board from above
-title(350, T('2. Counter board from above, about 75 × 45 mm', '2. Gegenplatine von oben, etwa 75 × 45 mm'))
-X, Y = 60, 376
-out.append(f'<rect x="{X}" y="{Y}" width="640" height="370" rx="8" fill="{FILL["pcb"]}" stroke="{FILL["board"]}" stroke-width="2.5"/>')
-box(X + 40, Y + 18, 560, 66, 'part', 4)
-for i in range(25):
-    for row in (0, 1):
-        out.append(f'<circle cx="{X + 64 + i * 21.3:.1f}" cy="{Y + 40 + row * 22}" r="3.6" fill="#e2c15a"/>')
-text(X + 320, Y + 104, T('box header for the CPU cable, 50 pins', 'Wanne für das CPU-Kabel, 50-polig'), 15)
-for i in range(16):
-    box(X + 44 + i * 35, Y + 118, 13, 34, 'res', 3)
-text(X + 320, Y + 172, T('series resistors, as on the later card', 'Serienwiderstände wie auf der späteren Karte'), 15)
-box(X + 40, Y + 190, 430, 118, 'chip', 6)
+# 2. counter board from above, outline and positions as in gen_slot4_panel.py (pi4)
+title(350, T('2. Counter board from above, a sample of the later card: 233 × 160 mm', '2. Gegenplatine von oben, Maßmuster der späteren Karte: 233 × 160 mm'))
+K, X0, Y0 = 2.9, 20, 376
+
+
+def qx(x):
+    return X0 + x * K
+
+
+def qy(y):
+    return Y0 + (160 - y) * K
+
+
+def part(x, y, w, d, kind, label='', size=14, color='#fff', up=False, extra=''):
+    box(round(qx(x), 1), round(qy(y + d), 1), round(w * K, 1), round(d * K, 1), kind, 3, extra)
+    cx, cy = round(qx(x + w / 2), 1), round(qy(y + d / 2), 1)
+    if up:
+        out.append(f'<text transform="translate({cx + 5},{cy}) rotate(-90)" font-size="{size}" text-anchor="middle" fill="{color}">{label}</text>')
+    elif label:
+        text(cx, cy + 5, label, size, color=color)
+
+
+out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (247.5, 0), (247.5, 16), (168, 16), (168, 160), (14.2, 160)))
+           + f'" fill="{FILL["pcb"]}" stroke="{FILL["board"]}" stroke-width="2.5"/>')
+part(18, 146, 91, 11, 'part', T('X1: only +5 V, GND, bridge', 'X1: nur +5 V, Masse, Brücke'))
+part(156, 78, 12, 73, 'part', T('CPU cable', 'CPU-Kabel'), up=True)
+part(150, 80, 3, 69, 'res')
+part(130, 88, 15, 53, 'chip', T('original 8086', 'originaler 8086'), up=True)
 for i in range(20):
-    for row in (0, 1):
-        box(X + 50 + i * 21, Y + 184 + row * 122, 9, 8, 'cable', 1)
-out.append(f'<path d="M{X + 40} {Y + 236} a13 13 0 0 1 0 26" fill="#dcebdc"/>')
-text(X + 255, Y + 246, T('original 8086', 'originaler 8086'), 19, color='#fff', weight=700)
-text(X + 255, Y + 270, T('in a 40-pin socket', 'in einem 40-poligen Sockel'), 15, color='#fff')
+    for x in (128.4, 145.2):
+        part(x, 90 + i * 2.54, 1.4, 1, 'cable')
 for i, name in enumerate(('CLK', 'NMI', 'READY', 'RESET', '+5 V')):
-    y = Y + 196 + i * 24
-    out.append(f'<circle cx="{X + 500}" cy="{y}" r="6" fill="#e2c15a" stroke="#1d2733"/><circle cx="{X + 520}" cy="{y}" r="6" fill="#1d2733"/>')
-    text(X + 534, y + 5, name, 14, 'start')
-out.append(f'<rect x="{X + 604}" y="{Y + 212}" width="20" height="66" rx="10" fill="none" stroke="#1d2733" stroke-width="6"/>')
-text(X + 613, Y + 300, 'GND', 13, weight=700)
-text(X + 320, Y + 340, T('two capacitors, no logic, only through-hole parts', 'dazu zwei Kondensatoren, keine Logik, nur bedrahtete Teile'), 15, color='#51606f')
-N = [T('+5 V for the 8086 comes over the', '+5 V für den 8086 kommen über die'), T('one spare wire of the cable.', 'eine freie Ader des Kabels.'),
-     T('A jumper on the socket board', 'Ein Jumper auf der Sockelplatine'), T('switches it on, only for this test.', 'schaltet sie nur für diesen Test ein.'), '',
-     T('Black points beside the test', 'Die schwarzen Punkte neben den'), T('points are GND, for the short', 'Messpunkten sind Masse, für die'),
-     T('ground spring of the probe.', 'kurze Massefeder am Tastkopf.')]
-for i, s in enumerate(N):
-    text(730, Y + 40 + 25 * i, s, 16, 'start')
+    x, y = qx(118), qy(134 - i * 9)
+    out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#e2c15a" stroke="#1d2733"/><circle cx="{x + 14:.1f}" cy="{y:.1f}" r="5" fill="#1d2733"/>')
+    text(round(x - 12, 1), round(y + 5, 1), name, 13, 'end')
+out.append(f'<rect x="{qx(118):.1f}" y="{qy(84):.1f}" width="14" height="38" rx="7" fill="none" stroke="#1d2733" stroke-width="5"/>')
+text(round(qx(118) - 12, 1), round(qy(78) + 5, 1), 'GND', 13, 'end')
+out.append(f'<rect x="{qx(45):.1f}" y="{qy(28):.1f}" width="{58 * K:.1f}" height="{28 * K:.1f}" fill="#fff" stroke="#c2571a" stroke-width="2" stroke-dasharray="7 5"/>')
+out.append(f'<rect x="{qx(46):.1f}" y="{qy(90):.1f}" width="{56 * K:.1f}" height="{85 * K:.1f}" rx="6" fill="#cfe3f5" fill-opacity="0.85" stroke="#2a6aa8" stroke-width="2"/>')
+part(47, 32, 5, 51, 'part')
+text(round(qx(77), 1), round(qy(62), 1), 'Raspberry Pi 4B', 14, weight=700)
+text(round(qx(77), 1), round(qy(62) + 20, 1), T('upside down', 'kopfüber'), 14)
+text(round(qx(74), 1), round(qy(24), 1), T('cut-out', 'Aussparung'), 14, color='#51606f')
+part(16, 0, 13.5, 13, 'chip', T('handle', 'Griff'), 11)
+part(233.5, 0, 13.5, 13, 'chip', T('handle', 'Griff'), 11)
+for x in (104.2, 198):
+    part(x, 0, 8, 8, 'socket')
+text(round(qx(140), 1), round(qy(28), 1), T('empty: no FPGA,', 'leer: kein FPGA,'), 14, color='#51606f')
+text(round(qx(140), 1), round(qy(28) + 18, 1), T('no level shifters', 'keine Pegelwandler'), 14, color='#51606f')
+text(round(qx(220), 1), round(qy(7), 1), T('strip', 'Streifen'), 14, color='#51606f')
+N = [T('Same outline, holes and connector', 'Umriss, Löcher und Steckerplätze sind'), T('positions as the later card.', 'wie bei der späteren Karte.'), '',
+     T('+5 V for 8086 and Raspberry Pi', '+5 V für 8086 und Raspberry Pi'), T('come from X1, as later.', 'kommen aus X1, wie später.'), '',
+     T('Black points beside the test points', 'Die schwarzen Punkte neben den Mess-'), T('are GND, for the short ground', 'punkten sind Masse, für die kurze'), T('spring of the probe.', 'Massefeder am Tastkopf.'), '',
+     T('2 layers, only through-hole parts.', '2 Lagen, nur bedrahtete Teile.')]
+for i, line_text in enumerate(N):
+    text(760, 400 + 25 * i, line_text, 16, 'start')
 
 # 3. pull strap
-title(796, T('3. Pull strap of the socket board, from the side', '3. Zugschlaufe der Sockelplatine, von der Seite'))
+title(896, T('3. Pull strap of the socket board, from the side', '3. Zugschlaufe der Sockelplatine, von der Seite'))
 for x0, up in ((60, 0), (620, 1)):
-    base = 960
+    base = 1060
     box(x0, base, 420, 12, 'zve', 2)
     box(x0 + 110, base - 22, 200, 21, 'socket', 2)
     y = base - 36 - 26 * up
@@ -97,10 +121,10 @@ for x0, up in ((60, 0), (620, 1)):
     else:
         out.append(f'<path d="M{x0 + 88} {y + 16} V{y - 6} H{x0 + 332} V{y + 16}" fill="none" stroke="{FILL["strap"]}" stroke-width="6"/>')
     box(x0 + 70, y, 280, 12, 'board', 2)
-text(270, 866, T('in the machine: strap lies flat', 'im Rechner: Schlaufe liegt flach'), 16)
-text(270, 888, T('about 1–2 mm high', 'etwa 1 bis 2 mm hoch'), 14, color='#51606f')
-text(270, 1000, 'ZVE', 15)
-text(830, 1000, T('on the table: hold the ZVE down, pull straight up', 'auf dem Tisch: ZVE festhalten, gerade nach oben ziehen'), 15)
+text(270, 966, T('in the machine: strap lies flat', 'im Rechner: Schlaufe liegt flach'), 16)
+text(270, 988, T('about 1–2 mm high', 'etwa 1 bis 2 mm hoch'), 14, color='#51606f')
+text(270, 1100, 'ZVE', 15)
+text(830, 1100, T('on the table: hold the ZVE down, pull straight up', 'auf dem Tisch: ZVE festhalten, gerade nach oben ziehen'), 15)
 
 print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="DejaVu Sans, Arial, sans-serif">'
       f'<rect width="{W}" height="{H}" fill="#ffffff"/>' + ''.join(out) + '</svg>')
