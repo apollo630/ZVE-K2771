@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid 61227ecb-9436-5d64-b502-ac96a00d6433)
 (paper "A3")
-(title_block (title "RESET key, 5 V monitoring, threshold switches") (date "2026-12-28") (rev "draft 1") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "traced from photos, change level /06"))
+(title_block (title "RESET key, 5 V monitoring, threshold switches") (date "2026-12-28") (rev "draft 2") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "traced from photos, change level /06"))
 (lib_symbols
 (symbol "zve:Q" (pin_names (offset 0.762) hide) (in_bom yes) (on_board yes)
 (property "Reference" "Q" (at 0 0 0) (effects (font (size 1.27 1.27))))
@@ -135,7 +135,7 @@
 ))
 )
 (text "RESET key: conductive rubber contact to GND" (at 38.1 124.46 0) (effects (font (size 1.50 1.50) (color 80 80 80 1)) (justify left)) (uuid 9349a147-0137-5613-bb7b-adec84685cf9))
-(text "Where the signal of the key goes is hidden below the LED block. It has no contact to X4. Candidates: R1 pin 1, or line 5P-GOOD (R9/R12)." (at 38.1 160.02 0) (effects (font (size 1.30 1.30) (color 200 0 0 1)) (justify left)) (uuid c5a0ec40-e89b-505f-b2b9-ad6f9606c98d))
+(text "Where the signal of the key goes is hidden below the LED block. It has no contact to X4, R1, R20, R25, C5. About 6 kOhm to 5PH (measured without supply)." (at 38.1 160.02 0) (effects (font (size 1.30 1.30) (color 200 0 0 1)) (justify left)) (uuid c5a0ec40-e89b-505f-b2b9-ad6f9606c98d))
 (text "?" (at 92.837 48.26 0) (effects (font (size 1.50 1.50) bold (color 200 0 0 1))) (uuid caea86d5-2e8e-5d1e-b4b5-b4a9c70e973d))
 (text "?" (at 241.3 87.503 0) (effects (font (size 1.50 1.50) bold (color 200 0 0 1))) (uuid dd1246c8-e0e0-5803-a25b-1ce9b6b32af7))
 (text "?" (at 260.477 88.9 0) (effects (font (size 1.50 1.50) bold (color 200 0 0 1))) (uuid 6eb40304-744c-5a2b-8d16-9607550f9bd2))

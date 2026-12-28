@@ -1,6 +1,6 @@
 # Front board of the A7100 (FBG, 031-1200): schematic, draft
 
-Status 2026-12-28: **draft, not yet measured.** Traced from photos of both sides of an unchanged board with the marking
+Status 2026-12-28: **draft, only a few points measured.** Traced from photos of both sides of an unchanged board with the marking
 `0311200/137162/06`. No original circuit diagram is known. The photos are not in the repository.
 
 - **Schematic: [kicad/front-board.pdf](kicad/front-board.pdf)**, KiCad project `kicad/front-board.kicad_pro`
@@ -10,12 +10,12 @@ Status 2026-12-28: **draft, not yet measured.** Traced from photos of both sides
 
 | Drawn as | Meaning |
 |---|---|
-| green wire | track followed on the photos. Not checked with an ohmmeter |
+| green wire | track followed on the photos. Not checked with an ohmmeter, apart from the points below |
 | orange dashed wire | the net contains a track whose course is partly assumed |
 | red `?` at a pin | connection not known: the track runs below a part, or no track was found |
 | `GND` at D1.7, D5.7, D9.1, D10.1, D10.8 | not seen, taken from the pinout ([assumed.txt](tracks/assumed.txt)) |
 
-58 nets with 223 pins are drawn, about 160 pins are still open. So the schematic shows the parts and many local connections,
+58 nets with 222 pins are drawn, about 160 pins are still open. So the schematic shows the parts and many local connections,
 but **not yet the complete path of any function** (fan monitoring, remote switch-on, RESET).
 
 - The board carries no reference numbers. The ones in the schematic were given for it, from top left to bottom right.
@@ -32,9 +32,20 @@ but **not yet the complete path of any function** (fan monitoring, remote switch
   at 5PH, so they keep their state while the computer is switched off by remote. 74S10 and the threshold switches D11 to D13 are at 5P.
 - **Monitoring of 5P:** Q2 with V1 and R6 drives the line named `5P-GOOD` here (R12 to GND, R9 and C34 to the threshold switch D11).
   The outputs of D11 and D13 are joined.
-- **RESET key:** contact between one signal pin and GND. The signal pin has no contact to X4 (measured), so the key works over the logic of the
-  board. The track disappears below the LED block. Two lines end there: R1 (100 kΩ to 5PH) and `5P-GOOD`. A released key measured
-  "infinite" against GND, which speaks against `5P-GOOD` with its 51.1 kΩ to GND, unless the meter was in a small range.
+- **RESET key:** contact between one signal pin and GND. The signal pin has no contact to X4, so the key works over the logic of the
+  board. The track disappears below the LED block. Resistance from the signal pin on the board without supply, key released:
+
+  | To | Measured |
+  |---|---|
+  | GND | infinite |
+  | R1 pin 1 (100 kΩ to 5PH) | 106 kΩ |
+  | R25 pin 1 (5.1 kΩ to 5PH) | 11.4 kΩ |
+  | R20 pin 1 (to 5PH) | 7.5 kΩ |
+  | C5 pin 2 | 250 kΩ |
+
+  So none of these points is on the net of the key. The first two values both leave about 6 kΩ between the key and 5PH: a pull-up resistor that has
+  not been found, or a path through an IC. The value 1.1 kΩ of R20 follows from this, it has the same print as R21.
+  Not measured yet: the line `5P-GOOD` (R9/R12).
 - The status signals `/S0L`, `/S1L` and `/S2L` of the ZVE go to the 74S10, which drives the LEDs. `TONE` goes to the 74LS123.
 - X4:A8 is joined with X4:B9 and has the resistor R27 to 5P.
 

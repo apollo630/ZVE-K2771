@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator zve_gen)
 (uuid 1b2be6c6-12bc-51fd-83c1-40efba7f1bed)
 (paper "A3")
-(title_block (title "Timers: E355D, 555, 74LS123 (tone)") (date "2026-12-28") (rev "draft 1") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "traced from photos, change level /06"))
+(title_block (title "Timers: E355D, 555, 74LS123 (tone)") (date "2026-12-28") (rev "draft 2") (company "VEB Robotron-Elektronik Dresden (original), traced from the board") (comment 1 "Front board of the A7100, 031-1200, change level /06") (comment 2 "traced from photos, change level /06"))
 (lib_symbols
 (symbol "zve:E355D" (pin_names (offset 0.762)) (in_bom yes) (on_board yes)
 (property "Reference" "D" (at 0 0 0) (effects (font (size 1.27 1.27))))

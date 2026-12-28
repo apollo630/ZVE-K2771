@@ -108,7 +108,7 @@ def assign_refs(plist):
 
 
 class Design(g.Design):
-    date, rev = "2026-12-28", "draft 1"
+    date, rev = "2026-12-28", "draft 2"
 
     def __init__(self):
         self.parts, order = read_netlists()
@@ -188,8 +188,8 @@ def connectors(d):
     p.put("D1.13", 215, 30)
     p.put("D1.03", 215, 48)
     p.put("D1.09", 215, 66)
-    p.vert("R20.2", 235, 94)
-    p.put("C5.1", 246, 106)
+    p.vert("R20.2", 235, 88)
+    p.put("C5.1", 262, 92)
     x = 20
     p.text(20, 108, "Supply pins of the ICs. 5P = main supply, 5PH = standby supply (also there when the computer is off)", 1.5)
     for q in d.plist:
@@ -222,7 +222,7 @@ def monitor(d):
     p.put("S1.1", 60, 112)
     p.put("S1.4", 96, 110)
     p.text(30, 98, "RESET key: conductive rubber contact to GND", 1.5)
-    p.text(30, 126, "Where the signal of the key goes is hidden below the LED block. It has no contact to X4. Candidates: R1 pin 1, or line 5P-GOOD (R9/R12).", 1.3, color=RED)
+    p.text(30, 126, "Where the signal of the key goes is hidden below the LED block. It has no contact to X4, R1, R20, R25, C5. About 6 kOhm to 5PH (measured without supply).", 1.3, color=RED)
     # power fail input
     p.put("R8.2", 60, 150)
     p.put("R11.1", 84, 150)
@@ -322,7 +322,7 @@ pages.BOXES = {
 pages.LINES = []
 pages.HEADING = "Front board of the A7100 (031-1200) - DRAFT"
 pages.NOTES_AT = (285, 55, 6)
-pages.NOTES = ["How to read this draft", "Traced from photos of both sides, not yet measured.", "Red ? = connection not known: the track is hidden", "  below a part or its far end was not found.",
+pages.NOTES = ["How to read this draft", "Traced from photos of both sides, hardly measured.", "Red ? = connection not known: the track is hidden", "  below a part or its far end was not found.",
                "Orange dashed = contains an assumed track.", "Reference numbers were given for this drawing,", "  the board carries none.",
                "IC position x/y: pin 1 in steps of 2.5 mm,", "  see README.md.", "Q, V: types and electrodes not known, pins are", "  numbered from left to right or top to bottom.",
                "IC pins at GND with hidden track (D1.7, D5.7,", "  D9.1, D10.1, D10.8) are taken from the pinout."]

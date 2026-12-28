@@ -472,4 +472,4 @@ MUTOS kernels, dumps and kernel sources from the deliveries are Robotron softwar
    it answers to `R`.
 7. The graphics of the terminal card (KGS with ABG) are not part of the simulations; the text functions and the ASP are only in the fast one, as far as the hardware tests need them; the ASP manual has been read only in its technical data, the ABG manual in parts.
 8. Does the AFS use the interrupt chain of secondary bus 2? In the machine of Jens it works in slot 9 with slot 10 empty, although the operating manual p. 69 forbids gaps for cards that use interrupts. A manual of the AFS is not available.
-9. Front board: where does the signal of the RESET key go (R1 with 100 kΩ to 5PH, or the line `5P-GOOD` at R9/R12), and what is the pinout of the E355D? See the [draft schematic](../original/front-board/README.md).
+9. Front board: where does the signal of the RESET key go (not to X4, R1, R20, R25 or C5; about 6 kΩ to 5PH), and what is the pinout of the E355D? See the [draft schematic](../original/front-board/README.md).
