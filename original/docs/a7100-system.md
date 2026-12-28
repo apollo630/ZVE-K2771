@@ -208,7 +208,7 @@ The material describes the same card for the successor. Comparison with the netl
 
 ## Power supply and front panel (fig. 1.9.-1, p. 84)
 
-- [Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE).
+- [Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE). [Schematic, draft](../front-board/README.md).
 - `TONE` of the ZVE goes to the loudspeaker. The status signals of the CPU light HALT (red) or RUN (green).
 - `/AUX-RESET` comes from the RESET key, from AC-LOW of the power supplies with a delay of 10 ms, and while the supply is switched
   off.

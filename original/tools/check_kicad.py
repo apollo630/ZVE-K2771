@@ -28,7 +28,7 @@ def source():
     nets = {}
     for p in d.plist:
         for pin, n in p.pins.items():
-            if n != "NC":
+            if n not in (None, "NC"):
                 nets.setdefault(n, set()).add((p.ref, pin))
     return nets
 
