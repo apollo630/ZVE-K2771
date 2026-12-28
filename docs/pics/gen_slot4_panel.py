@@ -25,6 +25,7 @@ CENTR, KBD = 77.8, 206.0                 # centres of the D-sub connectors of th
 SB = (170.0, 73.0, 28.0, 40.0)           # socket board: left, width, distance from the panel, depth
 ROWS = (31.0, 46.3)                      # pin rows of the CPU socket, distance from the panel
 PI = 31.3                                # component side of the Raspberry Pi 4B: card at 20.3, header 11.0
+STRIP = 16.0                             # depth of the card strip that carries the right handle and the panel
 BACK = 2.0                               # its sockets begin this far behind the panel, the bent edge of the ZVE panel ends at 1.5
 P3, P4, P5 = -3.8, 16.5, 36.8            # lower edges of the panels in slots 3 to 5; upper edge of the ZVE panel measured: 16.0-16.5
 KES = 36.0                               # expected end of the solder pins of the KES
@@ -298,12 +299,12 @@ def pi4():
     text(qx(206.5), qy(43) + 5, T('socket board on the ZVE,', 'Sockelplatine auf der ZVE,'), 'b')
     text(qx(206.5), qy(38) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
     box(170.2, 58, 72.6, 23, 'part', 3, T('plug, faces the inside', 'Stecker, zeigt nach innen'))
-    out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (179, 0), (179, 25), (168, 25), (168, 160), (14.2, 160))) + '" class="card"/>')
+    out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (247.5, 0), (247.5, STRIP), (168, STRIP), (168, 160), (14.2, 160))) + '" class="card"/>')
     box(left - 1, 0, 58, 28, 'cut')
     box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
     box(20, 112, 52, 24, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
     box(SLOT[0] + 1, 1, 63.5, 8, 'part', 3, T('measuring header', 'Messleiste'))
-    box(119, 12, 50, 8, 'part', 3, T('buffers', 'Puffer'))
+    box(116, 12, 50, 8, 'part', 3, T('buffers', 'Puffer'))
     box(18, 45, 24, 24, 'part', 3, 'FPGA')
     box(134, 78, 14, 50, 'part', 3)
     vtext(qx(141) + 5, qy(103), T('level shifters CPU', 'Pegelwandler CPU'))
@@ -322,6 +323,13 @@ def pi4():
         if n:
             text(qx(left + 59), qy(y) + 6, n, 's', 'start')
     text(qx(left + 28), qy(28) - 8, T('cut-out in the card', 'Aussparung in der Karte'), 's')
+    for x in HANDLES:
+        box(x + 2, 0, 13.5, 13, 'grip', 2)       # foot of the handle, screwed to the corner of the card
+        out.append(f'<circle cx="{qx(x + 8.7):.1f}" cy="{qy(6.5):.1f}" r="{1.6 * k:.1f}" class="screw"/>')
+    for x in (104.2, 181):
+        box(x, 0, 8, 8, 'grip')                 # metal brackets between card and panel
+        out.append(f'<circle cx="{qx(x + 4):.1f}" cy="{qy(4):.1f}" r="{1.2 * k:.1f}" class="screw"/>')
+    text(qx(210), qy(8), T('strip of the card', 'Streifen der Karte'), 's')
     box(0, -2.5, W, 2.5, 'panel')
     box(left + 1.8, -2.5, 17, 2.5, 'cut')
     box(left + 20.2, -2.5, 35.5, 2.5, 'cut')
@@ -352,6 +360,8 @@ def pi4():
     for row in (22.2, 24.7):
         for i in range(25):
             out.append(f'<circle cx="{qx(SLOT[0] + 2.3 + 2.54 * i):.1f}" cy="{pz(row):.1f}" r="{.45 * k:.1f}" class="hole"/>')
+    for x in (108.2, 185):
+        out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(24):.1f}" r="{1.3 * k:.1f}" class="screw"/>')
     text(qx(SLOT[0] + SLOT[1] / 2), pz(P4 + 20) - 10, T('slot with the measuring header', 'Schlitz mit der Messleiste'), 's')
     line([(qx(WINDOW[0]), pz(P4) + 8), (qx(WINDOW[0]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 8)], 'dim')
     text(qx(sum(WINDOW) / 2), pz(P4) + 38, T('reachable with the housing closed', 'bei geschlossenem Gehäuse erreichbar'), 's')

@@ -126,7 +126,7 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
 | 180–233 | connectors TABL of the KGS (slot 6) and keyboard of the ZVE (slot 3) |
 | 190–242 | CPU socket of the ZVE, 28–45 mm behind the panel |
 
-- **Card at most 154 × 160 mm, only X1.** On the right it ends at about 168 mm, so the space above the CPU socket stays free up to the KES in slot 5. Jens had the same idea (cut-out in the new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works. Without the CF connector about 120 mm could be enough; the width is fixed with the mechanics (E5). Only directly behind the panel (up to 25 mm deep) it reaches to about 179 mm, for the measuring header. The socket board begins 28 mm behind the panel.
+- **Card at most 154 × 160 mm, only X1.** On the right it ends at about 168 mm, so the space above the CPU socket stays free up to the KES in slot 5. Jens had the same idea (cut-out in the new card, 2026-12-27). The SRAM card (138 × 77 mm, only X1) shows that a narrow card works. Without the CF connector about 120 mm could be enough; the width is fixed with the mechanics (E5). Only directly behind the panel a strip about 16 mm deep reaches to the right corner (about 247 mm), for the measuring header, the brackets and the right handle. The socket board begins 28 mm behind the panel; when the ZVE is pulled out first by about 1 cm, 2 mm of distance to the strip remain. An earlier version had a part 25 mm deep up to 179 mm, which would have overlapped the socket board in this movement.
 - **Socket board:** a small board that stays on the ZVE and carries the plug for the CPU cable, see [socket board](#socket-board).
 - **CPU cable:** flat cable, 50 wires, about 20 cm: 31 signals of the CPU, one spare wire, the rest GND. Pressed connectors with strain relief, no soldered single wires, because Jens fears broken cables. Jens can press the plugs himself in a vice with smooth jaws, with a flat piece of wood on both sides; afterwards every wire is checked with a multimeter, also against its neighbours. It leaves the socket board towards the inside of the machine (idea of Jens, 2026-12-27), makes a loop with about 4 cm of slack, is folded once and ends at the right edge of the new card.
   Harting specifies at least 50 or 250 mating cycles, depending on the performance level ([catalogue](https://b2b.harting.com/files/livebooks/en/PRD0200000100166/downloads/livebook.pdf#page=11), p. 08.05) [D]; the better one is chosen. About 78 mm are free for the plug: a 50-pin header of 73 mm fits, one with ejector levers (83 mm and more, same catalogue p. 08.07) does not.
@@ -135,7 +135,12 @@ Positions along the panel, in mm from its left end, seen from the rear, taken fr
 ![Fitting both cards together in four steps, seen from the side](pics/slot4-fitting.svg)
 
 - **Panel in one piece** over the whole width with both original screws and both handles: boot button, LEDs, RJ45, two USB ports, and a slot of about 65 × 7 mm in which the measuring header can be reached. The earlier version with a removable cover is not needed any more, because nothing has to be plugged in through slot 4.
-- **The handles are held by the card:** one screw goes through handle, panel and corner of the card (photos). On the left this works with the new card, on the right a small angle takes the place of the missing corner.
+- **Fastening of the panel** (question of Jens, 2026-12-28):
+  - **In the original** each handle has a foot that goes through an opening of the panel and lies on the corner of the card. It is screwed on from the solder side (photos of the ZVE). So the handles clamp the panel to the card.
+  - **The new card does the same** at both corners, which is why it has the strip on the right. The ordered panel gets the same openings as the OPS panel.
+  - **Two metal brackets in addition:** between USB and measuring header (about 108 mm), and to the right of the measuring header (about 185 mm). Example: [Schroff 60807-181](https://origin-nvent.nvent.com/sites/default/files/acquiadam_assets/2023-04/7_4_schroff_cat_pcb_acc_de.pdf), die-cast zinc, two M2.5 threads [D]; dimensions, price and shop are checked in E5.
+  - **Why the strip is needed:** without it the right handle would hang on the panel alone, about 70 mm beside the end of the card. X1 needs up to [90 N](https://hallaweb.jlab.org/tech/Detectors/public_html/manuals/data_sheets-manuals/G-I/H/harting/e_din_04.pdf) [D]. With half of it at the right handle, a flat aluminium panel of 2 mm would have a bending stress of about 240 MPa and could stay bent; the strip of 16 mm has about 50 MPa on its own and bends by about 0.5 mm [C].
+  - **Forces at the plugs:** the Raspberry Pi is screwed to the card with its own spacers. Push and pull at LAN and USB go into the card, and from there over handles and brackets to the two outer screws of the panel, not to the thin metal at the openings.
 - To be checked with the socket board and the 1:1 print: height of the stack on the socket, loop and fold of the CPU cable between ZVE and KES while both cards are pushed in.
 
 ### Making the panel
@@ -146,7 +151,7 @@ Questions of Jens, 2026-12-28: manufacturer, material, print, handles, use of an
   - [Schaeffer AG](https://www.schaeffer-ag.de/en/industries/avid-hobbyists), Berlin, from one piece, no minimum order, usually [5–8 working days](https://www.schaeffer-ag.de/en/support/price-and-shipping), engraved or UV printed, tolerance [0.05–0.10 mm](https://www.schaeffer-ag.de/en/support/faq) [D].
   - **About 60–90 EUR plus shipping** [C], from [their examples](https://www.schaeffer-ag.de/produkte/produktgalerie): 165 × 49 mm, 2 mm, engraved 57.94 EUR; 320 × 100 mm, 1.5 mm, printed 79.63 EUR [D, 2026-12-28]. Their free program shows the exact price.
   - Proposal: aluminium 2 mm, natural anodized, black lettering, like the panels of ZVE, KES and OPS. Black with white lettering would match ABG and KGS.
-  - It is flat. The bent edges of the original panels are missing, so the brackets of the card must hold it on both sides of the openings and at the right end. On the other hand no bent edge comes near the sockets.
+  - It is flat. The bent edges of the original panels are missing, so the card holds it at both handles and with [two brackets](#shape-of-the-card-panel-and-socket-cable) beside the openings. On the other hand no bent edge comes near the sockets.
   - **It is ordered last,** when the finished card with the Raspberry Pi is in the slot and a pattern of cardboard fits. Until then the tests run without a panel.
 - **The OPS panel in slot 4** (blank, wide version 20.32 mm, no. 1.56.700595.7/01; [present cards](../A7100_V30IDE/machine-configuration.md)) is the pattern for measuring and lends its two handles and screws. It is not changed.
 - **Reserve: file the OPS panel** (first idea of Jens). It has the right size and bent edges that make it stiff, and no opening except a hole of a few millimetres in the middle. Work: openings for RJ45 (17 × 16 mm), USB (35 × 12 mm) and the measuring header (65 × 7 mm), five small holes; drill and file with the 1:1 print glued on. The openings are larger than the plugs, so 0.5 mm of error is acceptable. By calculation its bent edges have at least 0.5 mm of distance to the sockets [C]. Its print (OPS K 3571, 256 k) would stay.
@@ -361,7 +366,7 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 - **Heat:** the processor faces the card with about 11 mm in between and slows down at 80–85 °C. Two large mains fans in series blow through the machine from left to right without a break (Jens, 2026-12-27), so along the cards. But the 40-pin header stands across this air flow and shields the gap at the processor partly [C].
   Planned: a heatsink of about 6 mm and openings in the card near the processor (E5). The temperature is measured on the table (B2) and in the machine (F6).
 - **The lines between Raspberry Pi and FPGA cannot be probed**; the FPGA records them itself.
-- **The cut-out weakens the card:** brackets to the panel on both sides of it, and one at the right end.
+- **The cut-out weakens the card:** the panel is held on both sides of it, on the left by the handle, on the right by a bracket.
 - **Headers and pads for later:** JTAG, serial console (3.3 V), 5 V input for the bench test, a clock chip with battery at I²C, three spare 5 V tolerant inputs with wire pins (for example for signals of the wire-wrap field of the ZVE), [measuring header](#measuring-with-all-cards-in-place) with buffers, the reserve pads of X1.
 
 ## Raspberry Pi 4B on the final card
@@ -416,7 +421,7 @@ Disadvantages:
 - USB-C is inside and stays free; two USB-A sockets are at the panel instead. It must not be connected to a supply or a PC while the card supplies the Raspberry Pi over the header.
 - The SD card can only be changed with the card out. Alternative: start from a USB stick.
 - Only two of the four USB ports can be used if the panel is closed at the bottom. One is used by the card reader, one stays free for a rescue stick or a WLAN stick.
-- The sockets are about 4.5 mm behind the outer side of the panel. Plugs are tried with the 1:1 print. The panel is fastened to the card with one bracket on each side of the cut-out and one at the right end of the card.
+- The sockets are about 4.5 mm behind the outer side of the panel. Plugs are tried with the 1:1 print. The panel is fastened to the card by both handles and [two brackets](#shape-of-the-card-panel-and-socket-cable).
 - The solder pins on the back of the Raspberry Pi must be shortened with a side cutter.
 
 | Item | EUR, estimated |
@@ -522,7 +527,7 @@ Step 5 separates faults of the bus from faults of the emulated CPU. The function
 
 | No. | What | Used for | Value from photos or data sheets |
 |---|---|---|---|
-| 1 | Panel, at the OPS panel of slot 4: length, height, distance and diameter of the screws, thickness, material (magnet), depth of the bent edges, position of the hole in the middle, fastening of the handles, distance to the board | panel | 262 × 20 mm, 255 mm |
+| 1 | Panel, at the OPS panel of slot 4: length, height, distance and diameter of the screws, thickness, material (magnet), depth of the bent edges, position of the hole in the middle, openings for the feet of the handles, position and diameter of their screws, distance to the board | panel | 262 × 20 mm, 255 mm |
 | 2 | Opening of the closed housing at slot 4: left and right edge, height | connectors | 39–112 mm |
 | 4 | CPU socket: first to last contact of one row (47.5 or 48.3 mm), distance of the rows, height above the board, distance to the right edge of the card and to the panel | socket board | 4.5 mm high, last pin 8.9 mm from the edge, rows 31 and 46 mm behind the panel |
 | 5 | Heights around the CPU socket: keyboard connector, wire-wrap pins with wires, optocouplers, capacitors, EPROMs in their sockets. Also the highest part between 40 and 105 mm from the left edge, up to 90 mm behind the panel (body of the Centronics connector, the white upright resistor networks beside it and what follows) | socket board, Raspberry Pi 4B | at most 13.5 mm; measured at the resistor network: 13.0–13.5 mm |
