@@ -80,8 +80,21 @@ Questions of Jens, 2026-12-28.
 - **`OFF` is a convenience, not a condition.** Caught by the emulator it closes the images and stops Linux. If it is not possible (mains switch, crash, fan failure), the read-only system cannot be damaged, because it is never written in operation. That is the reason for the write protection, it is not a protection against attacks.
 - **Images** lie on a partition of their own. The emulator reports a written sector or a flush only when the data are on the card, and nothing stays in a buffer of Linux for longer than about 1 s. A hard switch-off is then about as risky as today with the DOM: what MUTOS has not written yet is lost. SD cards can lose more at a power failure than the block that is being written [C], so the image is also copied to another place regularly (G1).
 - **Two more ways to stop cleanly:** the web interface, and the boot button pressed for 3 s in operation.
-- **Security updates:** the write protection does not have to be removed for them. There are **two system areas, A and B**: the update is written into the area that is not running, the next start uses it, and if the emulator does not report itself there, the bootloader goes back to the old area. The bootloader of the Raspberry Pi has this built in ([`autoboot.txt`, `tryboot_a_b`](https://www.raspberrypi.com/documentation/computers/config_txt.html)) [D]. A power failure during the update does no harm.
-- An UNLOCK/LOCK port, as Jens proposed, is possible, too, but then the running system is open for writing for minutes. Better: the port only asks for the state of the update and starts it. Proposal: Linux looks for updates by itself and shows them, a click or the port installs them. They never start by themselves while the machine works, because a new kernel can change the timing.
+- **Security updates:** the write protection does not have to be removed for them. There are **two system areas, A and B**: the update is written into the area that is not running, and the next start tries it. The bootloader of the Raspberry Pi has this built in ([`autoboot.txt`, `tryboot_a_b`](https://www.raspberrypi.com/documentation/computers/config_txt.html)) [D]. A power failure during the update does no harm. An UNLOCK/LOCK port, as Jens proposed, is possible, too, but then the running system is open for writing for minutes.
+- **Decided by Jens on 2026-12-28: security updates run automatically.** Planned (B3, G1):
+
+| Area | Content |
+|---|---|
+| Start | FAT, only `autoboot.txt`: which area is started, which one is tried |
+| A and B | each a complete Linux: boot partition with its own kernel, root partition, read-only |
+| Data | shared by both: images, settings, passwords, SSH keys, logs. So everything is set only once |
+
+  1. Some minutes after switching on Linux looks for updates, if there is a network. It copies the running area to the idle one and updates it there (for example with [unattended-upgrades](https://github.com/mvo5/unattended-upgrades)), with low priority and not on the core of the emulator. If the machine is switched off meanwhile, it starts again next time.
+  2. At the next switch-on the running area sees that the other one is ready and restarts once into it (`tryboot`), while the card still holds the A7100 in reset. This start takes about 10–20 s longer [C, to be measured in B3].
+  3. The new area tests itself: emulator, link to the FPGA, timing on the core of the emulator. Only then it becomes the standard. Otherwise the next start, warm or cold, uses the old area; the flag is valid for one start only ([explanation](https://ubuntu.com/hardware/docs/boards/explanations/piboot-ab/)) [D]. A hardware watchdog covers a kernel that hangs.
+  - In everyday use this is almost invisible. The web interface shows the state and has two switches: automatic updates off, and back to the previous area.
+  - Kernel and firmware come from the archive of Raspberry Pi, probably without a separate mark for security updates; so they are included and the timing test decides [C, to be checked in B3].
+  - Not automatic: emulator, FPGA, bootloader in the EEPROM of the Raspberry Pi, and a new Debian version. Debian 13 has support until August 2028 and long-term support until June 2030 ([Debian](https://www.debian.org/releases/trixie/)) [D].
 - Against attacks: only the web interface (with a password) and SSH (with a key) are open, only for the home network, no port forwarding in the router.
 
 ### More ports later
@@ -92,6 +105,7 @@ Question of Jens, 2026-12-28: can logical ports be added later (clock, network, 
 - **Addresses:** used are 0000–0042, 00C0–00DE, 0100–0103, 0200–02FF, 0300–033F, 0400–04FF ([table](../original/docs/a7100-system.md#addresses-146)) and E010–E0FF of the IDE controller. Proposal for own functions: E100–E1FF. The software answers before anything reaches the bus, so incomplete address decoding of the cards does not matter.
 - **Interrupts:** `/INT1`, `/INT2`, `/INT4` and `/INT6` are not connected to the PIC in the A7100, all eight lines are connected to the FPGA. With an emulated PIC any vector is possible.
 - **Clock:** the Raspberry Pi 4B has no battery clock. A clock chip with a battery is now part of the card (E3), not only a header; without network the time would be wrong otherwise.
+  Linux corrects it over the network, and the emulator offers the time at a port as seconds since 1970, in the word order that MUTOS uses for a `long`. A small program at the start of MUTOS reads it and sets the clock. The 8086 has no protection of the ports, so no driver is needed; whether the C compiler has a function for port access is checked in F4. Everything that uses the V.24 port of the ASP keeps working, because the ASP stays.
 - **The scarce resource are the 28 GPIO pins:** about 23 for the FPGA, 2 for the console, 1 for the boot button, 2 for the clock chip. That is all of them, C1 has to confirm it. Later hardware uses USB or free pins of the FPGA.
 - **Network:** the hardware is there, but MUTOS and SCP need own programs or a driver for it. The simplest start is a port for exchanging files.
 
@@ -191,7 +205,7 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
 - **Fit of the leads** (question of Jens, 2026-12-28: do they fit, and not too loosely?):
   - The manufacturer of the analyser specifies its leads for standard square pins of 0.025" (0.64 mm) [D]. The opening is just under 1 mm (estimate of Jens); a photo shows a second sheet inside it, probably the spring that clamps the pin [C].
   - So the header must have **square pins of 0.64 mm, gold plated, with a mating length of about 6 mm**, for example [Samtec TSW-125-08-G-D-RA](https://www.digikey.co.uk/en/products/detail/samtec-inc/TSW-125-08-G-D-RA/1101699) (5.84 mm, active on 2026-12-28 [D]). Thinner pins, as in headers with a pitch of 2 mm, are not allowed. The BKL 10120178 has only [4 mm](https://www.bkl-electronic.de/stiftleiste-2-x-25-polig-abgewinkelt-vergolde-raster-2-54mm-10120178), too short.
-  - **Tight is only the space side by side:** the sleeves are about 2.3 mm thick (photos, ± 0.3 mm), the pitch is 2.54 mm. At the pods the inputs are further apart, so that proves nothing. Test by Jens before E3: 10 leads as a block of 2 × 5 on a normal header (measurement 16). In the slot of 65 × 7 mm two rows of sleeves need about 64 × 5.1 mm.
+  - **Tight is only the space side by side:** the sleeves are about 2.3 mm thick (photos, ± 0.3 mm), the pitch is 2.54 mm. **Tested by Jens on 2026-12-28: 10 leads as a block of 2 × 5 fit side by side on an IDE header.** In the slot of 65 × 7 mm two rows of sleeves need about 64 × 5.1 mm.
 - **Buffers and series resistors** (question of Jens, 2026-12-28: reflections and ringing?). Calculated with [probe-noise.py](probe-noise.py) for leads of 25 cm, 3 pF per input (data sheet of the analyser [D]) and two GND leads per pod, as delivered [C]:
 
 | Series resistor | One line switches, for example `CLK` | Three lines switch | Seven lines switch |
@@ -490,9 +504,8 @@ Step 5 separates faults of the bus from faults of the emulated CPU. The function
 | 13 | Slit for the CF card: width, height, distance from the rear wall of the cover; inside of the cover: distance from the bent edge of the large opening to the opening for TABL and to the left end of the slit | USB card reader | slit about 53 mm wide, 1–8 mm from the wall, at least 3–7 mm needed; 62–64 mm between edge and opening |
 | 14 | Free depth behind the cover: put a ball of modelling clay on the panel of the KGS and one on the edge of the large opening, screw the cover on, measure the thickness | USB card reader and its cable | at the KGS at least 16 mm, at the edge at least 5 mm |
 | 15 | +5 V on X1 (a11 against b13) with all cards running, at a card beside slot 4, best also at slot 4 itself; with the oscilloscope during a floppy access | supply of the Raspberry Pi | 5.0 V; at least 4.85 V needed |
-| 16 | Leads of the logic analyser: 10 leads as a block of 2 × 5 on a normal header (2.54 mm, pins 0.64 mm). Do all fit side by side, do they hold when pulled slightly? Thickness of the sleeves | measuring header | sleeves about 2.3 mm (± 0.3), at most 2.5 mm fit |
 
-Rows 3 and 10 (CF cable, CF adapter) are dropped since the CF card is used over USB.
+Rows 3 and 10 (CF cable, CF adapter) are dropped since the CF card is used over USB. Row 16 (leads of the logic analyser on a 2.54 mm header) is done.
 
 Afterwards the outlines are printed 1:1 and fitted, and the model of the socket board is tried in the machine.
 
@@ -519,6 +532,6 @@ Each task fits into one thread. After each phase Jens decides about the next one
 | **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement | the machine runs with the CPU at the end of the cable |
 | **E Card** | E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO` and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi · E6 layout · E7 independent check of the layout · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
 | **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 | MUTOS runs for several hours |
-| **G System** | G1 update with two system areas and fallback, rescue stick, copies of the images · G2 configuration: ROM, RAM size, images · G3 clock switch and speeds · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
+| **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, copies of the images · G2 configuration: ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds · G4 web interface complete · G5 final soldering on the ZVE · G6 manual | – |
 
 Phases B, C and D do not depend on each other and can be done in any order. Possible later: emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
