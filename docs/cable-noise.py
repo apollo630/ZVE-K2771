@@ -1,4 +1,4 @@
-"""Crosstalk and ringing of the 50-wire CPU cable of the Raspberry Pi board (raspi-adapter-plan.md).
+"""Crosstalk and ringing of the 50-wire CPU cable, and the GND shift in the sockets, of the Raspberry Pi board (raspi-adapter-plan.md).
 
 Simplified model: flat cable as coupled lossless lines, all modes with the same speed, wire 0 is GND at both ends. 20 bus lines
 switch at the same time, all other signals are quiet and driven through the same resistance. Far end: only capacitance, no clamp
@@ -58,6 +58,19 @@ def simulate(layout, rise, resistance, volts, load, end=80e-9):
     return names[worst], peak[worst], peak[names == 'CLK'][0], bad
 
 
+def ground_shift(rise, inductance, lines=20, volts=3.3, resistance=67, load=40e-12, dt=2e-11):
+    """GND of the socket board against GND of the ZVE. The lines switch together, their return current flows through the common
+    inductance of the two GND pins in the sockets; 8 nH in every signal pin."""
+    current = voltage = peak = 0
+    total = inductance + 8e-9 / lines
+    for t in range(int(60e-9 / dt)):
+        drop = volts * min(t * dt / rise, 1) - resistance / lines * current - voltage
+        current += drop / total * dt
+        voltage += current / (lines * load) * dt
+        peak = max(peak, abs(drop) * inductance / total)
+    return peak
+
+
 print('impedance between two GND wires: %.0f ohm (data sheet 102)' % (1 / np.linalg.inv(impedance(3))[0, 0]))
 for title, rise, driver, volts, load in (('card to ZVE, 3.3 V, 2 ns', 2e-9, 20, 3.3, 40e-12), ('ZVE to card, 3.5 V, 3 ns', 3e-9, 25, 3.5, 12e-12),
                                          ('ZVE to card, 3.5 V, 8 ns', 8e-9, 25, 3.5, 12e-12)):
@@ -66,3 +79,6 @@ for title, rise, driver, volts, load in (('card to ZVE, 3.3 V, 2 ns', 2e-9, 20, 
         for series in (0, 33, 47):
             w, noise, clk, settled = simulate(layout, rise, driver + series, volts, load)
             print('%s, %-9s, series %2d ohm: noise %.2f V at %-4s, CLK %.2f V, bus settled after %.0f ns' % (title, name, series, noise, w, clk, settled))
+for rise in (2e-9, 5e-9, 10e-9):        # estimated: 6 nH per GND pin in one socket, 11 nH with two spare sockets, 10 nH for a wire
+    print('GND shift, edge %2.0f ns: ' % (rise * 1e9) + ', '.join('%s %.2f V' % (name, ground_shift(rise, value)) for name, value in (
+        ('CPU socket only', 3e-9), ('two spare sockets', 5.5e-9), ('two spare sockets and a GND wire', 3.5e-9))))

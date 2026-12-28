@@ -27,7 +27,7 @@ All other contacts of X1, X2 and X4 in the summary agree with the netlist, and s
 - Training material of the A7150: `A7150-Unterrichtsmaterial-Techniker.pdf` (418 pages, printed page = PDF page − 3 in the first chapters). Used for the A7100 only where the ROM, the drawing or another source supports it.
 - Book "Die Arbeitsplatzcomputer A 7100 und A 7150", p. 15: photo and title from Jens, 2026-12-24.
 - More RAM than the ACT allows: from the ROM sources, confirmed with `cosim.py --ops 4` on 2026-12-22. The time-out step was checked by setting the end of the RAM to F800 before it. The need for a parity error register per 256K was not simulated.
-- AFS in slot 9 with slot 10 empty works in the machine of Jens, although the manual forbids gaps: [machine-configuration.md](../A7100_V30IDE/machine-configuration.md).
+- AFS in slot 9 with slot 10 empty works in the machine of Jens and agrees with the AFS manual (K5171.20, issue June 1986, p. 6): any slot with the secondary bus, no interrupt request. The recommendation of slot 10 is in the operating manual: [machine-configuration.md](../A7100_V30IDE/machine-configuration.md).
 - A real machine has the narrow panel in P2, which confirms the operating manual against edv-aspekte.
 
 ### Limits of the manual summary
@@ -278,7 +278,7 @@ X1:C11 → front panel board A8 (its connection to B9 was cut) → driver transi
 because the CPU runs during a disk access. [J] The [original front board](../original/pics/A7100-front-board.jpg) before the change has a red LED only for HALT (Jens, 2026-12-24).
 
 **X1:C11 is free** (checked 2026-12-22): the operating manual p. 72 lists it as "keine Busverbindung", and the netlist has no connection there. The neighbours are
-C10 = `/INIT` and C12 = +12 V. The contacts of the front panel board cannot be checked, we have no circuit diagram of it.
+C10 = `/INIT` and C12 = +12 V. The contacts of the front panel board cannot be checked against an original circuit diagram, we have only a [draft](../original/front-board/README.md) of our own.
 
 ### Divide error (solved)
 
