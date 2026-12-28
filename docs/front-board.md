@@ -2,7 +2,7 @@
 
 Working document, status 2026-12-28. Source: photos of Jens of 2026-12-28 and the [photo of his front board before the change](../original/pics/A7100-front-board.jpg). There is no circuit diagram of the front board; a schematic is wanted (Jens, 2026-12-28).
 
-**The photos of 2026-12-28 must not go into the repository** (Jens). They are in the project files, folder `A7100_KES_KGS_FBG/`, together with the EPROM contents of KES and KGS.
+**The photos of 2026-12-28 and the EPROM contents of the KES must not go into the repository** (Jens). They are in the project files, folder `A7100_KES_KGS_FBG/`, together with the other versions of the KGS ROM.
 
 Marks: **[P]** read from a photo, **[H]** operating manual ([summary](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)), **[J]** said by Jens, **[C]** conclusion. Nothing here has been measured with an ohmmeter yet.
 
@@ -48,11 +48,13 @@ From both sides of the spare board, laid on top of each other [P]:
 
 **Behaviour [J], 2026-12-28:** in normal operation two or three short presses or one long press are needed. After a remote switch-on (`SET-DC-ON`) the key does nothing. According to the block diagram it pulls `/AUX-RESET` directly, and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start.
 
+The key was already unreliable before the change for the HDD LED [J]. So this change is not the cause.
+
 | Possible cause | Why |
 |---|---|
-| **Joint of the blue wire** (HDD LED) | The wire is soldered to the GND ring, exactly where the track to one GND pin of the key turns the corner. On the photo the track looks interrupted there, or covered by flux; on the spare board it is whole. If it is broken, the key has no proper GND. Against it: the LED uses the same point and works |
-| Worn contact, or aged Hall IC | "Several presses or a long one" is typical of a contact with a high resistance. C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) holds `/AUX-RESET` and must be discharged below the threshold of the 8284; the manual calls it "Kondensator-Entladung" (p. 86). A good output needs a few milliseconds |
+| **Worn contact, or aged Hall IC** (most probable) | "Several presses or a long one" is typical of a contact with a high resistance. C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) holds `/AUX-RESET` and must be discharged below the threshold of the 8284; the manual calls it "Kondensator-Entladung" (p. 86). A good output needs a few milliseconds |
 | `SET-DC-ON` stays active | Only for the case after a remote switch-on: if the V.24 signal is held after the start, it holds both flip-flops. If the key acts over one of them, it is blocked for this time |
+| Joint of the blue wire (HDD LED): not the original cause | The wire is soldered to the GND ring where the track to one GND pin of the key turns the corner. On the photo the track looks interrupted there, or covered by flux; on the spare board it is whole. Worth a check with the ohmmeter when the board is out, because a break would make the key worse |
 
 Tests, the simple ones first:
 
@@ -61,7 +63,7 @@ Tests, the simple ones first:
 | 1 | After a remote switch-on hold the key for 5 s | works: weak contact or output |
 | 2 | After a remote switch-on pull the V.24 plug, then press the key | works: the signal that stays active blocks the key |
 | 3 | Board out, ohmmeter: from the joint of the blue wire to pin 7 of the 74LS04 | must be 0 Ω |
-| 4 | Board out, ohmmeter from the signal pin of the key to GND, key pressed; the same on the spare board | mechanical key: a few ohms on both. No change at all: Hall key |
+| 4 | Board out, ohmmeter from the signal pin of the key to GND, key pressed; the same on the spare board | a few ohms: mechanical key, contact good. High or changing value: worn contact. No change on both boards: Hall key |
 | 5 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
 | 6 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
 
