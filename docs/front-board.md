@@ -42,8 +42,9 @@ From both sides of the spare board, laid on top of each other [P]:
 
 - **GND** is the wide track along the lower and left edge of the component side. It goes to pin 7 of the 74LS04 and of the 74LS08 and forms a ring around the pins of the RESET key.
 - **RESET key:** four pins are at the GND ring, only one pin carries a signal. This track goes to a via at the LED block; the rest is hidden below key and LED block. Probably it reaches the 100 kΩ resistor beside the key, which goes to +5 V [C].
-- **The key is a mechanical contact, not a Hall key.** Measured by Jens on the spare board on 2026-12-28, without supply, signal pin to GND: infinite when released, **2.8 kΩ when pressed**. A Hall IC would not change without supply. The manual says the same: a plain contact in the block diagram (p. 84), "RESET-Kontakt" in the text (p. 87).
-  Two more pins sit in the middle below the key, 2.5 mm apart, without a track on the solder side [P]; their use is not known, perhaps a lamp under the transparent cap.
+- **The key is a contact, not a Hall key.** Measured by Jens on the spare board on 2026-12-28, without supply, signal pin to GND: infinite when released, **2.8 kΩ when pressed**. A Hall IC would not change without supply. The manual says the same: a plain contact in the block diagram (p. 84), "RESET-Kontakt" in the text (p. 87).
+  **Type:** `RFT ebl TSE v3` (read by Jens on the spare board). TSE means "Tastenschalter mit Elastomerschaltsystem", so the contact is **conductive rubber**; standard TGL 36812 of 1979, prepared for an LED in the middle, with a removable bracket whose extra pins hold the key on the board ([telcontar.net](https://telcontar.net/KBK/RFT/TSE)).
+  So the two pins in the middle are for the LED, and the other pins at the GND ring belong to the bracket [C].
 
 ## RESET key of the machine
 
@@ -65,10 +66,17 @@ Next steps. The points A and B and the contacts of X4 are marked in the picture 
 | Step | What | Result |
 |---|---|---|
 | 1 | Board out, ohmmeter: from the joint of the blue wire to pin 7 of the 74LS04 | must be 0 Ω |
-| 2 | Spare board, key pressed (Jens, 2026-12-28): 2.8 kΩ, after 20 presses 1.5 kΩ, **after isopropyl alcohol 10 kΩ** and a smell of flux. Probably the alcohol dissolved old flux at the pins and carried it into the contacts [C]. **So do not clean the key of the machine like this.** Next on the spare board: rinse with much fresh alcohol, board tilted, blow it out before it dries, measure when dry | below about 100 Ω: good. Stays in the kΩ range: replace the key, type still to be read |
+| 2 | Spare board, key pressed (Jens, 2026-12-28): 2.8 kΩ, after 20 presses 1.5 kΩ, **after isopropyl alcohol 10 kΩ**. **So do not clean the key of the machine.** Next: open the key of the spare board and renew the contact surface | below about 100 Ω: do the same on the board of the machine. Else replace the key |
 | 3 | Spare board: signal pin (A) to all 26 contacts of X4 | 0 Ω at one contact: the key acts directly on the line. Nowhere: there is logic in between |
 | 4 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
 | 5 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key, after mains on and after a remote switch-on | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
+
+**Repair of a key with conductive rubber**
+
+- **Typical fault:** the resistance rises with age. Silicone oil from the rubber is one suspected cause, and cleaning often makes it worse ([forum](https://www.mikrocontroller.net/topic/560769)). The type TSE has the reputation of being unreliable ([forum](https://www.mikrocontroller.net/topic/455614)). So the flux that Jens smelled after the alcohol may not be the cause of the 10 kΩ.
+- **Way 1:** glue a piece of aluminium foil (about 0.1 mm) on the rubber contact. One user reports decades without a fault (same forum).
+- **Way 2:** new conductive pads with glue, sold for remote controls ([example](https://www.remote-control-world.eu/repair-sets-for-rc-c-1408_170_670/remote-control-repair-kit-conductive-rubber-buttons-and-adhesive-p-1294?language=de), about 100 pads of 4 mm, 0.4 mm thick, in stock on 2026-12-28). Nothing suitable was found at voelkner and Conrad.
+- **Way 3:** a key from old stock. Its rubber is as old, so measure it before soldering. eBay had TSE keys, base 14.5 × 14.5 mm, height 22 mm; not checked if they match version 3.
 
 **What a good curve looks like at `/AUX-RESET` [C]:** C3 (10 µF) is at the line, so the slow rise after the release is normal. When the key is pressed, a good contact pulls the line to 0 V at once. Bad: a slow fall, a level that stops at 1 to 3 V, or jumps during one press.
 
