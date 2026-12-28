@@ -358,7 +358,7 @@ The KES is a bus master: it reads its commands from the memory on the system bus
 
 - **Time:** the KES waits as long as `/XACK` is missing (KES manual, 3.3.5) and calculates with 600 ns for the memory, about 2 µs per byte (3.1.8) [D]. No time limit of the KES was found in the manual (raw OCR text read). A slower answer only makes the transfer longer [C].
 - **Danger of a deadlock [C]:** the KES keeps the bus while it waits for `/XACK`. If the emulated CPU waits for the same bus at this moment and the Raspberry Pi serves nothing else, both wait for ever. Example: the KES has the bus and wants to write a byte of a sector into the memory, so into the Raspberry Pi. At the same moment the emulated CPU wants to write a character to the KGS and waits until the bus is free. If the emulator only waits for its own cycle, nobody answers the KES, the KES never releases the bus, and the CPU cycle never ends. So the interface between Raspberry Pi and FPGA must never block; the KES is also served while a CPU cycle is waiting. Tested in A3 (`emu.c`), B6 (real link) and C4 (simulation).
-- **EPROMs of the KES:** Jens has their contents (2026-12-28). They are not in the project files yet; only the ROM of the KGS is in the repository. Task A3 needs them to look for time limits of the firmware that the manual does not name, for example while it waits for the memory or for the end of a DMA transfer.
+- **EPROMs of the KES:** Jens has uploaded their contents (2026-12-28), they are in the project files and not in the repository. P854 is firmware PROM 1 (address 0000), P855 is PROM 2 (0800), both version 1.0; the CRC described in the KES manual (3.4.2) is right for both, so they are read without an error. Task A3 needs them to look for time limits of the firmware that the manual does not name, for example while it waits for the memory or for the end of a DMA transfer.
 - **The SRAM card must be out when this function is on**, because it answers every address. The function can be switched off in the FPGA, then the SRAM card works as before.
 - Fallback if it does not work: SRAM card in slot 2, and the areas of the running KES command are accessed over the bus.
 - Pins: the KES needs 20 address lines, 8 data lines and about 5 control signals. `/DAT8`–`/DATF` and `/BHEN` are connected, too, so that the card can also serve the original CPU with words, see [lines of X1](#lines-of-x1).
@@ -527,24 +527,43 @@ Questions of Jens, 2026-12-28. **Both decided by him on the same day.**
 | Action | What happens |
 |---|---|
 | Mains switch on, or `SET-DC-ON` at the V.24 interface | +5 V appears, the Raspberry Pi starts by itself |
-| Standby after `OFF` or `O CC,20` (LED `REMOTE` green) | the card has no +5 V, so Raspberry Pi and web interface are off. Only `SET-DC-ON` or the mains switch start the machine, the RESET key has no function, as today (Jens, 2026-12-28) |
+| Standby after `OFF` or `O CC,20` (LED `REMOTE` green) | the card has no +5 V, so Raspberry Pi and web interface are off. Only `SET-DC-ON` or the mains switch start the machine |
 | `OFF` of the monitor or power off of MUTOS (PC5) | the emulator closes the images, then does the real write, the machine switches off. The normal way |
 | Web interface "switch off", or boot button for 3 s | the same as `OFF` |
-| RESET key of the front board | as before: `/INIT` for all cards, the emulated CPU starts again, Linux keeps running |
-| Web interface "reset" | the card pulls `/INIT`, same effect as the RESET key |
+| RESET key of the front board | as before: `/INIT` for all cards, the emulated CPU starts again, Linux keeps running. After a remote switch-on the key has no effect on the present machine, see below |
+| Web interface "reset" | the card pulls `/INIT`, same effect as the RESET key. Works without the front board, so also after a remote switch-on |
 | Web interface "restart Linux" | images closed, Linux starts again, then a reset of the A7100 |
 | Linux is halted (only for maintenance) | RESET wakes it: `GPIO3` = SCL Low starts a halted Raspberry Pi 4 ([`WAKE_ON_GPIO`](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/eeprom-bootloader.adoc), default 1) [D]. The FPGA pulls the line for a moment when `/INIT` comes from outside and the sign of life is missing. The line goes to the FPGA anyway |
 | Mains switch off without `OFF` | no danger for Linux (read-only). The images lose what MUTOS has not written yet, as with the DOM today. A small risk remains if the SD card is just writing [C]; the download of the image and, if switched on, the daily states are the protection |
 
 MUTOS has to write its buffers before every way of switching off or restarting, as today; the emulator cannot do this for it.
 
-**Remote switch-on, checked for side effects** (question of Jens, 2026-12-28): none found [C, from the operating manual p. 83–87].
+**Remote switch-on, checked for side effects** (question of Jens, 2026-12-28): one, and it exists today, too.
 
-- In standby RESET and DC-OFF flip-flop are set. `SET-DC-ON` clears both and the start is the same as after mains on, so the card cannot see a difference. The RESET key should work again after that; Jens tries this once on the present machine (A6).
+- **After a remote switch-on the RESET key does nothing** (tried by Jens, 2026-12-28). In normal operation it sometimes needs two or three short presses or one long press. According to the block diagram in the operating manual (p. 84) the key pulls `/AUX-RESET` directly, and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start. The cause is open, see [RESET key](#reset-key-of-the-front-board).
+- **Effect on the new card:** the reset by key is missing after such a start, as today. The reset of the web interface replaces it. A Linux that was halted for maintenance cannot be woken by RESET then, only by the mains switch.
 - The reset of the web interface does not use the key or the front board, it pulls `/INIT` at X1. So it works after every kind of start.
-- "Halted Raspberry Pi is woken by RESET" only concerns a running machine with a halted Linux. In standby there is nothing to wake.
 - **Two rules for the emulator:** a switch-off that has begun is finished even if RESET is pressed meanwhile; and the write to PC5 is the very last step, because the voltage falls right after it.
 - The web interface cannot switch the machine on from standby. This stays with the V.24 interface, as decided.
+
+### RESET key of the front board
+
+Not a part of the new card, but found on the way (Jens, 2026-12-28). There is no circuit diagram of the front board; the photos of Jens show the parts and a piece of the solder side. They stay out of the repository.
+
+**Behaviour:** normal operation: two or three short presses or one long press. After a remote switch-on: no effect.
+
+- **"Short does not work, long works" fits a weak pull-down [C].** C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) holds `/AUX-RESET`. The key has to discharge it below the threshold of the 8284; the operating manual calls this "Kondensator-Entladung" (p. 86). A healthy output needs a few milliseconds. If it needs several 100 ms, the output is weak: aged Hall IC, too low supply of the key, or a bad connection.
+- **Supply of the key:** Hall ICs such as the [B 461 G](https://telcontar.net/KBK/HFO/Hall_ICs), used in keys of this kind, are specified for 4.75–5.25 V only [D]. Which IC is in this key is not known.
+- **Possible weak spot on the photo:** the blue wire for the HDD LED is soldered to the wide track around the key. Directly beside the joint the track looks interrupted or covered by flux. Not certain; an ohmmeter shows it.
+- **After a remote switch-on [C, a guess]:** if the V.24 signal for `SET-DC-ON` stays active after the start, it holds both flip-flops of the front board. If the key acts over one of them, and not directly as in the block diagram, it is blocked for this time.
+
+| Step | What | Result |
+|---|---|---|
+| 1 | After a remote switch-on hold the key for 5 s | works: only the weak output |
+| 2 | After a remote switch-on pull the V.24 plug, then press the key | works: the signal that stays active blocks the key |
+| 3 | Machine off: ohmmeter across the joint of the blue wire, from pad to pad of the wide track | must be 0 Ω |
+| 4 | Oscilloscope at `/AUX-RESET` (plus pole of C3 or 8284 pin 11), press the key | healthy: below 0.5 V within a few ms. Slow fall or a level of 1–3 V: weak output |
+| 5 | Supply of the key, after mains on and after a remote switch-on | 4.75–5.25 V in both cases |
 
 ### Daily states of the disk image
 
@@ -768,6 +787,8 @@ Question of Jens, 2026-12-27: can the card be changed during operation with the 
 - **Old blocks in the buffer cache** of MUTOS after a change (review, point 3) cannot be seen by the emulator. Workaround: before the next `mount`, read more blocks from the block device of the master than the cache holds. A small change in the driver would solve it.
 - `/dev/cf` must not be opened while the card is mounted (review, point 2).
 - **Requirement for the emulator: the time-outs of the driver are counted loops** (65535 turns, about 0.5 s at 15 MHz). On a CPU 10 to 20 times faster they end after 25–50 ms, too early for a busy card. So a status read while BSY is set must take a minimum time, for example 0.1 ms (then about 6.5 s). The driver stays unchanged.
+- **How the emulator knows that the card is busy** (question of Jens, 2026-12-28): it does not ask the card. The IDE controller that MUTOS sees is a part of the emulator, so the emulator sets BSY itself when the driver writes a command, and hands the job to Linux. It clears BSY when Linux reports the job as finished. Linux gets this from the USB reader, and only the reader asks the card itself.
+  - **Condition:** "finished" must mean finished on the card. So the emulator writes past the write buffer of Linux (`O_DIRECT` and `O_DSYNC`) [C]. With the buffer every write would be finished at once, and the whole waiting time would come at the end, when `hdclose` flushes the cache, perhaps longer than the time-out of the driver. B5 measures the time per write.
 - **Why this still matters with a card at USB, and slow and fast cards** (Jens, 2026-12-28): the loop is in the driver of MUTOS and runs on the emulated CPU, it knows nothing of USB. What it waits for is the emulated BSY bit. This bit is set until the reader has really finished. A fast card finishes after a few polls and loses nothing. A slow card may take up to about 6.5 s instead of 25–50 ms. The same holds for the image of the DOM, if the SD card is just busy.
   The minimum time can be changed in the [settings](#settings-in-the-web-interface). B5 tests a slow and a fast card, F5 repeats it with MUTOS.
 
@@ -873,7 +894,7 @@ Each task fits into one thread. After each phase Jens decides about the next one
 
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
-| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS, and with the program in the EPROMs of the KES · A4 final [table of ports](#ports) and [settings](#settings-in-the-web-interface); also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine, RESET key after a remote switch-on | design, KES solution and connectors are fixed |
+| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS, and with the program in the EPROMs of the KES · A4 final [table of ports](#ports) and [settings](#settings-in-the-web-interface); also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
 | **B Raspberry Pi alone** | B1 V30 core out of `emu.c` with a brake for the slow clock and an interface for debugger and console, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only with two system areas, start time, clean and hard switching off · B4 web interface, first version, with [switching off and reset](#switching-on-off-and-reset) · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards · B6 [link test](#review-of-2026-12-28) between Raspberry Pi and a small FPGA board, protocol from C1 | it is fast enough and fits, the link works |
 | **C FPGA in the simulation** | C1 final pin list and protocol between Raspberry Pi and FPGA · C2 read, write, READY, reset · C3 interrupts, HALT, NMI, minimum distances, [fill cycles for the RUN LED](#run-led-as-bright-as-today) · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation · C6 directly after C1: trial layout of the card, placed and routed provisionally, to see whether it is feasible, before the socket board is ordered | self test ends with GO in the simulation |
 | **D Socket board** | D1 schematic and layout of socket board and counter board, [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement, also of the RUN LED | the machine runs with the CPU at the end of the cable |
