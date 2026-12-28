@@ -1,7 +1,7 @@
 # A7100 - System bus, interrupts, addresses and slots
 
-Source: "Betriebsdokumentation A 7100, Band 1 (Rechner und Geräte)", doc. no. 1.56.702001.5/53, sections 1.4, 1.5.1, 1.7 and 1.8.1 and figure 1.9.-1
-(p. 24–37, 67–73, 84). The self test ACT and the memory layout are in [a7100-act-monitor.md](a7100-act-monitor.md).
+Source: "Betriebsdokumentation A 7100, Band 1 (Rechner und Geräte)", doc. no. 1.56.702001.5/53, sections 1.4, 1.5.1, 1.7, 1.8.1, 1.9.1 and 1.9.2
+(p. 24–37, 67–73, 83–87). The self test ACT and the memory layout are in [a7100-act-monitor.md](a7100-act-monitor.md).
 
 | Mark | Meaning |
 |---|---|
@@ -206,12 +206,30 @@ The material describes the same card for the successor. Comparison with the netl
   not known whether the K2771.30 has an additional gate or the text is wrong.
 - The A7150 wires the interrupts differently: IR4 to `INTOR`; with the graphics card ABG K7075 also IR1 to `/INT1` and IR6 to `/INT6`.
 
-## Power supply and front panel (fig. 1.9.-1, p. 84)
+## Power supply and front panel (1.9.1, 1.9.2, p. 83–87)
 
-- [Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE).
-- `TONE` of the ZVE goes to the loudspeaker. The status signals of the CPU light HALT (red) or RUN (green).
-- `/AUX-RESET` comes from the RESET key, from AC-LOW of the power supplies with a delay of 10 ms, and while the supply is switched
-  off.
-- **[edv]** After power-on `/INIT` stays active for at least 5 ms. The supplies hold their voltages for 10 ms after the power fail signal.
-- `SET-DC-OFF` of the ZVE switches the power supply off, `SET-DC-ON` switches it on again. A fan failure switches it off after
-  7 s.
+[Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE).
+
+| Module | Output | Properties |
+|---|---|---|
+| STM 5 V/40 A | 5 V, at most 40 A | remote sensing at the load; crowbar at 110–130 % of the nominal voltage; current limit about 120 %; below 60–90 % it switches off and tries again about every 3 s |
+| STVG A 7100 GG | +12 V 0.4 A (7.1 A for a short time), −12 V 0.5 A | both limited to about 14 V |
+| STVG 5 PH | 5 V 100 mA | supplies the front board, also while the other modules are switched off |
+
+**Reset.** `/AUX-RESET` goes from the front board to the ZVE only. The ZVE makes the reset of the CPU and the bus signal `/INIT` out of it, so the other cards are always reset over `/INIT`.
+
+| Cause | Sequence |
+|---|---|
+| RESET key | `/AUX-RESET`, then CPU reset and `/INIT`; the supply voltages stay on |
+| Mains on | `/AUX-RESET` ends, then the voltages appear; CPU reset and `/INIT` stay active for at least 5 ms (RC network of the ZVE); start at FFFF0 |
+| Mains off or too low | power fail signal PF (AC-LOW); the voltages stay within their limits for at least 10 ms; after a delay of 10 ms `/AUX-RESET`, then `/INIT`, before the voltages fall. A short dip has no effect |
+| Fan failure (below 650 +200/−100 rev/min) | after 7 s the RESET flip-flop is set: `/AUX-RESET` and `/INIT`, a little later the DC-OFF flip-flop switches off 5 V, +12 V and −12 V, then the fans |
+| `SET-DC-OFF` (PC5 of the PPI) | the same as after a fan failure; the mains switch stays on |
+| `SET-DC-ON` (circuit 125 of the V.24 interface of the ASP, X1:C5 of the ASP) | both flip-flops are reset, start as after mains on; not possible after a fan failure |
+
+- PF is not suitable as power fail interrupt `/PFIN` of the ZVE without additional circuits.
+- `/INIT` also resets the ZVE itself: `RESET` and `/RESET` are made out of the line `/INIT` (FNCW), not out of the output of the clock generator. Only the dividers DNCW and ELCW of the baud rate clock are cleared by the clock generator directly. **[net]**
+- The two fans run in series at 220 V.
+- Status LED: `/S2 /S1 /S0` = 011 (HALT) red, 111 (passive) dark, all others green. The part of the time without bus cycles makes the green light darker.
+- `TONE` (PC6) starts the loudspeaker for about 30 ms. For the next tone the bit has to be reset and set again.
+- Power LED: 5 V on = yellow, fan failure = yellow flashing, neither of them = green (ready for remote switch-on).

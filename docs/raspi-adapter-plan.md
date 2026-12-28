@@ -64,6 +64,10 @@ Jens does not want to solder anything to the ZVE after it is back in its origina
   - ABS (manual p. 21 and 31): its reset for CPU, DMA and status register is made out of `/INIT`, about 5 ms long at power-on; after it the CPU starts at 0000.
   - The soft reset of today takes the same way: `/AUX-RESET` goes only to the 8284 of the ZVE, which then makes `/INIT`.
   - A reset of the CPU alone or the software reset of the terminal card (`ESC c`) would not be enough.
+- **Compared with the operating manual** (p. 83–87, photos of Jens, 2026-12-28; summary in [a7100-system.md](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)): RESET key, power-on, mains failure, fan failure and `OFF` all go over `/AUX-RESET` to the ZVE only, and the ZVE makes `/INIT`. So the RESET key resets the other cards in the same way, with the supply running.
+  The manual does not say that the ZVE resets itself when another card pulls `/INIT`. The scan of the schematic does: the CPU reset (pin 21) comes from FNCW pin 4, and its input is the line `/INIT`.
+- **Two differences to `/AUX-RESET`, both uncritical:** the dividers of the baud rate clock (DNCW, ELCW) are not cleared and simply run on; and the RC network of the ZVE (at least 5 ms) does not work, so the card has to keep the time itself.
+- **The card sees every reset at `/INIT`**, also a mains failure, a fan failure and `OFF`, a moment before the 5 V fall. This is much too short to stop Linux, but the emulator stops writing to the images at once.
 - The emulator sees the write to PA5 with which the IDE driver of MUTOS [restarts the machine](../A7100_V30IDE/zve-changes.md#soft-reset-no-5) today, and pulls the line then.
 - The RESET key works as before: the card sees `/INIT` and `RESET`.
 - **Reserve:** one wire of the CPU cable stays free and ends at a pin of the socket board. It could be connected to `/AUX-RESET` by a spare socket below the 8284 (pin 11), or with a clip at X4:B02, for example [MICRO-KLEPS](https://www.voelkner.de/products/13413/SKS-Hirschmann-MICRO-KLEPS-sw-Krokodilklemme-Steckanschluss-0.64mm-CAT-I-Schwarz.html?group=3) (0.64 mm pin, for a pitch of 1.27 mm, 5.50 EUR, in stock on 2026-12-28).
@@ -260,6 +264,7 @@ Question of Jens, 2026-12-27: which lines of X1 could still be needed, so that t
 - **`/IORC` and `/IOWC` open a way out:** if the emulation of the CPU failed, the card could still serve a real V30 in the socket as RAM and as IDE controller with images and CF reader.
 - **An own bus master in slot 4 is not possible without a change of the backplane [C].** The priority chain runs KES (slot 5), KGS (6), ZVE (3), slot 7, slot 4. The ABG in slot 7 has no X1, so the chain is open there. It is not needed: all accesses of the emulated CPU go through the ZVE, which is a bus master already.
 - **X2 of slot 4** is the secondary bus of the KES with the floppy controller. It would only be needed to imitate the floppy station behind the real KES. Not planned, because floppies as files are emulated in Linux without any bus.
+- **RUN LED of the machine:** it is lit by the status lines `/S0`–`/S2`, the brighter the more bus cycles there are (operating manual, p. 87). With the RAM in the Raspberry Pi there are fewer, so it will probably be darker [C]. HALT stays red if the FPGA gives out the halt status.
 - **Reserve pads:** every line of X1 ends at least at a labelled hole, and so do the free pins of the FPGA behind a spare 5 V tolerant switch. A line that was forgotten then costs a wire, not a new card. The connector itself has through-hole pins that can be reached, too.
 - **After power-on all drivers are off** (resistors at their enable inputs) until the FPGA is configured, so that the card never disturbs the bus.
 
@@ -307,7 +312,7 @@ Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropp
 
 ### Supply, heat, headers
 
-- **+5 V:** the Raspberry Pi 4B needs up to 3 A at the peak, about 3–4 W idle; below about 4.63 V it reports under-voltage and slows down [D]. Six contacts of X1 carry it. +5 V is measured before the design (row 15). The 40-pin header bypasses the protection of the Raspberry Pi, so the card gets a fuse, an overvoltage protection and enough capacitors.
+- **+5 V:** the Raspberry Pi 4B needs up to 3 A at the peak, about 3–4 W idle; below about 4.63 V it reports under-voltage and slows down [D]. Six contacts of X1 carry it. +5 V is measured before the design (row 15). The 40-pin header bypasses the protection of the Raspberry Pi, so the card gets a fuse, an overvoltage protection and enough capacitors. The supply module delivers up to 40 A; its own protection against overvoltage only works at 110–130 %, so at 5.5–6.5 V, too late for the Raspberry Pi. Below 60–90 % it switches off and tries again every 3 s, so the capacitors of the card must not load it too fast (operating manual, p. 85).
 - **3.3 V:** own regulator for the level shifters. The FPGA bank towards the Raspberry Pi is supplied from its 3.3 V, so that no current flows into an unsupplied processor.
 - **Heat:** the processor faces the card with about 11 mm in between and slows down at 80–85 °C. Two large mains fans in series blow through the machine from left to right without a break (Jens, 2026-12-27), so along the cards. But the 40-pin header stands across this air flow and shields the gap at the processor partly [C].
   Planned: a heatsink of about 6 mm and openings in the card near the processor (E5). The temperature is measured on the table (B2) and in the machine (F6).
