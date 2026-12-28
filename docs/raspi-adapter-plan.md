@@ -214,7 +214,15 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
 - **The measuring header sits at the rear edge of the card, behind a slot in the panel** (2026-12-28): right-angle, 2 × 25 pins, 2.54 mm pitch. The leads of the logic analyser (25 cm, female ends) are plugged onto it directly, without clips. Jens had asked how the 40 signals and the GND connections reach the analyser and whether an extra board is needed.
   **The long flat cable and the pin strip outside of the earlier plan are dropped**, no extra board is needed. In normal operation the housing cover protects the pins; it is taken off for measuring.
 - 40 channels cover all signals at the same time: 31 CPU signals, 6 of X1, 3 for debugging.
-- **The header follows the logic analyser** (Jens, 2026-12-27): it has 5 pods with 8 inputs each (0 to 7), followed by a GND connection that is required. So each pod gets a block of 2 × 5 pins: 8 signals and 2 GND. The numbers of the pods are printed on the card and the panel.
+- **The header follows the logic analyser** (Jens, 2026-12-27): it has 5 pods with 8 inputs each (0 to 7), followed by a GND connection that is required. So each pod gets a block of 2 × 5 pins: 8 signals and 2 GND.
+- **Order of the pins, fixed requirement for E3** (Jens, 2026-12-28: GND must follow the 8 data lines, otherwise the leads get tangled). Each block, seen from the rear:
+
+  | | Column 1 | 2 | 3 | 4 | 5 |
+  |---|---|---|---|---|---|
+  | upper row | 0 | 2 | 4 | 6 | GND |
+  | lower row | 1 | 3 | 5 | 7 | GND |
+
+  All five blocks are the same and lie in the order pod 1, 2, 3, 4, 5 from left to right. So the leads keep the order that they have at the pod, and one or two GND leads can be used. Number of the pod, "0" and "GND" are printed on the panel and the card.
 - **Fit of the leads** (question of Jens, 2026-12-28: do they fit, and not too loosely?):
   - The manufacturer of the analyser specifies its leads for standard square pins of 0.025" (0.64 mm) [D]. The opening is just under 1 mm (estimate of Jens); a photo shows a second sheet inside it, probably the spring that clamps the pin [C].
   - So the header must have **square pins of 0.64 mm, gold plated, with a mating length of about 6 mm**, for example [Samtec TSW-125-08-G-D-RA](https://www.digikey.co.uk/en/products/detail/samtec-inc/TSW-125-08-G-D-RA/1101699) (5.84 mm, active on 2026-12-28 [D]). Thinner pins, as in headers with a pitch of 2 mm, are not allowed. The BKL 10120178 has only [4 mm](https://www.bkl-electronic.de/stiftleiste-2-x-25-polig-abgewinkelt-vergolde-raster-2-54mm-10120178), too short.
