@@ -249,11 +249,13 @@ Draft of 2026-12-27, nothing is designed yet. One piece is needed; a manufacture
 | Pod | Finest step | Signals |
 |---|---|---|
 | 1 | 2 ns | `CLK`, `READY`, `RESET`, `/S0`, `/S1`, `/S2`, `/BHE`, `/LOCK` |
-| 5 | 2 ns | `INTR`, `NMI`, `/TEST`, and from X1 `/XACK`, `/MRDC`, `/MWTC`, `/IORC`, `/IOWC` |
+| 5 | 2 ns | 3 free signals of the FPGA, and from X1 `/XACK`, `/MRDC`, `/MWTC`, `/IORC`, `/IOWC` |
 | 2 | 4 ns | `AD0`–`AD7` |
 | 3 | 10 ns | `AD8`–`AD15` |
-| 4 | 10 ns | `A16`–`A19`, `/BUSY` from X1, 3 signals of the FPGA for debugging |
+| 4 | 10 ns | `A16`–`A19`, `/BUSY` from X1, `INTR`, `NMI`, `/TEST` |
 
+- **The 3 FPGA signals are on fast pod 5** (idea of Jens, 2026-12-28; before that they were on pod 4 with 10 ns). The FPGA can put any signal that it sees or makes on them, also `/CBRQ`, `/BCLK`, `NMI` or internal states. A selector in the FPGA, set from the web interface, does this during operation; new kinds of signals need a new configuration. The other 37 channels are wired to their signals.
+  A signal that goes through the FPGA arrives a few nanoseconds later than a wired one [C]. FPGA 3 also drives the LED READY, which has no meaning while this channel is used for measuring.
 - The FPGA can record bus cycles in addition.
 
 Is the present equipment sufficient (logic analyser with 40 channels, 2-channel oscilloscope with 100 MHz, function generator)? **Yes** for all signals at the CPU socket and on X1:

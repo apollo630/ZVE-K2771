@@ -10,8 +10,8 @@ PODS = [
     (1, '2 ns', 'CLK READY RESET /S0 /S1 /S2 /BHE /LOCK'.split()),
     (2, '4 ns', [f'AD{i}' for i in range(8)]),
     (3, '10 ns', [f'AD{i}' for i in range(8, 16)]),
-    (4, '10 ns', ['A16', 'A17', 'A18', 'A19', '/BUSY', 'FPGA 1', 'FPGA 2', 'FPGA 3']),
-    (5, '2 ns', 'INTR NMI /TEST /XACK /MRDC /MWTC /IORC /IOWC'.split()),
+    (4, '10 ns', ['A16', 'A17', 'A18', 'A19', '/BUSY', 'INTR', 'NMI', '/TEST']),
+    (5, '2 ns', ['FPGA 1', 'FPGA 2', 'FPGA 3', '/XACK', '/MRDC', '/MWTC', '/IORC', '/IOWC']),
 ]
 FILL = ['#cfe3f5', '#fbe3c0', '#d5ecd2', '#e6dcf3', '#f8d3d0']
 P, X0, Y1, Y2, R = 52, 76, 262, 324, 19   # pitch, first column, rows, radius of a pin
