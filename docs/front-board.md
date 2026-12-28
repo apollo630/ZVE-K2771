@@ -42,8 +42,8 @@ From both sides of the spare board, laid on top of each other [P]:
 
 - **GND** is the wide track along the lower and left edge of the component side. It goes to pin 7 of the 74LS04 and of the 74LS08 and forms a ring around the pins of the RESET key.
 - **RESET key:** four pins are at the GND ring, only one pin carries a signal. This track goes to a via at the LED block; the rest is hidden below key and LED block. Probably it reaches the 100 kΩ resistor beside the key, which goes to +5 V [C].
-- **Contact or Hall IC?** Jens knows the key as a Hall key, and the pins fit [C]: the Hall IC B461G of the RFT keys has four pins, 1 GND, 2 output (open collector), 3 enable, 4 +5 V ([data sheet](http://www.torstenbubbe.de/Elektronik/Schaltkreise/B461.pdf), [key TSH 19 F](https://telcontar.net/KBK/RFT/TSH_19)).
-  The key has GND, a signal and two more pins in the middle, 2.5 mm apart, without a track on the solder side [P]. Against it: the block diagram (p. 84) shows a plain contact to 0 V, and the text (p. 87) speaks of the "RESET-Kontakt". Measurement 5 decides.
+- **The key is a mechanical contact, not a Hall key.** Measured by Jens on the spare board on 2026-12-28, without supply, signal pin to GND: infinite when released, **2.8 kΩ when pressed**. A Hall IC would not change without supply. The manual says the same: a plain contact in the block diagram (p. 84), "RESET-Kontakt" in the text (p. 87).
+  Two more pins sit in the middle below the key, 2.5 mm apart, without a track on the solder side [P]; their use is not known, perhaps a lamp under the transparent cap.
 
 ## RESET key of the machine
 
@@ -55,31 +55,23 @@ The key was already unreliable before the change for the HDD LED [J]. So this ch
 
 | Possible cause | State |
 |---|---|
-| `SET-DC-ON` stays active and holds the flip-flops | **excluded** by the test with the pulled V.24 plug, provided that the open input of the ASP counts as inactive [C] |
-| Worn contact, or weak magnet or aged Hall IC | still the most probable reason for the several presses: C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) must be discharged below the threshold of the 8284 ("Kondensator-Entladung", p. 86). It does **not** explain that 5 s have no effect after a remote switch-on, but only then |
-| The key does not act directly on `/AUX-RESET`, but over logic whose state is different after a remote switch-on | new, would explain it. The block diagram is simplified and may hide this. Measurement 4 decides |
-| Enable input or supply of the Hall IC is not active after a remote switch-on | new, only if it is a Hall key: the B461G switches only with a High at its enable input. It would explain both the state after a remote switch-on and why 5 s do not help. Measurement 5 shows where both pins go |
+| **Worn contact of the key** | **proven for the key of the spare board** (2.8 kΩ instead of a few ohms), very probable for the key of the machine, which is the same type and has the same symptoms. With C3 on the ZVE (10 µF, see [capacitors](verification.md#replaced-capacitors)) and the pull-up R15 the line only falls slowly, and it may stop above the threshold of the 8284 [C]. This also fits the bad curve that Jens once saw at the output of the front board |
+| `SET-DC-ON` stays active and holds the flip-flops | excluded by the test with the pulled V.24 plug, provided that the open input of the ASP counts as inactive [C] |
+| The key does not act directly on `/AUX-RESET`, but over logic whose state is different after a remote switch-on | open. A worn contact does not explain why the key fails always after a remote switch-on, and only sometimes otherwise. Steps 1 and 4 decide |
 | Joint of the blue wire (HDD LED) | not the original cause. On the photo the GND track looks interrupted at this joint, or covered by flux; on the spare board it is whole. Worth a check when the board is out |
 
-Next steps. The points A to E and the contacts of X4 are marked in the picture `messpunkte-reset-taster.png` in the project files:
+Next steps. The points A and B and the contacts of X4 are marked in the picture `messpunkte-reset-taster.png` in the project files:
 
 | Step | What | Result |
 |---|---|---|
 | 1 | After a remote switch-on restart with the soft reset of the ZVE ([no. 5](../A7100_V30IDE/zve-changes.md#soft-reset-no-5)), which pulls the same line `/AUX-RESET` | works: ZVE and line are good, the cause is on the front board |
 | 2 | Board out, ohmmeter: from the joint of the blue wire to pin 7 of the 74LS04 | must be 0 Ω |
-| 3 | Spare board, ohmmeter from the signal pin (A) to GND (B), key released and pressed several times; later the same on the board of the machine | a few ohms: mechanical key, contact good. High or changing value: worn contact. No change: Hall key, or logic in between |
+| 3 | Spare board: press the key 20 to 30 times and measure A to GND (B); later the same on the board of the machine | falls to a few ohms: contacts oxidized, contact cleaner helps. Stays in the kΩ range: new push-button between A and B |
 | 4 | Spare board: signal pin (A) to all 26 contacts of X4 | 0 Ω at one contact: the key acts directly on the line. Nowhere: there is logic in between |
-| 5 | Spare board: the two middle pins (C, D) to GND (B) and to +5 V (E = pin 14 of the 74S74) | 0 Ω to +5 V: supply of a Hall IC |
-| 6 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
-| 7 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key, after mains on and after a remote switch-on | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
+| 5 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
+| 6 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key, after mains on and after a remote switch-on | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
 
-**Can a Hall key age?** (question of Jens, 2026-12-28; the curve at the output of the front board looked bad to him, and he had the same problem with a PC1715)
-
-- **The magnet is a known weak point:** a collector reports two collapsed magnets in RFT Hall keys of a K7636/K7637 ([forum](https://www.robotrontechnik.de/html/forum/thwb/showtopic.php?threadid=13131)). The B461G switches on at 34 to 65 mT and off at 5 to 21 mT (data sheet; probably smallest and largest value). A weak magnet reaches this late or not at all, so the key reacts only to some presses.
-- **The IC itself:** no report about typical ageing of the B461G was found. A single defect is possible.
-- **What a good curve looks like [C]:** C3 (10 µF) is at the line, so the edges are never steep. The output of the B461G may sink 16 mA, so it falls within about 3 ms, to 0.4 V at most. The slow rise after it is normal, too. Bad: a level that stops at 1 to 3 V, or that jumps during one press.
-- **Test without opening the machine:** hold a strong magnet (neodymium) to the key, with one side and then with the other. A reset without a press proves a Hall key with a good IC. If the key works reliably with the magnet beside it, its own magnet is weak. No reaction proves nothing, because distance and direction may be wrong.
-- **An ohmmeter shows nothing at a Hall key without supply.** Then it has to be measured with 5 V at the board: A to GND below 0.4 V when pressed. The output needs a pull-up resistor of 20 kΩ at most (data sheet); in the machine this is on the ZVE.
+**What a good curve looks like at `/AUX-RESET` [C]:** C3 (10 µF) is at the line, so the slow rise after the release is normal. When the key is pressed, a good contact pulls the line to 0 V at once. Bad: a slow fall, a level that stops at 1 to 3 V, or jumps during one press.
 
 The new Raspberry Pi card does not depend on the key: the reset of its web interface pulls `/INIT` ([plan](raspi-adapter-plan.md#switching-on-off-and-reset)).
 
