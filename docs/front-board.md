@@ -41,24 +41,25 @@ Component side with the key at the left, the connector at the top [P]:
 From both sides of the spare board, laid on top of each other [P]:
 
 - **GND** is the wide track along the lower and left edge of the component side. It goes to pin 7 of the 74LS04 and of the 74LS08 and forms a ring around the pins of the RESET key.
-- **RESET key:** four pins are at the GND ring, only one pin carries a signal. This track goes to a via at the LED block; the rest is hidden below key and LED block. Probably it reaches the 100 kΩ resistor beside the key, which goes to +5 V [C].
+- **RESET key:** four pins are at the GND ring, only one pin carries a signal. This track goes to a via at the LED block; the rest is hidden below key, LED block and loudspeaker. **Measured (Jens, spare board, 2026-12-28): it ends at a 100 Ω resistor beside the screw of the fixing bracket at the loudspeaker, probably R19 of the draft schematic (PR 50), whose other end is `/AUX-RESET` (X4:B02).** So the key pulls `/AUX-RESET` to GND over 100 Ω, without any logic in between. A continuity tester stays silent at 100 Ω, so the first test "no contact to X4" was misleading.
 - **The key is a contact, not a Hall key.** Measured by Jens on the spare board on 2026-12-28, without supply, signal pin to GND: infinite when released, **2.8 kΩ when pressed**. A Hall IC would not change without supply. The manual says the same: a plain contact in the block diagram (p. 84), "RESET-Kontakt" in the text (p. 87).
   **Type:** three lines, `RFT | eb`, `TSE` and `V 3` with a small sign between V and 3 (read by Jens on the spare board and on his photo). `eb` probably stands for "Elektronische Bauelemente". `V 3` is probably the date March 1987, not a version: year as a letter, month as a digit, as in the [date code of Frolyt](https://frolyt.de/wp-content/uploads/Erlaeuterungen_Datecode.pdf), where V is 2007 and the letters repeat every 20 years [C]. TSE means "Tastenschalter mit Elastomerschaltsystem", so the contact is **conductive rubber**; standard TGL 36812 of 1979, prepared for an LED in the middle, with a removable bracket whose extra pins hold the key on the board ([telcontar.net](https://telcontar.net/KBK/RFT/TSE)).
   So the two pins in the middle are for the LED, and the other pins at the GND ring belong to the bracket [C].
 
 ## RESET key of the machine
 
-**Behaviour [J], 2026-12-28:** in normal operation two or three short presses or one long press are needed. After a remote switch-on (`SET-DC-ON`) the key does nothing. The block diagram shows it directly at `/AUX-RESET`, which is not true (see below), and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start.
+**Behaviour [J], 2026-12-28:** in normal operation two or three short presses or one long press are needed. After a remote switch-on (`SET-DC-ON`) the key does nothing. The block diagram shows it directly at `/AUX-RESET`, which is true except for a resistor of 100 Ω in series, and `SET-DC-ON` clears both flip-flops, so it should work after every kind of start.
 
 The key was already unreliable before the change for the HDD LED [J]. So this change is not the cause.
 
-**Tested by Jens on 2026-12-28 after a remote switch-on:** key held for 5 s: nothing. V.24 plug pulled, then key pressed: nothing. **Soft reset of the ZVE** ([no. 5](../A7100_V30IDE/zve-changes.md#soft-reset-no-5)), which pulls the same line `/AUX-RESET`: **works always.** So ZVE and line are good in this state, the cause is on the front board.
+**Tested by Jens on 2026-12-28 after a remote switch-on:** key held for 5 s: nothing. V.24 plug pulled, then key pressed: nothing. **Soft reset of the ZVE** ([no. 5](../A7100_V30IDE/zve-changes.md#soft-reset-no-5)), which pulls the same line `/AUX-RESET`: **works always.** It pulls the line hard to GND, so ZVE and line are good in this state. Between line and GND only the key contact, 100 Ω and the tracks are left as the cause.
 
 | Possible cause | State |
 |---|---|
-| **Worn contact of the key** | **proven for the key of the spare board** (1.5 to 10 kΩ instead of a few ohms), very probable for the key of the machine, which is the same type and has the same symptoms. So the circuit behind the key does not switch fully or not cleanly [C]. This fits the several presses and the bad curve that Jens once saw at the output of the front board |
+| **Worn contact of the key** | **proven for the key of the spare board** (1.5 to 10 kΩ instead of a few ohms), very probable for the key of the machine, which is the same type and has the same symptoms. The key works against the pull-up at the line (see below), so the level does not get low enough or only slowly [C]. This fits the several presses and the bad curve that Jens once saw at the output of the front board |
 | `SET-DC-ON` stays active and holds the flip-flops | excluded by the test with the pulled V.24 plug, provided that the open input of the ASP counts as inactive [C] |
-| The key does not act directly on `/AUX-RESET`, but over a circuit whose state is different after a remote switch-on | **the first part is proven:** the signal pin has no contact to any pin of X4 (measured by Jens on the spare board, 2026-12-28). The block diagram is simplified here. From the photos the track of the key seems to end at a transistor beside X4, with a resistor on it [P]. What is different after a remote switch-on is open. The logic runs on the standby supply (from the tracks), so its state survives switching off and on by remote and is fresh only after mains on [C] |
+| The key acts over a circuit whose state is different after a remote switch-on | **excluded:** only 100 Ω are between key and `/AUX-RESET` (measured on the spare board) |
+| The line is pulled up more strongly after a remote switch-on, so that a weak contact fails completely | possible, not measured; step 5 shows it [C] |
 | Joint of the blue wire (HDD LED) | not the original cause. On the photo the GND track looks interrupted at this joint, or covered by flux; on the spare board it is whole. Worth a check when the board is out |
 
 Next steps. The points A and B are marked in the picture `messpunkte-reset-taster.png` in the project files:
@@ -67,9 +68,23 @@ Next steps. The points A and B are marked in the picture `messpunkte-reset-taste
 |---|---|---|
 | 1 | Board out, ohmmeter: from the joint of the blue wire to pin 7 of the 74LS04 | must be 0 Ω |
 | 2 | Spare board, key pressed (Jens, 2026-12-28): 2.8 kΩ, after 20 presses 1.5 kΩ, **after isopropyl alcohol 10 kΩ**. **So do not clean the key of the machine.** Next: open the key of the spare board and renew the contact surface | below about 100 Ω: do the same on the board of the machine. Else replace the key |
-| 3 | Spare board, where the signal of the key goes (points in `messpunkte-taster-signal.png` in the project files): signal pin to F, the left end of the 100 kΩ resistor beside the key; if this is not 0 Ω, to H, the end near the transistor of the resistor in the middle of the board (its other end G goes to the input of a threshold switch A302D, from the tracks). If neither is 0 Ω: to every pin of the 74S74, 74LS08 and 74LS00. A part of the track is hidden below the LED block. **Result for F (Jens, 2026-12-28): 106 kΩ**, so F is not the net of the key; perhaps the 100 kΩ in series with about 6 kΩ to the standby supply [C]. **Results (Jens, 2026-12-28), signal pin to:** right leg of C5 250 kΩ, upper end of R20 7.5 kΩ, left end of R25 11.4 kΩ (part numbers of the draft schematic, PR 50). R1 = 100 kΩ and R25 = 5.1 kΩ both go to the standby supply, so about **6.3 kΩ remain between the signal pin and the standby supply: probably the pull-up of the key** [C]. Not proven: without supply an input of a TTL IC also has a path to its supply. Against this speaks that the value is the same in different ranges of the meter; check by swapping the probes, a resistor shows the same value both ways. R20 is then 1.1 kΩ. With the continuity tester, **no contact** to P1 to P19 below the LED block, to any pin of the 74S74 (D3) and to R12. **Contact to one end of a 100 Ω resistor beside the screw of the fixing bracket at the loudspeaker**, probably R19 (to be confirmed). So the key works over 100 Ω. Next: from the other end of this resistor to the pins of D9, D8, D10, D7, D6, D5, D4, D2 (`schaltplan/FBG-Loetseite-Bauteilnummern-2.jpg` in the project files) | With 6.3 kΩ to 5 V a contact of 1.5 kΩ leaves about 1.0 V, 2.8 kΩ about 1.5 V, 10 kΩ about 3.1 V. A TTL input needs less than 0.8 V, so less than about 1.2 kΩ. This explains the several presses if the key goes to such an input [C]; it does not explain why the key never works after a remote switch-on. H: it pulls down the line that reports the 5 V of the machine |
-| 4 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
+| 3 | Board of the machine, when it is out: resistance from A to GND with the key pressed, several times | above about 1 kΩ: the contact is the cause |
+| 4 | Board of the machine: an ordinary push button with two wires in parallel to the key (A and GND) as a test | RESET works after every kind of start: the old key is proven as the cause |
 | 5 | Oscilloscope at `/AUX-RESET` (plus pole of C3, or 8284 pin 11), press the key, after mains on and after a remote switch-on | good: below 0.5 V within a few ms. Slow fall or 1–3 V: weak contact or output |
+| 6 | Spare board into the machine. **First take off the line of the HDD LED (X1:C11):** on an original board contact A8 is still connected to B9 | RESET works: fault on the changed board |
+
+**Measurements on the way to this result (Jens, 2026-12-28, spare board without supply, key released), signal pin to:** left end of R1 (100 kΩ) 106 kΩ, left end of R25 (5.1 kΩ) 11.4 kΩ, upper end of R20 7.5 kΩ, right leg of C5 250 kΩ. No contact to P1 to P19 below the LED block, to the 74S74 (D3) and to R12. Part numbers of the draft schematic, pictures in `schaltplan/` in the project files. R1 and R25 go to the standby supply, so about 6.3 kΩ are between signal pin and standby supply, 100 Ω of them in series with the key. So `/AUX-RESET` has a pull-up of about 6.2 kΩ on the front board, or an IC with this internal resistance [C], and in addition R15 on the ZVE.
+
+**Level at `/AUX-RESET` with the key pressed [C]**, with the 6.2 kΩ alone; R15 of the ZVE makes it still higher:
+
+| Contact | Level |
+|---|---|
+| 1 kΩ | 0.75 V |
+| 1.5 kΩ | 1.0 V |
+| 2.8 kΩ | 1.6 V |
+| 10 kΩ | 3.1 V |
+
+The 8284 needs less than 0.8 V for a safe Low, so the contact should have well below 1 kΩ.
 
 **Repair of a key with conductive rubber**
 
