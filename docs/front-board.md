@@ -1,8 +1,8 @@
-# Front board (FBG), KES and KGS: findings from the photos
+# Front board (FBG), KES, KGS and AFS: findings from the photos
 
-Working document, status 2026-12-28. Source: photos of Jens of 2026-12-28 and the [photo of his front board before the change](../original/pics/A7100-front-board.jpg). There is no circuit diagram of the front board; a schematic is wanted (Jens, 2026-12-28).
+Working document, status 2026-12-28. Source: photos of Jens of 2026-12-28 and the [photo of his front board before the change](../original/pics/A7100-front-board.jpg). There is no circuit diagram of the front board; a schematic is wanted (Jens, 2026-12-28). For the AFS also its manual (see [below](#afs-k517120)).
 
-**The photos of 2026-12-28 and the EPROM contents of the KES must not go into the repository** (Jens). They are in the project files, folder `A7100_KES_KGS_FBG/`, together with the other versions of the KGS ROM.
+**The photos, the EPROM contents of the KES and the AFS manual must not go into the repository** (Jens, 2026-12-28). They are in the project files, folder `A7100_KES_KGS_FBG/` (the manual is `AFS-K5171.20.pdf` in the root), together with the other versions of the KGS ROM.
 
 Marks: **[P]** read from a photo, **[H]** operating manual ([summary](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)), **[J]** said by Jens, **[C]** conclusion. Nothing here has been measured with an ohmmeter yet.
 
@@ -78,7 +78,7 @@ The new Raspberry Pi card does not depend on the key: the reset of its web inter
 
 ## KES K5170.10
 
-Card of the machine, component side [P]. Crystal 22.1184 MHz at an 8284B; divided by 6 this would be 3.6864 MHz for the UA 880 [C].
+Card of the machine, component side [P]. Crystal 22.1184 MHz at an 8284B; divided by 6 this is 3.6864 MHz for the UA 880 [C]; the AFS manual names a KES system clock of 3.6 MHz (p. 6).
 
 | Function | Parts |
 |---|---|
@@ -104,3 +104,54 @@ Card of the machine, component side [P]. Crystal 16 MHz at a D71084C (clock gene
 | Settings | two blocks of DIL switches, two single switches, wire-wrap pins |
 
 **EPROM contents:** version 152 is in the card and is the [file in the repository](../original/roms/ROM_KGS_K7070/KGS-K7070-152.rom). Jens also has the versions 153 and 154. They differ from 152 almost completely and from each other in 1198 bytes; not examined.
+
+## AFS K5171.20
+
+Floppy controller, a slave on the secondary bus of the KES. Sources: operating manual "AFS K 5171.20", issue June 1986, 21 pages, scan from Jens **[M]**, and his photo of a card from 2013 [P].
+
+**Which version is it?** The file name of the photo says K5171.10, but the stamp at the board edge reads `…1 0390 20` [P]. According to the manual (p. 4) the last two digits of the stamp `031039020` are the only mark of the version .20; both versions have the same number K5171 on the front panel.
+So the photographed card is a **.20** [C]. The [card table](../original/docs/a7100-system.md#cards-of-the-a7100-and-the-a7150) of the book gives .20 only for the A7150. Not known: whether the photo shows the card that is in the machine now.
+
+| Function | Parts [P], from the manual |
+|---|---|
+| Serial/parallel conversion, CRC | `80A-SIO/0` (UA 856), clock from the KES |
+| EPROMs | 4 × M2716: P864, P865, P866, P867, soldered in without sockets as far as the photo shows. Two of them are the firmware, 2 × 2 KByte (p. 9); the others belong to the mark recognition and the mark generator (p. 13) [C]. Which is which is not known |
+| Shift registers, write clock | 74LS295, crystal 10 MHz |
+| Data separator | PLL with a trimmer at the panel |
+| Bus | 8282, КР580ИР83, 8287 |
+| Connectors | X2 bus, X3 floppy interface with 26 pins, X4 test connector with 10 pins |
+
+**What the manual says** [M]:
+
+- **No interrupts, no priority** (p. 6): the card may be in any slot that has the secondary bus. So slot 9 with slot 10 empty is right.
+- **Addresses:** firmware PROM 1 at 4000, PROM 2 at 4800 (p. 5, the same as in the KES manual). Ports 90–9F: 90–93 SIO, 94–97 status CPT3, 98–9B control register CPT1, 9C–9F control register CPT2.
+- **The firmware runs on the UA 880 of the KES** and only controls the AFS. It takes its orders from the parameter block in the SRAM of the KES and puts data and messages into buffers there (p. 10). The bytes go from the SIO by DMA into the buffer of the KES (p. 14).
+- **CPT3, read:** bit 0 `/T0` track 0, 1 `/IX` index, 2 `/WP` write protection, 3 `ESE` drive selection enabled, 4 `/KLE` door signal enabled, 5 `/TS` two-sided, 6 `/RDY` drive ready (door closed), 7 `/ME` mark found (p. 12).
+- **CPT1, written:** bit 0 `/WEP` write, 1 `/SW` switch over, 2 `/CE` set the counter, 3 `ST` step, 4 `/MR` reset the mark, 5 `/MK`, 6 `/MK1`, 7 `/HF` high frequency. **CPT2:** bits 0–3 `SE1`–`SE4` drives, 4 `MO` motor, 5 `LCK` lock, 6 `SD` direction, 7 `SS` side or head load (p. 11).
+- **Bit clock** (p. 16): 1 MHz for 8 inch MFM, 500 kHz for 8 inch FM and 5.25 inch MFM, 250 kHz for 5.25 inch FM. Write precompensation 200 or 400 ns, can be switched off.
+- **Change of a floppy** (p. 4, 21): with the bridge X1022–X1023 the card expects the state of the drive door on `/RDY` (the only mode of the older K5171) and the system can recognize a changed floppy. Without the bridge the drive must deliver a complete ready signal, and a change is not recognized.
+  Cards without these pins need a solder bridge at the second 8282 beside the pins X8, pin 5 to pin 10. On the photo no pins are visible at this place.
+- **Standard wires** (p. 21): X701–X702, X801–X806, X901–X906, X1001–X1002, X1004–X1005, X1008–X1009, X1012–X1013, X1016–X1017, X1018–X1019, X1020–X1021.
+- **Supply:** +5 V 1 A, +12 V and −12 V 70 mA each (p. 6).
+
+**X3, floppy interface** (p. 7; F = signal from the drive, A = signal from the AFS):
+
+| Pin | A | B |
+|---|---|---|
+| 01 | `/TS` two-sided (F) | `/LCK` lock (A) |
+| 02 | `/SE4` drive 4 (A) | GND |
+| 03 | `/IX` index (F) | GND |
+| 04 | `/SE1` drive 1 (A) | GND |
+| 05 | `/SE3` drive 3 (A) | `/SE2` drive 2 (A) |
+| 06 | GND | `/MO` motor (A) |
+| 07 | `/ST` step (A) | `/SD` direction (A) |
+| 08 | `/WD` write data (A) | GND |
+| 09 | `/WE` write enable (A) | GND |
+| 10 | GND | `/T0` track 0 (F) |
+| 11 | GND | `/WP` write protection (F) |
+| 12 | GND | `/RD` read data (F) |
+| 13 | `/RDY` ready (F) | `/SS` side, head load for 8 inch (A) |
+
+Termination on the AFS: `/RD` 220 Ω to +5 V and 330 Ω to GND, status signals 150 Ω to +5 V. The cable may be up to 2 m long (p. 6).
+
+**[check]** The manual names `DTRA` twice (p. 11), for `/ESE` and for `LF`. The [notes on the ports](project-notes.md#4-hardware-facts) found DTR of channel B for bit 3 of port 94 = `ESE`, so one of the two is probably `DTRB`.

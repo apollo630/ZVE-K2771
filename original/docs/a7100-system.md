@@ -132,7 +132,7 @@ Tab. 1.7.-3 (p. 71) calls these placements recommended. Cards in brackets are op
 - Cards with other firmware must not be used in the A7100. **[check]** p. 67 says that the cards for the A7100 have no type suffix; the KGS manual (section 2.3) calls its A7100 version K7070.10, the [table below](#cards-of-the-a7100-and-the-a7150) has `.10` for ZVE, KES, AFS and KGS.
 - P1–P7 are plugged in from the rear (P1 at the bottom, component side up), P8–P10 from the front (P8 at the bottom, component side down). P8 has a pitch of 15.24 mm and the last priority on secondary bus 2. Card and slot must have the same
   pitch. P2 is the only narrow slot at the rear, the OPS exists in both widths for it (OPS manual, section 2.3).
-- Priority chains (p. 68–69): the slots between KES and ZVE must hold cards with X1, cards that use interrupts in the KES system must follow the KES on secondary bus 2 without a gap (AFS: slot 10). Slots behind the last master may stay empty, closed with a blank panel.
+- Priority chains (p. 68–69): the slots between KES and ZVE must hold cards with X1, cards that use interrupts in the KES system must follow the KES on secondary bus 2 without a gap. The recommended slot of the AFS is slot 10; it makes no interrupt requests, so its manual allows every slot with secondary bus 2 (AFS K5171.20, p. 6). Slots behind the last master may stay empty, closed with a blank panel.
 - **[check]** **[edv]** table 6 gives 15.24 mm for P6 and 20.32 mm for P2. The operating manual is right: on the backplane the [connectors](../pics/A7100-backplane-rear.jpg) of P2 and P3 are closer together.
 
 ### Cards of the A7100 and the A7150
@@ -155,7 +155,7 @@ From the book "Die Arbeitsplatzcomputer A 7100 und A 7150", p. 15 with "Hardware
 - ZVE, KES and KGS of the two computers differ by their firmware. The ABG K7075 is a completely new design, 26 mm high, and needs slot P7, which has a pitch of 27.5 mm in the A7150.
 - Cards are set with switches and wire-wrap jumpers. Some settings are reserved for the manufacturer or its service. Users may adapt the interfaces to their devices, for example IFSS active or passive.
 - **V.24 of the ASP: set to synchronous at the factory**, because the test there and the test software (PSU) use it like this. Many devices work asynchronously; for them a switch on the ASP must be changed.
-- **[check]** The training material of the A7150 calls its AFS K5171.30, this table K5171.20.
+- **[check]** The training material of the A7150 calls its AFS K5171.30, this table K5171.20. The manual of the K5171.20 (1986) names it as the successor of the K5171 for the modular system MMS 16, with the same number on the front panel, without a restriction to one computer.
 
 ## Connector X1 (1.8.1)
 
