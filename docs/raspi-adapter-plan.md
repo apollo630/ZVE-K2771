@@ -555,7 +555,11 @@ They cost almost nothing and turn many faults that would need new boards into a 
 
 ### Also settled
 
-- **Raspberry Pi 4B with 1 GB is enough**: the images of about 125 MiB fit into its memory [C]. It has cost [35 USD since 2019](https://raspberry.tips/en/raspberrypi-infos/raspberry-pi-prices-lifecycle), while the price of the version with 2 GB has risen to 67.50 USD because of the memory prices [D].
+- **Raspberry Pi 4B with 2 GB** (offer found by Jens on 2026-12-30: BerryBase, item `RPI4B-2GB`, 71.90 EUR with VAT plus shipping, more than 100 in stock, 1–3 days). The version with 1 GB cannot be bought at present. It is bought after A7.
+  - **New board revision 1.5:** it can carry [a second memory chip on the underside](https://pip-assets.raspberrypi.com/categories/560-pcn/documents/RP-009677-PC-1-PCN%2045_%20Raspberry%20Pi%204%20Dual%20RAM%20variant.pdf) [D]. Every memory size can be delivered in either form, and the buyer does not see which before the delivery. Some small parts have moved. In this card the underside points to the KES.
+    The height of the chip is not given; about 1 mm is assumed [C], less than the 1.5 mm of the microSD socket, so about 2 mm to the KES remain. It is measured in row 11, and the insulating foil covers it.
+  - It needs new firmware (first source: [boot loader of 2026-01-09](https://www.cnx-software.com/2026/02/05/raspberry-pi-4-dual-ram-variant-introduced-to-mitigate-ram-price-increases-and-supply-challenges/); the manufacturer: firmware of 2026-05-17 or later) [D], so B2 starts with a current image of Raspberry Pi OS.
+- **1 GB would be enough**: the images of about 125 MiB fit into its memory [C]. It has cost [35 USD since 2019](https://raspberry.tips/en/raspberrypi-infos/raspberry-pi-prices-lifecycle), while the price of the version with 2 GB has risen to 67.50 USD because of the memory prices [D].
 - **Space on the card is sufficient [C]:** about 19,000 mm² are free beside the Raspberry Pi and the cut-out, FPGA, 10 to 11 bus chips, connectors, supply and resistors need about 8,500 mm². The trial layout (C6) confirms it.
 - **The width stays at 154 mm.** A narrower card saves nothing as long as the strip to the right corner is there, because the enclosing rectangle is paid.
 - **Voltage at the Raspberry Pi:** from +5 V at slot 4 about 0.14 V are lost at 3 A in contacts, protection and header [C]. So 4.85 V at the slot leave 4.71 V, and the limit is 4.63 V. The required value of row 15 is right, but there is little reserve.
@@ -828,6 +832,7 @@ Proposal of 2026-12-27, after Jens asked what exactly is too high and found the 
 | Board of the Raspberry Pi | 31.3 | 32.9 |
 | Its solder pins, shortened from about 2 to 1 mm | 32.9 | 33.9 |
 | Its microSD socket on the back, estimated | 32.9 | 34.4 |
+| Second memory chip on the back, only on some boards of revision 1.5, estimated | 32.9 | 33.9 |
 | Solder pins of the KES, expected | 36 | |
 
   So there are **1.8 mm to the parts of the ZVE** and **2.1 mm to the KES**, only about 1.6 mm at the microSD socket. A foil between Raspberry Pi and KES is planned in any case.
@@ -870,7 +875,7 @@ Disadvantages:
 | [Counter board](#counter-board), sample of the card with its outline | 35–55 |
 | Card with cut-out, 2 of 5 fitted, 3 FPGAs | 280–380 |
 | Strip of the card for the right handle (looked up) | about 9 |
-| Raspberry Pi 4B with 1 GB. List price about 44 EUR, but not available at voelkner and Reichelt on 2026-12-30; other offers [62 EUR and more](https://geizhals.de/raspberry-pi-4-modell-b-a2081093.html) | 45–75 |
+| Raspberry Pi 4B with 2 GB, BerryBase 71.90 EUR (2026-12-30), with estimated shipping. The version with 1 GB (list price about 44 EUR) cannot be bought at present | 72–78 |
 | Connectors, cables, small parts | 50–70 |
 | Panel, [ordered](#making-the-panel) | 60–90 |
 | Small FPGA board for the [link test](#link-test-accessories), with wires | 25–35 |
@@ -879,7 +884,7 @@ Disadvantages:
 | Card reader and extension | about 21 |
 | [Reading the DOM](#image-of-the-dom): USB adapter, if the way without it is not used | 0–15 |
 | Shipping of small orders (missing before 2026-12-30) | 15–30 |
-| **Everything** | **about 610–890** |
+| **Everything** | **about 640–895** |
 
 The estimate with the basis of every price and the columns for the real costs is in a cost table outside of the repository. The sums here are rounded.
 
@@ -1039,7 +1044,7 @@ The image contains MUTOS, so it stays out of the repository. It is needed for A3
 | 7 | Guide rails of slot 4: inner edge left and right, height | socket board, card | right rail begins 2–3 mm inside of the card edge |
 | 8 | Longest solder pin or wire on the solder side of the KES, measured from its board; same area as in row 5 and above the CPU socket. With the closed panel up to about 4.5 mm fit | plug, card | at most 3 mm; measured at the ZVE: at most 3 mm |
 | 9 | X1: position to the left edge of the card and to the panel; depth of the card | card | 160 mm |
-| 11 | Raspberry Pi 4B, as soon as one is there (task B2, before the card is designed): height of the USB sockets above the board, position of the two ports, longest solder pin and microSD socket on the back, side of the latch of the RJ45 socket, front of the RJ45 and USB sockets in front of the board; height and position of the processor, mounting holes | Raspberry Pi 4B, heatsink | 16.0 mm, about 2 mm |
+| 11 | Raspberry Pi 4B, as soon as one is there (task B2, before the card is designed): height of the USB sockets above the board, position of the two ports, longest solder pin, microSD socket and, if fitted, second memory chip on the back, side of the latch of the RJ45 socket, front of the RJ45 and USB sockets in front of the board; height and position of the processor, mounting holes | Raspberry Pi 4B, heatsink | 16.0 mm, about 2 mm |
 | 12 | Network cable, plugged into any device: how far the latch sticks out of the socket, size of the boot. Thickness of the USB plugs that are used, at most 8 mm fit | Raspberry Pi 4B, panel | at least 8 mm needed; boot at most 16 × 15 mm |
 | 13 | Slit for the CF card: width, height, distance from the rear wall of the cover; inside of the cover: distance from the bent edge of the large opening to the opening for TABL and to the left end of the slit | USB card reader | slit about 53 mm wide, 1–8 mm from the wall, at least 3–7 mm needed; 62–64 mm between edge and opening |
 | 14 | Free depth behind the cover: put a ball of modelling clay on the panel of the KGS and one on the edge of the large opening, screw the cover on, measure the thickness | USB card reader and its cable | at the KGS at least 16 mm, at the edge at least 5 mm |
