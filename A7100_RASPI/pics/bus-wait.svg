@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1341 354" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="1341" height="354" fill="#ffffff"/><text x="10" y="20" font-size="14" font-weight="bold" fill="#222222">The KES has the bus: the cycle is stretched with Tw</text>
+<line x1="171.3" y1="34" x2="171.3" y2="300" stroke="#d8d8d8"/>
+<text x="202.8" y="46" text-anchor="middle" fill="#555555">T1</text>
+<line x1="234.2" y1="34" x2="234.2" y2="300" stroke="#d8d8d8"/>
+<text x="265.9" y="46" text-anchor="middle" fill="#555555">T2</text>
+<line x1="297.5" y1="34" x2="297.5" y2="300" stroke="#d8d8d8"/>
+<text x="329.0" y="46" text-anchor="middle" fill="#555555">T3</text>
+<line x1="360.4" y1="34" x2="360.4" y2="300" stroke="#d8d8d8"/>
+<text x="392.0" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="423.7" y1="34" x2="423.7" y2="300" stroke="#d8d8d8"/>
+<text x="455.1" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="486.6" y1="34" x2="486.6" y2="300" stroke="#d8d8d8"/>
+<text x="518.1" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="549.5" y1="34" x2="549.5" y2="300" stroke="#d8d8d8"/>
+<text x="581.1" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="612.8" y1="34" x2="612.8" y2="300" stroke="#d8d8d8"/>
+<text x="644.2" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="675.7" y1="34" x2="675.7" y2="300" stroke="#d8d8d8"/>
+<text x="707.3" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="738.9" y1="34" x2="738.9" y2="300" stroke="#d8d8d8"/>
+<text x="770.4" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="801.9" y1="34" x2="801.9" y2="300" stroke="#d8d8d8"/>
+<text x="833.3" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="864.8" y1="34" x2="864.8" y2="300" stroke="#d8d8d8"/>
+<text x="896.4" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="928.0" y1="34" x2="928.0" y2="300" stroke="#d8d8d8"/>
+<text x="959.5" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="991.0" y1="34" x2="991.0" y2="300" stroke="#d8d8d8"/>
+<text x="1022.6" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="1054.2" y1="34" x2="1054.2" y2="300" stroke="#d8d8d8"/>
+<text x="1085.7" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="1117.1" y1="34" x2="1117.1" y2="300" stroke="#d8d8d8"/>
+<text x="1148.6" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="1180.1" y1="34" x2="1180.1" y2="300" stroke="#d8d8d8"/>
+<text x="1211.7" y="46" text-anchor="middle" fill="#555555">T4</text>
+<line x1="1243.3" y1="34" x2="1243.3" y2="300" stroke="#d8d8d8"/>
+<text x="1274.8" y="46" text-anchor="middle" fill="#555555">Ti</text>
+<line x1="1306.2" y1="34" x2="1306.2" y2="300" stroke="#d8d8d8"/>
+<text x="10" y="81" fill="#222222">CLK</text>
+<path d="M118.0 87H150.2V67H171.3V87H213.5V67H234.2V87H276.4V67H297.5V87H339.3V67H360.4V87H402.6V67H423.7V87H465.5V67H486.6V87H528.8V67H549.5V87H591.7V67H612.8V87H654.6V67H675.7V87H717.9V67H738.9V87H780.8V67H801.9V87H844.0V67H864.8V87H907.0V67H928.0V87H969.9V67H991.0V87H1033.1V67H1054.2V87H1096.0V67H1117.1V87H1159.3V67H1180.1V87H1222.2V67H1243.3V87H1285.2V67H1306.2V87H1327.0" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="10" y="115" fill="#1f6fb4">/S2 /S1 /S0</text>
+<line x1="118.0" y1="101" x2="167.3" y2="101" stroke="#1f6fb4" stroke-width="2"/>
+<path d="M167.3 101L170.3 121H1137.7L1140.7 101" fill="none" stroke="#1f6fb4" stroke-width="2"/>
+<text x="654.0" y="116" text-anchor="middle" fill="#1f6fb4">0 0 1</text>
+<line x1="1140.7" y1="101" x2="1327.0" y2="101" stroke="#1f6fb4" stroke-width="2"/>
+<text x="10" y="149" fill="#222222">AD0–AD15</text>
+<line x1="118.0" y1="145" x2="189.0" y2="145" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M189.0 145L193.0 135H247.0L251.0 145L247.0 155H193.0Z" fill="#1f6fb422" stroke="#1f6fb4" stroke-width="1.6"/>
+<text x="220.0" y="149" text-anchor="middle" fill="#1f6fb4">address</text>
+<line x1="251.0" y1="145" x2="285.7" y2="145" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M285.7 145L289.7 135H1185.4L1189.4 145L1185.4 155H289.7Z" fill="#2e854022" stroke="#2e8540" stroke-width="1.6"/>
+<text x="737.5" y="149" text-anchor="middle" fill="#2e8540">data</text>
+<line x1="1189.4" y1="145" x2="1327.0" y2="145" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="10" y="183" fill="#2e8540">/SB-AEN</text>
+<path d="M118.0 169H928.3V189H1327.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="217" fill="#2e8540">/IORC (X1)</text>
+<path d="M118.0 203H976.4V223H1186.3V203H1327.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="251" fill="#2e8540">/XACK (X1)</text>
+<path d="M118.0 237H259.1V257H282.3V237H531.9V257H555.1V237H804.6V257H827.9V237H1069.4V257H1190.9V237H1327.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="285" fill="#2e8540">READY</text>
+<path d="M118.0 291H1119.6V271H1245.8V291H1327.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="316" fill="#444444">blue: the card drives, green: the ZVE drives, dashed: nobody drives</text>
+<text x="10" y="334" fill="#444444">/XACK and /IORC before the last pulse belong to the KES; /SB-AEN Low = the ZVE owns X1</text>
+</svg>

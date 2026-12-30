@@ -205,8 +205,8 @@ static u16 ram_read(u32 a, int word)    /* one bus cycle, address below ram_top 
 {
     a = ram_cell(a);
     if (!ram_there(a)) {
-        skip_to(now() + 10 * MS);       /* bus time-out */
-        return 0xFFFF;
+        skip_to(now() + 10 * MS);       /* bus time-out: the open data lines of X1 are High and inverted, so 0000 is read */
+        return 0;
     }
     ram_parity(a, word);
     u16 v = mem[a] | (word ? mem[a | 1] << 8 : 0);
@@ -2116,7 +2116,7 @@ static u8 ide_in(int n) { return card.bus = ide_get(n); }
 static u16 ide_data(int write, u16 v)
 {
     int u = ide.dh >> 4 & 1;
-    if (!opt.ide) { skip_to(now() + 10 * MS); return 0xFFFF; }
+    if (!opt.ide) { skip_to(now() + 10 * MS); return 0; }
     if (write) {
         if (!ide.wr || !ide_fitted(u)) return 0xFFFF;
         if (now() < ide.ready[u]) { printf("!!! IDE: data written while BSY = 1\n"); return 0xFFFF; }
@@ -2438,8 +2438,8 @@ static u8 in_port(u16 p)
     }
     if (opt.asp && p >= 0x300 && p < 0x320) return p & 1 ? 0 : asp_in((p - 0x300) >> 1);
     if (opt.ide && p >= 0xE010 && p < 0xE030 && !(p & 1)) return ide_in((p - 0xE010) >> 1);
-    skip_to(now() + 10 * MS);
-    return 0xFF;
+    skip_to(now() + 10 * MS);                                           /* bus time-out, reads 00 like the memory */
+    return 0;
 }
 
 static u8 in8(u16 p) { u8 v = in_port(p); io_trace("in ", p, v); return v; }

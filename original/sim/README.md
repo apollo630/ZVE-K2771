@@ -39,7 +39,7 @@ and its mask, the bus time-out, the dual-port memory seen by the CPU and by anot
 and parity logic of their manuals, word input from 8 bit ports, CPU and disk controller working on both memories at the same time, the control inputs of tab. 7-3, HALT and reset during operation. In addition the tests watch all buses for two drivers fighting each other,
 the 50 ns set-up times on the system bus, and a list of forbidden signal combinations.
 
-## Results (2026-12-22, repeated on 2026-12-24)
+## Results (2026-12-22, repeated on 2026-12-24 and 2026-12-30)
 
 **Functional tests:** 279 checks, 0 failures; no bus fights except the one a test provokes (write to the EPROM area), no set-up time violations. Some measured values:
 
@@ -199,6 +199,8 @@ Failures look as the manual says, too: a defective memory cell (`--fault ram`) g
 - **The data drivers wait for the bus because of the 8288.** `/SB-DA-CS` depends only on DEN of the 8288 GJDI, not on `/SB-AEN`. While
   the CPU waits for the bus with a write cycle, only the AEN input of the 8288 (pin 6) keeps DEN low (data sheet: TAEVNV).
   Without it the write data would disturb the reads of the disk controller. A replacement for the 8288 must have this function.
+- **Late status.** The 8288 and 8289 accept a status that comes after `CLK` has fallen, if it is valid 35 and 65 ns before `CLK` rises in T1 (data sheets: TSVCH). The models did not do this until 2026-12-30: they started the cycle one
+  clock later, which hid the effect of a slow CPU. The model of the 8086 gives the status early, so its results did not change.
 - **`/BHE` is not latched.** Pin 34 of the 8086 goes straight to the driver COBO; the latch AEBW stores it too, but its
   output (pin 12) is open on every drawing and on the board. In T2–T4 pin 34 carries the status bit S7, whose value
   the data sheet does not define. The board therefore only works because the CPU keeps the `/BHE` level there. The CPU

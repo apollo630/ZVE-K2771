@@ -1,6 +1,6 @@
 # Raspberry Pi card: ports, memory and interrupts (task A4)
 
-Status (2026-12-30): **first complete version, waits for the approval of Jens.** Basis for B1 (emulator), C1 to C4 (FPGA) and G2 (settings). Nothing is built yet.
+Status (2026-12-30): **first complete version, approved by Jens on 2026-12-30.** Corrected on the same day in A2: a real time-out reads 00, not FF. Basis for B1 (emulator), C1 to C4 (FPGA) and G2 (settings). Nothing is built yet.
 Marks: **[M]** measured or taken from the netlist, **[S]** simulated with [`emu.c`](../A7100_V30IDE/sim/README.md), **[D]** data sheet or manual, **[C]** conclusion, not tested.
 
 - **real:** the FPGA makes a bus cycle to the real chip or card.
@@ -30,7 +30,7 @@ The software decides per address, so a kind can be changed later without a chang
 | 0400–04FF | second KGS or ABS | real | not fitted, time-out |
 | E000–EFFF | IDE controller | **emulated** | E010–E01E: command block, 16 bit data at E010. E02C: alternate status and device control. All other addresses: FF at once, writes without effect. Today the piggyback board answers in the whole range, too, so there is no time-out |
 | E130–E13F | own functions | **emulated** | next table |
-| all others, for example FFFF | nothing | real | time-out after about 10 ms and FF, as today. Programs use it to find out what is fitted |
+| all others, for example FFFF | nothing | real | time-out after about 10 ms, reads 00 (the open data lines of X1 are High and inverted), as today. Programs use it to find out what is fitted |
 
 Checked with a list of all ports that ROM V2.6, ROM V1.1, SCP 1700 and MUTOS (start, login, some commands, with ASP) use in `emu.c` [S]: every address is covered by the table.
 
@@ -86,7 +86,7 @@ With the card this is no longer necessary, because PA4 and PA5 have no wire any 
 | Range | Emulated CPU | KES over X1 |
 |---|---|---|
 | 00000 to the end of the RAM (setting, 992K = F7FFF) | RAM in the Raspberry Pi, no bus cycle | the card answers, [8 rules](plan.md#result-of-a3-times-and-rules) |
-| end of the RAM to F7FFF | **emulated time-out:** 10 ms, reads FF, no bus cycle. The ACT accepts 6.7–15 ms | the card answers: reads FF, writes are lost, entry in the log |
+| end of the RAM to F7FFF | **emulated time-out:** 10 ms, reads 00 as the ZVE does, no bus cycle. The ACT accepts 6.7–15 ms | the card answers: reads FF, writes are lost, entry in the log |
 | F8000–FFFFF | ROM: copy of the EPROMs or a file, in the RAM of the Raspberry Pi. Writes have no effect and never reach the bus. The EPROMs are read once after each reset, and for the [dummy fetch](plan.md#run-led-as-bright-as-today) | as above |
 
 - **Every memory access at X1 comes from the KES,** because the emulated CPU never makes one. This keeps the FPGA simple: it does not need to know who is asking.
