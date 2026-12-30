@@ -448,12 +448,12 @@ Requirement of Jens, 2026-12-28: `RUN` must not become darker. **It needs no wir
 | No cycle at all after a port write or a fetch | 0 % | green 100 % |
 | No cycle at all after one HALT status | 0 % | red 100 % |
 
-- **Measured on the machine (2026-12-30, MUTOS at rest, V30 at 15 MHz, logic analyser with 1 MSa/s over 131 ms, [evaluation](../A7100_V30IDE/tools/status-shares.py)):** passive 99.66 %, bus cycles 0.34 %, in three groups of 0.2 ms at a distance of 50.0 ms (timer interrupt, 20 Hz). The HALT status was not in any sample, so the V30 gives it out only for a moment, as its user's manual says (table 9-1: High while halted). The LED is red for about 99 % of the time all the same: this only fits with the latch.
-- **What the FPGA has to do:** it gives out the HALT status once when the emulated CPU halts, like the V30, and **one fetch from the EPROMs of the ZVE** (F8000–FFFFF, thrown away) when the CPU goes on and no real access comes by itself. Then the LED looks as today, without a continuous load on the bus.
+- **Measured on the machine (2026-12-30, MUTOS at rest, V30 at 15 MHz, logic analyser with 1 MSa/s over 131 ms, [evaluation](../A7100_V30IDE/tools/status-shares.py)):** passive 99.66 %, bus cycles 0.34 %, in three groups of 0.2 ms at a distance of 50.0 ms (timer interrupt, 20 Hz). A second capture (100 MSa/s, trigger on HALT) shows the HALT status **once, for 90 ns = 1.35 clocks at 15.0 MHz**, 170 ns after the last bus cycle; after that `/S0`–`/S2` stay High, as the user's manual of the V30 says (table 9-1). During the 0.2 ms of the interrupt the status is active for 76 % of the time (simulation under load: 77–79 %). The LED is red for about 99 % of the time all the same: this only fits with the latch.
+- **What the FPGA has to do:** it gives out the HALT status once, for about 1.5 clocks as in the simulation of the ZVE (`cpu_bfm.v`, task `halt`), when the emulated CPU halts, like the V30, and **one fetch from the EPROMs of the ZVE** (F8000–FFFFF, thrown away) when the CPU goes on and no real access comes by itself. Then the LED looks as today, without a continuous load on the bus.
 - **The LED stays honest:** the emulator gives the FPGA a sign of life. If it stops, the FPGA gives out one HALT status, and the LED becomes red.
 - **Never write in a dummy cycle:** a write to F8000–FFFFF would let EPROM and CPU drive the data bus against each other.
 - **Checked before in the simulation, still valid:** RAM, PIC mask and interrupt acknowledge directly between dummy cycles: 200 values and 20 vectors correct, every second vector after HALT (4 idle clocks before the acknowledge). A dummy cycle takes about 1 µs and never requests the system bus.
-- **No setting of the brightness is needed.** A6 needs no shares under load for this; one capture of the HALT status with 100 MSa/s shows its exact length.
+- **No setting of the brightness is needed.** A6 needs no shares under load for this.
 
 ## Review of 2026-12-28
 
