@@ -27,7 +27,8 @@ Source: "Betriebsdokumentation A 7100, Band 1 (Rechner und Geräte)", doc. no. 1
   uses that of the ZVE.
 - OPS and ZPS respect `/INH1` and `/INH2`, but nothing in the A7100 drives them.
 - Serial arbitration with KR580WG89 (8289) and `/CBRQ`. The KES has the higher priority, but works in the mode ANYRQST, so the
-  ZVE gets at least every second bus cycle. The bus signal `/LOCK` is not needed in the A7100.
+  ZVE gets at least every second bus cycle. During a DMA block this needs the wire X1010–X1011 on the KES; with X1009–X1010, the
+  delivery state in the KES manual (section 7), the KES keeps the bus for the whole block. The bus signal `/LOCK` is not needed in the A7100.
 - **[edv]** Serial priority works for at most 3 arbiters in the chain at the bus clock of 9.832 MHz. The arbiter with the highest
   priority has `/BPRN` always active; the others get it from `/BPRO` of the next higher one. A master can get the bus at the
   earliest after the running bus cycle. Whether it releases the bus after each cycle is set by jumpers on every master; with
