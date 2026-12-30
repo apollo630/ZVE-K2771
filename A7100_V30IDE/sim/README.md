@@ -140,7 +140,7 @@ The first two lines were used to adjust the model, the others are a check. The r
 16 clocks per turn at an even address with one wait state, 20 at an odd one, and 21 in the SRAM card at 15 MHz.
 
 **What runs** (ROM V1.1 with patches for the 1 MiB card, slow clock; with `--slow 15` and a [changed ROM](../rom/new-rom-plan.md#15-mhz-only), also completely at 15 MHz): ACT, monitor, SCP 1700 V2.2 (`DIR`, `PIP` with writing, BASIC), CP/K 86 V2.2,
-the IDE boot loader and MUTOS 1700 from an image of the DOM of the machine, at 15 MHz up to its login (2026-12-30; the kernel already writes to the file system there). The [new ROM](../rom/v30ide/README.md) starts all of them, too. The disk images are third-party software and not in the repository.
+the IDE boot loader and MUTOS 1700 from an image of the DOM of the machine at 15 MHz, with shell, programs and writing to the file system (2026-12-30). The [new ROM](../rom/v30ide/README.md) starts all of them, too. The disk images are third-party software and not in the repository.
 
 `test_ide.py` checks writing to the IDE devices with the small program [`test_ide.asm`](test_ide.asm): several sectors in one command, reading back, a bad sector, the end of the device, contents of the saved image.
 

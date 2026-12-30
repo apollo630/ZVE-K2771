@@ -456,7 +456,7 @@ Checked in the simulation of the ZVE at 4.9 MHz, not yet on the machine:
 
 - **Price:** a real access waits at most for the end of the running fill cycle, about 1 µs. The RAM in the Raspberry Pi is not affected.
 - **Setting:** the present brightness is measured in A6 on the machine as it is today, at 15 MHz and before A7 changes anything (share of time in which `/S0`–`/S2` are not all High, in MUTOS at rest and under load). Then the pause of the FPGA is set to it. D3 cannot give this value: MUTOS does not run there, and at 4.9 MHz the status is active for about 54 % of the time, at 15 MHz for up to 72 % [S] ([review](raspi-adapter-review.md), point 2).
-  The idle loop of the MUTOS kernel executes `HLT` (read in its source), so at rest the LED should be mostly red [C]. Therefore A6 measures three shares: passive, HALT and bus cycles. Method: `/S0`–`/S2` at pins 26, 27 and 28 of the V30, logic analyser with a slow internal clock (1 MSa/s and 100 kSa/s), evaluated from the exported samples.
+  The idle loop of the MUTOS kernel executes `HLT`. In the simulation with the image of the DOM (2026-12-30) the CPU is in HALT for more than 99 % of the time at the prompt, so the LED should be red at rest; under load bus cycles take up to about 79 % of the time (loop in the shell) and 77–79 % (reading the DOM) at 15 MHz [S, status counted as active for all clocks of a cycle but one]. That is more than the fill cycles without a pause reach (71 %), so the measurement decides whether the LED gets a little darker under load. Therefore A6 measures three shares: passive, HALT and bus cycles. Method: `/S0`–`/S2` at pins 26, 27 and 28 of the V30, logic analyser with a slow internal clock (1 MSa/s and 100 kSa/s), evaluated from the exported samples.
 
 ## Review of 2026-12-28
 
@@ -1005,7 +1005,7 @@ Objections of Jens, 2026-12-30. The earlier plan wanted to put the original 8086
 
 Found by the [critical review](raspi-adapter-review.md), point 7: the plan did not say how the DOM (125 MiB) becomes a file. **Jens already has a copy of the DOM (2026-12-30), so nothing has to be built or bought for it.** The copy floppy proposed at first and the USB adapter for 44-pin IDE are dropped.
 
-It is an image of the whole drive (Jens, 2026-12-30), as needed for the image file: 131,072,000 bytes, 256,000 sectors, with a partition table of three partitions. **MUTOS starts from it in the simulation** at 15 MHz up to the login (2026-12-30). The copy was made on 2025-12-23, so everything newer on the DOM is missing in it: good for A3, but not for F4.
+It is an image of the whole drive (Jens, 2026-12-30), as needed for the image file: 131,072,000 bytes, 256,000 sectors, with a partition table of three partitions. **MUTOS starts from it in the simulation** at 15 MHz, and its programs work (2026-12-30). The copy was made on 2025-12-23, so everything newer on the DOM is missing in it: good for A3, but not for F4.
 
 The image contains MUTOS, so it stays out of the repository. It is needed for A3 (`emu.c` with MUTOS) and for F4. Before F4, after the last start of MUTOS from the DOM, the copy is made once more, so that no newer data are missing.
 
