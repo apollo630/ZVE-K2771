@@ -230,6 +230,6 @@ The material describes the same card for the successor. Comparison with the netl
 - PF is not suitable as power fail interrupt `/PFIN` of the ZVE without additional circuits.
 - `/INIT` also resets the ZVE itself: `RESET` and `/RESET` are made out of the line `/INIT` (FNCW), not out of the output of the clock generator. Only the dividers DNCW and ELCW of the baud rate clock are cleared by the clock generator directly. **[net]**
 - The two fans run in series at 220 V.
-- Status LED: `/S2 /S1 /S0` = 011 (HALT) red, 111 (passive) dark, all others green. The part of the time without bus cycles makes the green light darker.
+- Status LED: `/S2 /S1 /S0` = 011 (HALT) red, all others green. The panel gets the status latched with `ALE` (`/S0L`–`/S2L`, X4), so the last code stays lit until the next bus cycle. The dark passive state (111) of the operating manual does not appear in operation. **[net]**
 - `TONE` (PC6) starts the loudspeaker for about 30 ms. For the next tone the bit has to be reset and set again.
 - Power LED: 5 V on = yellow, fan failure = yellow flashing, neither of them = green (ready for remote switch-on).

@@ -116,7 +116,7 @@ commands, ports and tones.
 | Part | Model |
 |---|---|
 | CPU | V30 or 8086, instruction by instruction. V30: clock counts of the data sheet, prefetch queue, wait states. 8086: rough clock counts |
-| wait states | EPROM and ports 1; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 or 4 in turn at 15 MHz ([above](#memory-accesses-run_mempy)). `--ram-mix P` changes the part with 4, which moves the moments of all accesses a little |
+| wait states | EPROM and ports of the ZVE 1, ports of the IDE interface 0; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 at 15 MHz, in 10 % of the accesses 4 (IDE and SRAM as captured on the machine on 2026-12-30) ([above](#memory-accesses-run_mempy)). `--ram-mix P` changes the part with 4, which moves the moments of all accesses a little |
 | clock switch | bit 4 of port A of the PPI, as on the piggyback board. The time goes on correctly when the clock changes |
 | PIT | 1.2288 MHz and 153.6 kHz, 20 ppm more than the nominal value, because the CPU has another crystal. **Holds only one latched value at a time, as the M5L8253P-5 on the card** ([measured](../timer-test-floppy/README.md#cause)): a counter that is read without a latched value can be wrong at a carry and while it counts. `--pit-latches 3`: holds all three, like an 82C54 |
 | PIC, PPI, USART | what ACT, monitor and operating systems use, NMI, tone; keyboards K7637.9x and K7672, or none; BREAK |
