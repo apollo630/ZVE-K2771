@@ -2,7 +2,7 @@
 """Memory accesses of the ZVE K2771 over the system bus: number of clocks for a CPU clock and a memory card.
 
 Uses the changed copy of the models that run_inta.py makes, with the delays that Jens measured. Needs Icarus Verilog.
-Explanation and results: ../memory-timing.md
+Explanation and results: ../docs/memory-timing.md
 """
 import os
 import re

@@ -1,5 +1,5 @@
 # Changes on the ZVE K2771 relative to the netlists of the original (original/schematics/K2771.10/kicad/netlist).
-# Read by tools/gen_v30ide.py, which stops if the original does not have the state named here. Explanations: ../../zve-changes.md
+# Read by tools/gen_v30ide.py, which stops if the original does not have the state named here. Explanations: ../../docs/zve-changes.md
 #
 # NAME <net> <new name>            net without a name in the original drawing
 # TYPE <position> <old> <new>      part replaced

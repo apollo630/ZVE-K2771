@@ -46,7 +46,7 @@ NEC V20/V30 user's manual (October 1986). The clock limits show the mechanism, t
 
 ## Memory accesses (`run_mem.py`)
 
-How many clocks does a memory access over the system bus take? Results and explanation: [memory-timing.md](../memory-timing.md).
+How many clocks does a memory access over the system bus take? Results and explanation: [memory-timing.md](../docs/memory-timing.md).
 
 Uses the same changed copy of the models. Three delays are set to the values that Jens measured (2026-12-23): enable delay of the 8288 (152 ns), response of the memory cards (OPS 466 and 490 ns, SRAM 10 ns), and the path from CLK over the
 wait generator to `/AENC` (30 ns, measured 28 ns). `mem.v` runs four accesses one after the other and prints the times of the last one.
@@ -85,18 +85,18 @@ port of the PIT. The script looks for the longest access time (in steps of 5 ns)
 - The time of the EPROM counts from `/CE`, which comes late from the address decoder; `/OE` is joined with it. If only the time from the address counted, 160 ns would be enough at 15 MHz.
 - The manual of the card allows EPROMs up to 390 ns at 4.9152 MHz. The model is 15 ns stricter.
 - Typical delays, 50 % duty cycle of the clock, estimated timing of the V30. Not measured on the card.
-- **The machine agrees** (2026-12-23, [measuring floppy](../measure-floppy/README.md#results-on-the-machine)): the wait loop of the ROM takes the same number of clocks at 3.69 and at 15 MHz, so the number of wait states does not change.
+- **The machine agrees** (2026-12-23, [measuring floppy](../../floppy-images/src/measure/README.md#results-on-the-machine)): the wait loop of the ROM takes the same number of clocks at 3.69 and at 15 MHz, so the number of wait states does not change.
   2000 accesses to each port chip and 25 comparisons of the EPROMs (150 ns) at 15 MHz gave no error.
 
 ## Fast simulation (`emu.c`)
 
 Runs a ROM image and programs from floppies in a fraction of the real time: the self test (ACT) and the start of SCP 1700 take less than a second. Made on 2026-12-23 for the [new ROM](../rom/new-rom-plan.md) and the
-[measuring floppy](../measure-floppy/README.md). The gates of the board are not simulated (that is [`original/sim`](../../original/sim/README.md) and the scripts above), only what a program sees: registers, times, interrupts.
+[measuring floppy](../../floppy-images/src/measure/README.md). The gates of the board are not simulated (that is [`original/sim`](../../original/sim/README.md) and the scripts above), only what a program sees: registers, times, interrupts.
 
 ```
 mkdir -p build && cc -O2 -o build/emu emu.c
 ./build/emu --rom ../rom/v30ide/build/v30ide.rom                                      # self test, ends in the monitor
-./build/emu --rom ../rom/v30ide/build/v30ide.rom --fd3 ../disk-images/cftest.img      # floppy in F3
+./build/emu --rom ../rom/v30ide/build/v30ide.rom --fd3 ../../floppy-images/cftest.img # floppy in F3
 ./build/emu --rom ROM --fd3 SCP.IMG --keys '~~~~_~~DIR_'                               # types keys: _ = RETURN, ~ = wait 2 s
 ./build/emu --rom ROM --slow 15 ...                                                    # 15 MHz from the first instruction on
 ./build/emu --rom ../rom/v30ide/build/v30ide.rom --hd0 DISK --on 'MONITOR  A' 'B_'     # types B as soon as this text is on the screen
@@ -111,14 +111,14 @@ commands, ports and tones.
 
 **Faults** for tests of the ACT: RAM cell or address line (`--ram-fault`, `--ram-line`), wrong data at the fast clock (`--rom-slow`, `--ram-slow`, `--fast-only`), OPS without parity errors (`--bad-parity`), wrong parity bit of one byte (`--parity-fault`), dead timer or interrupt line
 (`--pit-dead`, `--irq-dead`), accesses to the PIT that fail at the fast clock, one by one or at random (`--pit-lost`, `--pit-noise`), a timer that loses clocks (`--pit-slip`) or has a wrong bit when it is read (`--pit-bit`), unreadable cylinders and sectors (`--fd-bad`, `--ide-bad`), AFS without characters in its loop (`--bad-afs`), terminal card that reports errors (`--bad-terminal`), CF card as device 1 that is faulty or inserted and removed at given times (`--cf`, `--cf-in`, `--cf-out`), KES that reports an error in its diagnosis (`--bad-kes`), parts of the ASP (`--bad-asp`), soft reset by PA5 (`--restart`; used by the
-[CF test floppy](../cf-test-floppy/README.md)). The [tests of the new ROM](../rom/v30ide/README.md#tests) and of the [hardware test floppy](../hardware-test-floppy/README.md#tests-in-the-simulation) use them.
+[CF test floppy](../../floppy-images/src/cf-test/README.md)). The [tests of the new ROM](../rom/v30ide/README.md#tests) and of the [hardware test floppy](../../floppy-images/src/hardware-test/README.md#tests-in-the-simulation) use them.
 
 | Part | Model |
 |---|---|
 | CPU | V30 or 8086, instruction by instruction. V30: clock counts of the data sheet, prefetch queue, wait states. 8086: rough clock counts |
 | wait states | EPROM and ports of the ZVE 1, ports of the IDE interface 0; SRAM card 1 at the slow clock, 2 at 5–12 MHz, 3 at 15 MHz, in 10 % of the accesses 4 (IDE and SRAM as captured on the machine on 2026-12-30) ([above](#memory-accesses-run_mempy)). `--ram-mix P` changes the part with 4, which moves the moments of all accesses a little |
 | clock switch | bit 4 of port A of the PPI, as on the piggyback board. The time goes on correctly when the clock changes |
-| PIT | 1.2288 MHz and 153.6 kHz, 20 ppm more than the nominal value, because the CPU has another crystal. **Holds only one latched value at a time, as the M5L8253P-5 on the card** ([measured](../timer-test-floppy/README.md#cause)): a counter that is read without a latched value can be wrong at a carry and while it counts. `--pit-latches 3`: holds all three, like an 82C54 |
+| PIT | 1.2288 MHz and 153.6 kHz, 20 ppm more than the nominal value, because the CPU has another crystal. **Holds only one latched value at a time, as the M5L8253P-5 on the card** ([measured](../../floppy-images/src/timer-test/README.md#cause)): a counter that is read without a latched value can be wrong at a carry and while it counts. `--pit-latches 3`: holds all three, like an 82C54 |
 | PIC, PPI, USART | what ACT, monitor and operating systems use, NMI, tone; keyboards K7637.9x and K7672, or none; BREAK |
 | terminal card KGS or ABS | text with the control sequences for cursor, erasing, rolling, tabs and modes, VT52 mode, second character set (shown as `#`), answers to the status, position and identification requests, errors of wrong sequences in the status register, diagnosis data and test picture of the KGS, reset. **An answer only begins when the CPU has cleared INT of the request**, and the last character of `ESC c` and `ESC ^` is taken at once, both as in the firmware. Attributes are accepted but not shown. No graphics |
 | KES | wake-up block, CCB, CIB, IOPB, reset, interrupt; functions 00–08, 0C (complete UA 880 with CTC, and AFS in a loop), 0D, 0E, 0F; versions 1.0; function 03 always reads side 0; four 5.25 inch drives with images in the formats of SCP/MUTOS (653312 bytes) and CP/K (816128 bytes). **Reads and seeks are much faster than on a real drive or Gotek** |

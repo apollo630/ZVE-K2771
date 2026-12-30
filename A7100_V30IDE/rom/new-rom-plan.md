@@ -1,14 +1,14 @@
 # New ROM for the A7100_V30IDE: investigation, decisions and plan
 
 Requested by Jens on 2026-12-23. **State (2026-12-27): V2.6 is in the EPROMs of the machine, all tests GO, also after a cold start. It corrects the timer error of V2.3 after a cold start. Use, structure and tests: [v30ide/README.md](v30ide/README.md).** This page holds the findings and decisions behind it.
-Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/README.md), **[K]** KES manual, **[H]** measured on the machine of Jens with the [measuring floppy](../measure-floppy/README.md#results-on-the-machine),
+Sources: **[S]** commented [ROM sources](../../original/roms/ROM_A7100/src/README.md), **[K]** KES manual, **[H]** measured on the machine of Jens with the [measuring floppy](../../floppy-images/src/measure/README.md#results-on-the-machine),
 **[M]** MUTOS 1700: kernel on the boot floppy of Jens and its KES driver (examined, not in the repository), **[R]** simulation, mostly [`emu.c`](../sim/README.md#fast-simulation-emuc), **[C]** calculation or conclusion.
 
 ## Wishes of Jens
 
 1. Well documented source.
 2. Title `ACT - A7100 CONFIDENCE TEST, V1.1 V30IDE VERSION` without a line break. (Changed on 2026-12-23 after the first run on the machine: `A C T` with blanks as in the original, new version number V2.0.)
-3. Test for a V30 at the beginning, with the code of the [boot floppy](../boot-floppy/README.md); error and abort on an 8086.
+3. Test for a V30 at the beginning, with the code of the [boot floppy](../../floppy-images/src/boot/README.md); error and abort on an 8086.
 4. Find out why the floppy driver of the ROM fails at 15 MHz; make it independent of the clock.
 5. All tests should pass with the slow and with the fast clock.
 6. A test for the SRAM card if no OPS is fitted. OPS stays supported.
@@ -120,7 +120,7 @@ and AT28HC256-70 (70 ns) were only found in SOIC and PLCC housings, the DIP vers
 - Detection: an OPS answers with 0F at its PER (ports 00, 02, 40, 42) after writing 1, the SRAM card has no PER. **OPS and SRAM card can never be fitted together**, because the SRAM card answers every address.
 - The RAM test at the start already checks all cells with A55A and 5AA5 and finds address faults, too. Only its result is not shown (patch 3), and an error from E0000 on hangs the ROM (`ram_bank7`).
 - Not tested today: single bytes at even and odd addresses (own swap buffer on the card) and **RAM at 15 MHz**. The latter matters, because the card reports ready before its data are valid and works only thanks to the wait states
-  ([memory-timing.md](../memory-timing.md#outside-the-data-sheets-at-15-mhz)).
+  ([memory-timing.md](../docs/memory-timing.md#outside-the-data-sheets-at-15-mhz)).
 - GENERAL dot 4 (memory time-out) cannot be tested with 992K, there is no free address. With OPS the original test can come back. Dot 9 (port C) can be tested again in both cases.
 - The 32K behind the EPROM (F8000–FFFFF) cannot be tested by the CPU.
 
@@ -133,7 +133,7 @@ and AT28HC256-70 (70 ns) were only found in SOIC and PLCC housings, the DIP vers
   everything, as today.
 - An SCP disk with a boot sector but without a system still stops the start with the message of its loader. The ROM cannot see this.
 - The loader of the floppy changes variables inside its code, so it cannot run in the EPROM. The ROM therefore got an own one (`loader.s`), which uses the RAM only for variables and buffers.
-- It does not have the [known bugs](../boot-floppy/README.md#review-2026-12-22) of the floppy version, above all the i-node limit of 2016 and the missing wait for BSY = 0: a bug in an EPROM is harder to replace than one on a floppy.
+- It does not have the [known bugs](../../floppy-images/src/boot/README.md#review-2026-12-22) of the floppy version, above all the i-node limit of 2016 and the missing wait for BSY = 0: a bug in an EPROM is harder to replace than one on a floppy.
 - Alternative for later: the ROM only reads a small loader from the sectors behind the MBR. Then a new file system or kernel format needs no new EPROM, but somebody has to install the loader on every disk.
 - The kernel starts at 15 MHz, see the [decisions](#answers-and-decisions-of-jens-2026-12-23).
 - Without the IDE board every access to E010 ff. ends with the bus time-out (10 ms), so the detection must give up after a few accesses.
@@ -160,7 +160,7 @@ Question of Jens (2026-12-23): can the machine run at 15 MHz only, above all wit
 | IDE boot loader | works [R] |
 | MUTOS 1700 | runs at 15 MHz on the machine every day. The kernel also starts at 15 MHz, with the first reset of the KES [R] |
 
-**Confirmed on the machine (Jens, 2026-12-23):** SCP and MUTOS both start at 15 MHz with the present ROM and a [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
+**Confirmed on the machine (Jens, 2026-12-23):** SCP and MUTOS both start at 15 MHz with the present ROM and a [start floppy](../../floppy-images/src/measure/README.md#start-floppy-for-15-mhz). MUTOS has run at 15 MHz for several hours, also with floppies, without errors.
 
 The 20 constants, as an experiment with the ROM V1.1, patched for the RAM (addresses in segment F800):
 
@@ -189,7 +189,7 @@ as soon as the reset ends. But then there is no way back if a part fails.
 | 8259A, 8255A, 8253, 8251A | `/RD` 200 ns, `/WR` 133 ns [R] | 8259A 235 and 290 ns, 8255A-5 300 ns for both (from memory), 8253-5 300 ns for both (data sheet), 8251A similar (from memory) |
 | 8251A, clock input | 7.5 MHz | about 3 MHz (from memory) |
 | ROM chips | 100 ns needed [R] | 150 ns |
-| SRAM card | reports ready before its data are valid | works because of the wait states, see [memory-timing.md](../memory-timing.md#outside-the-data-sheets-at-15-mhz) |
+| SRAM card | reports ready before its data are valid | works because of the wait states, see [memory-timing.md](../docs/memory-timing.md#outside-the-data-sheets-at-15-mhz) |
 
 **What the clock brings today,** BASIC under SCP 1700 [R]. The first loop took 20 and 6 s on the machine, stopped by hand:
 
@@ -236,7 +236,7 @@ Accepted by Jens on 2026-12-23 for the new ROM (point 2).
 
 ## Order of work
 
-1. [Measuring floppy](../measure-floppy/README.md). Done, the cause of the floppy problem is proven.
+1. [Measuring floppy](../../floppy-images/src/measure/README.md). Done, the cause of the floppy problem is proven.
 2. Simulation of the V30 with clock switch, IDE interface and KES: [`emu.c`](../sim/README.md#fast-simulation-emuc). Done, adjusted to the measurements.
 3. New ROM in own source files in [`v30ide/`](v30ide/README.md), with the monitor from the commented sources. Done. The patched ROM used before was removed from the repository on 2026-12-27. `make` compares the monitor byte for byte with the original.
 4. Tests in the simulation: 112 cases (V2.6), among them SRAM card, OPS, no floppy, data floppy, defective RAM, and starts with random delays. Done.

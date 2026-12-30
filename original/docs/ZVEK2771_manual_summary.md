@@ -1,6 +1,6 @@
 # ZVE K2771 - Summary of the operating manual
 
-Source: "Module MMS 16 – ZVE K 2771 – Betriebsdokumentation", VEB Robotron-Elektronik Dresden, 1986, doc. no. 1.56.700591.6/97 ([`ZVEK2771.pdf`](../ZVEK2771.pdf), 136 pages, German).
+Source: "Module MMS 16 – ZVE K 2771 – Betriebsdokumentation", VEB Robotron-Elektronik Dresden, 1986, doc. no. 1.56.700591.6/97 ([`ZVEK2771.pdf`](ZVEK2771.pdf), 136 pages, German).
 Page numbers are PDF pages. Signal names are the ones of the manual (German abbreviations). The chips with position and wiring are in the
 [placement plan](K2771_placement_plan.pdf) and the [schematic](../schematics/K2771.10/kicad/README.md).
 

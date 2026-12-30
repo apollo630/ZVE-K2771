@@ -8,7 +8,7 @@
 ; The driver gives the KES the same commands in the same order as the original ROM, with the same variables in segment
 ; 006F (equ.s). Loaders of operating systems call kes_read and use the variables. New are only the waits:
 ; - All of them are measured with timer 1. The original counts instructions. At 15 MHz it waits 1.08 ms for the end of
-;   a reset, but the KES needs 1.10 ms, so the original finds no drive (measure-floppy/README.md).
+;   a reset, but the KES needs 1.10 ms, so the original finds no drive (floppy-images/src/measure/README.md).
 ; - A command that never ends gives an error. The original waits for ever.
 ; - The next command waits for BUSY = 0.
 ; Not taken over: Winchester disks (units 0 to 7). The original has code for them, but no name in its device table.

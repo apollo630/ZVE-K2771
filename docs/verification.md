@@ -3,7 +3,7 @@
 Origin of the statements, checks and their results, corrections and open points behind the reference documents. The reference documents themselves contain only
 the valid state, without persons, dates of checks and history. Findings of the whole project are in [project-notes.md](project-notes.md).
 
-Last update: 2026-12-24. Nothing has been measured on an original card. On the modified card only `AB1` has been measured, and the timing at the bus ([memory-timing.md](../A7100_V30IDE/memory-timing.md)).
+Last update: 2026-12-24. Nothing has been measured on an original card. On the modified card only `AB1` has been measured, and the timing at the bus ([memory-timing.md](../A7100_V30IDE/docs/memory-timing.md)).
 
 ## 1. Review of the reference documents (2026-12-24)
 
@@ -27,7 +27,7 @@ All other contacts of X1, X2 and X4 in the summary agree with the netlist, and s
 - Training material of the A7150: `A7150-Unterrichtsmaterial-Techniker.pdf` (418 pages, printed page = PDF page − 3 in the first chapters). Used for the A7100 only where the ROM, the drawing or another source supports it.
 - Book "Die Arbeitsplatzcomputer A 7100 und A 7150", p. 15: photo and title from Jens, 2026-12-24.
 - More RAM than the ACT allows: from the ROM sources, confirmed with `cosim.py --ops 4` on 2026-12-22. The time-out step was checked by setting the end of the RAM to F800 before it. The need for a parity error register per 256K was not simulated.
-- AFS in slot 9 with slot 10 empty works in the machine of Jens and agrees with the AFS manual (K5171.20, issue June 1986, p. 6): any slot with the secondary bus, no interrupt request. The recommendation of slot 10 is in the operating manual: [machine-configuration.md](../A7100_V30IDE/machine-configuration.md).
+- AFS in slot 9 with slot 10 empty works in the machine of Jens and agrees with the AFS manual (K5171.20, issue June 1986, p. 6): any slot with the secondary bus, no interrupt request. The recommendation of slot 10 is in the operating manual: [machine-configuration.md](../A7100_V30IDE/docs/machine-configuration.md).
 - A real machine has the narrow panel in P2, which confirms the operating manual against edv-aspekte.
 
 ### Limits of the manual summary
@@ -207,7 +207,7 @@ Also seen, all without effect on the netlist:
 - **Five capacitors replaced by SMD parts:** column `FF`, at rows `AU`, `BE`, `BM`, `BU`, `CE`, soldered on the pads of the old ones. The wired ones were too high, the piggyback board would not have fitted (Jens, 2026-12-24).
 - **The ceramic capacitor left of DNDI is missing** on purpose, the blue supply wires of CN1 use its pads.
 - The ceramic capacitor beside DLBG was replaced or turned, so that it lies flat beside the socket.
-- **All nine electrolytic capacitors replaced**, see [below](../A7100_V30IDE/zve-changes.md#replaced-capacitors).
+- **All nine electrolytic capacitors replaced**, see [below](../A7100_V30IDE/docs/zve-changes.md#replaced-capacitors).
 - **DIP switch S1 (DJCI) replaced** by a red one: 1 = ON (contacts 03–04), 2 = OFF. This is the factory setting.
 - Sockets: CPU, GNCW, GJDI, DLBG, PPI and the four EPROMs.
 - The wire-wrap jumpers that can be seen are the same as on the photo of the original card.
@@ -275,10 +275,10 @@ because ABS or KGS/ABG would not be reset and the ACT would stop with a fatal er
 ### IDE LED
 
 X1:C11 → front panel board A8 (its connection to B9 was cut) → driver transistor → HDD LED. The red HALT LED was replaced by a two-colour LED: red = HALT, orange = disk access. Both never light at the same time,
-because the CPU runs during a disk access. [J] The [original front board](../original/pics/A7100-front-board.jpg) before the change has a red LED only for HALT (Jens, 2026-12-24).
+because the CPU runs during a disk access. [J] The [original front board](../front-board/pics/A7100-front-board.jpg) before the change has a red LED only for HALT (Jens, 2026-12-24).
 
 **X1:C11 is free** (checked 2026-12-22): the operating manual p. 72 lists it as "keine Busverbindung", and the netlist has no connection there. The neighbours are
-C10 = `/INIT` and C12 = +12 V. The contacts of the front panel board cannot be checked against an original circuit diagram, we have only a [draft](../original/front-board/README.md) of our own.
+C10 = `/INIT` and C12 = +12 V. The contacts of the front panel board cannot be checked against an original circuit diagram, we have only a [draft](../front-board/README.md) of our own.
 
 ### Divide error (solved)
 
@@ -346,7 +346,7 @@ The jumpers of the modified card have the factory setting (Jens, 2026-12-22). Th
   Probable reason: `/IDEVALID` waits for `/IORC` or `/AIOWC` and passes two GALs, so READY comes too late for the end of T2 at 15 MHz (not simulated).
 - **Built board compared with the files**, from the photos of 2024-07-28: revision 1.1, with four SMD capacitors added on the solder side at the two GALs, the D71011 and the 8284 plug (item 2 of the wish list). The debug connector J1 (item 3) is fitted. The GAL fuse files were not checked against their sources.
 - **Clock switching:** Jens (2026-12-22) and his comments in [`clkctrl.pld`](../A7100_V30IDE/ide-board/gal/clkctrl.pld); the calculations are from this project. The limit of 3.75 MHz was found by Jens by trying and explained on 2026-12-23 with [`emu.c`](../A7100_V30IDE/sim/README.md#fast-simulation-emuc), which uses measured times of the V30.
-  `LOOP` with 16.0 clocks per turn was measured in the RAM on 2026-12-23. The KES needs 1.10 ms after a reset: [measured](../A7100_V30IDE/measure-floppy/README.md#results-on-the-machine) on 2026-12-23.
+  `LOOP` with 16.0 clocks per turn was measured in the RAM on 2026-12-23. The KES needs 1.10 ms after a reset: [measured](../floppy-images/src/measure/README.md#results-on-the-machine) on 2026-12-23.
 - **Switching by hand:** `Clock_Speed_Switch.txt` of Jens (2026-12-23), values seen on the machine, compared with the GAL source, the netlist and the ROM. The text calls the step `O C8,0` the switch to 15 MHz; it is not needed.
   `No device ready` after switching: Jens, 2026-12-23. BASIC under SCP 1700: Jens, 2026-12-23. The 1.3 kΩ for R3 in the text are wrong, it has 1.5 kΩ as in the schematic (Jens, 2026-12-23).
 - **Earlier version of the decoder:** it used `/ADV-IO-ADR` and answered some INTA cycles, which gave a divide error (Jens, 2026-12-23), see section 4.

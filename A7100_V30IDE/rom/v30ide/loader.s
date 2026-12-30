@@ -1,7 +1,7 @@
 ;==============================================================================
 ; loader.s - loads the kernel of MUTOS 1700 from an IDE device
 ;
-; Does the same as the boot floppy (boot-floppy/v30ideboot.asm), without its five known faults. The kernel is a file in
+; Does the same as the boot floppy (floppy-images/src/boot/v30ideboot.asm), without its five known faults. The kernel is a file in
 ; the root directory of a V7 file system with blocks of 1024 bytes. The file system is in the first partition of a
 ; MBR, or it fills the whole device. If there is an MBR, but no file system in the partition, the whole device is tried. Numbers with 32 bits are stored with the high word first.
 ;

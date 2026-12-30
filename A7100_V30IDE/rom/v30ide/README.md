@@ -4,7 +4,7 @@ ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, request
 
 **State (2026-12-27): V2.6 is in the EPROMs of the machine. All tests GO, also after a cold start; the timer error of V2.3 is gone** ([results with the EPROMs](#results-with-the-eproms)). Before that it ran from the [test floppy](#test-floppy-the-rom-in-the-ram) without an error, like V2.0 and V2.2 to V2.4 ([results](#results-on-the-machine)): start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0).
 V2.6 reads the timers in the right order, see [changes in V2.4 to V2.6](#changes-in-v24-to-v26). V2.3 was in the EPROMs on 2026-12-25 and 26; V2.4 and V2.5 never were. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
-Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../cf-test-floppy/README.md#results-on-the-machine-version-11)).
+Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../../floppy-images/src/cf-test/README.md#results-on-the-machine-version-11)).
 
 **Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.6.pdf).
 
@@ -30,7 +30,7 @@ New ideas that came with it: check of EPROMs, RAM and ports at 15 MHz before the
 
 Reason: the timer error at cold starts with V2.3, see [results with the EPROMs](#results-with-the-eproms). Asked for by Jens on 2026-12-25. The monitor is unchanged (V1.4).
 
-**V2.6 removes the cause.** The PIT on the card holds only one latched value at a time. Up to V2.5 the ROM latched all three timers and then read them, so the timers 1 and 2 were read while they counted, and a value could be wrong by 256 ticks. V2.6 latches and reads one timer after the other (`clock_run` in `clock.s`). [Measurements and proof](../../timer-test-floppy/README.md#cause).
+**V2.6 removes the cause.** The PIT on the card holds only one latched value at a time. Up to V2.5 the ROM latched all three timers and then read them, so the timers 1 and 2 were read while they counted, and a value could be wrong by 256 ticks. V2.6 latches and reads one timer after the other (`clock_run` in `clock.s`). [Measurements and proof](../../../floppy-images/src/timer-test/README.md#cause).
 
 Starts in the simulation with 200 different mixtures of 3 and 4 wait states of the SRAM card (`emu.c --ram-mix`), which move the moment of every access a little:
 
@@ -158,8 +158,8 @@ Order: `:F0:`, `:F1:`, `:F2:`, `:F3:`, then the IDE devices `:I0:` (master) and 
 
 - **After the ACT** the first floppy with a boot label starts. A label counts if its flags and block size are plausible, so a data floppy or an empty one does not stop the start any more.
   Without such a floppy the countdown of 5 s comes, then the IDE devices.
-- **IDE:** the ROM itself loads the MUTOS kernel `/mutos` from the V7 file system in the first partition, or on the whole device if there is no MBR. If there is an MBR, but no file system in its first partition, the ROM tries the whole device: the signature 55 AA can be a rest from an earlier use of the card. It does the same as the [boot floppy](../../boot-floppy/README.md), without the five faults
-  found in its [review](../../boot-floppy/README.md#review-2026-12-22). If one device fails (`NO FILE SYSTEM`, `FILE NOT FOUND`, `FILE IS NOT A KERNEL`, `READ ERROR`), the next one follows.
+- **IDE:** the ROM itself loads the MUTOS kernel `/mutos` from the V7 file system in the first partition, or on the whole device if there is no MBR. If there is an MBR, but no file system in its first partition, the ROM tries the whole device: the signature 55 AA can be a rest from an earlier use of the card. It does the same as the [boot floppy](../../../floppy-images/src/boot/README.md), without the five faults
+  found in its [review](../../../floppy-images/src/boot/README.md#review-2026-12-22). If one device fails (`NO FILE SYSTEM`, `FILE NOT FOUND`, `FILE IS NOT A KERNEL`, `READ ERROR`), the next one follows.
 - **A system on a floppy** gets the same stack and the same read routine as from the original ROM. SCP 1700, CP/K, MUTOS, the IDE boot floppy and the measuring floppy start unchanged in the simulation.
 
 | Command | Boots |
@@ -277,11 +277,11 @@ All of them run in the [fast simulation](../../sim/README.md#fast-simulation-emu
 - `test/test_rom.py --random 400 [seed]`: normal starts with random clocks, wait states and delays of all devices over several orders of magnitude. 3200 starts without an error, the last 400 of them with V2.6 (2026-12-25), none with a message about the timers. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
 - By hand, with software that is not in the repository: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
 
-Not tested: real delays of KGS, KES and Gotek beyond the [measurements](../../measure-floppy/README.md#results-on-the-machine), OPS cards at 15 MHz, a real 8086.
+Not tested: real delays of KGS, KES and Gotek beyond the [measurements](../../../floppy-images/src/measure/README.md#results-on-the-machine), OPS cards at 15 MHz, a real 8086.
 
 ### Test floppy: the ROM in the RAM
 
-Changing the EPROMs stresses the board, so the ROM can first run from a floppy (wish of Jens, 2026-12-23). `make floppy` builds `build/v30ide-ram.img` for a Gotek, the finished image is in [`disk-images/`](../../disk-images/README.md); the source is in [`ram-floppy/`](ram-floppy/load.s). It needs the SRAM card.
+Changing the EPROMs stresses the board, so the ROM can first run from a floppy (wish of Jens, 2026-12-23). `make floppy` builds `build/v30ide-ram.img` for a Gotek, the finished image is in [`floppy-images/`](../../../floppy-images/README.md); the source is in [`ram-floppy/`](ram-floppy/load.s). It needs the SRAM card.
 
 The ROM that is fitted now boots the floppy, automatically or with `B :F3:`. The loader reads the copy of the new ROM, checks its sum, copies it to F0000–F7FFF and jumps to its RESET entry. The self test starts from there with the slow clock.
 The floppy does not count as a boot disk for the new ROM, so afterwards the machine boots from IDE, or from another floppy that is selected in the Gotek in the meantime. RESET leads back to the fitted ROM.
@@ -346,7 +346,7 @@ Directly after the change of the EPROMs the IDE interface failed. This was a [br
 | power-on 17:38, after 10 minutes without power | no error |
 | power-on 19:48, after more than one hour without power | `CPU 15.00 MHz  . ? . . .`, `EXPECTED AT LEAST 7.50 MHz`, NOGO. All other lines GO, also `USART/TIMER` and `GENERAL`, exit to the monitor (photo) |
 
-**Cause (2026-12-25): the ROM reads the timers in the wrong order.** The timers and the accesses are good, also at 15 MHz. The PIT holds only one latched value, so the ROM reads timer 2 while it counts. If this happens within 5 ticks before a carry from the low to the high byte, the value is wrong by 256 ticks (allowed: 40). The moment depends a little on the temperature. The numbers and the proof are in the results of the [timer test floppy](../../timer-test-floppy/README.md#cause); the simulation shows the same line as the photo of 19:48. [V2.6](#changes-in-v24-to-v26) corrects it. Version 1.2 of the floppy [proved this on the machine](../../timer-test-floppy/README.md#results-of-version-12).
+**Cause (2026-12-25): the ROM reads the timers in the wrong order.** The timers and the accesses are good, also at 15 MHz. The PIT holds only one latched value, so the ROM reads timer 2 while it counts. If this happens within 5 ticks before a carry from the low to the high byte, the value is wrong by 256 ticks (allowed: 40). The moment depends a little on the temperature. The numbers and the proof are in the results of the [timer test floppy](../../../floppy-images/src/timer-test/README.md#cause); the simulation shows the same line as the photo of 19:48. [V2.6](#changes-in-v24-to-v26) corrects it. Version 1.2 of the floppy [proved this on the machine](../../../floppy-images/src/timer-test/README.md#results-of-version-12).
 
 Not explained in detail: the error in `GENERAL` at the first power-on. It is the same measurement, but in the simulation timer 2 is 14 ticks or more away from a critical count there.
 
@@ -374,7 +374,7 @@ What helps to find such faults (schematic, and 19 faults in a copy of the simula
 | IDE LED at the front on | only shows that the CPU accesses the interface, about 10 s for each line `. ?`. Later in the monitor it must be off |
 | yellow LED of the CF adapter dim with a card | depends only on 5 V, GND and the contact of the card, on no GAL |
 
-The [CF test floppy](../../cf-test-floppy/README.md) tells more (`B :F3:` starts it also after NOGO). In the simulation `BUS 00>00 FF>FF` means that nobody answers, and all registers 80 that the device stays in reset.
+The [CF test floppy](../../../floppy-images/src/cf-test/README.md) tells more (`B :F3:` starts it also after NOGO). In the simulation `BUS 00>00 FF>FF` means that nobody answers, and all registers 80 that the device stays in reset.
 
 ### First test on the machine
 
