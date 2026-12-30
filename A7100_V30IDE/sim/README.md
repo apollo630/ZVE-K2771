@@ -122,7 +122,7 @@ commands, ports and tones.
 | PIC, PPI, USART | what ACT, monitor and operating systems use, NMI, tone; keyboards K7637.9x and K7672, or none; BREAK |
 | terminal card KGS or ABS | text with the control sequences for cursor, erasing, rolling, tabs and modes, VT52 mode, second character set (shown as `#`), answers to the status, position and identification requests, errors of wrong sequences in the status register, diagnosis data and test picture of the KGS, reset. **An answer only begins when the CPU has cleared INT of the request**, and the last character of `ESC c` and `ESC ^` is taken at once, both as in the firmware. Attributes are accepted but not shown. No graphics |
 | KES | wake-up block, CCB, CIB, IOPB, reset, interrupt; functions 00–08, 0C (complete UA 880 with CTC, and AFS in a loop), 0D, 0E, 0F; versions 1.0; function 03 always reads side 0; four 5.25 inch drives with images in the formats of SCP/MUTOS (653312 bytes) and CP/K (816128 bytes). **Reads and seeks are much faster than on a real drive or Gotek** |
-| IDE | two devices with IDENTIFY and READ SECTORS, times after a reset, images as in the real machine |
+| IDE | two devices with IDENTIFY, READ SECTORS, WRITE SECTORS and FLUSH CACHE, times after a reset, images as in the real machine. Written sectors change only the memory; `--save-hd0 FILE` and `--save-hd1 FILE` write the whole device to a file at the end, so the image itself is never changed. A device without an image is empty and can be written, too |
 | RAM | 992 KByte as with the SRAM card, or 1 to 3 cards OPS with parity and PER, also with a ZPS and its control byte |
 | ASP | CTC with interrupts, SIO asynchronous and synchronous with CRC, interrupts, control lines, external enable, PIO with the IFSP signals of the test plug, vectors for the PIC. Only what the hardware tests use |
 
@@ -140,10 +140,12 @@ The first two lines were used to adjust the model, the others are a check. The r
 16 clocks per turn at an even address with one wait state, 20 at an odd one, and 21 in the SRAM card at 15 MHz.
 
 **What runs** (ROM V1.1 with patches for the 1 MiB card, slow clock; with `--slow 15` and a [changed ROM](../rom/new-rom-plan.md#15-mhz-only), also completely at 15 MHz): ACT, monitor, SCP 1700 V2.2 (`DIR`, `PIP` with writing, BASIC), CP/K 86 V2.2,
-the IDE boot loader and the MUTOS 1700 kernel until it starts its first program (no root file system for tests). The [new ROM](../rom/v30ide/README.md) starts all of them, too. The disk images are third-party software and not in the repository.
+the IDE boot loader and MUTOS 1700 from an image of the DOM of the machine, at 15 MHz up to its login (2026-12-30; the kernel already writes to the file system there). The [new ROM](../rom/v30ide/README.md) starts all of them, too. The disk images are third-party software and not in the repository.
+
+`test_ide.py` checks writing to the IDE devices with the small program [`test_ide.asm`](test_ide.asm): several sectors in one command, reading back, a bad sector, the end of the device, contents of the saved image.
 
 `test_cpu.py` runs random instructions in `emu.c` and in Unicorn and compares registers, flags and memory: 0 differences in 2 × 30,000 instructions. Known differences between the 8086 and later CPUs are left out, clock counts cannot be compared.
 
 The models of ZPS, ASP and the test plugs were checked with the Robotron tests 07, 13, 1A, 1B and 1C of the LACS floppy for the A7150, the model of the KES with its tests 1E and 14 (with the KES port of the A7100). They pass (2026-12-25), 14 up to a part that belongs to the A7150.
 
-Not modelled: printer (it only takes the characters), 8087, second interrupt controller, writing to the IDE devices, the time that the KES takes from the system bus.
+Not modelled: printer (it only takes the characters), 8087, second interrupt controller, the time that the KES takes from the system bus.

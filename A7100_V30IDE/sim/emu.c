@@ -35,7 +35,7 @@ static struct {
     double pit_noise, pit_bit_p, ram_mix;   /* see --pit-noise, --pit-bit, --ram-mix */
     int pit_latches;                        /* see --pit-latches */
     double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
-    double kes_pulse;                   /* shortest reset pulse in ns */
+    double kes_pulse;                   /* shortest reset pulse in ns: the MUTOS kernel gives 267 ns at 15 MHz, and the KES of the machine takes it */
     double ide_ready[2], kgs_start;
     int rom_waits, ram_waits;           /* wait states, ram_waits < 0: as on the card, depending on the clock */
     int rom_slow, ram_slow;             /* faults: every n-th read of the EPROM or the RAM from 20000 on at the fast clock is wrong */
@@ -58,7 +58,7 @@ static struct {
     const char *keys, *dump;
 } opt = {                               /* kes_start, kes_first, kes_busy, ide_ready: as measured on the machine of Jens, 2026-12-23 */
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
-    .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 800,
+    .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 200,
     .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1,
     .per = { 0, 1, 2, 3 }, .ram_fault = -1, .parity_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .pit_latches = 1, .ram_mix = 0.5, .irq_dead = -1, .fd_bad = -1, .fd_change = -1, .break_at = NEVER, .keys = "",
 };
@@ -1881,8 +1881,9 @@ static void kes_out(u8 v)
 }
 
 /* ------------------------------------------------------------------ IDE interface, registers at E010 to E01E and E02C */
-static struct { u8 *d; long n; int fitted; char name[41]; } hd[2] = { { 0, 0, 1, "KINGSTON-SIM MASTER 128MB" }, { 0, 0, 1, "CF CARD-SIM SLAVE 512MB" } };
-static struct { u8 feat, count, sec, cl, ch, dh, status[2], error[2]; u16 buf[256]; int pos, left, srst; u32 lba; i64 ready[2]; } ide;
+static struct { u8 *d; long n; int fitted; char name[41]; const char *save; } hd[2] = { { 0, 0, 1, "KINGSTON-SIM MASTER 128MB", 0 }, { 0, 0, 1, "CF CARD-SIM SLAVE 512MB", 0 } };
+static const int hd_size[2] = { 253952, 1000944 };                    /* sectors of a device without an image */
+static struct { u8 feat, count, sec, cl, ch, dh, status[2], error[2]; u16 buf[256]; int pos, left, srst, wr; u32 lba; i64 ready[2]; } ide;
 
 /* Faulty CF cards as device 1 (--cf). As on the machine of Jens device 0 answers for a missing device 1 only with the status 00, the other
  * registers are open and keep the last value on the lines. The status 00 also covers the one of a card that device 0 does not know:
@@ -1900,7 +1901,7 @@ static void ide_reset(void)
     ide.count = ide.sec = ide.error[0] = ide.error[1] = 1;
     ide.cl = ide.ch = ide.dh = 0;
     ide.pos = 256;
-    ide.left = 0;
+    ide.left = ide.wr = 0;
     ide.status[0] = ide.status[1] = 0x50;
     for (int i = 0; i < 2; i++) ide.ready[i] = now() + (i64)(opt.ide_ready[i] * MS);
 }
@@ -1915,6 +1916,38 @@ static void ide_sector(int u)           /* next sector to the buffer */
     }
     ide.lba++;
     ide.pos = 0;
+}
+
+/* WRITE SECTORS: a sector is on the medium when its 256 words are complete. The image is changed only in the memory (see --save-hd0) */
+static u32 ide_total(int u) { return hd[u].d ? hd[u].n / 512 : hd_size[u]; }
+
+static void ide_want(int u)             /* ask for the next sector of a write command */
+{
+    if (ide.lba == opt.ide_bad || ide.lba >= ide_total(u)) {
+        ide.status[u] = 0x51; ide.error[u] = ide.lba == opt.ide_bad ? 0x40 : 0x10; ide.pos = 256; ide.left = ide.wr = 0;
+        return;
+    }
+    ide.status[u] = 0x58;
+    ide.pos = 0;
+    ide.wr = 1;
+}
+
+static void ide_store(int u)
+{
+    if (!hd[u].d) {                     /* device without an image: empty until the first write */
+        hd[u].n = hd_size[u] * 512L;
+        if (!(hd[u].d = calloc(hd[u].n, 1))) { perror("IDE device"); exit(1); }
+    }
+    for (int i = 0; i < 256; i++) {
+        long at = (long)ide.lba * 512 + 2 * i;
+        hd[u].d[at] = ide.buf[i];
+        hd[u].d[at + 1] = ide.buf[i] >> 8;
+    }
+    ide.lba++;
+    ide.wr = 0;
+    ide.status[u] = 0x50;
+    ide.ready[u] = now() + 300 * US;
+    if (ide.left) { ide.left--; ide_want(u); }
 }
 
 static void ide_out(int n, u8 v)
@@ -1936,6 +1969,7 @@ static void ide_out(int n, u8 v)
         ide.status[u] = 0x50;
         ide.error[u] = 0;
         ide.ready[u] = now() + 300 * US;
+        ide.wr = 0;
         if (v == 0x90) {                                                /* diagnostic: both devices, 01 = good */
             ide.dh = 0;
             ide.error[0] = ide.error[1] = 1;
@@ -1945,7 +1979,6 @@ static void ide_out(int n, u8 v)
             ide.pos = 256;                                              /* ready, but no data */
         } else if (v == 0xEC && !cf_is(u, CF_ABORT)) {
             const char *name = hd[cf_is(u, CF_SAME) ? 0 : u].name;
-            static const int size[2] = { 253952, 1000944 };
             memset(ide.buf, 0, 512);
             ide.buf[0] = 0x848A; ide.buf[1] = 1000; ide.buf[3] = 16; ide.buf[6] = 63;
             for (int i = 0; i < 20; i++) {
@@ -1953,16 +1986,19 @@ static void ide_out(int n, u8 v)
                 ide.buf[27 + i] = (k < len ? name[k] : ' ') << 8 | (k + 1 < len ? name[k + 1] : ' ');
             }
             ide.buf[49] = cf_is(u, CF_NOLBA) ? 0 : 0x200;
-            u32 total = hd[u].d ? hd[u].n / 512 : size[cf_is(u, CF_SAME) ? 0 : u];
+            u32 total = hd[u].d ? hd[u].n / 512 : hd_size[cf_is(u, CF_SAME) ? 0 : u];
             ide.buf[60] = total;
             ide.buf[61] = total >> 16;
             ide.pos = ide.left = 0;
             ide.status[u] = 0x58;
-        } else if ((v == 0x20 || v == 0x21) && !(ide.dh & 0x40 && cf_is(u, CF_NOLBA))) {
+        } else if (v == 0xE7) {                                         /* FLUSH CACHE */
+            ide.pos = 256;
+            ide.left = 0;
+        } else if ((v == 0x20 || v == 0x21 || v == 0x30 || v == 0x31) && !(ide.dh & 0x40 && cf_is(u, CF_NOLBA))) {
             ide.lba = ide.dh & 0x40 ? ide.sec | ide.cl << 8 | ide.ch << 16 | (ide.dh & 15) << 24
                                     : ((ide.cl | ide.ch << 8) * 16 + (ide.dh & 15)) * 63 + ide.sec - 1;
             ide.left = (ide.count ? ide.count : 256) - 1;
-            ide_sector(u);
+            if (v & 0x10) ide_want(u); else ide_sector(u);
         } else { ide.status[u] = 0x51; ide.error[u] = 4; }
         break;
     case 14:
@@ -2002,9 +2038,16 @@ static u8 ide_in(int n) { return card.bus = ide_get(n); }
 static u16 ide_data(int write, u16 v)
 {
     int u = ide.dh >> 4 & 1;
-    (void)v;
     if (!opt.ide) { skip_to(now() + 10 * MS); return 0xFFFF; }
-    if (write || ide.pos > 255) return 0xFFFF;
+    if (write) {
+        if (!ide.wr || !ide_fitted(u)) return 0xFFFF;
+        if (now() < ide.ready[u]) { printf("!!! IDE: data written while BSY = 1\n"); return 0xFFFF; }
+        if (cf_is(u, CF_SLOWDATA) && fast && ++card.n % 100 == 0) v ^= 0x0100;
+        ide.buf[ide.pos++] = v;
+        if (ide.pos == 256) ide_store(u);
+        return 0xFFFF;
+    }
+    if (ide.wr || ide.pos > 255) return 0xFFFF;
     v = ide.buf[ide.pos++];
     if (cf_is(u, CF_SLOWDATA) && fast && ++card.n % 100 == 0) v ^= 0x0100;
     if (ide.pos == 256) {
@@ -2428,7 +2471,9 @@ static void usage(void)
     puts("usage: emu --rom IMAGE [options]\n"
          "  --fd0 .. --fd3 FILE    floppy image: track 0 side 0 = 16 * 128 FM, the other 159 tracks MFM with equal lengths\n"
          "                         (653312 bytes: 16 * 256, SCP and MUTOS; 816128 bytes: 5120 per track, CP/K)\n"
-         "  --hd0 --hd1 FILE|none  IDE device: image, or not fitted; default: a device without data\n"
+         "  --hd0 --hd1 FILE|none  IDE device: image, or not fitted; default: a device without data.\n"
+         "                         Written sectors change only the memory, not the file\n"
+         "  --save-hd0 --save-hd1 FILE   write the contents of the IDE device to FILE at the end\n"
          "  --no-ide               no piggyback IDE interface: accesses end with the bus time-out\n"
          "  --keys TEXT            keys typed when the screen is quiet; _ = RETURN, ~ = wait 2 s, ^ = change the floppy in F3,\n"
          "                         ! = BREAK\n"
@@ -2478,7 +2523,7 @@ static void usage(void)
          "  --fd-change N,SECOND   the floppy in drive N is changed: the KES sends its message\n"
         "  --bad-afs              fault: no characters in the loop of the AFS\n"
         "  --fd-bad N[,C]         fault: floppy drive N cannot read from cylinder C on\n"
-         "  --ide-bad N            fault: this sector cannot be read\n"
+         "  --ide-bad N            fault: this sector cannot be read or written\n"
          "  --cf TYPE              fault: device 1 is ok, open, ff, memory, busy, abort, nodata, same, nolba, slowreg,\n"
          "                         slowdata, hangs, unseen or mute\n"
          "  --restart              the soft reset (PA5) starts the computer again instead of ending the simulation\n"
@@ -2511,6 +2556,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--kgs-picture")) { opt.kgs_picture = v; i++; }
         else if (!strncmp(a, "--fd", 4) && a[4] >= '0' && a[4] < '4') { load(v, &fd[a[4] - '0'].d, &fd[a[4] - '0'].n); i++; }
         else if (!strncmp(a, "--hd", 4) && (a[4] == '0' || a[4] == '1')) { if (!strcmp(v, "none")) hd[a[4] - '0'].fitted = 0; else load(v, &hd[a[4] - '0'].d, &hd[a[4] - '0'].n); i++; }
+        else if (!strcmp(a, "--save-hd0") || !strcmp(a, "--save-hd1")) { hd[a[9] - '0'].save = v; i++; }
         else if (!strcmp(a, "--change")) { if (strcmp(v, "none")) load(v, &fd_change.d, &fd_change.n); i++; }
         else if (!strcmp(a, "--keys")) { keys = v; i++; }
         else if (!strcmp(a, "--on") && i + 2 < argc && on_n < 64) { on[on_n].text = v; on[on_n++].keys = argv[i + 2]; i += 2; }
@@ -2595,6 +2641,11 @@ int main(int argc, char **argv)
         FILE *f = fopen(opt.dump, "wb");
         if (!f || fwrite(mem, 1, 0x100000, f) != 0x100000) { perror(opt.dump); return 1; }
         fclose(f);
+    }
+    for (int u = 0; u < 2; u++) if (hd[u].save) {
+        if (!hd[u].d) { printf("--- IDE device %d has no data, %s not written\n", u, hd[u].save); continue; }
+        FILE *f = fopen(hd[u].save, "wb");
+        if (!f || fwrite(hd[u].d, 1, hd[u].n, f) != (size_t)hd[u].n || fclose(f)) { perror(hd[u].save); return 1; }
     }
     return 0;
 }
