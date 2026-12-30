@@ -71,6 +71,6 @@
 <text x="312.0" y="1664.0" class="t" text-anchor="end">rear wall of the cover</text>
 <polyline points="460.5,1659.0 523.5,1659.0" class="dim"/>
 <polyline points="460.5,1479.0 460.5,1677.0" class="lead"/>
-<text x="559.5" y="1664.0" class="t" text-anchor="start">about 5 mm free (measured)</text>
+<text x="559.5" y="1664.0" class="t" text-anchor="start">about 7 mm free</text>
 <text x="40.0" y="1781.0" class="s" text-anchor="start">Taken from photos: positions about 3 mm, depth behind the cover measured: 20 mm. Reader: product pictures.</text>
 </svg>

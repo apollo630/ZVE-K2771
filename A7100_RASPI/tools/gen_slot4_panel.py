@@ -541,7 +541,7 @@ def reader():
     text(ax(-2), az(66) + 5, T('rear wall of the cover', 'Rückwand des Deckels'), 't', 'end')
     line([(ax(14.5), az(66)), (ax(gap), az(66))], 'dim')
     line([(ax(14.5), az(46)), (ax(14.5), az(68))], 'lead')
-    text(ax(gap + 4), az(66) + 5, T('about 5 mm free (measured)', 'etwa 5 mm frei (gemessen)'), 't', 'start')
+    text(ax(gap + 4), az(66) + 5, T('about 7 mm free', 'etwa 7 mm frei'), 't', 'start')
     text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover measured: 20 mm. Reader: product pictures.',
                             'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel gemessen: 20 mm. Leser: Produktbilder.'), 's', 'start')
     return az(74) + 75, 1180
