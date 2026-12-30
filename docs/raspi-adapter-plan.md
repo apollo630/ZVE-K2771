@@ -499,6 +499,8 @@ Jens asked for another critical check of the whole plan, above all of the decisi
 | Stock | 923 (Digi-Key), 120 (Verical, 39.12 EUR) | 47 (Mouser) |
 | Delivery to the warehouse | 8–18 working days | 10–20 working days |
 
+**The Gowin stays noted as an option** (Jens, 2026-12-30). Looked up again by him on that day: 66.44 EUR for one, 53.79 EUR each from ten pieces, stock 47, 10–20 working days, so nothing has changed. Three pieces cost about 92 EUR more than the MachXO2. A change is cheap only until the pin list of C1 is final; stock and price of both chips are compared again there.
+
 Comparison of the chips:
 
 | | Lattice LCMXO2-7000HC, TQFP-144 | Gowin GW1N-UV9LQ144C6/I5, LQFP-144 |
