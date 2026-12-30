@@ -629,6 +629,7 @@ Question of Jens, 2026-12-28. Everything is stored in the data area, so it survi
 From the [critical review](review.md), points 9 and 10:
 
 - **No setting "without a brake".** ROM V2.6 measures the clock with shift instructions. An emulator that does them in constant time gives 0.00 MHz, NOGO and no automatic start. With counted clocks 50 to 480 MHz are good, 520 MHz is NOGO [S]. So the emulator always counts clocks, and 400 MHz is the largest setting.
+- **"Slow" is the clock of the selected processor,** default 4.9 MHz, not a fixed speed. A V30 is somewhat faster than an 8086 with the same clock, so slow delay loops are shorter with it. ROM V2.6 passes with the V30 at 3.69 and at 4.9 MHz. ROM V1.1 waits for the KGS only as long as its RAM test takes: it passes with an 8086 at 4.9 MHz and a V30 at 3.69 and 3.9 MHz, not with a V30 at 4.9 MHz [S, 2026-12-30].
 - **The EPROMs are copied once into the RAM of the Raspberry Pi and executed there.** If every fetch went over the bus of the ZVE, 100 MHz would be good and 150 MHz already NOGO [S].
 - **ROM V1.1 as a file does not start with the default values:** a V30 at 4.9 MHz gives a dark screen, 992K or 896K without parity gives `Bad RAM`. It passes with 768K, emulated parity registers and an 8086 at 4.9 MHz (or a V30 at 3.69 MHz) [S]. The choice "ROM V1.1" sets these values together; tested in G2.
 
