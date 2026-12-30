@@ -1001,7 +1001,7 @@ Found by the [critical review](raspi-adapter-review.md), point 7: the plan did n
 
 A copy with `dd` under MUTOS costs nothing either, but the root file system is in use during the copy.
 
-The image contains MUTOS, so it stays out of the repository. It is needed for A3 (`emu.c` with MUTOS) and for F4. After the last start of MUTOS from the DOM, before F5, it is made once more, so that no newer data are missing.
+The image contains MUTOS, so it stays out of the repository. It is needed for A3 (`emu.c` with MUTOS) and for F4. Before F4, after the last start of MUTOS from the DOM, it is made once more, so that no newer data are missing.
 
 ## Layers, layout and cost
 
