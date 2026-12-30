@@ -29,7 +29,7 @@ typedef int64_t i64;
 
 /* ------------------------------------------------------------------ options */
 static struct {
-    int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget;
+    int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget, bus_retry;
     double slow, fast;                  /* clocks in MHz */
     double seconds;                     /* limit */
     double pit_noise, pit_bit_p, ram_mix;   /* see --pit-noise, --pit-bit, --ram-mix */
@@ -244,7 +244,7 @@ static void ram_write(u32 a, u16 v, int word)
    more than 40 bytes go by DMA, 4096 at most, and the KES keeps the bus for the whole block (KES manual, 3.1.8 and jumpers as delivered).
    One byte takes 5 clocks of 271 ns, plus one for each 271 ns that the memory needs beyond about 200 ns */
 static struct { u32 a[0x10000]; u8 v[0x10000]; int on, n, done, end, left, write; i64 start, stop; double tb; } blk;
-static struct { int blocks, waits, lost; i64 longest, wait; } bus;
+static struct { int blocks, waits, lost, repeats; i64 longest, wait; } bus;
 
 static void dma_write(u32 a, u8 v)      /* the KES writes bytes */
 {
@@ -1745,6 +1745,7 @@ static int bus_wait(void)               /* the CPU wants a port on the system bu
     bus.waits++;
     if (w > bus.wait) bus.wait = w;
     if (w < 10 * MS) { skip_to(blk.stop); return 0; }
+    if (opt.bus_retry) { bus.repeats++; skip_to(blk.stop); return 0; }  /* the card repeats the cycle until it gets the bus */
     skip_to(t + 10 * MS);
     bus.lost++;
     return 1;
@@ -2570,6 +2571,7 @@ static void usage(void)
          "  --kes-pulse NS         shortest reset pulse that the KES accepts\n"
          "  --busy-ff              the KES sets BUSY = FF at the start of a command\n"
          "  --kes-bus NS           RAM on the planned card: it answers the KES after NS, the KES keeps the bus for a block, ports wait\n"
+         "  --bus-retry            with --kes-bus: a port cycle that ended by the time-out is repeated, as the planned card can do it\n"
          "  --kes-forget           start commands that come while the KES is busy are lost\n"
          "  --ide-ready0 --ide-ready1 MS   time from the end of the IDE reset to BSY = 0\n"
          "  --kgs-start MS         self test of the terminal card\n"
@@ -2678,6 +2680,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--8086")) opt.v30 = 0;
         else if (!strcmp(a, "--busy-ff")) opt.busy_ff = 1;
         else if (!strcmp(a, "--kes-forget")) opt.kes_forget = 1;
+        else if (!strcmp(a, "--bus-retry")) opt.bus_retry = 1;
         else if (!strcmp(a, "--log-kes")) opt.kes_log = 1;
         else if (!strcmp(a, "--quiet")) opt.quiet = 1;
         else usage();
@@ -2702,7 +2705,8 @@ int main(int argc, char **argv)
     printf("--- stopped at %.3f s: %s, %04X:%04X, %lld instructions, %s clock, commands lost by the KES: %d\n", now() / 1e12, why, s[CS], ip, (long long)insns,
            fast ? "fast" : "slow", kes.lost);
     if (opt.kes_bus)
-        printf("--- bus: %d blocks of the KES, longest %.2f ms; %d ports waited, longest %.2f ms; %d ended by the time-out\n", bus.blocks, bus.longest / 1e9, bus.waits, bus.wait / 1e9, bus.lost);
+        printf("--- bus: %d blocks of the KES, longest %.2f ms; %d ports waited, longest %.2f ms; %d ended by the time-out, %d repeated\n", bus.blocks, bus.longest / 1e9, bus.waits,
+               bus.wait / 1e9, bus.lost, bus.repeats);
     for (int i = 0; i <= scr.row; i++) printf("|%s|\n", page[i]);
     if (opt.kgs_picture) kfw_picture(opt.kgs_picture);
     if (opt.dump) {
