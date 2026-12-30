@@ -32,7 +32,7 @@ Marks: **[S]** simulated on 2026-12-30, **[D]** document in the repository or da
 
 ## Still open
 
-- **Data sheet of the D70116HCZ-16:** not found in a readable form in this review either. The High level needed at `CLK` is therefore not confirmed. A7 decides it by measuring, before money is spent.
+- **Data sheet of the D70116HCZ-16:** not found in a readable form in this review either. The High level needed at `CLK` is therefore not confirmed. A7 decides it by measuring (since 2026-12-30 at the beginning of D3, before the card is ordered).
 - **Raspberry Pi 4B with 1 GB:** not in stock at BerryBase either (39.90 EUR). Stock and price of the MachXO2 could not be confirmed for today; the last data are those of 2026-12-28.
 - **Lengths and heights** can only be judged after the measurements of A5.
 
