@@ -35,6 +35,7 @@ static struct {
     double pit_noise, pit_bit_p, ram_mix;   /* see --pit-noise, --pit-bit, --ram-mix */
     int pit_latches;                        /* see --pit-latches */
     double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
+    double kes_bus;                     /* time in ns until the memory answers the KES, see kes_block() */
     double kes_pulse;                   /* shortest reset pulse in ns: the MUTOS kernel gives 267 ns at 15 MHz, and the KES of the machine takes it */
     double ide_ready[2], kgs_start;
     int rom_waits, ram_waits;           /* wait states, ram_waits < 0: as on the card, depending on the clock */
@@ -239,9 +240,16 @@ static void ram_write(u32 a, u16 v, int word)
     }
 }
 
+/* Bus use of the KES (--kes-bus NS), for the planned card with the RAM in a Raspberry Pi: the CPU needs the system bus only for ports. Blocks of
+   more than 40 bytes go by DMA, 4096 at most, and the KES keeps the bus for the whole block (KES manual, 3.1.8 and jumpers as delivered).
+   One byte takes 5 clocks of 271 ns, plus one for each 271 ns that the memory needs beyond about 200 ns */
+static struct { u32 a[0x10000]; u8 v[0x10000]; int on, n, done, end, left, write; i64 start, stop; double tb; } blk;
+static struct { int blocks, waits, lost; i64 longest, wait; } bus;
+
 static void dma_write(u32 a, u8 v)      /* the KES writes bytes */
 {
     a &= 0xFFFFF;
+    if (blk.on) { if (blk.n < 0x10000) { blk.a[blk.n] = a; blk.v[blk.n++] = v; } return; }
     if (a < ram_top && ram_there(a))
         ram_write(a, v, 0);
 }
@@ -1710,6 +1718,38 @@ static void kfw_picture(const char *name)       /* 640 x 400 points, first plane
     fclose(f);
 }
 
+static void kes_block(void)             /* starts the next block of the transfer, or the end of the command */
+{
+    int n = blk.left > 4096 ? 4096 : blk.left;
+    blk.left -= n;
+    blk.end = blk.done + n;
+    blk.start = now();
+    blk.stop = now() + (i64)(n * blk.tb);
+    bus.blocks++;
+    if (blk.stop - blk.start > bus.longest) bus.longest = blk.stop - blk.start;
+}
+
+static void kes_bytes(void)             /* writes the bytes that are due */
+{
+    int due = now() >= blk.stop ? blk.end : blk.end - (int)((blk.stop - now()) / blk.tb) - 1;
+    for (; blk.done < due; blk.done++) if (blk.write) {
+        u32 a = blk.a[blk.done];
+        if (a < ram_top && ram_there(a)) ram_write(a, blk.v[blk.done], 0);
+    }
+}
+
+static int bus_wait(void)               /* the CPU wants a port on the system bus. 1: the time-out of the ZVE ends the cycle without an answer */
+{
+    i64 t = now(), w = blk.stop - t;
+    if (t < blk.start || w <= 0) return 0;
+    bus.waits++;
+    if (w > bus.wait) bus.wait = w;
+    if (w < 10 * MS) { skip_to(blk.stop); return 0; }
+    skip_to(t + 10 * MS);
+    bus.lost++;
+    return 1;
+}
+
 static double kes_program(u16 pc, u16 seg)      /* returns its time in ms, negative: it does not end */
 {
     u32 a = ((u32)seg << 4) + pc;
@@ -1723,6 +1763,7 @@ static double kes_program(u16 pc, u16 seg)      /* returns its time in ms, negat
 
 static void kes_command(void)
 {
+    blk.end = blk.left = 0;
     kes.cib = far_ptr(kes.ccb + 2) - 4;
     u32 iopb = far_ptr(kes.cib + 8), buf = far_ptr(iopb + 18), count = m16(iopb + 22), done = 0;
     int unit = mem[iopb + 10], func = mem[iopb + 11], u = unit & 3, dev = mem[iopb + 8], error = 0;
@@ -1733,6 +1774,8 @@ static void kes_command(void)
         printf("%8.3f s KES: function %02X unit %02X device %02X modifier %04X cylinder %d head %d sector %d count %u to %05X\n", now() / 1e12, func, unit, dev,
                m16(iopb + 12), m16(iopb + 14), mem[iopb + 16], mem[iopb + 17], count, buf);
     if (func == 0 && u == 0 && (dev == 0xFF || dev == 3)) done = 0xFF10FF10;     /* versions of the firmware: KES 1.0, no second channel, AFS 1.0, no AFP */
+    blk.n = blk.done = 0;
+    blk.on = opt.kes_bus && ((func == 4 && count > 40) || (func == 0x0E && count > 40 && !mem[iopb + 16]));
     if (dev != 0 && dev != 1 && dev != 3) error = 0x0800;
     else switch (func) {
     case 0x00:
@@ -1796,12 +1839,21 @@ static void kes_command(void)
         break;
     default: error = 0x0800;
     }
+    blk.write = blk.on;
+    blk.on = 0;
     if (func != 1) { memset(kes.err, 0, 12); kes.err[0] = error; kes.err[1] = error >> 8; }
     for (int i = 0; i < 4; i++) dma_write(iopb + 4 + i, done >> 8 * i);
     kes.seek = func == 8 && !(error & 0x4800) ? 0x0A | u << 4 | (error ? 0xC0 : 0) : 0;     /* a second message tells the end of the movement */
     if (kes.seek) error = 0;
     kes.status = 1 | (dev ? 8 : 0) | u << 4 | (error ? 0xC0 : 0);
     kes.phase = 2;
+    if (opt.kes_bus && done > 40 && (func == 4 || func == 6 || func == 0x0E)) {
+        int wait = opt.kes_bus > 200 ? (int)((opt.kes_bus - 200) / 271.27 + 0.999) : 0;
+        blk.tb = (5 + wait) * 271270.;
+        blk.left = done;
+        kes.phase = 9;
+        if (func != 0x0E) ms = opt.kes_op + opt.kes_sector * ((done > 4096 ? 4096 : done) / 128 + 1);
+    }
     kes_at(ms);
 }
 
@@ -1827,6 +1879,13 @@ static void kes_run(void)
     if (kes.phase == 7) return;
     if (!kes.phase || now() < kes.due) { if (kes.phase) event_at(kes.due); return; }
     switch (kes.phase) {
+    case 9:                                                             /* blocks on the system bus */
+        if (blk.done == blk.end && blk.left) kes_block();
+        else if (blk.done < blk.end) kes_bytes();
+        if (blk.done < blk.end) kes_at(blk.tb / 1e9);
+        else if (blk.left) kes_at(opt.kes_sector * (blk.left > 4096 ? 32 : blk.left / 128 + 1));
+        else { kes.phase = 2; kes_at(0.1); }
+        return;
     case 1: kes.ready = 1; kes.phase = 0; break;
     case 2:
         if (mem[kes.cib + 3]) { kes_at(0.01); return; }                 /* waits for the semaphore */
@@ -1865,6 +1924,7 @@ static void kes_out(u8 v)
     if (v == 2) {
         if (!kes.reset) kes.reset_at = now();
         kes.reset = 1; kes.phase = kes.ca = kes.ready = 0;
+        blk.stop = blk.left = 0;
         irq(5, 0);
     }
     else if (v == 0) {
@@ -2325,6 +2385,7 @@ static void out8(u16 p, u8 v)
         }
         return;
     }
+    if (blk.stop && (p & 0xFF00) != 0xE000 && bus_wait()) return;
     if ((p == 0x100 || p == 0x101) && opt.kes) {                        /* 0101: channel 2, only its reset has an effect */
         clk += fast ? 4 : 1;
         if (p == 0x100 || v != 1) kes_out(v);
@@ -2352,6 +2413,7 @@ static u8 in_port(u16 p)
         default: return usart_in(n & 1);
         }
     }
+    if (blk.stop && (p & 0xFF00) != 0xE000 && bus_wait()) return 0xFF;
     if ((p == 0x200 || p == 0x202) && opt.kgs) return kgs_in(p >> 1 & 1);
     if (per_card(p, 0)) {                                               /* 0F: no error; two cards at one address pull lines to 0 */
         u8 v = 0x0F;
@@ -2507,6 +2569,7 @@ static void usage(void)
          "  --kes-op --kes-sector --kes-poll MS   time of a command, per 128 bytes, and of the drive check behind it\n"
          "  --kes-pulse NS         shortest reset pulse that the KES accepts\n"
          "  --busy-ff              the KES sets BUSY = FF at the start of a command\n"
+         "  --kes-bus NS           RAM on the planned card: it answers the KES after NS, the KES keeps the bus for a block, ports wait\n"
          "  --kes-forget           start commands that come while the KES is busy are lost\n"
          "  --ide-ready0 --ide-ready1 MS   time from the end of the IDE reset to BSY = 0\n"
          "  --kgs-start MS         self test of the terminal card\n"
@@ -2547,7 +2610,7 @@ int main(int argc, char **argv)
         struct { const char *name; double *to; } num[] = {
             { "--slow", &opt.slow }, { "--fast", &opt.fast }, { "--seconds", &opt.seconds }, { "--kes-start", &opt.kes_start }, { "--kes-first", &opt.kes_first },
             { "--kes-busy", &opt.kes_busy },
-            { "--kes-int", &opt.kes_int }, { "--kes-op", &opt.kes_op }, { "--kes-sector", &opt.kes_sector }, { "--kes-poll", &opt.kes_poll }, { "--kes-pulse", &opt.kes_pulse },
+            { "--kes-int", &opt.kes_int }, { "--kes-op", &opt.kes_op }, { "--kes-sector", &opt.kes_sector }, { "--kes-poll", &opt.kes_poll }, { "--kes-bus", &opt.kes_bus }, { "--kes-pulse", &opt.kes_pulse },
             { "--ide-ready0", &opt.ide_ready[0] }, { "--ide-ready1", &opt.ide_ready[1] }, { "--kgs-start", &opt.kgs_start }, { "--break", &break_s },
             { "--cf-in", &cf_in }, { "--cf-out", &cf_out } };
         unsigned k;
@@ -2638,6 +2701,8 @@ int main(int argc, char **argv)
     if (on_i < on_n) printf("--- this text has not appeared: %s\n", on[on_i].text);
     printf("--- stopped at %.3f s: %s, %04X:%04X, %lld instructions, %s clock, commands lost by the KES: %d\n", now() / 1e12, why, s[CS], ip, (long long)insns,
            fast ? "fast" : "slow", kes.lost);
+    if (opt.kes_bus)
+        printf("--- bus: %d blocks of the KES, longest %.2f ms; %d ports waited, longest %.2f ms; %d ended by the time-out\n", bus.blocks, bus.longest / 1e9, bus.waits, bus.wait / 1e9, bus.lost);
     for (int i = 0; i <= scr.row; i++) printf("|%s|\n", page[i]);
     if (opt.kgs_picture) kfw_picture(opt.kgs_picture);
     if (opt.dump) {
