@@ -86,7 +86,7 @@ Always change all four. `v30ide.rom` is the complete image for the simulation. A
 
 ### What the screen shows
 
-Start without a floppy, times from the simulation, IDE devices as on the machine. The times are seconds after RESET; before 9 s the terminal card runs its own self test, so the first lines are stored and come together.
+Start without a floppy, times from the simulation, IDE devices as on the machine. The times are seconds after RESET; before 9 s the terminal card runs its own self test, so the first lines are stored and come together. The machine is slower: `A C T  SUCCESSFUL` comes 23.6 s and `BOOTING FROM :I0:` 28.8 s after RESET (measured on 2026-12-30), see the [simulation](../../sim/README.md) for the reasons.
 
 ```
  2.9  long tone. BREAK is possible until 6.5

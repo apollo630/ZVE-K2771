@@ -76,7 +76,7 @@ def linktest():
         block(930, y, 360, h, 'inner', t, l + ([T('27 MHz oscillator on the board', '27-MHz-Oszillator auf dem Board')] if y == 205 else [T('answer has to come within 10 ms', 'Antwort muss in 10 ms da sein')]), 14, 15)
     block(1115, 405, 175, 90, 'inner', T('Delay counter', 'Wartezeit-Zähler'), [T('longest wait', 'längste Wartezeit'), T('of every kind', 'jeder Art')], 14, 15)
     block(1115, 505, 175, 90, 'inner', T('Sign of life', 'Lebenszeichen'), [T('LED flashes when', 'LED blinkt, wenn'), T('Linux is missing', 'Linux fehlt')], 14, 15)
-    block(910, 630, 400, 70, 'inner', T('USB-C socket and programmer', 'USB-C-Buchse und Programmierer'), [T('supply and configuration of the FPGA', 'Versorgung und Konfiguration des FPGA')], 14, 15)
+    block(910, 630, 400, 70, 'inner', T('USB-C socket and programmer', 'USB-C-Buchse und Programmierer'), [T('first the program, then the supply', 'erst Programm laden, dann Versorgung')], 14, 15)
     # 23 lines
     rows = ((445, 'GPIO8–23', T('data D0–D15', 'Daten D0–D15'), '16', '<>'), (480, 'GPIO6, 7', T('read, write strobe', 'Lese-, Schreibimpuls'), '2', '>'),
             (515, 'GPIO4, 5', T('address A0, A1', 'Adresse A0, A1'), '2', '>'), (550, 'GPIO24–26', T('request, acknowledge', 'Anfrage, Quittung'), '3', '<>'))
@@ -88,8 +88,8 @@ def linktest():
     wire([(612, 590), (928, 590)], 'usb', 5, '')
     text(760, 582, T('GND, several wires', 'Masse, mehrere Adern'), 14)
     text(760, 407, T('short wires, about 10 cm', 'kurze Steckkabel, etwa 10 cm'), 14, color=DIM)
-    wire([(612, 665), (908, 665)], 'usb', 5)
-    text(760, 652, T('USB cable: +5 V, program', 'USB-Kabel: +5 V, Programm'), 14)
+    wire([(612, 665), (908, 665)], 'usb', 4, '>', '7 5')
+    text(760, 652, T('USB cable, only to load the program', 'USB-Kabel, nur zum Programmieren'), 14)
     # outside
     block(20, 165, 160, 105, 'ext', 'PC', ['Ubuntu 24.04', T('SSH, web page', 'SSH, Webseite')], 14, 16)
     wire([(180, 217), (228, 217)], 'usb', 4, '<>')
@@ -100,6 +100,8 @@ def linktest():
     wire([(180, 502), (228, 502)], 'pwr', 4)
     block(1370, 405, 170, 130, 'ext', T('Logic analyser', 'Logikanalysator'), [T('3 test signals,', '3 Messsignale,'), T('only if a fault', 'nur wenn ein Fehler'), T('is searched', 'gesucht wird')], 14, 16)
     wire([(1310, 470), (1368, 470)], 'v3', 3, '>', '7 5')
+    block(1370, 620, 170, 90, 'ext', T('USB charger', 'USB-Ladegerät'), [T('5 V, own supply', '5 V, eigene Ver-'), T('during the test', 'sorgung im Test')], 14, 16)
+    wire([(1368, 665), (1312, 665)], 'pwr', 4)
     # result and warnings
     block(40, 750, 730, 130, 'own', T('Passed when', 'Bestanden, wenn'), (), 15, 17, top=True)
     for i, s in enumerate((T('several hours of transfers without one error, Linux under full load', 'mehrere Stunden Übertragung ohne einen Fehler, Linux unter Volllast'),
@@ -110,7 +112,7 @@ def linktest():
     text(1170, 774, T('Attention', 'Achtung'), 17, weight=700, color='#c2571a')
     for i, s in enumerate((T('Never connect it to the ZVE or X1: its pins do not stand 5 V.', 'Nie mit ZVE oder X1 verbinden: Die Pins vertragen keine 5 V.'),
                            T('Pins 79–86 and both buttons (pins 3, 4) have 1.8 V: leave them open.', 'Pins 79–86 und beide Taster (Pins 3, 4) haben 1,8 V: nicht anschließen.'),
-                           T('Supply only over the USB cable, never a second supply.', 'Versorgung nur über das USB-Kabel, nie zusätzlich.'))):
+                           T('One USB cable: at the Raspberry Pi to load, at the charger to test.', 'Ein USB-Kabel: zum Programmieren am Raspberry Pi, im Test am Ladegerät.'))):
         text(824, 802 + i * 25, '• ' + s, 15, 'start')
     legend(40, 912, (('v3', T('signals 3.3 V', 'Signale 3,3 V'), 190), ('usb', T('USB, network, GND', 'USB, Netzwerk, Masse'), 230), ('pwr', T('supply', 'Versorgung'), 150)))
     text(1540, 917, T('Pin numbers of the Raspberry Pi are a draft, final in task C1.', 'GPIO-Nummern sind ein Entwurf, endgültig in Aufgabe C1.'), 14, 'end', DIM)
