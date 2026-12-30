@@ -16,7 +16,7 @@
 <text x="806.0" y="611.6" class="b" text-anchor="middle">ZVE, slot 3</text>
 <rect x="190.0" y="125.4" width="1078.0" height="17.6" rx="0" class="pcb"/>
 <rect x="190.0" y="143.0" width="1078.0" height="33.0" rx="0" class="zve"/>
-<text x="806.0" y="166.0" class="t" text-anchor="middle">solder pins of the KES, expected down to 36</text>
+<text x="806.0" y="166.0" class="t" text-anchor="middle">solder pins of the KES, down to 36 at most</text>
 <text x="806.0" y="117.4" class="b" text-anchor="middle">KES, slot 5</text>
 <rect x="162.5" y="393.8" width="27.5" height="220.0" rx="0" class="panel"/>
 <rect x="162.5" y="393.8" width="55.0" height="16.5" rx="0" class="panel"/>

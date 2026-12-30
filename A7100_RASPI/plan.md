@@ -861,13 +861,13 @@ Proposal of 2026-12-27, after Jens asked what exactly is too high and found the 
 | Its solder pins, shortened from about 2 to 1 mm | 32.9 | 33.9 |
 | Its microSD socket on the back, estimated | 32.9 | 34.4 |
 | Second memory chip on the back, only on some boards of revision 1.5, estimated | 32.9 | 33.9 |
-| Solder pins of the KES, expected | 36 | |
+| Solder pins of the KES (measured: below 3 mm) | 36 | |
 
   So there are **1.8 mm to the parts of the ZVE** and **2.1 mm to the KES**, only about 1.6 mm at the microSD socket. A foil between Raspberry Pi and KES is planned in any case.
 - **Lower side of the new card** ([review](review.md), point 8) [C]: the bent edge of the ZVE panel is connected to GND and ends at 16.0–16.5 mm, so solder pins of the usual length at the rear edge could touch it. Therefore: no pins below in the first 5 mm behind the panel, all other pins near the panel cut to 1 mm (measuring header, handle feet, brackets) or covered with an insulating foil. The counter board shows it in D3.
 - **Measurements of Jens (2026-12-27) [M], accuracy 0.5 mm:** upper edge of the ZVE panel 16.0 mm above the board on the left and 16.5 mm on the right (the middle cannot be measured); white resistor network 3 mm below this edge, so 13.0–13.5 mm high; metal collar of the Centronics connector 4.5 mm below the edge; solder pins of the ZVE at most 3 mm.
-  The KES is expected to have the same solder pins, which gives the 36 mm of the table. It is measured before the design (row 8).
-- **Panel closed at the bottom, two USB ports (proposal).** The bent upper edge of the ZVE panel reaches about 4 mm inwards, measured from its outer side (Jens, 2026-12-27, roughly measured [M]). The sockets stand behind it, so about 4.5 mm behind the outer side of the panel. This is true for RJ45, too: it is high enough above the edge, but its front is in one line with the USB sockets.
+  The KES has solder pins below 3 mm, too (measured on 2026-12-30, row 8), which gives the 36 mm of the table.
+- **Panel closed at the bottom, two USB ports (proposal).** The bent upper edge of the ZVE panel reaches 5.0 mm inwards, measured from its outer side (Jens, 2026-12-30 [M]). The sockets stand behind it, so about 5.5 mm behind the outer side of the panel. This is true for RJ45, too: it is high enough above the edge, but its front is in one line with the USB sockets.
   Only RJ45 and the two USB ports on the side of the KES get openings, larger than the plugs: about 17 × 16 mm for RJ45 and 35 × 12 mm for USB. Below the USB opening 6.5 mm of the panel remain, below RJ45 about 2 mm, above both 1.5 mm. A printer plug on the Centronics connector does not touch the USB plugs.
 - **RJ45 plug behind the panel** (question of Jens, 2026-12-27). The latch of a plug reaches [12.0–13.2 mm](https://www.ieee802.org/3/minutes/jul03/2003-066a_IEEE802-3_Liaison_rev1_att2.pdf) behind the edge where it locks in the socket. About 9–11 mm of it should stick out of the socket [C, estimate], so about 5 mm out of the panel. A user of a case with [about 3 mm](https://forums.pimoroni.com/t/considering-the-coupe-for-pi3-issues-with-ethernet-spring-clip/2147) has no problem with it.
   Sockets of this type are made with the [latch towards the board](https://www.taoglas.com/datasheets/TMJG4926HENL.pdf). If this is true for the Raspberry Pi 4B, the latch points up to the KES, whose panel has no connectors. To be checked: the network cable that will be used, plugged into any device; at least 8 mm of the latch must stick out, and the boot may be 16 × 15 mm at most (row 12).
@@ -894,7 +894,7 @@ Disadvantages:
 - USB-C is inside and stays free; two USB-A sockets are at the panel instead. It must not be connected to a supply or a PC while the card supplies the Raspberry Pi over the header.
 - The SD card can only be changed with the card out. Alternative: start from a USB stick.
 - Only two of the four USB ports can be used if the panel is closed at the bottom. One is used by the card reader, one stays free for a rescue stick or a WLAN stick.
-- The sockets are about 4.5 mm behind the outer side of the panel. Plugs are tried with the 1:1 print. The panel is fastened to the card by both handles and [two brackets](#shape-of-the-card-panel-and-socket-cable).
+- The sockets are about 5.5 mm behind the outer side of the panel. Plugs are tried with the 1:1 print. The panel is fastened to the card by both handles and [two brackets](#shape-of-the-card-panel-and-socket-cable).
 - The solder pins on the back of the Raspberry Pi must be shortened with a side cutter.
 
 | Item | EUR, estimated |

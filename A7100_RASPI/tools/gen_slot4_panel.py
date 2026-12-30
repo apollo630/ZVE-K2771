@@ -29,7 +29,7 @@ PI = 31.3                                # component side of the Raspberry Pi 4B
 STRIP = 16.0                             # depth of the card strip that carries the right handle and the panel
 BACK = 3.0                               # its sockets begin this far behind the panel, the bent edge of the ZVE panel ends at 2.5 (5.0 from its outer side)
 P3, P4, P5 = -3.8, 16.5, 36.8            # lower edges of the panels in slots 3 to 5; upper edge of the ZVE panel measured: 16.0-16.5
-KES = 36.0                               # expected end of the solder pins of the KES
+KES = 36.0                               # end of the solder pins of the KES, measured below 3 mm
 SBZ = 16.5                               # lower side of the socket board, the ZVE allows parts up to 13.5 mm
 out = []
 
@@ -251,7 +251,7 @@ def pi4():
     text(ax(56), az(-1.6) + 22, T('ZVE, slot 3', 'ZVE, Steckplatz 3'), 'b')
     sb(0, 39, 98, 1.6, 'pcb')
     sb(0, kes, 98, 3, 'zve')
-    text(ax(56), az(37) + 1, T('solder pins of the KES, expected down to 36', 'Lötstifte der KES, erwartet bis 36'), 't')
+    text(ax(56), az(37) + 1, T('solder pins of the KES, down to 36 at most', 'Lötstifte der KES, höchstens bis 36'), 't')
     text(ax(56), az(40.6) - 8, T('KES, slot 5', 'KES, Steckplatz 5'), 'b')
     sb(-2.5, P3, 2.5, 20, 'panel')
     sb(-2.5, P3 + 18.5, 5, 1.5, 'panel')
@@ -458,7 +458,7 @@ def plugs():
     text(ax(41), bz(13.5) + 6, T('highest part of the ZVE 13.5', 'höchstes Teil der ZVE 13,5'), 's', 'start')
     text(ax(41), bz(KES + .8) + 6, T('solder pins of the KES 36', 'Lötstifte der KES 36'), 's', 'start')
     text(40, bz(P3) + 40, T('Panel of the ZVE measured to 0.5 mm, its bent edge roughly. Position of the USB ports and latch of the RJ45 plug estimated.',
-                            'Slotblech der ZVE auf 0,5 mm gemessen, die umgebogene Kante grob. Lage der USB-Anschlüsse und der Rastnase geschätzt.'), 's', 'start')
+                            'Slotblech der ZVE auf 0,5 mm gemessen, die umgebogene Kante 5,0 mm tief. Lage der USB-Anschlüsse und der Rastnase geschätzt.'), 's', 'start')
     return bz(P3) + 60, 1360
 
 
@@ -541,9 +541,9 @@ def reader():
     text(ax(-2), az(66) + 5, T('rear wall of the cover', 'Rückwand des Deckels'), 't', 'end')
     line([(ax(14.5), az(66)), (ax(gap), az(66))], 'dim')
     line([(ax(14.5), az(46)), (ax(14.5), az(68))], 'lead')
-    text(ax(gap + 4), az(66) + 5, T('about 6 mm free (estimate)', 'etwa 6 mm frei (geschätzt)'), 't', 'start')
-    text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover about 20 to 23 mm. Reader: product pictures.',
-                            'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel etwa 20 bis 23 mm. Leser: Produktbilder.'), 's', 'start')
+    text(ax(gap + 4), az(66) + 5, T('about 5 mm free (measured)', 'etwa 5 mm frei (gemessen)'), 't', 'start')
+    text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover measured: 20 mm. Reader: product pictures.',
+                            'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel gemessen: 20 mm. Leser: Produktbilder.'), 's', 'start')
     return az(74) + 75, 1180
 
 
