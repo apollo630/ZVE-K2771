@@ -17,7 +17,7 @@ ALL, FAST, LATCHED = set(WAYS), {"ALL 15MHz", "ONE 15MHz"}, {"ALL SLOW", "ALL 15
 
 # Name, ROM, options, then for the timers 2-0 and 1-0: rows (ways) in which START, JUMP, STEP must have errors; the others
 # must have none. None = not checked. At last a size (regular expression) that must be under the most frequent ones. The sizes of
-# timer 1 vary by a few units, and which one is the most frequent depends on the moment of every reading
+# timer 1 vary by a few units, and which one is the most frequent depends on the moment of every reading, so also on the wait states
 NOTHING = [set(), set(), set()]
 SOME = "ALL"            # errors, but only in the rows ALL; in which of them, depends on the moments of the accesses
 LATCHES = "--pit-latches 3 "
@@ -28,7 +28,7 @@ CASES = [
     ("timer 2: bit 5 is wrong in 1 of 100 readings", NEW, LATCHES + "--pit-bit 2,5,0.01", [None, ALL, None], NOTHING, r"-32\*"),
     ("timer 1: bit 3 is wrong in 1 of 100 readings", NEW, LATCHES + "--pit-bit 1,3,0.01", NOTHING, [None, ALL, None], r"[+-]6[0-8]\*"),
     ("timer 2 loses 1 of 100 clocks", NEW, LATCHES + "--pit-slip 2,14", [None, set(), ALL], NOTHING, r"-15\*"),
-    ("timer 1 loses 1 of 100 clocks", NEW, LATCHES + "--pit-slip 1,14", NOTHING, [None, None, ALL], r"-17\*"),
+    ("timer 1 loses 1 of 100 clocks", NEW, LATCHES + "--pit-slip 1,14", NOTHING, [None, None, ALL], r"-1[3-9]\*"),
     ("1 of 100 accesses fails at 15 MHz", NEW, LATCHES + "--pit-noise 0.01,3", 3 * [FAST], 3 * [FAST], None),
 ]
 
