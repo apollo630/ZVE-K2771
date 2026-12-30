@@ -1,6 +1,6 @@
 # Raspberry Pi in the 8086 socket: assessment and draft plan
 
-Status (2026-12-28): **draft, planning only, nothing is to be developed yet** (Jens). Answers to the questions of Jens of 2026-12-28 are included: [reset without a wire](#reset-over-init-no-wire-to-the-zve), [measuring header](#measuring-with-all-cards-in-place), [panel](#making-the-panel), [switching off and updates](#switching-off-write-protection-updates), [more ports](#more-ports-later), [RUN LED](#run-led-as-bright-as-today), and to his 20 points of the afternoon: [ports](#ports), [settings](#settings-in-the-web-interface), [counter board](#counter-board), [contacts](#contacts-in-series-and-ground), [measurements](#to-be-measured-before-the-design). In the evening the whole plan was [checked critically a second time](#second-review-of-2026-12-28-the-expensive-card), above all the decisions about the expensive card. Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
+Status (2026-12-30): **plan accepted by Jens on 2026-12-30.** It starts with the [critical review (phase R)](#plan); phase A follows when its findings are settled and Jens has released it. Nothing is ordered or built yet. Answers to the questions of Jens of 2026-12-28 are included: [reset without a wire](#reset-over-init-no-wire-to-the-zve), [measuring header](#measuring-with-all-cards-in-place), [panel](#making-the-panel), [switching off and updates](#switching-off-write-protection-updates), [more ports](#more-ports-later), [RUN LED](#run-led-as-bright-as-today), and to his 20 points of the afternoon: [ports](#ports), [settings](#settings-in-the-web-interface), [counter board](#counter-board), [contacts](#contacts-in-series-and-ground), [measurements](#to-be-measured-before-the-design). In the evening the whole plan was [checked critically a second time](#second-review-of-2026-12-28-the-expensive-card), above all the decisions about the expensive card. New on 2026-12-30: [CPU for the tests](#cpu-for-the-tests-v30-not-8086) (ROM V2.6 does not run with an 8086), two [block diagrams](#block-diagrams), a cost estimate as a table for comparison with the real costs, and a [critical review](#plan) before the first phase. Jens has decided for possibility B of [reimplementation.md](reimplementation.md). Way since the evening of 2026-12-27: **one card** with a Raspberry Pi 4B, no separate test card, CF card over USB. What he has confirmed is listed under [open questions](#open-questions); the rest are proposals until these questions are answered.
 Marks: **[M]** measured on the machine, **[D]** data sheet or manual, **[C]** conclusion or estimate, not tested.
 
 ## Requirements of Jens (2026-12-27)
@@ -153,6 +153,18 @@ Question of Jens, 2026-12-28: can logical ports be added later (clock, network, 
 - **The scarce resource are the 28 GPIO pins:** about 23 for the FPGA, 2 for the console, 1 for the boot button, 2 for I²C. That is all of them, C1 has to confirm it. The I²C pins serve the clock chip, a port expander and the programming of the FPGA (see [FPGA pins](#fpga-pins-and-level-shifters)). Later hardware uses USB or free pins of the FPGA.
 - **Network:** the hardware is there, but MUTOS and SCP need own programs or a driver for it. The simplest start is a port for exchanging files.
 
+## Block diagrams
+
+Asked for by Jens on 2026-12-30, drawn with [`gen_block_diagrams.py`](pics/gen_block_diagrams.py). They are drafts: part numbers and numbers of lines are final after C1 and E1 to E3.
+
+**[Link test](#link-test-accessories) with the small FPGA board (B6):**
+
+![Block diagram of the link test](pics/block-linktest.svg)
+
+**Final card:**
+
+![Block diagram of the final card](pics/block-card.svg)
+
 ## Shape of the card, panel and socket cable
 
 ![The card with the Raspberry Pi 4B: section, view from above, panel](pics/pi4-on-card.svg)
@@ -218,7 +230,7 @@ Question of Jens, 2026-12-27.
 | **groups between GND wires** | **47 ohm** | **0.2–0.4 V** | below 0.1 V | 14–18 ns |
 
 - **Consequences for the design (D1, E2):** the order of the wires is chosen by us, not taken from the socket. `CLK` lies between two GND wires; `NMI` and the other control lines are separated from the bus; bus lines in groups of two or three between GND wires. Series resistors of 47 to 100 ohm (larger ones because of the [GND pins of the socket](#contacts-in-series-and-ground)), **only at the end that drives the line**: on the card for `/S0`–`/S2`, `A16`–`A19`, `/BHE` and `/LOCK`, on the socket board for `CLK`, `READY`, `RESET`, `INTR`, `NMI` and `/TEST`, at both ends 47 ohm for `AD0`–`AD15`. Level shifters with 3.3 V outputs and without needlessly fast edges.
-- Reflections are not critical: one clock lasts 203 ns. Only edges of `CLK` and `NMI` matter at every moment. `CLK` and `NMI` are checked with the oscilloscope with the original CPU at the end of the cable (D3), before the card is ordered.
+- Reflections are not critical: one clock lasts 203 ns. Only edges of `CLK` and `NMI` matter at every moment. `CLK` and `NMI` are checked with the oscilloscope with a real CPU at the end of the cable (D3), before the card is ordered.
 
 ## Speed and origin of the CPU emulation
 
@@ -281,11 +293,11 @@ Question of Jens, 2026-12-28: can the many sockets (CPU socket and two spare soc
 
 ![Cable test with the counter board, counter board from above, pull strap](pics/counter-board.svg)
 
-- **Purpose:** it takes the place of the new card before the expensive card is ordered (D3). The original 8086 sits on it, at the far end of the CPU cable, and the machine must run as before. This proves socket board, sockets and cable. At the same time it shows whether the mechanics of the card are right.
-- **Look:** a board with 2 layers in the exact outline of the later card (233 × 160 mm with the strip), with cut-out, holes for handles and brackets, X1, the 40-pin header of the Raspberry Pi and the plug of the CPU cable, all at their final positions. The 8086 sits in a 40-pin socket near the plug, where the level shifters of the card will be, so the lines have about the same length as later. Besides that series resistors as on the later card, capacitors, test points for `CLK`, `NMI`, `READY`, `RESET` and +5 V with GND beside them, a GND loop. No FPGA, no level shifters, no SMD parts, soldered by hand.
+- **Purpose:** it takes the place of the new card before the expensive card is ordered (D3). The V30 of the present ZVE sits on it, at the far end of the CPU cable, and the machine must run ([why not the 8086](#cpu-for-the-tests-v30-not-8086)). This proves socket board, sockets and cable. At the same time it shows whether the mechanics of the card are right.
+- **Look:** a board with 2 layers in the exact outline of the later card (233 × 160 mm with the strip), with cut-out, holes for handles and brackets, X1, the 40-pin header of the Raspberry Pi and the plug of the CPU cable, all at their final positions. The CPU sits in a 40-pin socket near the plug, where the level shifters of the card will be, so the lines have about the same length as later. Besides that series resistors as on the later card, capacitors, test points for `CLK`, `NMI`, `READY`, `RESET` and +5 V with GND beside them, a GND loop. No FPGA, no level shifters, no SMD parts, soldered by hand.
 - **X1:** it uses only +5 V, GND and the bridge `/BPRN`–`/BPRO`, so it cannot disturb the bus.
-- **+5 V for the 8086** (up to 340 mA at pin 40) comes from X1. The wire for +5 V in the CPU cable and its jumper, planned for the small counter board, are dropped. So no wire of the cable carries a supply, and nothing can be plugged wrongly.
-- `MN/MX` (pin 33) is connected to GND on the board. `QS0`, `QS1`, `/RD` and `RQ/GT1` stay open, `RQ/GT0` has a pull-up in the 8086.
+- **+5 V for the CPU** (an 8086 needs up to 340 mA at pin 40, the V30 is CMOS and needs less) comes from X1. The wire for +5 V in the CPU cable and its jumper, planned for the small counter board, are dropped. So no wire of the cable carries a supply, and nothing can be plugged wrongly.
+- `MN/MX` (pin 33) is connected to GND on the board. `QS0`, `QS1`, `/RD` and `RQ/GT1` stay open. `RQ/GT0` stays open, too: in the ZVE it only goes to the test connector X4, and the V30 runs there with it.
 - **Measuring:** in slot 4 the KES lies above the test points. They get angled pins, so that a lead can be plugged on before the KES is fitted. Whether the space is enough is checked in E5.
 - **It is not the test card that was dropped.** It tests only what cannot be repaired on the expensive card:
 
@@ -449,11 +461,11 @@ The whole plan was checked again at the request of Jens. Everything found is cor
 
 | Found | Correction |
 |---|---|
-| The card would have held the A7100 in reset until Linux runs. The KGS begins its self test of 9 s only after the reset, so both times would have added up | [Start](#recommendations): `/INIT` is not held, only the emulated CPU waits. Exception: test step 5 with the original 8086 |
+| The card would have held the A7100 in reset until Linux runs. The KGS begins its self test of 9 s only after the reset, so both times would have added up | [Start](#recommendations): `/INIT` is not held, only the emulated CPU waits. Exception: test step 5 with a real CPU in the socket |
 | **The link between Raspberry Pi and FPGA would have been tried for the first time on the finished card (250–350 EUR)** | New task B6: Raspberry Pi 4B and a small FPGA board (for example a Tang Nano 9K with 3.3 V pins, about 20–30 EUR [C]) with short wires on the table. Tested: protocol, speed, delays under load, KES requests while a CPU cycle waits. The breakout board with the final chip has all pins, but costs [about 111 GBP](https://uk.farnell.com/lattice-semiconductor/lcmxo2-7000he-b-evn/breakout-board-machxo2-fpga/dp/3770326) without VAT. Pin numbers and programming over I²C are only tested with the final chip (for I²C see the [second review](#second-review-of-2026-12-28-the-expensive-card)) |
 | 9 pins were missing in the count of the FPGA, 4 GPIO pins for its programming | [FPGA pins](#fpga-pins-and-level-shifters): port expander and programming over I²C |
 | The slow clock was only planned for G3, but the self test in F3 needs it: ROM V1.1 waits for the KGS by the length of its RAM test and stops with fatal error 4 on a fast CPU. V2.6 starts SCP in `emu.c` at 200 MHz | the brake is part of B1. The emulator starts with the slow clock after every reset |
-| In test step 5 the 8086 starts before the memory in the Raspberry Pi answers | [step 5](#tests-in-steps-instead-of-a-test-card): the card holds `/INIT` until then |
+| In test step 5 the CPU starts before the memory in the Raspberry Pi answers | [step 5](#tests-in-steps-instead-of-a-test-card): the card holds `/INIT` until then |
 | "No board before the list is complete" contradicted the free order of the phases | [list](#to-be-measured-before-the-design): rows named for each board |
 
 Checked without a finding: wires of the CPU cable (31 signals, 1 spare, 18 GND), the 40 channels of the measuring header, the table of heights, reset over `/INIT`, fill cycles for the RUN LED, sum of the costs.
@@ -486,6 +498,8 @@ Jens asked for another critical check of the whole plan, above all of the decisi
 | Price for one | **35.87 EUR** | 66.00 EUR |
 | Stock | 923 (Digi-Key), 120 (Verical, 39.12 EUR) | 47 (Mouser) |
 | Delivery to the warehouse | 8–18 working days | 10–20 working days |
+
+**The Gowin stays noted as an option** (Jens, 2026-12-30). Looked up again by him on that day: 66.44 EUR for one, 53.79 EUR each from ten pieces, stock 47, 10–20 working days, so nothing has changed. Three pieces cost about 92 EUR more than the MachXO2. A change is cheap only until the pin list of C1 is final; stock and price of both chips are compared again there.
 
 Comparison of the chips:
 
@@ -662,7 +676,7 @@ MUTOS has to write its buffers before every way of switching off or restarting, 
 Question of Jens, 2026-12-27. **Result: yes, the separate test card can be dropped.** With it the final layout would again be a second, untested board; with one card exactly that is tested which is used later. Conditions:
 
 1. **The Raspberry Pi 4B is there and measured before the layout** (row 11). Only about 2 mm are free above and below, and all its heights come from lists.
-2. **Socket board and cable are tested before the card is ordered:** the original 8086 runs at the far end of the cable, see [tests in steps](#tests-in-steps-instead-of-a-test-card).
+2. **Socket board and cable are tested before the card is ordered:** the V30 of the ZVE runs at the far end of the cable, see [tests in steps](#tests-in-steps-instead-of-a-test-card).
 3. **The FPGA design runs in the simulation of the ZVE** and the pin list is final before the schematic.
 4. **A second production run is accepted as a risk** (about 250–350 EUR; accepted by Jens on 2026-12-27). A test card with the FPGA would cost about the same in any case. The [sample of the card](#counter-board) (about 35–55 EUR) has to catch the faults that cannot be repaired.
 
@@ -835,14 +849,17 @@ Disadvantages:
 | [Counter board](#counter-board), sample of the card with its outline | 35–55 |
 | Card with cut-out, 2 of 5 fitted, 3 FPGAs | 280–380 |
 | Strip of the card for the right handle (looked up) | about 9 |
-| Raspberry Pi 4B with 1 GB ([44.20 EUR](https://geizhals.de/raspberry-pi-4-modell-b-a2081093.html), 2026-12-27) | 45–50 |
+| Raspberry Pi 4B with 1 GB. List price about 44 EUR, but not available at voelkner and Reichelt on 2026-12-30; other offers [62 EUR and more](https://geizhals.de/raspberry-pi-4-modell-b-a2081093.html) | 45–75 |
 | Connectors, cables, small parts | 50–70 |
 | Panel, [ordered](#making-the-panel) | 60–90 |
 | Small FPGA board for the [link test](#link-test-accessories), with wires | 25–35 |
 | Supply for the Raspberry Pi on the table, microSD card, USB stick | 25–40 |
 | Supply monitoring, I²C connector | 5–10 |
 | Card reader and extension | about 21 |
-| **Everything** | **about 595–820** |
+| Shipping of small orders (missing before 2026-12-30) | 15–30 |
+| **Everything** | **about 610–875** |
+
+The estimate with the basis of every price and the columns for the real costs is in a cost table outside of the repository. The sums here are rounded.
 
 The first plan with test card and CM4 card would have cost about 845–1160 EUR. If the card has a fault that cannot be repaired by hand, a second run costs about 280–380 EUR. This is the risk that takes the place of the test card.
 
@@ -916,13 +933,34 @@ Each step only starts when the one before is good. This order replaces the test 
 |---|---|---|
 | 1 | Speed of the emulation, start time, web interface, card reader | Raspberry Pi 4B alone on the table |
 | 2 | FPGA design together with the ZVE: self test of the ROM ends with GO | simulation only |
-| 3 | **Socket board and cable: the original 8086 runs at the far end of the 20 cm cable.** Levels and edges at `CLK` and `NMI`, mechanics, fitting and removing. Also outline, heights, +5 V and temperature of the Raspberry Pi in slot 4 | socket board, cable and [**counter board**](#counter-board) as a sample of the card, Raspberry Pi 4B |
+| 3 | **Socket board and cable: the V30 of the ZVE runs at the far end of the 20 cm cable, clock 4.9 MHz, ROM V2.6, SRAM card still in slot 2.** [Expected](#cpu-for-the-tests-v30-not-8086): everything GO except clock and IDE. Levels and edges at `CLK` and `NMI`, mechanics, fitting and removing. Also outline, heights, +5 V and temperature of the Raspberry Pi in slot 4 | socket board, cable and [**counter board**](#counter-board) as a sample of the card, Raspberry Pi 4B |
 | 4 | New card on the table: supplies one after the other, enable inputs High with an empty FPGA, programming of the FPGA, lines to the Raspberry Pi, [contact test](#rules-for-a-card-that-can-be-repaired) of every line | card, bench supply with current limit |
-| 5 | **Card only as memory card:** the original 8086 still works in its socket, the SRAM card is out. Checks X1, `/XACK`, byte and word accesses, the KES, and the [reset over `/INIT`](#reset-over-init-no-wire-to-the-zve). The 8086 starts before Linux is ready and finds no memory then, so in this step the card holds `/INIT` until the memory answers. Every answer must come within 10 ms, otherwise the time-out of the ZVE ends the cycle with wrong data | card in slot 4 |
+| 5 | **Card only as memory card:** the V30 works in the CPU socket of the ZVE, at 4.9 MHz as in step 3, the SRAM card is out. Checks X1, `/XACK`, byte and word accesses, the KES, and the [reset over `/INIT`](#reset-over-init-no-wire-to-the-zve). The CPU starts before Linux is ready and finds no memory then, so in this step the card holds `/INIT` until the memory answers. Every answer must come within 10 ms, otherwise the time-out of the ZVE ends the cycle with wrong data | card in slot 4 |
 | 6 | CPU emulated, self test of the ROM | CPU cable |
 | 7 | SCP and MUTOS from floppy, then DOM as a file, then the CF card | card reader |
 
-Step 1 also contains the [link test](#review-of-2026-12-28) with a small FPGA board. Step 5 separates faults of the bus from faults of the emulated CPU. The function can be switched off in the FPGA at any time, then the SRAM card and the original CPU work as before.
+Step 1 also contains the [link test](#review-of-2026-12-28) with a small FPGA board. Step 5 separates faults of the bus from faults of the emulated CPU. The function can be switched off in the FPGA at any time, then the SRAM card and a real CPU work as before (with ROM V2.6 this must be a V30).
+
+### CPU for the tests: V30, not 8086
+
+Objections of Jens, 2026-12-30. The earlier plan wanted to put the original 8086 back for D3 and F2. **That does not work: ROM V2.6 needs a V30.** Checked with [`emu.c`](../A7100_V30IDE/sim/README.md#fast-simulation-emuc), without IDE board, 992K on the SRAM card, CPU clock fixed at 4.9152 MHz:
+
+| CPU | ROM | Result in the simulation |
+|---|---|---|
+| 8086 | V2.6 | `INTEL 8086, A V30 IS NEEDED`, self test ends |
+| **V30** | **V2.6** | **runs. Only two lines are NOGO, both expected: `EXPECTED AT LEAST 7.50 MHz` (no clock switch any more) and `IDE` (piggyback board removed).** Floppies start from the monitor with `B` |
+| 8086 | V1.1 | ends with an error, because V1.1 does not accept 992K |
+| V30 | V1.1 | screen stays dark: the first test of the PIC only passes below 3.76 MHz |
+
+- **So the V30 of the ZVE is used in D3 and F2.** It has the pins of the 8086 and is there already. ROM V2.6 stays in the sockets, no EPROM is changed.
+- After G5 the ZVE without the new card runs only with a V30, or with an 8086, the EPROMs of V1.1 and the original memory cards.
+
+**Does the V30 run with the 8284?** (second objection of Jens.) The 8284 divides by 3, so `CLK` is High for only one third of the time; NEC recommends its own D71011 with one half.
+
+- At 4.9152 MHz the 8284 gives about 68 ns High and 136 ns Low. The slowest versions of the V20, which has the same timing as the V30, need [69 ns High at 5 MHz, 44 ns at 8 MHz and 39 ns at 10 MHz](https://www.vogons.org/viewtopic.php?p=1212705) (values quoted in a forum; the data sheet of the D70116HCZ-16 could not be opened). The V30 of the ZVE is made for 16 MHz. So it should run [C]; the short High time only matters near the rated clock. **Not proven.** Also open: `CLK` needs a higher High level than other inputs, to be compared in the data sheets (R3).
+- **Tried before anything is ordered (A7):** V30 stays in its socket, piggyback board out, 8284 into DLBG, `/LBADDRIN` and `/LBADROUT` bridged at the plug for CN1. The self test must appear with 4.92 MHz and the two NOGO lines above. Nothing is soldered, no cost. `CLK` is measured with the oscilloscope at the same time (High level, High time).
+- **If it does not run:** a D71011 with its own crystal of 9.8304 MHz on a small adapter socket in DLBG. It divides by 2, so `CLK` is 4.9152 MHz with equal halves. The piggyback board shows that the pins used are the same as at the 8284. The crystal pins 16 and 17 are not passed on to the ZVE. With the crystal of the ZVE it would be 7.37 MHz.
+- The new card does not need this: the FPGA only reads `CLK` and does not mind the ratio.
 
 ## Layers, layout and cost
 
@@ -974,7 +1012,7 @@ Afterwards the outlines are printed 1:1 and fitted, and the model of the socket 
 
 ## Open questions
 
-Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation and is used over USB, without a CF slot on the card. The DOM is removed. The SRAM card shall go. MachXO2 instead of a classic CPLD. One card with the Raspberry Pi 4B and no test card; a second production run is accepted as the risk. A network cable is enough, no WLAN. ROM V2.6 stays in the sockets, V1.1 is a file in Linux. On 2026-12-28: security updates run automatically; `RUN` stays as bright as today; the panel is ordered, the OPS panel stays original; the card has the strip for the right handle, which costs only about 9 EUR (looked up on 2026-12-28), so the aluminium angle is not needed; the counter board is a [sample of the card](#counter-board). The Raspberry Pi 4B is bought after the rough planning is finished, not before. 8284, 74S08, 8086 and a logic analyser with 40 channels are there.
+Answered by Jens on 2026-12-27: the card goes into slot 4. KES and Gotek stay in use. The CF card must be changeable during operation and is used over USB, without a CF slot on the card. The DOM is removed. The SRAM card shall go. MachXO2 instead of a classic CPLD. One card with the Raspberry Pi 4B and no test card; a second production run is accepted as the risk. A network cable is enough, no WLAN. ROM V2.6 stays in the sockets, V1.1 is a file in Linux. On 2026-12-28: security updates run automatically; `RUN` stays as bright as today; the panel is ordered, the OPS panel stays original; the card has the strip for the right handle, which costs only about 9 EUR (looked up on 2026-12-28), so the aluminium angle is not needed; the counter board is a [sample of the card](#counter-board). The Raspberry Pi 4B is bought after the rough planning is finished, not before. 8284, 74S08, V30, 8086 and a logic analyser with 40 channels are there.
 
 No question is open for the rough planning. The [measurements](#to-be-measured-before-the-design) are part of phase A.
 
@@ -984,16 +1022,19 @@ No question is open for the rough planning. The [measurements](#to-be-measured-b
 
 ## Plan
 
-Each task fits into one thread. After each phase Jens decides about the next one. FPGA, schematic, layout and debugging: high effort; documentation and small programs: medium. **Nothing is started without the word of Jens.** **All orders are placed by Jens himself** (rule of 2026-12-28); Claude only prepares parts lists and production data. The actual costs are kept in a list in the German version of the plan.
+Each task fits into one thread. After each phase Jens decides about the next one. FPGA, schematic, layout and debugging: high effort; documentation and small programs: medium. **No phase is started without the word of Jens.** Plan accepted on 2026-12-30, so phase R comes next. **All orders are placed by Jens himself** (rule of 2026-12-28); Claude only prepares parts lists and production data. Estimate and actual costs are kept in one table outside of the repository, where Jens enters his purchases.
 
 | Phase | Tasks | Condition for the next phase |
 |---|---|---|
-| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS, and with the program in the EPROMs of the KES · A4 final [table of ports](#ports) and [settings](#settings-in-the-web-interface); also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine | design, KES solution and connectors are fixed |
+| **R Critical review** (wish of Jens, 2026-12-30), before anything begins | R1 requirements: every requirement and every decision has a task and a test · R2 **every state of the machine during the project as a complete machine**: which CPU, clock, ROM, memory, IDE, jumpers and cards, and what the self test must show; simulated where possible · R3 electrical: signals, levels, supplies, power-up order, with the data sheet of every chip open · R4 mechanics and list of measurements · R5 parts: in stock, lead time, price, compared with the cost table · R6 order of the tasks, what can be repaired, way back at every point | every finding is corrected or accepted by Jens, and he approves the plan in words |
+| **A Basics** | A1 requirements · A2 signals and bus cycles at the socket at 4.9 MHz · A3 access of the KES to the RAM of the Raspberry Pi: times, rules against a deadlock, checked in `emu.c` with SCP and MUTOS, and with the program in the EPROMs of the KES · A4 final [table of ports](#ports) and [settings](#settings-in-the-web-interface); also timer and PIC · A5 [list of measurements](#to-be-measured-before-the-design) filled in by Jens · A6 image of the DOM, reference values of the machine · A7 [V30 with the 8284](#cpu-for-the-tests-v30-not-8086) tried in the machine, only by plugging | design, KES solution and connectors are fixed |
 | **B Raspberry Pi alone** | B1 V30 core out of `emu.c` with a brake for the slow clock and an interface for debugger and console, tests with the recorded data of a V20 · B2 Raspberry Pi 4B bought and measured (row 11), speed and temperature · B3 Linux: read-only with two system areas, start time, clean and hard switching off · B4 web interface, first version, with [switching off and reset](#switching-on-off-and-reset) · B5 IDE controller with images; **reminder: measure rows 13 and 14, buy the [card reader](#reader-behind-the-housing-cover) with extension**, test of changing cards · B6 [link test](#review-of-2026-12-28) between Raspberry Pi and a small FPGA board, protocol from C1; Raspberry Pi 1B as JTAG tool | it is fast enough and fits, the link works |
 | **C FPGA in the simulation** | C1 final pin list with at least 8 free pins, protocol between Raspberry Pi and FPGA, stock of FPGA and level shifters · C2 read, write, READY, reset, data from before the clock edge · C3 interrupts, HALT, NMI, minimum distances, [fill cycles for the RUN LED](#run-led-as-bright-as-today) · C4 memory card on X1 with bytes and words, I/O answers, `/INT` lines, KES together with CPU accesses · C5 everything in the ZVE simulation, design also tried in the MachXO2-4000 · C6 directly after C1: trial layout of the card, placed and routed provisionally, to see whether it is feasible, before the socket board is ordered; its Gerber data give the first real price of the assembly | self test ends with GO in the simulation |
-| **D Socket board** | D1 schematic and layout of socket board and [counter board](#counter-board) (sample of the card, with the mechanics of E5), [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, original 8086 at the end of the cable, reference measurement, also of the RUN LED, mechanics, +5 V and temperature of the Raspberry Pi in slot 4 | the machine runs with the CPU at the end of the cable |
+| **D Socket board** | D1 schematic and layout of socket board and [counter board](#counter-board) (sample of the card, with the mechanics of E5), [order of the wires](#cpu-cable-type-reflections-crosstalk) · D2 model of cardboard or from a 3D printer, independent check, order by Jens · D3 ZVE back to 4.9 MHz by plugging, its [V30 at the end of the cable](#cpu-for-the-tests-v30-not-8086), ROM V2.6 and SRAM card stay, reference measurement, also of the RUN LED, mechanics, +5 V and temperature of the Raspberry Pi in slot 4 | the machine runs with the CPU at the end of the cable |
 | **E Card** | E1 to E3 follow the [rules for a card that can be repaired](#rules-for-a-card-that-can-be-repaired) · E1 schematic: supply, fuse, power-up order · E2 schematic: FPGA, level shifters, X1 with bridge `/BPRN`–`/BPRO`, slow lines and reserve pads, CPU cable · E3 schematic: Raspberry Pi, LED, reset over `/INIT`, clock chip, supply monitoring, I²C connector, headers, measuring header with buffers · E4 independent check of the schematic against the pin list and the SRAM card, netlist from KiCad in the simulation · E5 mechanics: outline, cut-out, panel, brackets, heatsink and air openings, 1:1 print fitted by Jens with the real Raspberry Pi (**before D1**, corrected after D3) · E6 layout · E7 independent check of the layout, netlist and lengths of the tracks in the simulation · E8 production data, comparison of manufacturers, order by Jens | order only if A to D are complete |
-| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi, contact test of every line · F2 memory card for the original 8086, then for the KES, SRAM card out · F3 CPU emulated, self test, RUN LED as bright as in D3 · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 · F7 panel: pattern of cardboard at the finished card, then order by Jens | MUTOS runs for several hours |
+| **F Start-up** | F1 on the table: supplies, programming, lines to the Raspberry Pi, contact test of every line · F2 memory card for the V30 in the socket of the ZVE, then for the KES, SRAM card out · F3 CPU emulated, self test, RUN LED as bright as in D3 · F4 SCP and MUTOS from floppy · F5 DOM as a file, CF card in the reader · F6 several hours of operation, temperature, measurements compared with D3 · F7 panel: pattern of cardboard at the finished card, then order by Jens | MUTOS runs for several hours |
 | **G System** | G1 automatic security updates with two system areas, self-test and fallback, rescue stick, [daily states](#daily-states-of-the-disk-image) of the image · G2 [configuration](#settings-in-the-web-interface): ROM, RAM size, images, time port with the program for MUTOS · G3 clock switch and speeds, final setting · G4 web interface complete: console, debugger, bus record, voltages and temperature · G5 last soldering that brings the ZVE back to its original state, nothing is soldered to it afterwards · G6 manual | – |
+
+**Phase R** is done in a new thread with high effort, which has not written the plan and looks for reasons why it fails, not for confirmation. Result: a list of findings with their weight, then the corrected plan. Reason: two reviews missed that ROM V2.6 stops with an 8086 (found by Jens on 2026-12-30), because they checked the parts of the plan but not each state of the machine as a whole. R2 is therefore the most important point.
 
 Phases B, C and D can be done in any order, with these exceptions: B6 needs the protocol of C1, and the socket board (D2) is ordered only after the trial layout C6. B2 and E5 also come before D1, because the counter board has the outline of the card, so the order is C1, C6, E5, D1, D2, D3. The card (E) needs all of them. Possible later: 8087, emulation of timer, PIC and PPI, network for MUTOS, floppies as files.
