@@ -1,6 +1,6 @@
 # Raspberry Pi card: critical review (phase R)
 
-Status (2026-12-30): review finished, findings passed on for correction of the [plan](raspi-adapter-plan.md). Phase A waits for the release by Jens. Nothing is ordered or built.
+Status (2026-12-30): review finished, all findings are worked into the [plan](raspi-adapter-plan.md). Phase A waits for the release by Jens. Nothing is ordered or built.
 Marks: **[S]** simulated on 2026-12-30, **[D]** document in the repository or data sheet, **[C]** conclusion or estimate, not tested.
 
 **Result: no finding overturns the plan. 11 points should be corrected before the task they belong to starts, the first two before phase A.**
