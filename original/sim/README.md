@@ -24,6 +24,7 @@ Needs Icarus Verilog 12 or newer and Python 3.
 | `cpu_bfm.v` | 8086 bus timing model (maximum mode); the tests call it instead of running code |
 | `backplane.v` | MMS16 bus with memory, I/O, slave PIC and second bus master; dual-port memory ZPS on X2; memory cards OPS with parity |
 | `tests.v` | self-checking tests, grouped by manual chapter |
+| `led_status.v` | shares of the raw CPU status and of the status latched for the RUN and HALT LED (call: first lines of the file) |
 | `coverage.py`, `coverage.txt` | which connections are confirmed by the tests |
 | `cosim.py`, `cosim.v` | original ROM (or other images with `--rom`) on the simulated board: Unicorn executes the instructions, every bus cycle runs on the board |
 | `peripherals.py` | the other devices of the A7100 for `cosim.py`: terminal card ABS or KGS, disk controller KES, keyboard |
