@@ -63,24 +63,28 @@ module U288(input p01, input p02, input p03, output p04, output p05, input p06, 
   reg clk2;                 // second half (CLK High) of the current T state seen
   initial begin t = 0; st = 7; clk2 = 0; end
   wire act = (s != 3'b111);               // HALT (011) gives ALE only
+  // The status may come after CLK has fallen, it only has to be valid 35 ns before CLK rises in T1 (data sheet: TSVCH).
+  // So T1 starts with the Low phase in which the status is active, and is taken over with the rising edge.
+  wire t1 = (t == 0) && act && !clk && !clk2;
   always @(negedge clk) begin
     clk2 <= 0;
     case (t)
-      0, 4: if (act) begin t <= 1; st <= s; end else t <= 0;
       1: t <= 2;
       2: t <= 3;
       3: if (s == 3'b111) t <= 4;
+      4: t <= 0;
     endcase
   end
-  always @(posedge clk) clk2 <= 1;
+  always @(posedge clk) begin clk2 <= 1; if (t == 0 && act) begin t <= 1; st <= s; end end
   wire rd = (st == 3'b000) || (st == 3'b001) || (st == 3'b100) || (st == 3'b101);
   wire wr = (st == 3'b010) || (st == 3'b110);
   wire inta = (st == 3'b000);
   // latched parts of the control signals
-  assign #(15) p05 = (t == 1) && !clk2;                                   // ALE
-  assign #(15) p17 = inta && (t == 1);                                    // MCE
+  assign #(15) p05 = t1;                                                  // ALE
+  assign #(15) p17 = (t1 && s == 3'b000) || (inta && t == 1);              // MCE
   reg dtr; initial dtr = 1;
-  always @(posedge clk) if (t == 1 && rd) dtr <= 0; else if (t == 4 || t == 0) dtr <= 1;
+  wire rd1 = (t == 0) && ((s == 3'b000) || (s == 3'b001) || (s == 3'b100) || (s == 3'b101));
+  always @(posedge clk) if (rd1) dtr <= 0; else if (t == 4 || t == 0) dtr <= 1;
   assign #(25) p04 = dtr;                                                 // DT/R
   // CEN and AEN enable DEN, too (data sheet: TCEVNV, TAEVNV): no data on the bus before the arbiter owns it
   wire den = cen && !aen_n && ((wr && ((t == 1 && clk2) || t == 2 || t == 3 || (t == 4 && !clk2))) ||
@@ -114,15 +118,15 @@ module U289(input p01, input p02, input p03, input p04, input p05, input p06, ou
   initial begin t = 0; want = 0; cyc = 0; own = 0; breq = 0; end
   initial #1000 if (p04 !== 1'b1 || p02 !== 1'b1) $display("U289: mode not modelled (RESB=%b IOB_N=%b)", p04, p02);
   // SYSB/RESB may glitch until T2, so it is evaluated in the CLK High phase of T2
-  always @(negedge clk or negedge init_n)
-    if (!init_n) t <= 0;
-    else if (act) begin if (t != 3) t <= t + 1; end
-    else t <= 0;
+  // The status only has to be valid 65 ns before CLK rises in T1 (data sheet: TSVCH), so T states are counted with that edge.
+  reg pas; initial pas = 1;                            // status was passive at the last falling edge
+  always @(negedge clk) pas <= !act;
   always @(posedge clk or negedge init_n)
-    if (!init_n) begin want <= 0; cyc <= 0; end
+    if (!init_n) begin t <= 0; want <= 0; cyc <= 0; end
     else begin
-      if (t == 2 && act) begin want <= (p03 === 1'b1); cyc <= (p03 === 1'b1); end
-      else if (!act) begin cyc <= 0; if (t == 0) want <= 0; end
+      t <= !act ? 0 : (t == 3) ? 3 : t + 1;
+      if (t == 1 && act) begin want <= (p03 === 1'b1); cyc <= (p03 === 1'b1); end
+      else if (!act) begin cyc <= 0; if (pas) want <= 0; end
     end
   wire others = (p12 === 1'b0) || (p09 !== 1'b0);     // somebody else asks for the bus
   always @(negedge bclk_n or negedge init_n)

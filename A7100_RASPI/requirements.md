@@ -1,6 +1,6 @@
 # Raspberry Pi card: requirements (task A1)
 
-Status (2026-12-30): **first complete version, waits for the approval of Jens.** Collected from the wishes and decisions of Jens since 2026-12-27 in the [plan](plan.md), sorted, and each one with a test. A change of a requirement is entered here first.
+Status (2026-12-30): **first complete version, approved by Jens on 2026-12-30.** Collected from the wishes and decisions of Jens since 2026-12-27 in the [plan](plan.md), sorted, and each one with a test. A change of a requirement is entered here first.
 "Test" names the task of the [plan](plan.md#plan) in which it is proved.
 
 ## Function

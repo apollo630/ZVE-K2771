@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1332 370" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="1332" height="370" fill="#ffffff"/><text x="10" y="20" font-size="14" font-weight="bold" fill="#222222">Interrupt acknowledge, two cycles, vector from the PIC of the ZVE</text>
+<line x1="144.0" y1="34" x2="144.0" y2="334" stroke="#d8d8d8"/>
+<text x="184.8" y="46" text-anchor="middle" fill="#555555">Ti</text>
+<line x1="225.6" y1="34" x2="225.6" y2="334" stroke="#d8d8d8"/>
+<text x="266.2" y="46" text-anchor="middle" fill="#555555">T1</text>
+<line x1="306.8" y1="34" x2="306.8" y2="334" stroke="#d8d8d8"/>
+<text x="347.4" y="46" text-anchor="middle" fill="#555555">T2</text>
+<line x1="388.0" y1="34" x2="388.0" y2="334" stroke="#d8d8d8"/>
+<text x="428.8" y="46" text-anchor="middle" fill="#555555">T3</text>
+<line x1="469.6" y1="34" x2="469.6" y2="334" stroke="#d8d8d8"/>
+<text x="510.2" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="550.8" y1="34" x2="550.8" y2="334" stroke="#d8d8d8"/>
+<text x="591.6" y="46" text-anchor="middle" fill="#555555">T4</text>
+<line x1="632.4" y1="34" x2="632.4" y2="334" stroke="#d8d8d8"/>
+<text x="673.0" y="46" text-anchor="middle" fill="#555555">Ti</text>
+<line x1="713.6" y1="34" x2="713.6" y2="334" stroke="#d8d8d8"/>
+<text x="754.2" y="46" text-anchor="middle" fill="#555555">Ti</text>
+<line x1="794.8" y1="34" x2="794.8" y2="334" stroke="#d8d8d8"/>
+<text x="835.6" y="46" text-anchor="middle" fill="#555555">Ti</text>
+<line x1="876.4" y1="34" x2="876.4" y2="334" stroke="#d8d8d8"/>
+<text x="917.0" y="46" text-anchor="middle" fill="#555555">T1</text>
+<line x1="957.6" y1="34" x2="957.6" y2="334" stroke="#d8d8d8"/>
+<text x="998.4" y="46" text-anchor="middle" fill="#555555">T2</text>
+<line x1="1039.2" y1="34" x2="1039.2" y2="334" stroke="#d8d8d8"/>
+<text x="1079.8" y="46" text-anchor="middle" fill="#555555">T3</text>
+<line x1="1120.4" y1="34" x2="1120.4" y2="334" stroke="#d8d8d8"/>
+<text x="1161.0" y="46" text-anchor="middle" fill="#555555">Tw</text>
+<line x1="1201.6" y1="34" x2="1201.6" y2="334" stroke="#d8d8d8"/>
+<text x="1242.4" y="46" text-anchor="middle" fill="#555555">T4</text>
+<line x1="1283.2" y1="34" x2="1283.2" y2="334" stroke="#d8d8d8"/>
+<text x="1300.6" y="46" text-anchor="middle" fill="#555555">Ti</text>
+<text x="10" y="81" fill="#222222">CLK</text>
+<path d="M118.0 67H144.0V87H198.4V67H225.6V87H279.6V67H306.8V87H361.2V67H388.0V87H442.4V67H469.6V87H523.6V67H550.8V87H605.2V67H632.4V87H686.4V67H713.6V87H768.0V67H794.8V87H849.2V67H876.4V87H930.4V67H957.6V87H1012.0V67H1039.2V87H1093.2V67H1120.4V87H1174.8V67H1201.6V87H1256.0V67H1283.2V87H1318.0" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="10" y="115" fill="#2e8540">INTR</text>
+<path d="M118.0 101H442.8V121H1318.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="149" fill="#1f6fb4">/S2 /S1 /S0</text>
+<line x1="118.0" y1="135" x2="221.6" y2="135" stroke="#1f6fb4" stroke-width="2"/>
+<path d="M221.6 135L224.6 155H494.6L497.6 135" fill="none" stroke="#1f6fb4" stroke-width="2"/>
+<text x="359.6" y="150" text-anchor="middle" fill="#1f6fb4">0 0 0</text>
+<line x1="497.6" y1="135" x2="869.6" y2="135" stroke="#1f6fb4" stroke-width="2"/>
+<path d="M869.6 135L872.6 155H1146.6L1149.6 135" fill="none" stroke="#1f6fb4" stroke-width="2"/>
+<text x="1009.6" y="150" text-anchor="middle" fill="#1f6fb4">0 0 0</text>
+<line x1="1149.6" y1="135" x2="1318.0" y2="135" stroke="#1f6fb4" stroke-width="2"/>
+<text x="10" y="183" fill="#222222">AD0–AD15</text>
+<line x1="118.0" y1="179" x2="231.6" y2="179" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M231.6 179L235.6 169H308.8L312.8 179L308.8 189H235.6Z" fill="#2e854022" stroke="#2e8540" stroke-width="1.6"/>
+<text x="272.2" y="183" text-anchor="middle" fill="#2e8540"></text>
+<line x1="312.8" y1="179" x2="373.2" y2="179" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M373.2 179L377.2 169H558.8L562.8 179L558.8 189H377.2Z" fill="#2e854022" stroke="#2e8540" stroke-width="1.6"/>
+<text x="468.0" y="183" text-anchor="middle" fill="#2e8540"></text>
+<line x1="562.8" y1="179" x2="882.4" y2="179" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M882.4 179L886.4 169H959.6L963.6 179L959.6 189H886.4Z" fill="#2e854022" stroke="#2e8540" stroke-width="1.6"/>
+<text x="923.0" y="183" text-anchor="middle" fill="#2e8540"></text>
+<line x1="963.6" y1="179" x2="1024.0" y2="179" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M1024.0 179L1028.0 169H1209.6L1213.6 179L1209.6 189H1028.0Z" fill="#2e854022" stroke="#2e8540" stroke-width="1.6"/>
+<text x="1118.8" y="183" text-anchor="middle" fill="#2e8540">vector</text>
+<line x1="1213.6" y1="179" x2="1318.0" y2="179" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="10" y="217" fill="#1f6fb4">/LOCK</text>
+<path d="M118.0 203H329.6V223H981.6V203H1318.0" fill="none" stroke="#1f6fb4" stroke-width="2"/>
+<text x="10" y="251" fill="#2e8540">ALE</text>
+<path d="M118.0 257H231.6V237H285.6V257H882.4V237H936.4V257H1318.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="285" fill="#2e8540">/INTA (ZVE)</text>
+<path d="M118.0 271H314.8V291H558.8V271H965.6V291H1209.6V271H1318.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="319" fill="#2e8540">READY</text>
+<path d="M118.0 305H310.0V325H472.8V305H635.6V325H1123.6V305H1286.4V325H1318.0" fill="none" stroke="#2e8540" stroke-width="2"/>
+<text x="10" y="350" fill="#444444">blue: the card drives, green: the ZVE drives, dashed: nobody drives; short green parts: cascade address of the PIC</text>
+</svg>
