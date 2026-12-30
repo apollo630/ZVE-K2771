@@ -50,7 +50,7 @@ The logic is in [`clkctrl.pld`](gal/clkctrl.pld). Two parts of the ROM V1.1 need
 
 | Command | Result | Meaning |
 |---|---|---|
-| `I C8` | `DF` | bit 4 = 1: slow. Bit 5 = 0 because of the 1.5 kΩ of the [soft reset](../zve-changes.md#soft-reset-no-5) |
+| `I C8` | `DF` | bit 4 = 1: slow. Bit 5 = 0 because of the 1.5 kΩ of the [soft reset](../docs/zve-changes.md#soft-reset-no-5) |
 | `O CE,84` | | port A becomes an output. **The CPU runs at 15 MHz from here on**, because the 8255 clears its outputs with every mode word, so bit 4 = 0 |
 | `I C8` | `00` | confirms it: all outputs are 0 |
 | `O C8,0` or `O C8,10` | | 0 = fast, 10 = slow |
@@ -61,14 +61,14 @@ The logic is in [`clkctrl.pld`](gal/clkctrl.pld). Two parts of the ROM V1.1 need
 - The low digit is `F` only without a printer: bits 0–3 are its status lines.
 - **Write only 0 or 10 to C8.** Bit 5 (20) starts the soft reset.
 - The mode words also clear port C. In the monitor this changes nothing with the original jumpers: parity NMI is off there anyway, and the printer direction is fixed by a jumper, not by PC4.
-- After switching, `B` of the ROM V1.1 answers `No device ready`, because its floppy driver fails at 15 MHz. The [start floppy](../measure-floppy/README.md#start-floppy-for-15-mhz) boots a system at 15 MHz.
+- After switching, `B` of the ROM V1.1 answers `No device ready`, because its floppy driver fails at 15 MHz. The [start floppy](../../floppy-images/src/measure/README.md#start-floppy-for-15-mhz) boots a system at 15 MHz.
 - From BASIC under SCP 1700: `OUT 206,132` and `OUT 206,148` for 15 MHz; `OUT 206,132:OUT 200,16:OUT 206,148` for the slow clock. `PRINT INP(200)` shows 207 (fast) or 223 (slow).
   `FOR I=1 TO 20000:NEXT` takes 20 s with the slow clock and 6 s at 15 MHz. Reading and writing floppies works in SCP at 15 MHz.
 
 ### Address decoding
 
 - `/IDEVALID` contains `/IORC` or `/AIOWC`, so the IDE part stays silent in memory and INTA cycles, whatever is on the address lines. The reason is described in
-  [interrupt cycles and the IDE decoder](../zve-changes.md#interrupt-cycles-and-the-ide-decoder).
+  [interrupt cycles and the IDE decoder](../docs/zve-changes.md#interrupt-cycles-and-the-ide-decoder).
 - `/LBADROUT` moves the IDE range from the system bus to the local bus. Otherwise the system bus drivers would work against the IDE data buffers during a read.
 - Only AB12–AB15 are decoded, to keep it simple. The whole range E000–EFFF belongs to the IDE interface.
 - `/IDERESET` is made from `RESET` of the clock generator, because `/RESIN` of the ZVE is too weak to drive the cable.
@@ -104,4 +104,4 @@ IDE registers (`/CS1FX` = AB5, `/CS3FX` = AB4, DA0–DA2 = AB1–AB3), only even
 | `/IORC` | `/IO-RD`, EODI (8288) pin 13 |
 | `/AIOWC` | EODI (8288) pin 12, unused in the original |
 | `SELCLK` | EDDS (8255) pin 40, PA4 |
-| `IDE_LED` | X1:C11, see [zve-changes.md](../zve-changes.md#ide-led-no-7) |
+| `IDE_LED` | X1:C11, see [zve-changes.md](../docs/zve-changes.md#ide-led-no-7) |

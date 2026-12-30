@@ -208,7 +208,7 @@ The material describes the same card for the successor. Comparison with the netl
 
 ## Power supply and front panel (1.9.1, 1.9.2, p. 83–87)
 
-[Photo of the original front board](../pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE). [Schematic, draft](../front-board/README.md).
+[Photo of the original front board](../../front-board/pics/A7100-front-board.jpg) (LED block, RESET key, piezo loudspeaker, connector to the ZVE). [Schematic, draft](../../front-board/README.md).
 
 | Module | Output | Properties |
 |---|---|---|

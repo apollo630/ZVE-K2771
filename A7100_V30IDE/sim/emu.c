@@ -469,7 +469,7 @@ static void tone(void)
 #define MEM(rv, mv) (mod == 3 ? (rv) : (mv))
 
 /* A jump that is taken. clocks: with the fetch at the new address (4), as in the data sheet.
-   Measured with LOOP on the card (measure-floppy): a prefetch that has begun is finished, and then the fetch at the new address needs
+   Measured with LOOP on the card (floppy-images/src/measure): a prefetch that has begun is finished, and then the fetch at the new address needs
    six clocks to begin. So LOOP takes 16 clocks per turn with one wait state, and 21 with three or four. */
 static void jump(u16 to, int clocks)
 {

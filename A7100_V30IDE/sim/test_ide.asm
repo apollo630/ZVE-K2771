@@ -6,7 +6,7 @@
 ; Assembler: as86 (Ubuntu package bin86)
 
 PROGSEG     =   0x1000
-KESSEG      =   0xfd0d              ; kes_read of the ROM (far), as in ../cf-test-floppy/cftest.asm
+KESSEG      =   0xfd0d              ; kes_read of the ROM (far), as in ../../floppy-images/src/cf-test/cftest.asm
 KES_READ    =   0x0381
 CO_SEG      =   0xfffb              ; character output of the monitor (far)
 CO_OFF      =   0x0020
@@ -43,7 +43,7 @@ load:
         jb      load
         jmp     #PROGSEG:#main
 org 0x180
-        .ascii  "IDEWRITE  "        ; volume label, format as in ../cf-test-floppy/cftest.asm
+        .ascii  "IDEWRITE  "        ; volume label, format as in ../../floppy-images/src/cf-test/cftest.asm
         .byte   0x0f,5,0,1,0,0,0x0a,0,0,0,0,0,0,0,0,0,0,0
         .word   256
         .byte   0,0,0,0,0x30,0,0,0,0,0,0,0,0,0,0,0,0,0

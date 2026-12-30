@@ -31,11 +31,11 @@ def prepare():
     for f in SOURCES[:-1] + ["build/ports.vh", "prom_cwcl.hex"]:
         shutil.copy(os.path.join(SIM, f), os.path.join(BUILD, f))
     shutil.copy(os.path.join(HERE, "inta.v"), BUILD)
-    # the two inverters in front of ENCO pin 12 (../zve-changes.md, no. 4)
+    # the two inverters in front of ENCO pin 12 (../docs/zve-changes.md, no. 4)
     edit("build/board.v", [(".p11(F_INTA_ACK_n), .p12(LB_INTA)", ".p11(F_INTA_ACK_n), .p12(LB_INTA_DEL)"),
                            ("\nendmodule", "\n  wire lb_n, lb_d, LB_INTA_DEL;\n  assign #(10) lb_n = ~LB_INTA;\n  assign #(10) lb_d = ~lb_n;\n"
                             "  assign LB_INTA_DEL = tests.fix ? lb_d : LB_INTA;\nendmodule")])
-    # IDE decoder, READY and /LB-ADR of the piggyback board, earlier and present version (../zve-changes.md, divide error)
+    # IDE decoder, READY and /LB-ADR of the piggyback board, earlier and present version (../docs/zve-changes.md, divide error)
     edit("build/board.v", [(".p08(LB_ADR_n), .p09(LB_ZPS_REQ_n)", ".p08(LBADDRIN_n), .p09(LB_ZPS_REQ_n)"),
                            (".p21(RESET), .p22(READY)", ".p21(RESET), .p22(READY_IDE)"),
                            (".p11(IO_WT_n), .p12(), .p13(IO_RD_n)", ".p11(IO_WT_n), .p12(AIOWC_n), .p13(IO_RD_n)"),
