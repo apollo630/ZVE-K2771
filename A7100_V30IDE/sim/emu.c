@@ -60,7 +60,7 @@ static struct {
     .v30 = 1, .ide = 1, .idle_stop = 12, .slow = 3.6864, .fast = 15, .seconds = 120,
     .kes_start = 0.62, .kes_first = 0.48, .kes_busy = 0.017, .kes_int = 0.045, .kes_op = 0.6, .kes_sector = 1.2, .kes_poll = 0.3, .kes_pulse = 200,
     .ide_ready = { 1.5, 1.5 }, .kgs_start = 9000, .rom_waits = 1, .ram_waits = -1,
-    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .parity_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .pit_latches = 1, .ram_mix = 0.5, .irq_dead = -1, .fd_bad = -1, .fd_change = -1, .break_at = NEVER, .keys = "",
+    .per = { 0, 1, 2, 3 }, .ram_fault = -1, .parity_fault = -1, .ide_bad = -1, .kes = 1, .kgs = 1, .pit_dead = -1, .pit_lost = { -1 }, .pit_slip = -1, .pit_bit = { -1 }, .pit_latches = 1, .ram_mix = 0.1, .irq_dead = -1, .fd_bad = -1, .fd_change = -1, .break_at = NEVER, .keys = "",
 };
 
 /* ------------------------------------------------------------------ CPU state */
@@ -279,6 +279,9 @@ static void cycle(int w)
         clk = busfree;
     busfree = clk += 4 + w;
 }
+
+/* Ports of the IDE interface need no wait state, the ports on the ZVE one (captures on the machine at 15 MHz, 2026-12-30) */
+static int io_waits(u16 port) { return (port & 0xFF00) != 0xE000; }
 
 static u8 rd8(u16 seg, u16 off)
 {
@@ -509,12 +512,12 @@ static int string_op(int op, int w)     /* one step; returns the clocks per step
     case 0xAC: if (w) W(AX) = rd16(src, W(SI)); else AL = rd8(src, W(SI)); W(SI) += d; return 9;
     case 0xAE: alu(7, w ? W(AX) : AL, w ? rd16(s[ES], W(DI)) : rd8(s[ES], W(DI)), w); W(DI) += d; return 10;
     case 0x6C:
-        if (w) { cycle(1); mc++; u16 v = (W(DX) & 0xFF3F) == 0xE010 ? ide_data(0, 0) : (in8(W(DX)) | in8(W(DX) + 1) << 8); wr16(s[ES], W(DI), v); }
-        else { cycle(1); mc++; wr8(s[ES], W(DI), in8(W(DX))); }
+        if (w) { cycle(io_waits(W(DX))); mc++; u16 v = (W(DX) & 0xFF3F) == 0xE010 ? ide_data(0, 0) : (in8(W(DX)) | in8(W(DX) + 1) << 8); wr16(s[ES], W(DI), v); }
+        else { cycle(io_waits(W(DX))); mc++; wr8(s[ES], W(DI), in8(W(DX))); }
         W(DI) += d; return 8;
     default:
-        if (w) { u16 v = rd16(src, W(SI)); cycle(1); mc++; if ((W(DX) & 0xFF3F) == 0xE010) ide_data(1, v); else { out8(W(DX), v); out8(W(DX) + 1, v >> 8); } }
-        else { u8 v = rd8(src, W(SI)); cycle(1); mc++; out8(W(DX), v); }
+        if (w) { u16 v = rd16(src, W(SI)); cycle(io_waits(W(DX))); mc++; if ((W(DX) & 0xFF3F) == 0xE010) ide_data(1, v); else { out8(W(DX), v); out8(W(DX) + 1, v >> 8); } }
+        else { u8 v = rd8(src, W(SI)); cycle(io_waits(W(DX))); mc++; out8(W(DX), v); }
         W(SI) += d; return 8;
     }
 }
@@ -676,11 +679,11 @@ again:
     case 0xE4: case 0xE5: a = code(); goto input;
     case 0xEC: case 0xED: a = W(DX);
     input:
-        cycle(1); mc++; if (w) W(AX) = in16(a); else AL = in8(a); N(op < 0xE8 ? 9 : 8, op < 0xE8 ? 10 : 8); break;
+        cycle(io_waits(a)); mc++; if (w) W(AX) = in16(a); else AL = in8(a); N(op < 0xE8 ? 9 : 8, op < 0xE8 ? 10 : 8); break;
     case 0xE6: case 0xE7: a = code(); goto output;
     case 0xEE: case 0xEF: a = W(DX);
     output:
-        cycle(1); mc++; if (w) out16(a, W(AX)); else out8(a, AL); N(8, op < 0xE8 ? 10 : 8); break;
+        cycle(io_waits(a)); mc++; if (w) out16(a, W(AX)); else out8(a, AL); N(8, op < 0xE8 ? 10 : 8); break;
     case 0xE8: a = code16(); push(ip); jump(ip + a, opt.v30 ? 16 : 19); return;
     case 0xE9: a = code16(); jump(ip + a, opt.v30 ? 13 : 15); return;
     case 0xEA: a = code16(); s[CS] = code16(); jump(a, opt.v30 ? 15 : 15); return;
@@ -2052,7 +2055,7 @@ static u16 ide_data(int write, u16 v)
     if (cf_is(u, CF_SLOWDATA) && fast && ++card.n % 100 == 0) v ^= 0x0100;
     if (ide.pos == 256) {
         ide.status[u] = 0x50;
-        if (ide.left) { ide.left--; ide.ready[u] = now() + 100 * US; ide_sector(u); }
+        if (ide.left) { ide.left--; ide.ready[u] = now() + 2 * US; ide_sector(u); }
     }
     return v;
 }
@@ -2507,7 +2510,7 @@ static void usage(void)
          "  --kes-forget           start commands that come while the KES is busy are lost\n"
          "  --ide-ready0 --ide-ready1 MS   time from the end of the IDE reset to BSY = 0\n"
          "  --kgs-start MS         self test of the terminal card\n"
-         "  --ram-mix P            SRAM card at 15 MHz: part of the accesses with 4 wait states instead of 3, 0 to 1 (default 0.5)\n"
+         "  --ram-mix P            SRAM card at 15 MHz: part of the accesses with 4 wait states instead of 3, 0 to 1 (default 0.1, as captured on the machine)\n"
          "  --ram-waits N          wait states of the RAM (default: as measured and simulated for the clock)\n"
          "  --rom-slow --ram-slow N   fault: every N-th read at the fast clock gives wrong data\n"
          "  --ram-fault ADDRESS    fault: bit 0 of this byte is always 1; --ram-line N: address line N is always 0\n"
