@@ -2,7 +2,7 @@
 
 Planned reimplementation of the CPU side of the A7100: a card with a Raspberry Pi 4B and an FPGA takes over the CPU, the memory and the IDE devices. The ZVE K2771 goes back to its original state. The present hardware with the piggyback board is in [`../A7100_V30IDE/`](../A7100_V30IDE/README.md).
 
-**Status (2026-12-30): plan accepted by Jens and critically reviewed. Phase A (reference values and preparation) is running. Nothing is ordered or built yet.**
+**Status (2026-12-30): plan accepted by Jens and critically reviewed. Phase A is running: reference values (A6), access of the KES to the memory (A3) and the measurements (A5) are done, A1, A2 and A4 are open. Nothing is ordered or built yet.**
 
 | Path | Content |
 |---|---|

@@ -19,16 +19,17 @@ X0 = 60                                  # left margin
 W, H, D = 262.0, 20.0, 160.0             # panel width and height, depth of the card
 HOLES = (3.0, 258.9)                     # screws of the panel, 255.85 mm apart (standard for 6 U)
 HANDLES = (13.5, 231.0)                  # left ends of the handles, 17.5 mm wide
-WINDOW = (39.0, 112.5)                   # what the closed housing leaves open at slot 4
-SLOT = (112.8, 82.5)                     # slot of the panel for the measuring header (2 x 25 pins, 63.5 mm) and two GND loops, behind the housing cover
+WINDOW = (40.5, 111.5)                   # what the closed housing leaves open at slot 4: 71 mm measured, position from a photo
+SLOT = (127.0, 82.5)                     # slot of the panel for the measuring header (2 x 25 pins, 63.5 mm) and two GND loops, behind the housing cover
+RIBBON = (114.0, 10.0)                   # flat cable of the front board to X4 of the ZVE: left edge, width; lies on the panel of slot 4 (photo)
 CENTR, KBD = 77.8, 206.0                 # centres of the D-sub connectors of the ZVE
 SB = (170.0, 73.0, 28.0, 40.0)           # socket board: left, width, distance from the panel, depth
 ROWS = (31.0, 46.3)                      # pin rows of the CPU socket, distance from the panel
 PI = 31.3                                # component side of the Raspberry Pi 4B: card at 20.3, header 11.0
 STRIP = 16.0                             # depth of the card strip that carries the right handle and the panel
-BACK = 2.0                               # its sockets begin this far behind the panel, the bent edge of the ZVE panel ends at 1.5
+BACK = 3.0                               # its sockets begin this far behind the panel, the bent edge of the ZVE panel ends at 2.5 (5.0 from its outer side)
 P3, P4, P5 = -3.8, 16.5, 36.8            # lower edges of the panels in slots 3 to 5; upper edge of the ZVE panel measured: 16.0-16.5
-KES = 36.0                               # expected end of the solder pins of the KES
+KES = 36.0                               # end of the solder pins of the KES, measured below 3 mm
 SBZ = 16.5                               # lower side of the socket board, the ZVE allows parts up to 13.5 mm
 out = []
 
@@ -250,12 +251,12 @@ def pi4():
     text(ax(56), az(-1.6) + 22, T('ZVE, slot 3', 'ZVE, Steckplatz 3'), 'b')
     sb(0, 39, 98, 1.6, 'pcb')
     sb(0, kes, 98, 3, 'zve')
-    text(ax(56), az(37) + 1, T('solder pins of the KES, expected down to 36', 'Lötstifte der KES, erwartet bis 36'), 't')
+    text(ax(56), az(37) + 1, T('solder pins of the KES, down to 36 at most', 'Lötstifte der KES, höchstens bis 36'), 't')
     text(ax(56), az(40.6) - 8, T('KES, slot 5', 'KES, Steckplatz 5'), 'b')
     sb(-2.5, P3, 2.5, 20, 'panel')
-    sb(-2.5, P3 + 18.5, 4, 1.5, 'panel')
+    sb(-2.5, P3 + 18.5, 5, 1.5, 'panel')
     sb(-2.5, P5, 2.5, 42 - P5, 'panel')
-    sb(-2.5, P5, 4, 1.5, 'panel')
+    sb(-2.5, P5, 5, 1.5, 'panel')
     sb(-2.5, P4, 2.5, face - 8.3 - P4, 'panel')
     sb(-2.5, 35, 2.5, P4 + 20 - 35, 'panel')
     sb(28, card - 1.6, 70, 1.6, 'pcb')
@@ -304,7 +305,7 @@ def pi4():
     box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
     box(20, 112, 52, 24, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
     box(SLOT[0] + 1, 1, 63.5, 8, 'part', 3, T('measuring header', 'Messleiste'))
-    for x in (180, 190):                      # GND loops for the oscilloscope, one per channel
+    for x in (194.2, 204.2):                      # GND loops for the oscilloscope, one per channel
         box(x, 2, 3.5, 5, 'grip', 2)
     box(116, 12, 50, 8, 'part', 3, T('buffers', 'Puffer'))
     box(18, 45, 24, 24, 'part', 3, 'FPGA')
@@ -328,10 +329,10 @@ def pi4():
     for x in HANDLES:
         box(x + 2, 0, 13.5, 13, 'grip', 2)       # foot of the handle, screwed to the corner of the card
         out.append(f'<circle cx="{qx(x + 8.7):.1f}" cy="{qy(6.5):.1f}" r="{1.6 * k:.1f}" class="screw"/>')
-    for x in (104.2, 198):
+    for x in (104.2, 212):
         box(x, 0, 8, 8, 'grip')                 # metal brackets between card and panel
         out.append(f'<circle cx="{qx(x + 4):.1f}" cy="{qy(4):.1f}" r="{1.2 * k:.1f}" class="screw"/>')
-    text(qx(214), qy(12), T('strip of the card', 'Streifen der Karte'), 's')
+    text(qx(217), qy(11.5), T('strip of the card', 'Streifen der Karte'), 's')
     box(0, -2.5, W, 2.5, 'panel')
     box(left + 1.8, -2.5, 17, 2.5, 'cut')
     box(left + 20.2, -2.5, 35.5, 2.5, 'cut')
@@ -352,19 +353,21 @@ def pi4():
     for x in (21.5, 39.5):
         text(qx(left + x + 7.5), pz(face - 4), 'USB', 'w')
     rect(qx(40.5), pz(face - 3), 4 * k, 4 * k, 'grip', 3)
-    for x in (105, 108.3, 111.6):
+    for x in (103.5, 106.4, 109.3):
         out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(31.5):.1f}" r="{1.3 * k:.1f}" class="led"/>')
     line([(qx(42.5), pz(P4 + 20) - 6), (qx(42.5), pz(face - 3) - 1)], 'lead')
     text(qx(42.5), pz(P4 + 20) - 10, T('boot button', 'Boot-Taster'), 's')
-    line([(qx(108.3), pz(P4 + 20) - 6), (qx(108.3), pz(32.8) - 1)], 'lead')
-    text(qx(108.3), pz(P4 + 20) - 10, 'LEDs', 's')
+    line([(qx(106.4), pz(P4 + 20) - 6), (qx(106.4), pz(32.8) - 1)], 'lead')
+    text(qx(106.4), pz(P4 + 20) - 10, 'LEDs', 's')
+    rect(qx(RIBBON[0]), pz(P4 + 20), RIBBON[1] * k, H * k, 'ribbon')
+    text(qx(RIBBON[0] + 5), pz(P4) + 22, T('flat cable of the front board', 'Flachbandkabel der Frontplatte'), 's', 'start')
     rect(qx(SLOT[0]), pz(27), SLOT[1] * k, 7 * k, 'notch')
     for row in (22.2, 24.7):
         for i in range(25):
             out.append(f'<circle cx="{qx(SLOT[0] + 2.3 + 2.54 * i):.1f}" cy="{pz(row):.1f}" r="{.45 * k:.1f}" class="hole"/>')
-    for x in (180, 190):
+    for x in (194.2, 204.2):
         rect(qx(x), pz(25.2), 3.5 * k, 3.5 * k, 'grip', 4)
-    for x in (108.2, 202):
+    for x in (108.2, 216):
         out.append(f'<circle cx="{qx(x):.1f}" cy="{pz(24):.1f}" r="{1.3 * k:.1f}" class="screw"/>')
     text(qx(SLOT[0] + SLOT[1] / 2), pz(P4 + 20) - 10, T('slot with the measuring header', 'Schlitz mit der Messleiste'), 's')
     line([(qx(WINDOW[0]), pz(P4) + 8), (qx(WINDOW[0]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 18), (qx(WINDOW[1]), pz(P4) + 8)], 'dim')
@@ -428,9 +431,9 @@ def plugs():
     sb(0, .9, 13, 12.5, 'busx')
     sb(-8, 2.3, 8, 9.3, 'busx')
     sb(-2.5, P3, 2.5, 20, 'panel')
-    sb(-2.5, P3 + 18.5, 4, 1.5, 'panel')
+    sb(-2.5, P3 + 18.5, 5, 1.5, 'panel')
     sb(-2.5, P5, 2.5, 43 - P5, 'panel')
-    sb(-2.5, P5, 4, 1.5, 'panel')
+    sb(-2.5, P5, 5, 1.5, 'panel')
     sb(-2.5, P4, 2.5, PI - 8.3 - P4, 'panel')
     sb(-2.5, 35, 2.5, P4 + 20 - 35, 'panel')
     sb(28, 18.7, 12, 1.6, 'pcb')
@@ -455,7 +458,7 @@ def plugs():
     text(ax(41), bz(13.5) + 6, T('highest part of the ZVE 13.5', 'höchstes Teil der ZVE 13,5'), 's', 'start')
     text(ax(41), bz(KES + .8) + 6, T('solder pins of the KES 36', 'Lötstifte der KES 36'), 's', 'start')
     text(40, bz(P3) + 40, T('Panel of the ZVE measured to 0.5 mm, its bent edge roughly. Position of the USB ports and latch of the RJ45 plug estimated.',
-                            'Slotblech der ZVE auf 0,5 mm gemessen, die umgebogene Kante grob. Lage der USB-Anschlüsse und der Rastnase geschätzt.'), 's', 'start')
+                            'Slotblech der ZVE auf 0,5 mm gemessen, die umgebogene Kante 5,0 mm tief. Lage der USB-Anschlüsse und der Rastnase geschätzt.'), 's', 'start')
     return bz(P3) + 60, 1360
 
 
@@ -538,9 +541,9 @@ def reader():
     text(ax(-2), az(66) + 5, T('rear wall of the cover', 'Rückwand des Deckels'), 't', 'end')
     line([(ax(14.5), az(66)), (ax(gap), az(66))], 'dim')
     line([(ax(14.5), az(46)), (ax(14.5), az(68))], 'lead')
-    text(ax(gap + 4), az(66) + 5, T('about 6 mm free (estimate)', 'etwa 6 mm frei (geschätzt)'), 't', 'start')
-    text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover about 20 to 23 mm. Reader: product pictures.',
-                            'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel etwa 20 bis 23 mm. Leser: Produktbilder.'), 's', 'start')
+    text(ax(gap + 4), az(66) + 5, T('about 7 mm free', 'etwa 7 mm frei'), 't', 'start')
+    text(40, az(74) + 50, T('Taken from photos: positions about 3 mm, depth behind the cover measured: 20 mm. Reader: product pictures.',
+                            'Aus Fotos entnommen: Lage auf etwa 3 mm, Tiefe hinter dem Deckel gemessen: 20 mm. Leser: Produktbilder.'), 's', 'start')
     return az(74) + 75, 1180
 
 
@@ -551,7 +554,7 @@ CSS = '''text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1d2733}.t{font-si
 .card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
 .wire{fill:none;stroke:#8d9aa7;stroke-width:7}.wire2{fill:none;stroke:#7f8d9b;stroke-width:5}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
-.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.ribbon{fill:#f4f4f0;fill-opacity:.75;stroke:#77746a;stroke-width:1.2;stroke-dasharray:6 4}.spare{fill:#7d92a8;stroke:#28435e}
 .sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}
 .veil{fill:#3a4048;fill-opacity:.32;stroke:#1d2733;stroke-width:2}.wall{fill:#3a4048}.cardcf{fill:#f3c98b;stroke:#b4541a;stroke-width:2}.pif{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.88}.usb{fill:none;stroke:#2f6da3;stroke-width:10;stroke-linejoin:round}'''
 MARK = '<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs>'

@@ -4,7 +4,7 @@
 .card{fill:#dcebdc;stroke:#3a7a48;stroke-width:2}.pcb{fill:#5f9d6c;stroke:#2f6a3c}.ghost{fill:#dcebdc;stroke:#3a7a48;stroke-dasharray:6 4}.pin{fill:#a88b3a}
 .bus{fill:#6a6f75}.busx{fill:#e6e8ea;stroke:#6a6f75}.sock{fill:#fbeedb;fill-opacity:.92;stroke:#b4541a;stroke-width:2}.cab{fill:#cfd5db}.cpu{fill:#aebac6}
 .wire{fill:none;stroke:#8d9aa7;stroke-width:7}.wire2{fill:none;stroke:#7f8d9b;stroke-width:5}.arrow{fill:none;stroke:#b4541a;stroke-width:4;marker-end:url(#a)}.dim{fill:none;stroke:#b4541a;stroke-width:3}
-.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.spare{fill:#7d92a8;stroke:#28435e}
+.zve{fill:#f3f5f2;stroke:#9aa39a;stroke-width:1.5}.rail{fill:#9aa0a6}.bead{fill:#dd9a3a}.ribbon{fill:#f4f4f0;fill-opacity:.75;stroke:#77746a;stroke-width:1.2;stroke-dasharray:6 4}.spare{fill:#7d92a8;stroke:#28435e}
 .sock2{fill:#fbeedb;fill-opacity:.5;stroke:#b4541a;stroke-width:3}.limit{fill:none;stroke:#c0392b;stroke-width:2;stroke-dasharray:9 6}.tab{fill:none;stroke:#b4541a;stroke-width:9}.pi{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.93}.gap{fill:#77746a}.gapw{fill:#fff}.body{fill:none;stroke:#f0a060;stroke-width:3;stroke-dasharray:8 5}.bodyf{fill:#b4541a;fill-opacity:.16;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}.cut{fill:#fff;stroke:#b4541a;stroke-width:2;stroke-dasharray:8 5}
 .veil{fill:#3a4048;fill-opacity:.32;stroke:#1d2733;stroke-width:2}.wall{fill:#3a4048}.cardcf{fill:#f3c98b;stroke:#b4541a;stroke-width:2}.pif{fill:#cfe3f5;stroke:#2f6da3;stroke-width:2;fill-opacity:.88}.usb{fill:none;stroke:#2f6da3;stroke-width:10;stroke-linejoin:round}</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b4541a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
 <text x="40.0" y="36.0" class="h" text-anchor="start">1. From the rear</text>
@@ -38,23 +38,23 @@
 <rect x="580.0" y="1184.5" width="143.0" height="137.5" rx="0" class="busx"/>
 <rect x="492.0" y="1204.3" width="88.0" height="102.3" rx="0" class="busx"/>
 <rect x="552.5" y="1153.7" width="27.5" height="220.0" rx="0" class="panel"/>
-<rect x="552.5" y="1153.7" width="44.0" height="16.5" rx="0" class="panel"/>
+<rect x="552.5" y="1153.7" width="55.0" height="16.5" rx="0" class="panel"/>
 <rect x="552.5" y="858.9" width="27.5" height="68.2" rx="0" class="panel"/>
-<rect x="552.5" y="910.6" width="44.0" height="16.5" rx="0" class="panel"/>
+<rect x="552.5" y="910.6" width="55.0" height="16.5" rx="0" class="panel"/>
 <rect x="552.5" y="1078.9" width="27.5" height="71.5" rx="0" class="panel"/>
 <rect x="552.5" y="930.4" width="27.5" height="16.5" rx="0" class="panel"/>
 <rect x="888.0" y="1108.6" width="132.0" height="17.6" rx="0" class="pcb"/>
 <rect x="932.0" y="1015.1" width="88.0" height="93.5" rx="0" class="part"/>
 <rect x="932.0" y="987.6" width="88.0" height="27.5" rx="0" class="spare"/>
-<rect x="635.0" y="970.0" width="385.0" height="17.6" rx="0" class="pi"/>
+<rect x="646.0" y="970.0" width="374.0" height="17.6" rx="0" class="pi"/>
 <rect x="662.5" y="959.0" width="6.6" height="11.0" rx="0" class="pin"/>
 <rect x="717.5" y="959.0" width="6.6" height="11.0" rx="0" class="pin"/>
 <rect x="772.5" y="959.0" width="6.6" height="11.0" rx="0" class="pin"/>
 <rect x="970.5" y="959.0" width="6.6" height="11.0" rx="0" class="pin"/>
-<rect x="602.0" y="987.6" width="192.5" height="176.0" rx="2" class="con"/>
-<text x="697.7" y="1081.6" class="w" text-anchor="middle">USB socket</text>
-<rect x="360.0" y="988.1" width="242.0" height="86.9" rx="6" class="bodyf"/>
-<text x="453.5" y="1037.6" class="t" text-anchor="middle">USB plug</text>
+<rect x="613.0" y="987.6" width="192.5" height="176.0" rx="2" class="con"/>
+<text x="708.7" y="1081.6" class="w" text-anchor="middle">USB socket</text>
+<rect x="371.0" y="988.1" width="242.0" height="86.9" rx="6" class="bodyf"/>
+<text x="464.5" y="1037.6" class="t" text-anchor="middle">USB plug</text>
 <text x="1031.0" y="897.9" class="b" text-anchor="start">KES, slot 5</text>
 <text x="1031.0" y="984.8" class="b" text-anchor="start">Raspberry Pi 4B</text>
 <text x="1031.0" y="1067.3" class="b" text-anchor="start">header</text>
