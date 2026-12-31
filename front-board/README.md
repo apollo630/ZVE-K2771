@@ -17,7 +17,7 @@ Status 2026-12-31: **draft 6, some points measured** ([measured.txt](tracks/meas
 | `nc` at a pin | measured: not connected |
 | `GND` at D1.7, D9.1, D10.1 | not seen, taken from the pinout ([assumed.txt](tracks/assumed.txt)) |
 
-85 nets with 335 pins are drawn, D9.7 is not connected, 38 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
+86 nets with 335 pins are drawn, D9.7 is not connected, 38 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
 gates and flip-flops, whose tracks run below the ICs.
 
 - The board carries no reference numbers. The ones in the schematic were given for it, from top left to bottom right.
@@ -46,11 +46,12 @@ gates and flip-flops, whose tracks run below the ICs.
 - **Loudspeaker:** between 5P and the open collector output of the threshold switch D15, whose input is at X4:A13.
 - **Fan monitoring:** output pin 10 of the E355D clears the second flip-flop of D7 (pin 13), the one-shot 1 of D10 (pin 3), and is joined with the output of the 555 D9.
 - **`SET-DC-OFF`** (X4:A02) comes from the inverter D4 (pin 12), whose input pin 13 is also at D6.2.
-- **Tone:** `TONE` triggers the one-shot 1 of D10; its output `/Q` (pin 4) goes to R23; the track goes on below D15, probably to the input of the loudspeaker driver (not measured).
+- **Tone:** `TONE` triggers the one-shot 1 of D10; its output `/Q` (pin 4) goes to R23; the track goes on below D15, but not to its input (pin 2, measured). The other end is not known yet.
   The clock of the second flip-flop of D3 (pin 11) comes from the output Q of D7 (pin 5, measured).
 - **Monitoring of 5P:** Q2 with V1 and R6 drives the line named `5P-GOOD` here (R12 to GND, R9 and C34 to the threshold switch D11).
   The outputs of D11 and D13 are joined. The open collector output of D12 (input X4:A07) has the pull-up R14 (1.5 kΩ to 5P) and goes over C2 (1.5 µF)
   and R7 to the joint of Q2 and V1.
+- **X4:B08** is neither 5PH nor GND (measured). Its track runs below C30, C26 and D8 to the edge of C1 (1.5 µF), so probably over C1 to the joined outputs of D11 and D13.
 - **RESET key:** contact between GND and R19 (100 Ω, beside the loudspeaker). The other end of R19 is `/AUX-RESET`, X4:B02. **Measured**, and it
   agrees with the block diagram of the operating manual. So the key pulls down `/AUX-RESET` directly, without logic in between.
   A continuity tester stays silent through R19, therefore the key first seemed to have no contact to X4.

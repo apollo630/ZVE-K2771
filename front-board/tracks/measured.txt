@@ -45,3 +45,4 @@ D2.8 5PH
 D14.1 5P
 D15.1 5P
 # Measured as not joined: D6.12 and R30, D7, D9; D7.9 and D8.1, D8.7; 5PH and X4.B8, C6.2, C25.1, C26.1.
+# Measured as not joined: X4.B8 and GND; D10.4 and D15.2.
