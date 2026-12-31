@@ -1,3 +1,11 @@
-# Connections found with an ohmmeter or continuity tester: two pins per line, about 0 ohm between them.
+# Connections found with an ohmmeter or continuity tester: two pins per line, about 0 ohm between them. "nc" = no connection found.
 S1.1 R19.1
 R19.2 X4.B2
+D16.2 D6.11
+D16.4 S1.1
+X4.A8 D4.3
+X4.A8 D10.10
+R26.1 D4.4
+D9.4 D5.6
+D9.6 D9.2
+D9.7 nc
