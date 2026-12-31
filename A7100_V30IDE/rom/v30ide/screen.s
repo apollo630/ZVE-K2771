@@ -7,13 +7,28 @@
 ;==============================================================================
 
 ;------------------------------------------------------------------------------
-; Wait until the card is ready: IBF = 0. Without a card this ends with the fatal error 4
+; Wait until the card is ready: IBF = 0. Without a card this ends with the fatal error 4, after about T_SCREEN
+; A missing card looks ready, because an access without an answer reads 00 after its time-out. So the time of an access counts,
+; too: it is repeated for T_SCREEN, a card that answers later is accepted.
 ;------------------------------------------------------------------------------
 screen_wait:
+        mov     cx,#T_SCREEN/100
+
+screen_wait_next:
         mov     ax,#T_SCREEN
         mov     bl,#ABS_IBF
         call    screen_free
-        jnb     screen_wait_end
+        jb      screen_wait_failed
+        call    general_start
+        mov     dx,#ABS_STAT
+        in      al,dx
+        call    general_stop            ; CF = 0: 7 to 15 ms, the ZVE had to end the access
+        jb      screen_wait_end
+        mov     ax,#100
+        call    time_wait
+        loop    screen_wait_next
+
+screen_wait_failed:
         mov     al,#1                   ; one series of beeps
         br      fatal_screen
 

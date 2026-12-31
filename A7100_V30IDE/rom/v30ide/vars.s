@@ -8,6 +8,9 @@
 ;------------------------------------------------------------------------------
 ; Clock switch: bit 4 of port A of the PPI (SELCLK of the V30IDE board)
 ; 1 = slow, 3.6864 MHz; 0 = fast, 15 MHz. A resistor on the board keeps the level while port A is an input.
+; Only with the V30IDE board. On the original card bit 4 is an open input: writing has no effect, reading gives any value,
+; and port A as an output would drive against the status lines of the printer. So the ROM looks for the board first (board_find
+; in clock.s) and never makes port A an output without it.
 ; Bit 5 of port A starts the soft reset, bit 5 of port C switches the computer off (SET-DC-OFF): never set them.
 ;------------------------------------------------------------------------------
 PA_SLOW = 0x10
@@ -55,7 +58,7 @@ rom_fast = 0x0a6c               ; the same at 15 MHz, or of the last ROMCHECKSUM
 log_ptr = 0x0a74                ; end of the text in log_buf
 line_bad = 0x0a76               ; 1 = error in this line of the ACT
 test_bad = 0x0a77               ; 1 = error in this test of the ACT
-act_abort = 0x0a78              ; 1 = go to the monitor behind the PIC test (BREAK at the start, 8086)
+act_abort = 0x0a78              ; 1 = go to the monitor behind the PIC test (BREAK at the start)
 keyb_pulse = 0x0a79             ; 1 = the test loop of the USART test was the reset pulse for the keyboard
 ops_ports = 0x0a7a              ; bit n = 1: a card with the PER n (ports 00, 02, 40, 42)
 pic_loop = 0x0a7b               ; 1 = the PIC test is repeated until a key is pressed
@@ -75,7 +78,13 @@ time_still = 0x0a97             ; time.s: number of looks at timer 1 without a c
 boot_name = 0x0a98              ; name of the kernel, 14 characters in lower case, unused ones are 0
 ops_per = 0x0aa6                ; parity test: number of the PER of the cards 1 to 3, FF = unknown
 
+board = 0x0aa9                  ; what board_find has found:
+BOARD_THERE = 0x01              ; the V30IDE board
+BOARD_SWITCH = 0x02             ; its clock switch may be used: the CPU is a V30. An 8086 is too slow for 15 MHz
 boot_param = 0x0aaa             ; far pointer to the parameter of the boot command
+
+clk_short = 0x0aae              ; clock.s: number of shifts per instruction in the short run
+clk_long = 0x0aaf               ; the same in the long run
 
 clk_seen = 0x0ab0               ; ticks of the last measurement in which the timers disagreed, 3 words like clk_ticks
 clk_again = 0x0ab6              ; number of repetitions of the last measurement

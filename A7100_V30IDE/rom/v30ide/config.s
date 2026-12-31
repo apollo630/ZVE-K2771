@@ -1,7 +1,7 @@
 ;==============================================================================
 ; config.s - values that may be changed for a new version
 ;
-; A7100_V30IDE ROM (ZVE K2771.10 with NEC V30 and the V30IDE board)
+; A7100_V30IDE ROM (ZVE K2771.10 with NEC V30 or Intel 8086, with or without the V30IDE board)
 ; The title with version and date is in title.s.
 ;==============================================================================
 
@@ -40,5 +40,7 @@ CLOCK_PAUSE = 0x2000            ; the same between two measurements: about 12 ms
 ;------------------------------------------------------------------------------
 SLOW_MIN = 330                  ; 3.6864 MHz with the V30IDE board, 4.9152 MHz with the original clock generator
 SLOW_MAX = 540
+ORIGINAL_MIN = 430              ; the original clock generator, 4.9152 MHz, is between this value and SLOW_MAX. A ZVE with
+                                ; another clock has the V30IDE board
 FAST_MIN = 750                  ; 15 MHz, but any other fast clock is good, too: the ROM measures it and works with every value
 FAST_MAX = 50000                ; 500 MHz: near the limit of the measurement (clock.s), for a future CPU replacement

@@ -1,12 +1,55 @@
 ;==============================================================================
-; clock.s - clock of the CPU: switching, measuring, check at 15 MHz, command Q
+; clock.s - clock of the CPU: V30IDE board there?, switching, measuring, check at 15 MHz, command Q
 ;==============================================================================
 
 ;------------------------------------------------------------------------------
-; Switch the clock. Keep all registers, change the flags. The mode words for the PPI switch the NMI off; if it was on
+; Is the V30IDE board there, and may its clock switch be used? Out: [board], AX = slow clock, MHz * 100, [clk_bad]
+; The clock decides first: the board has 3.69 MHz, the original clock generator 4.92 MHz. With 4.92 MHz the board is only
+; there if its IDE interface answers. So a defective interface of the board is not taken for a missing one.
+; Nothing is written to port A before the board is found. If the timers are not good enough to know it, there is no board:
+; without a board, port A as an output would drive against the printer.
+; RESET selects the slow clock. The fast one is only possible here if a program has jumped to the start of the ROM.
+;------------------------------------------------------------------------------
+board_find:
+        mov     byte ptr [board],#0
+        call    clock_measure
+        test    byte ptr [clk_bad],#6
+        jne     board_find_end          ; fatal error 3 follows
+        cmp     ax,#ORIGINAL_MIN
+        jb      board_there
+        cmp     ax,#SLOW_MAX+1
+        jnb     board_there
+        cmp     byte ptr [clk_bad],#0
+        jne     board_find_end          ; timer 0 is defective, but ide_present needs it
+        push    ax
+        call    ide_present
+        jb      board_find_ide
+        call    ide_present             ; twice, because a single wrong access to the timer would look like an answer
+
+board_find_ide:
+        pop     ax
+        jb      board_find_end
+
+board_there:
+        mov     byte ptr [board],#BOARD_THERE
+        cmp     byte ptr [cpu_v30],#0
+        je      board_find_end
+        or      byte ptr [board],#BOARD_SWITCH
+        call    clock_test
+        jne     board_find_end
+        call    clock_slow
+        call    clock_measure
+
+board_find_end:
+        ret
+
+;------------------------------------------------------------------------------
+; Switch the clock, if there is a switch that may be used. Keep all registers, change the flags. The mode words for the PPI switch the NMI off; if it was on
 ; (command Q), it is switched on again.
 ;------------------------------------------------------------------------------
 clock_15mhz:
+        test    byte ptr [board],#BOARD_SWITCH
+        je      clock_no_switch
         push    ax
         in      al,#PPI_C
         mov     ah,al
@@ -18,6 +61,8 @@ clock_15mhz:
         jmp     clock_nmi
 
 clock_slow:
+        test    byte ptr [board],#BOARD_SWITCH
+        je      clock_no_switch
         push    ax
         in      al,#PPI_C
         mov     ah,al
@@ -30,14 +75,21 @@ clock_nmi:
 
 clock_nmi_off:
         pop     ax
+
+clock_no_switch:
         ret
 
 ;------------------------------------------------------------------------------
-; ZF = 1: the CPU runs at 15 MHz, ZF = 0: slow clock
+; ZF = 1: the CPU runs at 15 MHz, ZF = 0: slow clock, or a clock that cannot be switched. CF = 0
 ;------------------------------------------------------------------------------
 clock_test:
         push    ax
+        mov     al,#PA_SLOW
+        test    byte ptr [board],#BOARD_SWITCH
+        je      clock_test_bit
         in      al,#PPI_A
+
+clock_test_bit:
         test    al,#PA_SLOW
         pop     ax
         ret
@@ -335,19 +387,19 @@ fast_end:
 ; How long do 120,000 CPU clocks take? Out: [clk_ticks] for all three timers. Changes AX, BX, CX, DX, SI, DI
 ; The V30 needs 7 + n clocks to shift a register by n bits. 600 shifts by 255 need 120,000 clocks more than 600
 ; shifts by 55; everything else (loop, wait states, time to start and stop the timers) is the same in both runs.
-; Not for the 8086: it needs 4 clocks per bit, and the timers would overflow.
+; The 8086 needs 8 + 4 * n clocks, so the same difference comes from shifts by 55 and by 5. clock_shifts sets the numbers.
 ; Timer 2 is the baud rate generator: usart_init has to follow.
 ; Each timer is latched and read before the next one is latched. The 8253 on the card holds only one value at a time: if
 ; several timers are latched together, only the first one stands still, and the others can be wrong by 256 ticks and more.
 ; The delay between the timers is the same in both runs.
 ;------------------------------------------------------------------------------
 clock_count:
-        mov     cl,#55
+        mov     cl,[clk_short]
         call    clock_run
         push    bx
         push    si
         push    di
-        mov     cl,#255
+        mov     cl,[clk_long]
         call    clock_run
         pop     ax
         sub     di,ax
@@ -470,24 +522,28 @@ ENDIF
 
 ;------------------------------------------------------------------------------
 ; Monitor command Q (quartz): show and change the clock
-; Q shows it, QS switches to the slow clock, QF to the fast one (15 MHz). Not for an 8086: the measurement counts clocks
-; of the V30, and 15 MHz are too fast.
+; Q shows it, QS switches to the slow clock, QF to the fast one (15 MHz). QS and QF are unknown commands if there is no
+; clock switch, or if the CPU is an 8086.
 ;------------------------------------------------------------------------------
 cmd_q:
-        cmp     byte ptr [cpu_v30],#0
-        jne     cmd_q_v30
-        br      err_command
-
-cmd_q_v30:
         call    skip_blanks             ; DL = first character that is not a blank
         cmp     dl,#'S
-        jne     cmd_q_fast
+        je      cmd_q_switch
+        cmp     dl,#'F
+        jne     cmd_q_end
+
+cmd_q_switch:
+        test    byte ptr [board],#BOARD_SWITCH
+        jne     cmd_q_change
+        br      err_command
+
+cmd_q_change:
+        cmp     dl,#'F
+        je      cmd_q_fast
         call    clock_slow
         jmp     cmd_q_next
 
 cmd_q_fast:
-        cmp     dl,#'F
-        jne     cmd_q_end
         call    clock_15mhz
 
 cmd_q_next:

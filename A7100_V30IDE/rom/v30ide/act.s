@@ -7,7 +7,7 @@
 act_main:
         cmp     byte ptr [act_abort],#0
         je      act_main_pic
-        mov     byte ptr [act_key],#'A  ; BREAK or wrong CPU: as if the key "A" was pressed
+        mov     byte ptr [act_key],#'A  ; BREAK: as if the key "A" was pressed
 
 act_main_pic:
         mov     si,#txt_pic

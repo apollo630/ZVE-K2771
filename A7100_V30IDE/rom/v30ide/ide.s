@@ -153,8 +153,11 @@ ide_data:
         mov     dx,#IDE_DATA
         mov     cx,#256
         cld
-        rep
-        .byte   0x6d                    ; INSW, as86 knows it only for the 80186
+
+ide_data_word:                          ; no INSW, the 8086 does not have it
+        in      ax,dx
+        stosw
+        loop    ide_data_word
         clc
         ret
 

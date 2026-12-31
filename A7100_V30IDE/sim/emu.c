@@ -29,6 +29,7 @@ typedef int64_t i64;
 
 /* ------------------------------------------------------------------ options */
 static struct {
+    int original;                       /* no V30IDE board; PA4 is open and reads 0 (1) or 1 (2) */
     int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget, bus_retry;
     double slow, fast;                  /* clocks in MHz */
     double seconds;                     /* limit */
@@ -585,6 +586,11 @@ again:
         }
         goto done;
     }
+    if (!opt.v30 && (op == 0x0F || (op & 0xF0) == 0x60 || op == 0xC0 || op == 0xC1 || op == 0xC8 || op == 0xC9)) {
+        printf("!!! instruction %02X of the V30 on an 8086 at %04X:%04X\n", op, s[CS], ip - 1);
+        stop("instruction of the V30 on an 8086");
+        return;
+    }
     if (op >= 0x70 && op < 0x80) {
         int8_t d = code();
         int c = 0;
@@ -895,6 +901,7 @@ static int restart;                     /* 1: soft reset requested */
 static void port_a(void)                /* port A as output drives the clock switch and the soft reset */
 {
     if (ppi.mode & 0x10) return;
+    if (opt.original) { printf("!!! port A is an output without the V30IDE board, it drives against the printer\n"); return; }
     if (ppi.a & 0x20) { if (opt.restart) restart = 1; else stop("soft reset (PA5 = 1)"); return; }
     set_clock(!(ppi.a & 0x10));
 }
@@ -930,7 +937,7 @@ static u8 ppi_in(int p)
     switch (p) {
     case 0:
         if (!(ppi.mode & 0x10)) return ppi.a;
-        return (opt.plugs ? (ppi.b & 1) | (ppi.b >> 1 & 2) | (ppi.b >> 2 & 4) | (ppi.b >> 3 & 8) : 15) | (fast ? 0 : 0x10)
+        return (opt.plugs ? (ppi.b & 1) | (ppi.b >> 1 & 2) | (ppi.b >> 2 & 4) | (ppi.b >> 3 & 8) : 15) | (opt.original ? opt.original == 2 ? 0x10 : 0 : fast ? 0 : 0x10)
             | (zps.ctl & 2 && zps.ctl & 4 ? (zps.err & 1 ? 0 : 0x80) | (zps.err & 2 ? 0 : 0x40) : 0xC0);
     case 1: return ppi.b;
     case 2: return ppi.mode & 4 ? (ppi.c & 0xFC) | ppi.obf | ppi.intr : ppi.c;
@@ -2555,7 +2562,8 @@ static void usage(void)
          "                         Written sectors change only the memory, not the file\n"
          "  --save-hd0 --save-hd1 FILE   write the contents of the IDE device to FILE at the end\n"
          "  --no-ide               no piggyback IDE interface: accesses end with the bus time-out\n"
-         "  --keys TEXT            keys typed when the screen is quiet; _ = RETURN, ~ = wait 2 s, ^ = change the floppy in F3,\n"
+         "  --original 0|1         ZVE without the V30IDE board: no IDE interface, 4.9152 MHz, no clock switch; PA4 is open and reads 0 or 1\n"
+        "  --keys TEXT            keys typed when the screen is quiet; _ = RETURN, ~ = wait 2 s, ^ = change the floppy in F3,\n"
          "                         ! = BREAK\n"
          "  --on TEXT KEYS         keys typed after TEXT has appeared on the screen; can be repeated, in this order\n"
          "  --break S              BREAK key at this time\n"
@@ -2691,6 +2699,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--log-io")) { opt.io_log = atoi(v); i++; }
         else if (!strcmp(a, "--dump")) { opt.dump = v; i++; }
         else if (!strcmp(a, "--no-ide")) opt.ide = 0;
+        else if (!strcmp(a, "--original")) { opt.original = atoi(v) ? 2 : 1; opt.ide = 0; opt.slow = opt.fast = 4.9152; i++; }
         else if (!strcmp(a, "--8086")) opt.v30 = 0;
         else if (!strcmp(a, "--busy-ff")) opt.busy_ff = 1;
         else if (!strcmp(a, "--kes-forget")) opt.kes_forget = 1;
