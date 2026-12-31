@@ -2,7 +2,7 @@
 
 ROM for the ZVE K2771 with NEC V30 or Intel 8086, with or without the V30IDE board, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.5; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-31): V2.7 is finished in the simulation and has not run on a machine yet. V2.6 is in the EPROMs of the machine and stays there.** V2.7 also supports the 8086 and a ZVE without the V30IDE board, see [changes in V2.7](#changes-in-v27). Its first test is on a second card, a ZVE K2771.50 with its original 8086 ([steps](#first-test-of-v27)); the card is checked and holds V2.7, the start in the machine is the next step.
+**State (2026-12-31): V2.7 runs on a machine with an 8086 and the SRAM card, all tests GO, SCP starts. The test with an OPS is open. V2.6 is in the EPROMs of the V30IDE card and stays there.** V2.7 also supports the 8086 and a ZVE without the V30IDE board, see [changes in V2.7](#changes-in-v27). Its first test is on a second card, a ZVE K2771.50 with its original 8086 ([steps and results](#first-test-of-v27)). With V30, 15 MHz and IDE it only ran in the simulation.
 V2.6: all tests GO, also after a cold start; the timer error of V2.3 is gone ([results with the EPROMs](#results-with-the-eproms)). Before that it ran from the [test floppy](#test-floppy-the-rom-in-the-ram) without an error, like V2.0 and V2.2 to V2.4 ([results](#results-on-the-machine)): start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0).
 V2.6 reads the timers in the right order, see [changes in V2.4 to V2.6](#changes-in-v24-to-v26). V2.3 was in the EPROMs on 2026-12-25 and 26; V2.4 and V2.5 never were. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../../floppy-images/src/cf-test/README.md#results-on-the-machine-version-11)).
@@ -45,7 +45,7 @@ One ROM for the V30 and the 8086, for the card with the V30IDE board, for an unm
 
 With the V30IDE board and a V30 nothing changes: port A is an output for about 4 µs at the switch to 15 MHz, as in V2.6 and MUTOS.
 
-**MUTOS does not run with an 8086, whatever the ROM does:** its IDE driver looks for a V30 ([details](../../../docs/project-notes.md)).
+**MUTOS from the IDE device does not run with an 8086, whatever the ROM does:** the IDE driver in its kernel looks for a V30. The original MUTOS floppy runs with an 8086 (2026-12-31) ([details](../../../docs/project-notes.md)).
 
 ### Changes in V2.4 to V2.6
 
@@ -400,12 +400,15 @@ The [CF test floppy](../../../floppy-images/src/cf-test/README.md) tells more (`
 
 ### First test of V2.7
 
-On a second card, a ZVE K2771.50 out of a K8918 with sockets for the EPROMs, not modified, its original 8086 soldered (Jens, 2026-12-31). Nobody knows yet if this card works, so every step changes only one thing. The V30IDE card and its EPROMs stay as they are and are the way back.
+On a second card, a ZVE K2771.50 out of a K8918 with sockets for the EPROMs, not modified, its original 8086 soldered (Jens, 2026-12-31). Before the test nobody knew if this card works, so every step changes only one thing. The V30IDE card and its EPROMs stay as they are and are the way back.
 
 1. **On the table:** look at the card, +5 V and +12 V against GND without a short, compare the wire-wrap jumpers with [table 7-21](../../../original/sim/jumpers_K2771.10.txt). **Done on 2026-12-31:** no short, all jumpers as in the factory setting of the A7100. The EPROMs need no reading, their content is the K8918 ROM in [original/roms](../../../original/roms). V2.7 is in the sockets (AT28C64, 150 ns), numbers and direction are right.
 2. **V2.7 in the sockets, card in slot 3, SRAM card stays in slot 2** (order of Jens, 2026-12-31: nothing has to be changed on an OPS if the card is defective). Expected: `CPU 4.92 MHz … INTEL 8086`, `CLOCK SWITCH -` and `IDE -` with `NOT FITTED`, `RAM <= 992K` and everything else GO. `Q` shows about 4.92 MHz, `QS` and `QF` give `Bad Command`. SCP starts from the disk that is changed for this memory; the original one stops while loading, with every ROM.
+   **Good on 2026-12-31** (Jens, photo of 12:19): `CPU 4.91 MHz … INTEL 8086`, `CLOCK SWITCH` and `IDE` `NOT FITTED`, 992K, all other tests GO, SCP starts. The card and the ROM worked at the first start. The photo was taken without a disk, so all drives are `NOT READY` and the ACT ends with `NO DEVICE IS READY` and NOGO, as intended. The `-` in GENERAL is right (no free address with 992K).
+   4.91 instead of the 4.92 of the simulation is no error: the ROM calculates 225 × 65536 / ticks, for 4.9152 MHz this is 491.52, directly beside the limit of the rounding. One or two ticks of 30,000 (tolerance of the two crystals) make 491 of it.
+   `Q` shows 4.91 MHz, `QS` and `QF` give `Bad Command` (Jens, 12:23). The [hardware test floppy](../../../floppy-images/src/hardware-test/README.md#results-on-the-machine-version-12) finds no error, 6 tests are skipped as in the simulation (12:32). The original MUTOS floppy `ROOT1_G` starts from F0 and reports `mem = 878k` (12:35). Step 2 is complete.
 3. **V2.7 with one OPS** instead of the SRAM card (never both together), only if step 2 was good. The OPS must have the low front panel and the addresses 00000–3FFFF (X801–X810, X802–X809). Expected: also `PARITY-TEST` GO, SCP starts from its original floppy by itself.
-4. **V1.1 only if step 2 fails,** to separate an error of the card from an error of the new ROM. With the SRAM card `USART/TIMER`, `KEYBOARD`, `ABS or KGS/ABG`, `PIC` and `ROMCHECKSUM` must be GO, then `Bad RAM` is normal. With the OPS all lines must be GO.
+4. **V1.1 only if step 2 fails** (not needed, step 2 was good), to separate an error of the card from an error of the new ROM. With the SRAM card `USART/TIMER`, `KEYBOARD`, `ABS or KGS/ABG`, `PIC` and `ROMCHECKSUM` must be GO, then `Bad RAM` is normal. With the OPS all lines must be GO.
 5. Back to the V30IDE card. V2.7 with V30, 15 MHz and IDE can be tried there with the [test floppy](#test-floppy-the-rom-in-the-ram), without changing the EPROMs.
 
 ![ZVE K2771.50 with the four EEPROMs of V2.7: from left to right Q262, Q261, Q260, Q259](../../pics/zve-k2771.50-rom-v2.7-2026-12-31.jpg)

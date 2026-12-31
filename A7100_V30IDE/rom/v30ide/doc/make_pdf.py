@@ -31,7 +31,7 @@ pre { background: #f6f6f6; border: 0.2mm solid #ccc; padding: 2mm; break-inside:
 pre code { background: none; padding: 0; white-space: pre }
 table { border-collapse: collapse; width: 100%; margin: 0 0 3.5mm }
 th, td { border: 0.2mm solid #bbb; padding: 1mm 1.6mm; text-align: left; vertical-align: top }
-th { background: #e9edf2 } tr { break-inside: avoid } table:not(:has(tbody tr:nth-child(9))) { break-inside: avoid } thead { display: table-header-group }
+td code { white-space: pre } td code.long { white-space: pre-wrap } th { background: #e9edf2 } tr { break-inside: avoid } table:not(:has(tbody tr:nth-child(9))) { break-inside: avoid } thead { display: table-header-group }
 .toc { border: 0.2mm solid #ccc; padding: 2mm 4mm; columns: 2; margin: 3mm 0 } .toc ul { list-style: none; padding-left: 4mm; margin: 0 } .toc > ul { padding: 0 }
 """
 
@@ -49,6 +49,7 @@ def main():
     html = markdown.markdown(text, extensions=["tables", "fenced_code", "toc", "sane_lists"], extension_configs={"toc": {"toc_depth": "2-3"}},
                              tab_length=3)
     html = re.sub(r'href="(?!https?:|#)', 'href="' + REPOSITORY, html)     # links to other files lead to GitHub
+    html = re.sub(r'<code>(?=[^<]{40})', '<code class="long">', html)      # in tables only long texts may be broken into two lines
     html = '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>A7100 Confidence Test (ACT) and Monitor Commands - Reference Manual</title><style>%s</style><body>%s</body></html>' % (CSS.replace("ROM VERSION", "ROM " + version), html)
     page = HERE / "ACT.tmp.html"                                          # here, so that the pictures are found
     page.write_text(html, encoding="utf-8")

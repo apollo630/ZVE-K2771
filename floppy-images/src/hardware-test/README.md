@@ -2,7 +2,7 @@
 
 A collection of 33 tests for the hardware of an A7100, in the style of the Robotron test floppy "LACS". It starts from a floppy drive without an operating system and **runs on an original A7100** (8086, memory cards OPS, with or without ZPS and ASP) **and on the A7100_V30IDE** (V30, SRAM card, IDE, clock switch).
 
-**State (2026-12-26): version 1.2. All tests pass in the [simulation](#tests-in-the-simulation) of both computers, and [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 and `T 1D` also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Only the tests with [plugs](#test-plugs) have not run on the machine, because there are no plugs.** Nothing has run on an original A7100 so far. Test 16 (8087) has never run against an 8087, because the simulation has none.
+**State (2026-12-31): version 1.2. All tests pass in the [simulation](#tests-in-the-simulation) of both computers, and [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 and `T 1D` also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Only the tests with [plugs](#test-plugs) have not run on the machine, because there are no plugs.** **On an unmodified ZVE with its 8086 `T` also ends without an error** (2026-12-31, [result](#results-on-the-machine-version-12)), but with the SRAM card; memory cards OPS have not been tested yet. Test 16 (8087) has never run against an 8087, because the simulation has none.
 
 **Use, all tests, messages and test plugs: [reference manual](doc/Hardware-Test.md) ([PDF](doc/Hardware-Test-V1.2.pdf)).** What it looks like: [simulation-output.txt](simulation-output.txt).
 
@@ -39,6 +39,8 @@ Run by Jens on 2026-12-26 (same cards as below, ROM V2.6 in the EPROMs), 20 phot
 | `T 15` | drive F2, `FORMAT`: `PASSED`. After the formatting the drive seeks, pauses and seeks again. This is right: ten stops at the cylinders 1, 9 ... 73, at each of them both sides are read, written, read and written back |
 | `T 22` | good (told by Jens, no photo) |
 | `T 13` | `SKIPPED`, no test plug |
+
+**ZVE K2771.50 with an 8086, not modified** (Jens, 2026-12-31; ROM V2.7, SRAM card, the other cards as above): `T` without an error, 6 tests skipped, everything recognised correctly. The simulation of this computer skips the same number: 06 (no OPS), 07 (no ZPS), 16 (no 8087), 30 (no V30), 31 and 34 (no IDE interface).
 
 **Test picture of the KGS** (`ESC ^`, first part of 21): the seven short marks at the second vertical line and the slow erasing from the bottom to the top belong to it. They test the split control: the picture is hidden step by step up to the next mark (KGS manual, "Aufruf Testbild"; firmware 1453 to 15BE, marks from the table at 1561). The simulation with the real firmware draws the same marks at the same places. It shows only one of the two graphics planes, so two of the bright fields are missing there.
 

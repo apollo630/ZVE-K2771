@@ -202,11 +202,11 @@ The *RAM floppy* is a boot floppy that contains a copy of the ROM. It loads the 
 
 The ROM finds out at the start which CPU is fitted and whether the V30IDE board is there. No jumper has to be set.
 
-| CPU | V30IDE board | Clock on the screen | Line for the clock switch | Line `IDE` |
+| CPU | V30IDE board | Clock on the screen | Clock switch on the screen | Line `IDE` |
 |---|---|---|---|---|
-| V30 | yes | 3.69 MHz, then 15 MHz | `CPU 15.00 MHz  . . . . .    CLOCK SWITCHED` | tested |
-| 8086 | yes | 3.69 MHz | `CLOCK SWITCH   -            15 MHz ONLY WITH A V30           NOT USED` | tested |
-| V30 or 8086 | no | 4.92 MHz | `CLOCK SWITCH   -                                             NOT FITTED` | `NOT FITTED` |
+| V30 | yes | 3.69 MHz, then 15 MHz | `CLOCK SWITCHED` in the line `CPU 15.00 MHz` | tested |
+| 8086 | yes | 3.69 MHz | line `CLOCK SWITCH` with `15 MHz ONLY WITH A V30` and `NOT USED` | tested |
+| V30 or 8086 | no | 4.91 or 4.92 MHz | line `CLOCK SWITCH` with `NOT FITTED` | `NOT FITTED` |
 
 Start of the ACT with an 8086 and three OPS cards on a CPU card without the V30IDE board:
 
@@ -216,6 +216,12 @@ CLOCK SWITCH   -                                             NOT FITTED
 USART/TIMER    . .                                              GO
 ...
   IDE          -                                             NOT FITTED
+```
+
+With an 8086 and the V30IDE board the second line is:
+
+```
+CLOCK SWITCH   -            15 MHz ONLY WITH A V30           NOT USED
 ```
 
 **How the V30IDE board is recognised.** The clock after RESET is 3.69 MHz with the V30IDE board, and 4.92 MHz with the original clock generator of the ZVE.
@@ -274,7 +280,7 @@ The line shows the measured clock and the type of the CPU.
 
 For the next test the ROM keeps the check sums of the four single EPROMs.
 
-Without the V30IDE board the line begins with `CPU 4.92 MHz`.
+Without the V30IDE board the line begins with `CPU 4.92 MHz` or `CPU 4.91 MHz`. Both are correct: the exact clock is about 4.915 MHz, and the tolerance of the crystals decides how it is rounded.
 
 ### 2.3 CPU, 15 MHz
 
