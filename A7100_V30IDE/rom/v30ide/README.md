@@ -1,12 +1,13 @@
 # New ROM for the A7100_V30IDE
 
-ROM for the ZVE K2771.10 with NEC V30, V30IDE board and 1 MiB SRAM card, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.4; self test (ACT), disk drivers and boot routines are new.
+ROM for the ZVE K2771 with NEC V30 or Intel 8086, with or without the V30IDE board, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.5; self test (ACT), disk drivers and boot routines are new.
 
-**State (2026-12-27): V2.6 is in the EPROMs of the machine. All tests GO, also after a cold start; the timer error of V2.3 is gone** ([results with the EPROMs](#results-with-the-eproms)). Before that it ran from the [test floppy](#test-floppy-the-rom-in-the-ram) without an error, like V2.0 and V2.2 to V2.4 ([results](#results-on-the-machine)): start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0).
+**State (2026-12-31): V2.7 is finished in the simulation and has not run on a machine yet. V2.6 is in the EPROMs of the machine and stays there.** V2.7 also supports the 8086 and a ZVE without the V30IDE board, see [changes in V2.7](#changes-in-v27). Its first test is on a second card, a ZVE K2771.50 with its original 8086 ([steps](#first-test-of-v27)).
+V2.6: all tests GO, also after a cold start; the timer error of V2.3 is gone ([results with the EPROMs](#results-with-the-eproms)). Before that it ran from the [test floppy](#test-floppy-the-rom-in-the-ram) without an error, like V2.0 and V2.2 to V2.4 ([results](#results-on-the-machine)): start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0).
 V2.6 reads the timers in the right order, see [changes in V2.4 to V2.6](#changes-in-v24-to-v26). V2.3 was in the EPROMs on 2026-12-25 and 26; V2.4 and V2.5 never were. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../../floppy-images/src/cf-test/README.md#results-on-the-machine-version-11)).
 
-**Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.6.pdf).
+**Every step of the self test, every symbol and message, and the new monitor commands: [doc/ACT-Monitor.md](doc/ACT-Monitor.md)**, also as [PDF](doc/ACT-Monitor-V2.7.pdf).
 
 Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). The ROM used before (V1.1 with patches of Jens for the 1 MiB card) was removed from the repository on 2026-12-27; it is still in the history.
 
@@ -15,8 +16,8 @@ Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). The ROM used bef
 | Wish of Jens | Solution |
 |---|---|
 | Documented source | one file for each subject, every routine with its inputs and outputs, see [source files](#source-files) |
-| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.6 V30IDE VERSION, 2026-12-25` (in `title.s`). V1.1 is the version of the original. The monitor has three changed parts (command list, boot command, delay), so it prints `V1.4` |
-| V30 test at the beginning | with the code of the boot floppy. An 8086 gives a long tone at once, later the message `INTEL 8086, A V30 IS NEEDED`, then the monitor. No automatic boot |
+| Title in one line, with a date, `A C T` as in the original | `A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 2026-12-31` (in `title.s`). V1.1 is the version of the original. The monitor has three changed parts (command list, boot command, delay), so it prints `V1.5` |
+| V30 test at the beginning | with the code of the boot floppy. Up to V2.6 the ROM ended in the monitor with an 8086; since V2.7 it runs with both |
 | Floppy driver independent of the clock | all waits are measured with a timer. The cause of the trouble at 15 MHz was a wait of 1.08 ms where the KES needs 1.10 ms |
 | All tests pass at both clocks | the same: no counted loops, except in the signals for fatal errors |
 | Test for the SRAM card, OPS still supported | both kinds of cards are recognised, see [RAM-TEST](#meaning-of-the-dots) |
@@ -25,6 +26,26 @@ Why it is made this way: [new-rom-plan.md](../new-rom-plan.md). The ROM used bef
 | CPU clock and IDE devices are shown | measured clock; name and size of the devices |
 
 New ideas that came with it: check of EPROMs, RAM and ports at 15 MHz before they are needed, monitor command `Q` for the clock, name of a bad EPROM, address of the first RAM error, error codes of the KES, name of the floppy.
+
+### Changes in V2.7
+
+One ROM for the V30 and the 8086, for the card with the V30IDE board, for an unmodified ZVE and later for the Raspberry Pi card. Wish of Jens, released by him on 2026-12-31. The CPU detection, the name V30IDE and the clock switch stay.
+
+| Subject | V2.6 | V2.7 |
+|---|---|---|
+| 8086 | long tone, message, monitor | all tests, automatic boot. The clock always stays slow, `QS` and `QF` give `Bad Command` |
+| Reading of IDE sectors | `INSW`, an instruction of the V30 | `IN`, `STOSW`, `LOOP`. The test kernel needs 0.24 instead of 0.17 s at 15 MHz (simulation) |
+| Clock measurement | only V30 | also 8086: the same formula, other numbers of shifts |
+| ZVE without the V30IDE board | NOGO for the clock and for IDE, no automatic boot | `CLOCK SWITCH` and `IDE` show `NOT FITTED`, no error, boots from floppy |
+| Port A of the PPI (clock switch, status of the printer) without the board | output for some microseconds: drives against the printer | always an input |
+| Missing terminal card | no signal in the simulation, the ROM runs on without a screen | 32 beeps after 20 s |
+| Monitor | V1.4, `Q` unknown with an 8086 | V1.5, `Q` shows the clock with every CPU |
+
+**How the board is found** (`board_find` in `clock.s`): it is there if the slow clock is outside 4.30–5.40 MHz (the board has 3.69, the original ZVE 4.92 MHz), or if the IDE interface answers twice. So the Raspberry Pi card with 4.9 MHz is recognised by its IDE addresses, and a defective IDE interface of the V30IDE board still gives NOGO. If timer 0 is defective and the clock is 4.92 MHz, the ROM assumes no board, because then nothing can be driven by mistake.
+
+With the V30IDE board and a V30 nothing changes: port A is an output for about 4 µs at the switch to 15 MHz, as in V2.6 and MUTOS.
+
+**MUTOS does not run with an 8086, whatever the ROM does:** its IDE driver looks for a V30 ([details](../../../docs/project-notes.md)).
 
 ### Changes in V2.4 to V2.6
 
@@ -91,7 +112,7 @@ Start without a floppy, times from the simulation, IDE devices as on the machine
 ```
  2.9  long tone. BREAK is possible until 6.5
  6.6  beep: start of the RAM test, 9.4 beep: end
- 9.5  A C T - A7100 CONFIDENCE TEST, V2.6 V30IDE VERSION, 2026-12-25
+ 9.5  A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 2026-12-31
        TEST:                                                        STATUS:
       CPU 3.69 MHz   . . . .      NEC V30                             GO
       CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -126,8 +147,9 @@ In both cases the ACT ends with NOGO in the monitor. The checks of the timers ar
 
 | Line | Dots and messages |
 |---|---|
-| CPU 3.69 MHz | 1 V30, 2 RAM 00000–00FFF, 3 clock and timer 0, 4 check sum of the EPROMs |
+| CPU 3.69 MHz | with the type of the CPU, `NEC V30` or `INTEL 8086`. 1 always good, 2 RAM 00000–00FFF, 3 clock and timer 0, 4 check sum of the EPROMs |
 | CPU 15.00 MHz | check by a program in the RAM: 1 clock has changed, 2 frequency and timers, 3 EPROMs, read four times, 4 copying from EPROM to RAM, 5 ports of PIC and PPI. An error in 1, 3, 4 or 5: `STAYING AT 3.69 MHz`; only a clock that is too slow: `EXPECTED AT LEAST 7.50 MHz`; only timers that never agree: `TIMERS DISAGREE`. Every faster clock is right, the value on the screen is always measured |
+| CLOCK SWITCH | instead of the line for 15 MHz, always `-`: `NOT FITTED` without the V30IDE board, `15 MHz ONLY WITH A V30`, `NOT USED` for an 8086 on this board |
 | USART/TIMER | 1 USART, 2 timer 2 |
 | KEYBOARD | 1 self test, 2 ready code 11H, 3 transmitter, 4 all characters have come, 5 all characters are right. K7637.9x and K7672 |
 | RAM-TEST | `RAM`: memory without parity, for example the SRAM card (the ROM cannot see which card it is), one dot for 128 KByte (the last one for 96). OPS: a line for each card, one dot for each half. `FIRST ERROR AT 2000:3456: A55A WRITTEN, A55B READ`: a difference in the two right digits is in the low byte (chip U5 of the SRAM card), in the left ones in the high byte (U6) |
@@ -138,7 +160,7 @@ In both cases the ACT ends with NOGO in the monitor. The checks of the timers ar
 | GENERAL | 1–3 timers 0–2 (1 also the clock), 4 time-out of a memory access (`-` with 992 KByte, there is no free address), 5 time-out of an I/O access, 6 port A, 7 and 8 port B, 9 port C |
 | KES | 1 answers after a reset, 2 ROM, 3 RAM, 4 CTC, 5 DMA, 6 interrupt, 7 transfer of 4 KByte to the KES and back. Behind an error the codes: `ROM`, `RAM`, `CTC`, `DMA` see KES manual, section 3.2.3; `INT`, `TRF` operation status; `FF` = no code, no interrupt or wrong data |
 | `:F0:` … `:F3:` | name in the label, `SCP OR CP/K` for a disk with a program file, or `NO BOOT LABEL`. A disk that cannot be read gives NOGO in its line, but does not count for the result |
-| IDE | 1 the interface answers, 2 the devices are ready after a reset |
+| IDE | 1 the interface answers, 2 the devices are ready after a reset. `-` and `NOT FITTED` without the V30IDE board |
 
 ### Keys
 
@@ -177,7 +199,7 @@ Order: `:F0:`, `:F1:`, `:F2:`, `:F3:`, then the IDE devices `:I0:` (master) and 
 | `QS` | slow clock, 3.69 MHz |
 | `QF` | fast clock, 15 MHz |
 
-`QS`, then `B` boots a system with the slow clock.
+`QS`, then `B` boots a system with the slow clock. `QS` and `QF` only exist with a V30 and the V30IDE board.
 
 ### Switching off
 
@@ -196,7 +218,6 @@ As in the operating manual, with the timers in place of "crystals far off":
 | endless fast beeps | cells 00400 and 00401 (error 1). With RUN and HALT alternating very fast: another cell below 01000, or an address line (error 2) |
 | no tone, RUN and HALT alternate with 3 Hz | timer 1 or 2 (error 3) |
 | 1, 2 or 3 series of 32 beeps, then RUN and HALT alternate with 1 Hz | terminal card: 1 = IBF, 2 = data, 3 = both (error 4). One series is also the signal for a missing card, 20 s after the RAM test |
-| long tone directly after RESET | the CPU is an 8086 |
 | nothing after RESET, not even the long tone after 3 s | the CPU does not run, or it hangs at 15 MHz because the RAM is too slow. An EPROM that is too slow does not hang it |
 
 ## Differences from the original ROM
@@ -211,22 +232,22 @@ For users:
 
 For programs:
 
-- The computer runs at 15 MHz when a system starts. PA4 selects the clock as before.
+- The computer runs at 15 MHz when a system starts (only with a V30 and the V30IDE board). PA4 selects the clock as before.
 - The same: monitor 0000–2CCF, entry points FFFB:0008 ff., KES driver FD0D:01B9 (`kes_open`) and FD0D:0381 (`kes_read`) with its variables in segment 006F, stack for the loaders, wake-up block 01000.
-  `make` compares the monitor with the original and allows only the command list, the boot command and the delay to differ. Then `rom_image.py` changes the version in the sign-on message to V1.4; the source file belongs to the original ROM and stays as it is.
+  `make` compares the monitor with the original and allows only the command list, the boot command and the delay to differ. Then `rom_image.py` changes the version in the sign-on message to V1.5; the source file belongs to the original ROM and stays as it is.
 - `delay_ms` of the monitor waits the right time at every clock.
 - Timer 1 is used for all waits; the KES driver starts it again with every command. Its output is not connected.
 - 00A50–00FFF is used, too (reserved for monitor and ACT by the operating manual). The ACT leaves no results in 00401.
 
 ## How it works
 
-1. **Slow clock** (`start.s`): V30 test, RAM 00000–00FFF without using it, timers, sums of the EPROMs.
-2. **Check at 15 MHz** (`clock.s`, `fast_code`): a copy in the RAM switches the clock, waits 0.1 s, compares the EPROMs four times with the sums of step 1, copies 16 KByte to the RAM and compares them, and writes and reads the ports 256 times.
+1. **Slow clock** (`start.s`): RAM 00000–00FFF without using it, V30 or 8086, V30IDE board (`board_find`), timers, sums of the EPROMs.
+2. **Check at 15 MHz** (`clock.s`, `fast_code`), only with a V30 and the board: a copy in the RAM switches the clock, waits 0.1 s, compares the EPROMs four times with the sums of step 1, copies 16 KByte to the RAM and compares them, and writes and reads the ports 256 times.
    Only if all is good, the CPU goes on in the EPROM at 15 MHz.
 3. USART, keyboard, tone, RAM. The output goes to a buffer, because the terminal card is not ready.
 4. Terminal card, then the other tests with the screen (`act.s`).
 
-**Measuring the clock:** 120,000 clocks of shift instructions against all three timers. The difference of two runs with the same number of memory accesses is used, so wait states do not matter. If one timer differs from the other two, the measurement is repeated up to 9 times; then the timer is bad.
+**Measuring the clock:** 120,000 clocks of shift instructions against all three timers (V30: 600 shifts by 255 minus 600 by 55 bits, 7 + n clocks each; 8086: by 55 minus 5 bits, 8 + 4n clocks each). The difference of two runs with the same number of memory accesses is used, so wait states do not matter. If one timer differs from the other two, the measurement is repeated up to 9 times; then the timer is bad.
 
 **RAM test** (`ram.s`): different words copied from block to block, bytes at even and odd addresses, then A55A and 5AA5 in all cells. Finds stuck cells, address lines and errors with fast accesses. 992 KByte take 2.8 s at 15 MHz.
 
@@ -243,7 +264,7 @@ For programs:
 | `mon_boot.s`, `mon_delay.s` | 0780, 1952 | changed parts of the monitor |
 | `title.s`, `mon_cmds.s` | 2CD0 | version; command list with `Q` and `OFF` |
 | `start.s`, `fatal.s` | 2D4D | from RESET to the screen; signals without a screen |
-| `time.s`, `clock.s`, `power.s` | | waits; clock switch, measuring, `Q`; `OFF` |
+| `time.s`, `clock.s`, `power.s` | | waits; looking for the V30IDE board, clock switch, measuring, `Q`; `OFF` |
 | `out.s` | | output, buffer, frame around a test with its repetition |
 | `keyb.s`, `ram.s`, `screen.s`, `pic.s`, `general.s`, `storage.s` | | the tests |
 | `act.s` | | order of the tests, end of the ACT |
@@ -254,7 +275,7 @@ For programs:
 | `ram-floppy/` | | test floppy: loader, changes for the RAM, script |
 | `rom_image.py` | | comparison with the original monitor, sums, images of the EPROMs |
 
-8785 bytes are free (5D65–7FB5).
+8792 bytes are free (5D5E–7FB5).
 
 ## Build
 
@@ -263,7 +284,7 @@ sudo apt install bin86 python3 make gcc
 make            # build/v30ide.rom and the images of the four EPROMs
 make test       # about 2 minutes
 make floppy     # build/v30ide-ram.img, the test floppy
-make doc        # doc/ACT-Monitor-V2.6.pdf, the version comes from title.s; needs the Python package markdown and Chromium
+make doc        # doc/ACT-Monitor-V2.7.pdf, the version comes from title.s; needs the Python package markdown and Chromium
 ```
 
 For a new version change version and date in `title.s` and the document [doc/ACT-Monitor.md](doc/ACT-Monitor.md), then `make doc`. The version is part of the name of the PDF, so change the link at the top of this page, too. The document is an official reference manual (Jens, 2026-12-24): no names of persons, no dates or results of tests, no history. Results belong [here](#results-on-the-machine). The last two words of the EPROM pairs are set by `rom_image.py`: the sum of every EPROM ends with 00, so the ACT can name a bad one, and the check word is calculated like in the original ROM.
@@ -272,10 +293,11 @@ For a new version change version and date in `title.s` and the document [doc/ACT
 
 All of them run in the [fast simulation](../../sim/README.md#fast-simulation-emuc) with own test programs: a floppy that prints the parameters it gets from the ROM and compares 16 blocks from all parts of the disk, a program file as from SCP, a kernel that checks its text and data.
 
-- [`test/test_rom.py`](test/test_rom.py): 112 cases. Boot devices and commands, keys, 8086, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, single and random bad accesses to the PIT, timers that are read just before a carry, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
+- [`test/test_rom.py`](test/test_rom.py): 128 cases. Boot devices and commands, keys, 8086 with and without the V30IDE board, unmodified ZVE with SRAM card and OPS, other oscillators up to 100 MHz, remains of an old MBR, defective EPROMs, RAM cells, address lines, timers and interrupts, single and random bad accesses to the PIT, timers that are read just before a carry, slow EPROMs and RAM, OPS cards, both keyboards, KES or terminal card missing or
   hanging, bad floppies and IDE sectors, and the [test floppy](#test-floppy-the-rom-in-the-ram) started by the original ROM V1.1 from its monitor. As a control: the patched ROM used before failed in 74 of the first 80 cases.
-- `test/test_rom.py --random 400 [seed]`: normal starts with random clocks, wait states and delays of all devices over several orders of magnitude. 3200 starts without an error, the last 400 of them with V2.6 (2026-12-25), none with a message about the timers. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
-- By hand, with software that is not in the repository: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
+- `test/test_rom.py --random 400 [seed]`: normal starts with random clocks, wait states and delays of all devices over several orders of magnitude. 3200 starts without an error, the last 400 of V2.6 on 2026-12-25, none with a message about the timers. 400 more with V2.7 (2026-12-31), about 3 of 10 with an 8086 or without the V30IDE board, without an error. It found an interrupt of the KES in the few microseconds in which the PIC has no mask yet.
+- The simulation reports an error if the ROM uses an instruction of the V30 on an 8086, or if it makes port A an output without the V30IDE board (`emu.c --8086`, `--original`).
+- By hand, with software that is not in the repository. V2.7 with an 8086 on an unmodified ZVE: SCP 1700 starts by itself with 1 and 3 OPS, exactly as with V1.1, and with the SRAM card from the changed disk. Earlier versions: SCP 1700, CP/K, the start of a MUTOS kernel from IDE and floppy.
 
 Not tested: real delays of KGS, KES and Gotek beyond the [measurements](../../../floppy-images/src/measure/README.md#results-on-the-machine), OPS cards at 15 MHz, a real 8086.
 
@@ -292,7 +314,7 @@ The floppy does not count as a boot disk for the new ROM, so afterwards the mach
 |---|---|
 | 38 segment numbers in far jumps, calls and the address of the read routine | runs at F000 instead of F800 |
 | end of the RAM F0000 instead of F8000 | `960K` instead of `992K` |
-| title | `V2.6 V30IDE FROM RAM` |
+| title | `V2.7 V30IDE FROM RAM` |
 | test of the terminal card | eight `-`, because its dialogue is only possible after RESET |
 | the sums of the EPROMs are read at F8000, as in the real ROM | `ROMCHECKSUM` and the check at 15 MHz test the EPROMs that are fitted now |
 
@@ -376,7 +398,21 @@ What helps to find such faults (schematic, and 19 faults in a copy of the simula
 
 The [CF test floppy](../../../floppy-images/src/cf-test/README.md) tells more (`B :F3:` starts it also after NOGO). In the simulation `BUS 00>00 FF>FF` means that nobody answers, and all registers 80 that the device stays in reset.
 
+### First test of V2.7
+
+On a second card, a ZVE K2771.50 out of a K8918 with sockets for the EPROMs, not modified, its original 8086 soldered (Jens, 2026-12-31). Nobody knows yet if this card works, so every step changes only one thing. The V30IDE card and its EPROMs stay as they are and are the way back.
+
+1. **On the table:** look at the card, +5 V and +12 V against GND without a short, compare the wire-wrap jumpers with [table 7-21](../../../original/sim/jumpers_K2771.10.txt). Read out its EPROMs.
+2. **V1.1 in the sockets, card in slot 3, one OPS in slot 2 instead of the SRAM card:** an original A7100. Expected: all lines GO, SCP starts from a floppy. An error here is an error of the card, not of the new ROM.
+3. **V2.7 in the sockets, the same OPS.** Expected: `CPU 4.92 MHz … INTEL 8086`, `CLOCK SWITCH -` and `IDE -` with `NOT FITTED`, everything else GO, SCP starts from the floppy by itself. `Q` shows about 4.92 MHz, `QS` and `QF` give `Bad Command`.
+4. **V2.7 with the SRAM card** in slot 2 instead of the OPS (never both together). Expected: `RAM <= 992K` GO, no `PARITY-TEST`. SCP needs the disk that is changed for this memory; the original one stops while loading, with every ROM.
+5. Back to the V30IDE card. V2.7 with V30, 15 MHz and IDE can be tried there with the [test floppy](#test-floppy-the-rom-in-the-ram), without changing the EPROMs.
+
+Slot 3 is the only one in which a ZVE gets the bus ([reason](../../../docs/project-notes.md)). An 8086 with the V30IDE board is only tested in the simulation.
+
 ### First test on the machine
+
+This list is about V2.6 on the V30IDE card.
 
 Done with the [test floppy](#test-floppy-the-rom-in-the-ram) from 2026-12-23 to 26: ACT, SCP and MUTOS from F3, start from IDE, `Q`, `QS`, `QF`, BREAK after the long tone and in the PIC test, `OFF`. Done with the EPROMs: starts with RESET and power-on, cold and warm, names and sizes of the IDE devices, key in the countdown, [results](#results-with-the-eproms).
 

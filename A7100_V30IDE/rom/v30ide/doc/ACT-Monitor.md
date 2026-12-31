@@ -1,17 +1,21 @@
 # A7100 Confidence Test (ACT) and Monitor Commands - Reference Manual
 
-ROM of the CPU card ZVE K2771.10 with the V30IDE board
+ROM of the CPU card ZVE K2771 with NEC V30 or Intel 8086, with or without the V30IDE board
 
 | Subject | Valid for |
 |---|---|
-| ROM | version V2.6 with monitor V1.4 |
-| CPU card | ZVE K2771.10 with NEC V30 and V30IDE board (clock 3.69 and 15 MHz, IDE interface) |
+| ROM | version V2.7 with monitor V1.5 |
+| CPU card | ZVE K2771.10 or K2771.50, with one of the [set-ups](#18-set-ups-of-the-cpu-card) described in section 1.8 |
+| CPU | NEC V30 or Intel 8086 |
+| V30IDE board | clock 3.69 and 15 MHz, IDE interface. Not necessary |
 | Memory | memory card without parity with up to 1 MiB, or 1 to 3 cards OPS K3571 |
 | Terminal card | ABS K7071, or KGS K7070 with ABG K7072 |
 | Disk controller | KES K5170, and up to two IDE devices |
 | Keyboard | K7637.9x or K7672 |
 
 The ACT is the self test of the ROM. It runs after every RESET. It tests the CPU card, the memory, the terminal card, the keyboard and the disk controllers, and then starts the operating system.
+
+The examples in this manual show a CPU card with NEC V30 and V30IDE board, if nothing else is said.
 
 This manual explains how to read the screen of the ACT, what every test does, what an error means, and what the ACT cannot find. [Chapter 8](#8-new-monitor-commands) describes the monitor commands that are new or changed compared with the original ROM V1.1.
 
@@ -24,7 +28,7 @@ The source files of the ROM are described in the [README of the ROM](../README.m
 ### 1.1 Screen after a successful test
 
 ```
-A C T - A7100 CONFIDENCE TEST, V2.6 V30IDE VERSION, 2026-12-25
+A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 2026-12-31
  TEST:                                                        STATUS:
 CPU 3.69 MHz   . . . .      NEC V30                             GO
 CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -82,12 +86,15 @@ If a line has fewer symbols than described in chapter 2, the test has ended earl
 | `GO` | No check of the line has failed. |
 | `NOGO <--------` | At least one check of the line has failed. |
 | `NOT READY` | Only for drives: there is no disk in the drive, its door is open, or there is no such drive or IDE device. This is not an error. |
+| `NOT FITTED` | Only for `CLOCK SWITCH` and `IDE`: the CPU card has no V30IDE board. This is not an error. |
+| `NOT USED` | Only for `CLOCK SWITCH`: the CPU is an 8086, so the V30IDE board stays at the slow clock. This is not an error. |
 
 **Where the symbol `-` can appear**
 
 | Line | Reason |
 |---|---|
 | `GENERAL`, check 4 | The check needs a memory address where nothing answers. With 992 K of RAM and 32 K of EPROM there is no such address, see [GENERAL](#211-general). |
+| `CLOCK SWITCH`, `IDE` | The part is not fitted or not used, see [Set-ups of the CPU card](#18-set-ups-of-the-cpu-card). |
 | `KES`, after a `?` | The disk controller did not answer in time. The remaining checks would only wait for it again. |
 | `ABS or KGS/ABG`, all 8 checks | Only in [operation from the RAM floppy](#17-operation-from-the-ram-floppy). |
 
@@ -97,7 +104,7 @@ The table shows a start without errors at 15 MHz with 992 K of RAM and a KGS.
 
 | Seconds after RESET | What happens | Lines on the screen |
 |---|---|---|
-| 0 | Tests with the slow clock (3.69 MHz): type of the CPU, first 4 K of the RAM, interrupt controller, clock and timers, check sum of the EPROMs | stored: title, `CPU 3.69 MHz` |
+| 0 | Tests with the slow clock (3.69 MHz): first 4 K of the RAM, interrupt controller, type of the CPU, clock and timers, V30IDE board, check sum of the EPROMs | stored: title, `CPU 3.69 MHz` |
 | about 0.6 | A program in the RAM switches to 15 MHz, waits 0.1 s, and tests whether the CPU card works with this clock. If it does, 15 MHz stays on | stored: `CPU 15.00 MHz` |
 | until 2.9 | Wait of 2 s until the keyboard and the cards are ready, then the tests of the USART and the keyboard | stored: `USART/TIMER`, `KEYBOARD` |
 | 2.9–3.5 | Long tone. From now on the key BREAK is accepted, see [Keys](#16-keys) | |
@@ -110,7 +117,7 @@ The table shows a start without errors at 15 MHz with 992 K of RAM and a KGS.
 | 13.0–13.3 | Disk controller, floppy drives, IDE devices | `STORAGE-DEVICES` |
 | 13.5 | Result, then the operating system or the monitor starts | |
 
-The ACT takes longer if there is a disk in a floppy drive, or if a test fails and is repeated.
+The ACT takes longer if the CPU stays at the slow clock, if there is a disk in a floppy drive, or if a test fails and is repeated.
 
 **Why the first lines appear late.** The terminal card needs about 9 s for its own self test and cannot show anything before. The ROM stores its lines in the RAM (00C70–00EFF) until then and prints them together. So the screen shows all lines in the order in which the tests were made. The memory for the lines is large enough for the longest case: 3 OPS cards, and all tests fail and are repeated.
 
@@ -120,6 +127,8 @@ The ACT takes longer if there is a disk in a floppy drive, or if a test fails an
 2. **The repetition passes:** the part works, but not at 15 MHz. The ROM prints `15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz`, and all following tests run with the slow clock.
 3. **The repetition fails, too:** the clock is not the reason. The CPU goes back to 15 MHz for the following tests.
 4. In both cases the ACT continues with the next test. At the end the result is NOGO, and no operating system is started.
+
+If the CPU card cannot switch its clock, a failed test is not repeated, and the ACT continues with the next one.
 
 Three lines are not repeated: the two lines `CPU`, because they test the clock itself, and the line `ABS or KGS/ABG`, because the terminal card can be tested only once after a RESET.
 
@@ -158,12 +167,12 @@ The last line shows the result and what the computer does next.
 | `A C T  SUCCESSFUL...NOW BOOTING A SYSTEM called "TEST"` | The same, after the key `T`. | The same, but the file `test` is started. |
 | `A C T  COMPLETE...GO AND EXIT TO MONITOR` | All tests have passed, and the key `C` was pressed. | Monitor |
 | `A C T  COMPLETE...NOGO AND EXIT TO MONITOR` | At least one test has failed, or no drive or IDE device is ready. | Monitor |
-| `A C T  ABORTED...AND EXIT TO MONITOR` | The ACT was ended early: with the key `A`, with BREAK after the long tone, or because the CPU is an 8086. The remaining tests were not made. | Monitor |
+| `A C T  ABORTED...AND EXIT TO MONITOR` | The ACT was ended early: with the key `A`, or with BREAK after the long tone. The remaining tests were not made. | Monitor |
 | `<** INTERRUPTED **>` | BREAK was pressed during the PIC test or later. | Monitor |
 
 A floppy disk that cannot be read gives `NOGO` in the line of its drive, but it does not change the result of the ACT.
 
-The monitor starts with the message `MONITOR  A 7100, V1.4`. V1.4 is the version of the monitor, V2.6 the version of the complete ROM.
+The monitor starts with the message `MONITOR  A 7100, V1.5`. V1.5 is the version of the monitor, V2.7 the version of the complete ROM.
 
 ### 1.6 Keys
 
@@ -183,11 +192,46 @@ The *RAM floppy* is a boot floppy that contains a copy of the ROM. It loads the 
 
 | Subject | Difference |
 |---|---|
-| Title | It contains `V2.6 V30IDE FROM RAM` instead of `V2.6 V30IDE VERSION`. |
+| Title | It contains `V2.7 V30IDE FROM RAM` instead of `V2.7 V30IDE VERSION`. |
 | RAM-TEST | The copy of the ROM occupies the RAM from F0000 to F7FFF. This part is not tested, so the screen shows `960K` instead of `992K`. |
 | ABS or KGS/ABG | All 8 symbols are `-`. The terminal card can be tested only once after a RESET, and the ROM in the EPROMs has done this before the floppy was started. |
 | ROMCHECKSUM and the lines `CPU` | They test the EPROMs on the CPU card, not the copy in the RAM. The copy is checked by the program that loads it. |
 | Floppy drives | The drive with the RAM floppy shows `NO BOOT LABEL`. So the ACT does not start the RAM floppy again. |
+
+### 1.8 Set-ups of the CPU card
+
+The ROM finds out at the start which CPU is fitted and whether the V30IDE board is there. No jumper has to be set.
+
+| CPU | V30IDE board | Clock on the screen | Line for the clock switch | Line `IDE` |
+|---|---|---|---|---|
+| V30 | yes | 3.69 MHz, then 15 MHz | `CPU 15.00 MHz  . . . . .    CLOCK SWITCHED` | tested |
+| 8086 | yes | 3.69 MHz | `CLOCK SWITCH   -            15 MHz ONLY WITH A V30           NOT USED` | tested |
+| V30 or 8086 | no | 4.92 MHz | `CLOCK SWITCH   -                                             NOT FITTED` | `NOT FITTED` |
+
+Start of the ACT with an 8086 and three OPS cards on a CPU card without the V30IDE board:
+
+```
+CPU 4.92 MHz   . . . .      INTEL 8086                          GO
+CLOCK SWITCH   -                                             NOT FITTED
+USART/TIMER    . .                                              GO
+...
+  IDE          -                                             NOT FITTED
+```
+
+**How the V30IDE board is recognised.** The clock after RESET is 3.69 MHz with the V30IDE board, and 4.92 MHz with the original clock generator of the ZVE.
+
+1. If the measured clock is not between 4.30 and 5.40 MHz, the board is there.
+2. If the clock is in this range, the ROM reads the control register of the IDE interface twice. If the interface answers both times, the board is there, or another board with the same interface.
+3. Otherwise there is no board. The ROM also assumes this if the clock is in this range and timer 0 is defective, because timer 0 is needed for step 2.
+
+So a defective IDE interface on the V30IDE board is not taken for a missing one: its clock of 3.69 MHz shows that the board is there, and the line `IDE` ends with `NOGO`.
+
+**Effects**
+
+- *8086:* the CPU stays at the slow clock, because an 8086 cannot work at 15 MHz. All tests are the same as with a V30.
+- *No V30IDE board:* the ROM never uses the bit of the clock switch. Port A of the PPI, which also reads the status signals of the printer, always stays an input.
+- The result of the ACT does not depend on the lines `NOT FITTED` and `NOT USED`. Without the IDE interface a system can only be started from a floppy.
+- An operating system can need a V30, whatever the ROM does.
 
 ## 2. Description of the tests
 
@@ -197,17 +241,18 @@ Each section shows the line of a test without errors, then the checks in the ord
 
 These tests run directly after RESET with the slow clock. They have no line of their own on the screen.
 
-1. **Ports.** The port chip PPI 8255A is set up: port A as input, ports B and C as outputs. This also switches off the non-maskable interrupt (NMI). RESET selects the slow clock. If a program has started the ROM at 15 MHz without a RESET, the ROM switches to the slow clock itself.
-2. **Type of the CPU.** The ROM needs a V30. It recognises the CPU by the instruction `MUL`: if the result is 0, the 8086 clears its zero flag, but the V30 leaves it unchanged. If the CPU is an 8086, a long tone of about 0.7 s follows at once, and a message appears as soon as the screen works.
-3. **RAM 00000–00FFF.** The ROM needs this part of the RAM for its variables and its stack. It is tested without using any RAM, and its contents are kept.
+1. **Ports.** The port chip PPI 8255A is set up: port A as input, ports B and C as outputs. This also switches off the non-maskable interrupt (NMI). RESET selects the slow clock.
+2. **RAM 00000–00FFF.** The ROM needs this part of the RAM for its variables and its stack. It is tested without using any RAM, and its contents are kept.
    - Data: the values A55A and 5AA5 are written to every word and read back, first at the address 00400, then at all others.
    - Address lines A1 to A11: 5555 is written to the address 0, then AAAA to the addresses 2, 4, 8 … 800. If the word at the address 0 changes, two addresses lead to the same memory cell, and an address line is defective.
    - Address lines A12 to A19: the same with the addresses 01000, 02000, 04000 … 80000.
    - An error here is a [fatal error](#3-fatal-errors), because the ROM cannot work without this RAM.
-4. **Interrupt controller.** The PIC 8259A is set up, and all interrupts are switched off.
+3. **Interrupt controller.** The PIC 8259A is set up, and all interrupts are switched off.
+4. **Type of the CPU.** The ROM recognises the CPU by the instruction `MUL`: after the multiplication 40 × 40 the zero flag of the 8086 is 0, but the V30 leaves this flag unchanged.
 5. **Clock and timers.** The ROM measures the clock of the CPU with the three timers of the PIT 8253, see below. An error of timer 1 or timer 2 is a fatal error: timer 1 is needed for all waiting times, and timer 2 for the connection to the keyboard.
+6. **V30IDE board.** The ROM looks for the board, see [Set-ups of the CPU card](#18-set-ups-of-the-cpu-card). If a program has started the ROM at 15 MHz without a RESET, the ROM switches to the slow clock and measures again.
 
-**How the clock is measured.** The CPU executes the same short program twice. In the first run it shifts a register 600 times by 55 bits, in the second run 600 times by 255 bits. The second run takes exactly 120,000 clocks more. Everything else, for example the time for the memory accesses, is the same in both runs and cancels out. All three timers measure the time of both runs. At the end of a run the ROM latches the value of one timer and reads it before it latches the next one, because the PIT 8253 holds only one latched value at a time. The short delays between the timers are also the same in both runs.
+**How the clock is measured.** The CPU executes the same short program twice. In the first run it shifts a register 600 times by 55 bits, in the second run 600 times by 255 bits. An 8086 needs more clocks for each bit, so it shifts by 5 and by 55 bits. The second run takes exactly 120,000 clocks more. Everything else, for example the time for the memory accesses, is the same in both runs and cancels out. All three timers measure the time of both runs. At the end of a run the ROM latches the value of one timer and reads it before it latches the next one, because the PIT 8253 holds only one latched value at a time. The short delays between the timers are also the same in both runs.
 
 - Clock in MHz = 120,000 / (time of the second run − time of the first run, in µs). The times of timer 2 are used, or those of timer 0 if timer 2 is defective.
 - The three timers must give the same time, apart from small tolerances: timers 0 and 2 count with 1.2288 MHz and may differ by 6 counts. Timer 1 counts with 153.6 kHz, so it is less precise. It may differ from the others by 5 of its own counts.
@@ -222,18 +267,20 @@ The line shows the measured clock and the type of the CPU.
 
 | Check | What is tested | `?` means |
 |---|---|---|
-| 1 | The CPU is a V30. | Does not appear in this line. With an 8086 the complete line is `CPU  ?  INTEL 8086, A V30 IS NEEDED`, and the ACT ends after the PIC test. |
+| 1 | The CPU executes instructions. Its type is shown on the right: `NEC V30` or `INTEL 8086`. | Does not appear. |
 | 2 | The RAM 00000–00FFF works. | Does not appear: an error of this RAM is a [fatal error](#3-fatal-errors) and ends the ACT before. |
 | 3 | Timer 0 agrees with the other timers, and the slow clock is between 3.30 and 5.40 MHz. | Timer 0 is defective, or the slow clock is wrong. The V30IDE board supplies 3.69 MHz, the original clock generator of the ZVE 4.92 MHz. |
 | 4 | The check sum of the EPROMs is correct, see [ROMCHECKSUM](#210-romchecksum). | An EPROM is defective, wrongly programmed, or in the wrong socket. |
 
 For the next test the ROM keeps the check sums of the four single EPROMs.
 
+Without the V30IDE board the line begins with `CPU 4.92 MHz`.
+
 ### 2.3 CPU, 15 MHz
 
 `CPU 15.00 MHz  . . . . .    CLOCK SWITCHED`
 
-This test decides whether the CPU continues at 15 MHz. The EPROMs could be too slow for this clock, and then the CPU would read wrong instructions from them. Therefore the ROM copies the test program to the RAM and runs it there. The program waits 0.1 s after the switch before it starts with the checks. The clock is switched with bit 4 of port A of the PPI (0 = 15 MHz, 1 = slow clock).
+This test decides whether the CPU continues at 15 MHz. It is made only with a V30 and the V30IDE board. Otherwise a line `CLOCK SWITCH` appears in its place, see [Set-ups of the CPU card](#18-set-ups-of-the-cpu-card). The EPROMs could be too slow for this clock, and then the CPU would read wrong instructions from them. Therefore the ROM copies the test program to the RAM and runs it there. The program waits 0.1 s after the switch before it starts with the checks. The clock is switched with bit 4 of port A of the PPI (0 = 15 MHz, 1 = slow clock).
 
 | Check | What is tested | `?` means |
 |---|---|---|
@@ -432,7 +479,7 @@ Examples of lines without an error:
 |---|---|
 | `PIC            . . *. ?.` | No key was pressed. |
 | `PIC            . . *. C.` | The key `C` was pressed, and the keyboard interrupt works. |
-| `PIC            . . *.` | Check 4 was left out, because BREAK was pressed at the start or the CPU is an 8086. |
+| `PIC            . . *.` | Check 4 was left out, because BREAK was pressed at the start. |
 
 To test the keyboard interrupt, press a key during the 3 s. If it does not appear in the line, the interrupt does not work. The keys that control the ACT are described in [section 1.6](#16-keys).
 
@@ -562,7 +609,7 @@ This has the following consequences:
   :I1:         .                                             NOT READY
 ```
 
-This test checks the IDE interface of the V30IDE board and finds out which devices are connected. `:I0:` is the master, `:I1:` the slave.
+This test checks the IDE interface of the V30IDE board and finds out which devices are connected. Without the board the line is `IDE          -` with the result `NOT FITTED`, and the lines of the devices are missing. `:I0:` is the master, `:I1:` the slave.
 
 **Line `IDE`:** the interface
 
@@ -597,11 +644,10 @@ A fatal error is an error after which the ACT cannot continue. It occurs before 
 | 2 series of 32 beeps, then as above | 4 | The data between the CPU and the terminal card are wrong. |
 | 3 series of 32 beeps, then as above | 4 | Both: the terminal card does not take data, and the data are wrong. |
 
-Two more situations can be recognised without the screen:
+One more situation can be recognised without the screen:
 
 | Signal | Meaning |
 |---|---|
-| Long tone directly after RESET | The CPU is an 8086. The ACT continues, and a message appears on the screen later. |
 | Nothing at all, not even the long tone about 3 s after RESET | The CPU does not run, the EPROMs cannot be read, or the RAM is much too slow for 15 MHz. |
 
 ## 4. Limits of the test
@@ -620,6 +666,7 @@ The result `GO` means that the computer can boot, and that the memory, the chips
 | Floppy drives | Writing, all tracks behind the first one, and drives without a disk. |
 | IDE | Reading and writing of sectors, and the interrupt of the interface, which is not used. |
 | Graphics | Only what the KGS reports about the ABG. |
+| Clock switch | The signal of the clock switch on a CPU card without the V30IDE board, because port A is never used as an output there. |
 | Clock | The accuracy of the crystal for the timers. If its frequency is wrong, all times and MHz values are wrong by the same factor. |
 | Temperature | The test at 15 MHz is made once, directly after RESET. A chip that becomes too slow when it is warm is not found later. |
 
@@ -641,6 +688,7 @@ The result `GO` means that the computer can boot, and that the memory, the chips
 | `KES          ?` | The KES is missing or has a wrong address. |
 | `KES          . . . . . ? .` with `INT FF` | The interrupt line IR5 of the KES is interrupted. |
 | `IDE          ?` | The V30IDE board, its cables or its address decoder. |
+| `CLOCK SWITCH   -` with `NOT FITTED` although the V30IDE board is there | The clock is 4.92 instead of 3.69 MHz, and the IDE interface does not answer: the board does not supply the clock, or it has no supply voltage. |
 | `IDE          . ?` | No device answers, or one device stays busy: the supply voltage and the cable of the devices, or the setting master/slave. |
 | `IDE` is `GO`, but `:I0:` and `:I1:` are `NOT READY` | No device is connected, it has no supply voltage, or both devices have the same setting (master/slave). |
 
@@ -666,6 +714,7 @@ This chapter lists the time limits, the ports and the RAM that the ACT uses. All
 | `T_IDE_RESET`, `T_IDE_COMMAND` | 10 s, 10 s | the IDE devices must become ready after a reset (typical: 1.5 ms), longest command |
 | `T_IDE_BOOT` | 5 s | countdown before a system is started from an IDE device |
 | `SLOW_MIN`, `SLOW_MAX` | 3.30, 5.40 MHz | allowed range of the slow clock |
+| `ORIGINAL_MIN` | 4.30 MHz | from this value to `SLOW_MAX` the clock can come from the original clock generator |
 | `FAST_MIN`, `FAST_MAX` | 7.50, 500 MHz | allowed range of the fast clock. The upper value is close to the limit of the measurement |
 
 | Ports used by the ACT | |
@@ -695,10 +744,10 @@ After the RAM test the memory from 01000 on contains the value 5AA5, except for 
 
 ## 7. Differences from the ACT of the original ROM V1.1
 
-| Subject | Original V1.1 | V2.6 |
+| Subject | Original V1.1 | V2.7 |
 |---|---|---|
-| Title | `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.6, `V30IDE VERSION` and the date |
-| CPU | no line | two lines `CPU` with the type of the CPU, the measured clock and the test at 15 MHz |
+| Title | `A C T  -  A 7100 CONFIDENCE TEST,  V1.1` | version V2.7, `V30IDE VERSION` and the date |
+| CPU | 8086 only, no line | 8086 or V30. Two lines `CPU` with the type of the CPU, the measured clock and the test at 15 MHz |
 | Times | waiting loops, which are correct for one clock only | all times are measured with a timer. A check of the timers that fails is repeated at once, every other test that fails with the slow clock |
 | Type of memory | the cards ZPS and OPS are required. With 992 K without parity the ACT ends with `ABORTED` | memory without parity is allowed (`RAM <= 992K`). The ZPS is not supported |
 | RAM-TEST | one value and its inverse | also different values, fast copies and single bytes. The address and the values of the first error are shown |
@@ -710,7 +759,7 @@ After the RAM test the memory from 01000 on contains the value 5AA5, except for 
 
 ## 8. New monitor commands
 
-The monitor V1.4 has all commands of the monitor V1.1 of the original ROM. Two commands are new: `Q` and `OFF`. The command `B` can now also boot from IDE devices. All other commands are unchanged. Every command is entered with RETURN. Small and capital letters have the same effect.
+The monitor V1.5 has all commands of the monitor V1.1 of the original ROM. Two commands are new: `Q` and `OFF`. The command `B` can now also boot from IDE devices. All other commands are unchanged. Every command is entered with RETURN. Small and capital letters have the same effect.
 
 | Command | Function | Compared with V1.1 |
 |---|---|---|
@@ -728,7 +777,7 @@ The monitor V1.4 has all commands of the monitor V1.1 of the original ROM. Two c
 
 The value on the screen is always measured with the timers and is not a stored number. The selected clock stays active until the next `QS`, `QF` or RESET. It is also used by a system that is started with `B`: `QS`, followed by `B`, boots with the slow clock.
 
-Any other character after `Q` gives `Syntax Error`. If the CPU is an 8086, the command does not exist, and the monitor answers with `Bad Command`.
+Any other character after `Q` gives `Syntax Error`. `QS` and `QF` need a V30 and the V30IDE board. With an 8086, or without the board, the monitor answers with `Bad Command`; `Q` alone works with every set-up.
 
 ### 8.2 OFF: switch the computer off
 

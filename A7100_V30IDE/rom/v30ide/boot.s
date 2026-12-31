@@ -3,7 +3,7 @@
 ;
 ; Order of the devices: floppy drives :F0: to :F3:, IDE devices :I0: and :I1:.
 ; - Automatic start behind the ACT: the first floppy with a boot label. Without one it takes the IDE devices, but first
-;   it waits 3 s for a key.
+;   it waits 5 s for a key.
 ; - Command B or B name: the same without waiting.
 ; - Command B :device: or B :device:name: only this device. A floppy is started also without a boot label.
 ; A system on a floppy gets the parameter as with the original ROM. From IDE devices the ROM itself loads the MUTOS
@@ -239,8 +239,6 @@ boot_wait_monitor:
 boot_find_ide:
         push    ax
         mov     byte ptr [ide_state],#0
-        cmp     byte ptr [cpu_v30],#0
-        je      boot_find_none          ; the 8086 does not know INSW
         call    ide_present
         jb      boot_find_none
         call    ide_reset

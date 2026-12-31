@@ -11,7 +11,7 @@
         mend
 
 ;------------------------------------------------------------------------------
-; Clock of the CPU, also usable without a stack. Changes AL. Every mode word of the PPI clears the outputs of the
+; Clock of the CPU, only with the V30IDE board (see PA_SLOW). Also usable without a stack. Changes AL. Every mode word of the PPI clears the outputs of the
 ; ports A and C, so 84H (port A = output) alone gives bit 4 = 0 = 15 MHz. 94H makes port A an input again, and the
 ; resistor on the V30IDE board keeps the level. The last step sets PC4 as init_hw does it.
 ; There is no way to the slow clock that avoids 15 MHz for the two instructions between the first mode word and the

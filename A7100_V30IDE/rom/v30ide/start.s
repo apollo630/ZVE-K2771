@@ -1,12 +1,12 @@
 ;==============================================================================
 ; start.s - start after RESET, tests before the terminal card is ready
 ;
-; 1. With the slow clock: test for a V30, first 4 KByte of the RAM, timers, sums of the EPROMs.
-; 2. Check at 15 MHz by a small program in the RAM. If it finds no error, the CPU stays at 15 MHz.
+; 1. With the slow clock: first 4 KByte of the RAM, V30 or 8086, V30IDE board, timers, sums of the EPROMs.
+; 2. With a V30 and the V30IDE board: check at 15 MHz by a small program in the RAM. If it finds no error, the CPU stays at
+;    15 MHz.
 ; 3. USART, keyboard, tone and time for BREAK, RAM.
 ; 4. Wait for the terminal card and test it. From here on the output appears on the screen.
 ; The rest follows in act.s.
-; Everything up to the message about the wrong CPU only uses instructions of the 8086.
 ;==============================================================================
 
 ;------------------------------------------------------------------------------
@@ -20,25 +20,6 @@ act_reset:
         pause
         mov     al,#9                   ; PC4 = 1: printer port is an output
         out     #PPI_CTL,al
-        in      al,#PPI_A
-        test    al,#PA_SLOW             ; RESET selects the slow clock. 15 MHz only if a program has jumped here
-        jne     start_cpu
-        to_slow
-
-;------------------------------------------------------------------------------
-; Is the CPU a V30? From the IDE boot floppy (v30ideboot.asm, isNEC): MUL leaves the zero flag of the V30 alone, but
-; the 8086 clears it. With an 8086 there is a long tone at once and a message as soon as the screen works.
-;------------------------------------------------------------------------------
-start_cpu:
-        xor     al,al                   ; ZF = 1
-        mov     al,#0x40
-        mul     al,al
-        je      start_ram
-        mov     cx,#0x4000              ; about 0.7 s
-
-start_8086_tone:
-        beep
-        loop    start_8086_tone
 
 ;------------------------------------------------------------------------------
 ; Test the RAM 00000-00FFF, the place for the variables and stacks of ACT and monitor. No RAM is used for the test
@@ -137,21 +118,27 @@ start_stack:
         call    act_print
         .byte   'S,'T,'A,'T,'U,'S,':,0x0d,0
         call    pic_init
-        xor     al,al                   ; test the CPU again, now the result can be stored
+
+;------------------------------------------------------------------------------
+; V30 or 8086? From the IDE boot floppy (v30ideboot.asm, isNEC): MUL leaves the zero flag of the V30 alone, but the 8086
+; clears it. Also set the numbers of shifts for the measurement of the clock, see clock_count.
+;------------------------------------------------------------------------------
+        mov     word ptr [clk_short],#55*256+5
+        xor     al,al                   ; ZF = 1
         mov     al,#0x40
         mul     al,al
-        je      start_v30
-        br      start_8086
-
-start_v30:
+        jne     start_board
         mov     byte ptr [cpu_v30],#1
+        mov     word ptr [clk_short],#255*256+55
+
+start_board:
+        call    board_find
 
 ;------------------------------------------------------------------------------
 ; Basic test with the slow clock
-; Dots: 1 the CPU is a V30, 2 RAM 00000-00FFF (always good here), 3 clock and timer 0, 4 check sum of the EPROMs.
+; Dots: 1 the CPU works (always good here), 2 RAM 00000-00FFF (always good here), 3 clock and timer 0, 4 check sum of the EPROMs.
 ; Timer 1 is needed for all waits and timer 2 for the keyboard, so an error in them is fatal error 3.
 ;------------------------------------------------------------------------------
-        call    clock_measure
         mov     [clk_slow],ax
         test    byte ptr [clk_bad],#6
         je      start_basic
@@ -168,11 +155,33 @@ start_basic:
         mov     byte ptr [act_total],#0
 
 ;------------------------------------------------------------------------------
-; Switch to 15 MHz
+; Switch to 15 MHz, only with a V30 and the V30IDE board
 ; Dots: 1 clock has changed, 2 frequency and timers, 3 EPROMs give the same sums as before, 4 copies in the RAM are
 ; right, 5 ports of PIC and PPI
 ;------------------------------------------------------------------------------
 start_fast:
+        test    byte ptr [board],#BOARD_SWITCH
+        jne     start_fast_code
+        call    act_print
+        .asciz  "CLOCK SWITCH"
+        call    to_dots
+        call    act_skip
+        test    byte ptr [board],#BOARD_THERE
+        jne     start_not_used
+        call    print_not_fitted
+        br      start_cards
+
+start_not_used:
+        call    to_info
+        call    act_print
+        .asciz  "15 MHz ONLY WITH A V30"
+        mov     al,#COL_READY
+        call    act_tab
+        call    act_print
+        .byte   'N,'O,'T,0x20,'U,'S,'E,'D,0x0d,0
+        br      start_cards
+
+start_fast_code:
         push    ds
         push    cs
         pop     ds
@@ -204,15 +213,6 @@ start_fast_measured:
         cmp     ax,#FAST_MIN            ; the other tests do not expect a fast clock
         jnb     start_cards
         call    clock_slow
-        jmp     start_cards
-
-start_8086:
-        call    act_print
-        .asciz  "CPU"
-        mov     bx,#test_8086
-        call    run_once
-        mov     byte ptr [act_total],#0
-        mov     byte ptr [act_abort],#1
 
 ;------------------------------------------------------------------------------
 ; USART and keyboard
@@ -312,16 +312,15 @@ test_basic_clock:
         rep
         movsw
         call    to_info
+        cmp     byte ptr [cpu_v30],#0
+        je      test_basic_8086
         call    act_print
         .asciz  "NEC V30"
         ret
 
-test_8086:
-        stc
-        call    act_dot
-        call    to_info
+test_basic_8086:
         call    act_print
-        .asciz  "INTEL 8086, A V30 IS NEEDED"
+        .asciz  "INTEL 8086"
         ret
 
 ;------------------------------------------------------------------------------

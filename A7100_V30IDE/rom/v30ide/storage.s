@@ -5,7 +5,8 @@ TEST_SEGMENT = 0x0104           ; buffers for the KES test: 01040-0303F, as in t
 
 ;------------------------------------------------------------------------------
 ; Out: [dev_ready] and [dev_boot]: bits 0 to 3 = floppy drives, 4 and 5 = IDE devices
-; The ACT ends with NOGO if KES or IDE interface have an error, or if no device is ready. A drive with a disk that
+; The ACT ends with NOGO if KES or IDE interface have an error, or if no device is ready. Without the V30IDE board there is
+; no test of the IDE interface. A drive with a disk that
 ; cannot be read gets NOGO in its line, but this does not count, as in the original ROM.
 ;------------------------------------------------------------------------------
 storage_main:
@@ -31,6 +32,17 @@ storage_floppy:
         jne     storage_floppy
 
 storage_ide:
+        mov     byte ptr [ide_state],#0
+        cmp     byte ptr [board],#0     ; an original ZVE has no IDE interface, this is no error
+        jne     storage_ide_test
+        mov     si,#txt_ide
+        call    act_text
+        call    to_dots
+        call    act_skip
+        call    print_not_fitted
+        jmp     storage_ready
+
+storage_ide_test:
         mov     si,#txt_ide
         mov     bx,#test_ide
         call    run_test
@@ -275,6 +287,14 @@ print_not_ready:                        ; also used by ide_line
         .ascii  "NOT READY"
         .byte   0x0d,0
         pop     ax
+        ret
+
+print_not_fitted:                       ; for a part that the original card does not have
+        mov     al,#COL_READY
+        call    act_tab
+        call    act_print
+        .ascii  "NOT FITTED"
+        .byte   0x0d,0
         ret
 
 floppy_ready:
