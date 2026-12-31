@@ -30,3 +30,7 @@ C16.1 C18.1
 C17.1 D9.5
 D4.8 D6.9
 D6.9 D3.1
+R20.1 C5.2
+D7.1 D3.4
+D3.6 C5.1
+# Measured as not joined with each other: D8.7 and D7.2; D4.10 and D5.5.
