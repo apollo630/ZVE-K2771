@@ -37,3 +37,11 @@ D3.6 C5.1
 D6.8 D7.10
 D4.10 D5.10
 # Measured as not joined: D8.7 and D7.5, 7.10, 7.11, 7.12; R30.2 and D5.3, 5.10 to 5.13; D7.5 and R22.2, Q3.2.
+R30.2 D6.10
+D7.5 D3.11
+R22.2 Q3.2
+C10.1 D4.9
+D2.8 5PH
+D14.1 5P
+D15.1 5P
+# Measured as not joined: D6.12 and R30, D7, D9; D7.9 and D8.1, D8.7; 5PH and X4.B8, C6.2, C25.1, C26.1.

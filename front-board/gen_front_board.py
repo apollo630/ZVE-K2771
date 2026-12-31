@@ -273,6 +273,7 @@ def logic(d):
         p.put("D4." + pin, 240, 34 + 20 * i)
     p.put("R25.1", 222, 54, 180)
     p.put("R24.1", 230, 114, 180)
+    p.vert("C10.1", 226, 118)
     p.put("R26.2", 226, 134, 180)
     p.vert("C7.1", 234, 142)
     p.vert("C9.1", 224, 142)
@@ -281,9 +282,10 @@ def logic(d):
     p.put("BZ1.1", 278, 76)
     p.put("Q3.1", 278, 100)
     p.vert("C25.2", 268, 108)
+    p.vert("R22.1", 296, 92)
     p.vert("C26.2", 256, 108)
     p.text(30, 176, "Parts with only one or no known connection", 1.5)
-    p.row(["C10", "C33", "C39", "C37", "R22", "R23"], 36, 188, 18)
+    p.row(["C33", "C39", "C37"], 36, 188, 18)
     return p
 
 

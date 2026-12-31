@@ -17,7 +17,7 @@ Status 2026-12-31: **draft 6, some points measured** ([measured.txt](tracks/meas
 | `nc` at a pin | measured: not connected |
 | `GND` at D1.7, D9.1, D10.1 | not seen, taken from the pinout ([assumed.txt](tracks/assumed.txt)) |
 
-82 nets with 326 pins are drawn, D9.7 is not connected, 47 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
+85 nets with 335 pins are drawn, D9.7 is not connected, 38 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
 gates and flip-flops, whose tracks run below the ICs.
 
 - The board carries no reference numbers. The ones in the schematic were given for it, from top left to bottom right.
@@ -46,7 +46,8 @@ gates and flip-flops, whose tracks run below the ICs.
 - **Loudspeaker:** between 5P and the open collector output of the threshold switch D15, whose input is at X4:A13.
 - **Fan monitoring:** output pin 10 of the E355D clears the second flip-flop of D7 (pin 13), the one-shot 1 of D10 (pin 3), and is joined with the output of the 555 D9.
 - **`SET-DC-OFF`** (X4:A02) comes from the inverter D4 (pin 12), whose input pin 13 is also at D6.2.
-- **Tone:** `TONE` triggers the one-shot 1 of D10; its output `/Q` (pin 4) clocks the second flip-flop of D3 (pin 11).
+- **Tone:** `TONE` triggers the one-shot 1 of D10; its output `/Q` (pin 4) goes to R23; the track goes on below D15, probably to the input of the loudspeaker driver (not measured).
+  The clock of the second flip-flop of D3 (pin 11) comes from the output Q of D7 (pin 5, measured).
 - **Monitoring of 5P:** Q2 with V1 and R6 drives the line named `5P-GOOD` here (R12 to GND, R9 and C34 to the threshold switch D11).
   The outputs of D11 and D13 are joined. The open collector output of D12 (input X4:A07) has the pull-up R14 (1.5 kΩ to 5P) and goes over C2 (1.5 µF)
   and R7 to the joint of Q2 and V1.
@@ -64,7 +65,7 @@ gates and flip-flops, whose tracks run below the ICs.
   | C5 pin 2 | 250 kΩ |
 
   R1 and R25 both leave about 6.2 kΩ between `/AUX-RESET` and 5PH: a pull-up that has not been found, or a path through an IC. The value 1.1 kΩ
-  of R20 follows from this, it has the same print as R21. Now that D16.4 is known to be at this line, the unpowered D16 is a possible path. The older idea R7 in series with R22 is wrong, R7 is between C2 and Q2. R22 is probably the resistor between base and emitter of Q3, whose emitter is at 5PH.
+  of R20 follows from this, it has the same print as R21. Now that D16.4 is known to be at this line, the unpowered D16 is a possible path. The older idea R7 in series with R22 is wrong, R7 is between C2 and Q2. R22 is the resistor between Q3.2 (measured) and Q3.3 at 5PH, so probably between base and emitter of Q3.
 - The status signals `/S0L`, `/S1L` and `/S2L` of the ZVE go to the 74S10, which drives the LEDs (`/S1L` to D1.2 and D1.3, measured). X4:B05 goes to the output D7.9 (measured). `TONE` goes to the 74LS123.
 - X4:A8 is joined with X4:B9 and has the resistor R27 to 5P. It goes to the trigger input D10.10 and to D4.3 (both measured); behind D4.4 follow R26 with C7 and C9 (a short delay) and D4.11; the output D4.10 goes to D5.10 (measured).
 - **555 D9:** trigger and threshold (pins 2 and 6) are joined at C16 (to 5PH, measured) and R33 (100 kΩ to GND), the reset input (pin 4) comes from the output D5.6, the discharge pin 7 is not connected (all three measured). So D9 works as a delay with C16 and R33.
