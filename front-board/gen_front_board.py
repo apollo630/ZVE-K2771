@@ -52,6 +52,8 @@ frame = ("rect", -3, -2, 3, 2)
 OWN = {
     "Q": box([("1", -5, 0, "L"), ("2", 0, -4, "U"), ("3", 0, 4, "D")], [frame, ("text", 0, 0, "T", 1.5)]),
     "V": box([("1", -5, 0, "L"), ("2", 5, 0, "R")], [frame, ("text", 0, 0, "?", 1.5)]),
+    "LED": box([("1", -5, 0, "L"), ("2", 5, 0, "R")], [frame, ("text", 0, 0, "LED", 1.0)]),
+    "LED2": box([("1", -5, 0, "L"), ("2", 5, -1, "R"), ("3", 5, 1, "R")], [frame, ("text", 0, 0, "LED", 1.0)]),
     "BZ": box([("1", -5, 0, "L"), ("2", 5, 0, "R")], [frame, ("text", 0, 0, "piezo", 1.0)]),
     "TSE": [s.Unit([s.Pin("1", "", -5, 0, "L"), s.Pin("2", "", 5, 0, "R")], (-3, -2, 3, 1),
                    [("circle", -2, 0, 0.3), ("circle", 2, 0, 0.3), ("line", -1.7, -0.9, 1.7, -0.9), ("line", 0, -0.9, 0, -2)], "own")]
@@ -78,7 +80,7 @@ traced_types = {t for t, *_ in traced.ICS.values()}
 for ref, (typ, x, _, y, _) in traced.ICS.items():
     TYPES[ref], VALUES[ref], PLACE[ref] = typ, typ, "%g/%g" % (x, y)
 for ref, (value, pads) in traced.read_parts().items():
-    TYPES[ref] = {"P": "CONN", "PX": "CONN"}.get(ref) or {"R": "R", "C": "C", "Q": "Q", "V": "V", "B": "BZ", "S": "TSE"}[ref[0]]
+    TYPES[ref] = {"H3": "LED2"}.get(ref) or {"R": "R", "C": "C", "Q": "Q", "V": "V", "B": "BZ", "S": "TSE", "H": "LED"}[ref[0]]
     VALUES[ref] = "TSE" if ref == "S1" else value
 TYPES["X4"], VALUES["X4"] = "CONN", ""
 
@@ -102,13 +104,12 @@ def read_netlists(files=None):
 
 
 def assign_refs(plist):
-    names = {"P": "J1", "PX": "J2"}
     for p in plist:
-        p.ref = names.get(p.pos, p.pos)
+        p.ref = p.pos
 
 
 class Design(g.Design):
-    date, rev = "2026-12-28", "draft 4"
+    date, rev = "2026-12-31", "draft 5"
 
     def __init__(self):
         self.parts, order = read_netlists()
@@ -181,15 +182,20 @@ def connectors(d):
     p.put("X4.A1", 40, 26)
     p.put("X4.B1", 100, 26)
     p.text(20, 16, "Connector X4 (26 pins, flat cable), numbers as printed on the board", 1.5)
-    p.put("P.1", 170, 26)
-    p.text(150, 16, "Solder points below the LED block", 1.5)
-    p.put("PX.1", 170, 78)
-    p.text(150, 70, "Solder points of parts not identified", 1.5)
-    p.put("D1.13", 215, 30)
-    p.put("D1.03", 215, 48)
-    p.put("D1.09", 215, 66)
-    p.vert("R20.2", 235, 88)
-    p.put("C5.1", 262, 92)
+    p.text(150, 16, "LEDs and their driver", 1.5)
+    for y, gate, r, led in ((32, "D1.09", "R37.2", "H1.2"), (52, "D1.03", "R38.2", "H2.2")):
+        p.put(gate, 180, y)
+        p.put(r, 204, y)
+        p.put(led, 224, y, 180)
+    p.put("D1.13", 180, 72)
+    p.put("D2.02", 180, 92)
+    p.vert("R1.1", 150, 76)
+    p.vert("R39.1", 160, 76)
+    p.vert("C40.1", 160, 98)
+    p.put("H3.2", 224, 92, 180)
+    p.vert("R21.2", 240, 80)
+    p.vert("R20.2", 254, 80)
+    p.put("C5.1", 270, 92)
     x = 20
     p.text(20, 108, "Supply pins of the ICs. 5P = main supply, 5PH = standby supply (also there when the computer is off)", 1.5)
     for q in d.plist:
@@ -222,6 +228,7 @@ def monitor(d):
     p.put("R19.1", 50, 112, 180)
     p.put("S1.1", 60, 112)
     p.put("S1.4", 96, 110)
+    p.put("D16.02", 34, 126)
     p.text(30, 98, "RESET key: conductive rubber contact to GND", 1.5)
     # power fail input
     p.put("R8.2", 60, 150)
@@ -237,7 +244,6 @@ def monitor(d):
     p.row(["R13", "R14", "R15", "R27"], 190, 130, 22)
     p.put("V2.1", 200, 170)
     p.put("R7.1", 226, 170)
-    p.put("R1.1", 200, 184)
     p.put("C38.1", 226, 184)
     return p
 
@@ -252,10 +258,10 @@ def logic(d):
     p.put("D7.02", 170, 36)
     p.vert("C11.2", 152, 44)
     p.vert("R29.1", 140, 44)
+    p.put("C12.1", 146, 66)
     p.put("R28.2", 194, 38)
     p.put("D7.12", 170, 62)
     p.put("D6.02", 110, 80)
-    p.put("D2.02", 144, 82)
     for i, pin in enumerate(("05", "09", "13")):
         p.put("D6." + pin, 110, 126 + 18 * i)
     for i, pin in enumerate(("01", "05", "09", "13")):
@@ -263,19 +269,19 @@ def logic(d):
     p.vert("R30.2", 78, 152)
     for i, pin in enumerate(("13", "01", "03", "05", "09", "11")):
         p.put("D4." + pin, 240, 34 + 20 * i)
-    p.put("R25.1", 230, 54, 180)
+    p.put("R25.1", 222, 54, 180)
     p.put("R24.1", 230, 114, 180)
     p.put("R26.2", 226, 134, 180)
     p.vert("C7.1", 234, 142)
     p.vert("C9.1", 224, 142)
-    p.put("D15.02", 278, 34)
-    p.put("D16.02", 278, 52)
-    p.put("BZ1.1", 278, 70)
-    p.put("Q3.1", 278, 94)
-    p.vert("C25.2", 268, 102)
-    p.vert("C26.2", 256, 102)
+    p.put("D15.02", 278, 54)
+    p.vert("C27.2", 266, 62)
+    p.put("BZ1.1", 278, 76)
+    p.put("Q3.1", 278, 100)
+    p.vert("C25.2", 268, 108)
+    p.vert("C26.2", 256, 108)
     p.text(30, 176, "Parts with only one or no known connection", 1.5)
-    p.row(["C10", "C12", "C27", "C33", "C39", "C37", "R21", "R22", "R23"], 36, 188, 18)
+    p.row(["C10", "C33", "C39", "C37", "R22", "R23"], 36, 188, 18)
     return p
 
 
@@ -286,18 +292,19 @@ def timers(d):
     p.vert("R32.1", 118, 58)
     p.vert("C15.2", 104, 76)
     p.put("D9.02", 170, 50)
-    p.vert("R34.1", 134, 70)
-    p.put("R17.1", 148, 90)
+    p.vert("R34.1", 146, 158)
+    p.put("R17.2", 112, 134, 180)
     p.vert("C16.2", 152, 60)
+    p.vert("C17.1", 176, 78)
     p.vert("R33.1", 164, 78)
     p.put("D10.01", 70, 130)
     p.put("D10.09", 70, 166)
     p.vert("C23.1", 46, 146)
     p.vert("R35.1", 32, 146)
     p.vert("C3.2", 46, 182)
-    p.put("Q4.1", 130, 120)
-    p.put("Q5.1", 130, 150)
-    p.put("R18.2", 116, 120, 180)
+    p.put("V3.1", 130, 120)
+    p.put("Q4.1", 130, 150)
+    p.put("R18.2", 112, 120, 180)
     done = {k for k, _ in d.placed}
     rest = [q.pos for q in d.plist if q.typ in "RC" and q.pos not in done]
     p.row(rest[:8], 170, 110, 16)
@@ -325,7 +332,7 @@ pages.NOTES_AT = (285, 55, 6)
 pages.NOTES = ["How to read this draft", "Traced from photos of both sides, hardly measured.", "Red ? = connection not known: the track is hidden", "  below a part or its far end was not found.",
                "Orange dashed = contains an assumed track.", "Reference numbers were given for this drawing,", "  the board carries none.",
                "IC position x/y: pin 1 in steps of 2.5 mm,", "  see README.md.", "Q, V: types and electrodes not known, pins are", "  numbered from left to right or top to bottom.",
-               "IC pins at GND with hidden track (D1.7, D5.7,", "  D9.1, D10.1, D10.8) are taken from the pinout."]
+               "IC pins at GND with hidden track (D1.7, D9.1,", "  D10.1) are taken from the pinout."]
 
 
 def setup():
