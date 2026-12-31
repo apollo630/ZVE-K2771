@@ -2,7 +2,7 @@
 
 Planned reimplementation of the CPU side of the A7100: a card with a Raspberry Pi 4B and an FPGA takes over the CPU, the memory and the IDE devices. The ZVE K2771 goes back to its original state. The present hardware with the piggyback board is in [`../A7100_V30IDE/`](../A7100_V30IDE/README.md).
 
-**Status (2026-12-31): plan accepted by Jens and critically reviewed. Change of 2026-12-31: the EPROMs of the ZVE get the original ROM V1.1, our ROM V2.6 is a file in the Raspberry Pi. Phase A is running: reference values (A6), access of the KES to the memory (A3) and the measurements (A5) are done; requirements (A1) and interfaces (A4) are approved; signals and bus cycles (A2) are written and wait for the approval of Jens. Nothing is ordered or built yet.**
+**Status (2026-12-31): plan accepted by Jens and critically reviewed. Change of 2026-12-31: the EPROMs of the ZVE get the original ROM V1.1, our ROM V2.6 is a file in the Raspberry Pi. Option, not decided: [a second ZVE for the card](plan.md#option-a-second-zve-for-the-card-2026-12-31). Phase A is running: reference values (A6), access of the KES to the memory (A3) and the measurements (A5) are done; requirements (A1) and interfaces (A4) are approved; signals and bus cycles (A2) are written and wait for the approval of Jens. Nothing is ordered or built yet.**
 
 | Path | Content |
 |---|---|
