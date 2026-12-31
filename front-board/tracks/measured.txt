@@ -34,3 +34,6 @@ R20.1 C5.2
 D7.1 D3.4
 D3.6 C5.1
 # Measured as not joined with each other: D8.7 and D7.2; D4.10 and D5.5.
+D6.8 D7.10
+D4.10 D5.10
+# Measured as not joined: D8.7 and D7.5, 7.10, 7.11, 7.12; R30.2 and D5.3, 5.10 to 5.13; D7.5 and R22.2, Q3.2.
