@@ -1,0 +1,4 @@
+# Enamelled copper wires on the solder side (change level /06): two pins per line. Two tracks are cut for them, see README.md.
+D7.13 D8.10
+D7.4 C12.1
+D7.8 C12.2

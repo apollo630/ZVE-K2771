@@ -1,6 +1,6 @@
 # Front board (FBG), KES, KGS and AFS: findings from the photos
 
-Working document, status 2026-12-28. Source: photos of Jens of 2026-12-28 and the [photo of his front board before the change](pics/A7100-front-board.jpg). There is no original circuit diagram of the front board, only our [draft](README.md) (155 of 384 pins still open, measurements of Jens to follow). For the AFS also its manual (see [below](#afs-k517120)).
+Working document, status 2026-12-31. Source: photos of Jens of 2026-12-28 and 2026-12-31 and the [photo of his front board before the change](pics/A7100-front-board.jpg). There is no original circuit diagram of the front board, only our [draft](README.md) (85 of 374 pins still open, measurements of Jens to follow). For the AFS also its manual (see [below](#afs-k517120)).
 
 **The photos, the EPROM contents of the KES and the AFS manual must not go into the repository** (Jens, 2026-12-28). They are in the project files, folder `A7100_KES_KGS_FBG/` (the manual is `AFS-K5171.20.pdf` in the root), together with the other versions of the KGS ROM.
 
@@ -13,7 +13,7 @@ Marks: **[P]** read from a photo, **[H]** operating manual ([summary](../origina
 | Marking on the component side | `0311200/117212/07` | `0311200/137162/06` |
 | Marking on the solder side | `031-1200 L2` | `031-1200 L2`, `X4`, pins `01` and `13`, stamp `1987` |
 | State | changed for the [HDD LED](../docs/verification.md#ide-led) | not changed |
-| Wires of enamelled copper on the solder side | one from pin 3 (clock) of the 74S74 to the bottom edge | three others, near the 74LS74A, E355D and 74LS08, none at the 74S74 |
+| Wires of enamelled copper on the solder side | one from pin 3 (clock) of the 74S74 to the bottom edge | three others, at the 74LS74A, E355D and R29 ([ends](README.md#findings)), none at the 74S74 |
 
 - So the last number of the marking seems to be a change level, and both boards may behave differently [C].
 - The key, the LED block and the connector are the same type [P].
@@ -97,14 +97,16 @@ The 8284 needs less than 0.8 V for a safe Low, so the contact should have well b
 
 **What a good curve looks like at `/AUX-RESET` [C]:** C3 (10 µF) is at the line, so the slow rise after the release is normal. When the key is pressed, a good contact pulls the line to 0 V at once. Bad: a slow fall, a level that stops at 1 to 3 V, or jumps during one press.
 
+**Found on the photos of 2026-12-31 [P], [C]:** the node between key and R19 also goes to the open collector output of the threshold switch D16 (A302D at the standby supply), which the AND gate D6 drives. So the front board itself resets the computer over the same 100 Ω as the key. This does not weaken the key: an open collector output can only pull down. But it is the second thing at this line, and with the board without supply a path to 5PH through D16 may explain the 6.2 kΩ.
+
 The new Raspberry Pi card does not depend on the key: the reset of its web interface pulls `/INIT` ([plan](../A7100_RASPI/plan.md#switching-on-off-and-reset)).
 
 ## How to draw the schematic
 
 1. Both sides of the spare board were photographed on 2026-12-28. The solder side can be laid over the component side with a perspective transformation; the edge screws and board corners give a deviation of about one millimetre, IC pins as reference points make it better.
-2. Parts of the component side are hidden below the key, the LED block, the loudspeaker and the connector. For these places an ohmmeter is needed.
+2. Parts of the component side are hidden below the key, the ICs and the connector. For these places an ohmmeter is needed. The places below the loudspeaker, the LED block and many resistors and capacitors were photographed on 2026-12-31 with these parts taken off or bent aside, also the enamelled wires.
 3. The block diagram and the text of the operating manual (p. 83–87) give the function of every part, so each net can be checked against them.
-4. The differences between the change levels 06 and 07 (enamelled wires) have to be shown.
+4. The enamelled wires of the level 06 are in the draft. The differences of the level 07 have not been traced.
 
 ## KES K5170.10
 

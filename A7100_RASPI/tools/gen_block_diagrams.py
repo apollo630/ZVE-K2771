@@ -145,7 +145,7 @@ def card():
         block(780, y, 240, h, 'inner', t, l, 14, 15)
     # Raspberry Pi
     block(1175, 180, 260, 370, 'pi', 'Raspberry Pi 4B', [T('upside down in a cut-out', 'kopfüber in der Aussparung')], 14, 18, top=True)
-    block(1190, 245, 230, 150, 'inner', T('Emulator, own core', 'Emulator, eigener Kern'), [T('V30 with brake', 'V30 mit Bremse'), T('RAM up to 992K', 'RAM bis 992K'), T('IDE with image files', 'IDE mit Image-Dateien'), T('ROM V2.6 as a file', 'ROM V2.6 als Datei')], 14, 15)
+    block(1190, 245, 230, 150, 'inner', T('Emulator, own core', 'Emulator, eigener Kern'), [T('V30 with brake', 'V30 mit Bremse'), T('RAM up to 992K', 'RAM bis 992K'), T('IDE with image files', 'IDE mit Image-Dateien'), T('ROM V2.7 as a file', 'ROM V2.7 als Datei')], 14, 15)
     block(1190, 410, 230, 125, 'inner', 'Linux', [T('web interface, updates,', 'Webseite, Updates,'), T('debugger, daily states', 'Debugger, Tagesstände'), T('starts from microSD', 'startet von microSD')], 14, 15)
     # I2C chain
     block(1175, 640, 260, 185, 'own', T('I²C bus', 'I²C-Bus'), [T('clock chip with battery', 'Uhr mit Batterie'), T('voltages and temperature', 'Spannungen, Temperatur'), T('port expander: 2 LEDs,', 'Portbaustein: 2 LEDs,'), T('3 spare inputs', '3 freie Eingänge'), T('free connector', 'freier Stecker')], 14)

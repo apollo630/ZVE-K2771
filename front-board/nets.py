@@ -70,7 +70,7 @@ def calculate():
 
     tracks, ends, doubtful = [], [], []
     nets_by_name = {n: p for p, n in NAMES}
-    for name in ("assumed.txt", "measured.txt"):
+    for name in ("assumed.txt", "measured.txt", "wires.txt"):
         for line in open(os.path.join(HERE, name)):
             if line.strip() and line[0] != "#":
                 pin, other = line.split()  # the second word is a net name or a pin
