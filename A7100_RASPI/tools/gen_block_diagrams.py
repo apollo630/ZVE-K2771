@@ -126,7 +126,7 @@ def card():
     out.append('<rect x="330" y="95" width="1130" height="955" rx="10" fill="#f3f8f3" stroke="#2f7d43" stroke-width="3"/>')
     text(350, 122, T('New card, 4 layers, 233 × 160 mm', 'Neue Karte, 4 Lagen, 233 × 160 mm'), 16, 'start', '#2f7d43', 700)
     # A7100 side
-    block(20, 130, 228, 260, 'a7100', T('ZVE, slot 3', 'ZVE, Steckplatz 3'), [T('original state, 4.9 MHz', 'Originalzustand, 4,9 MHz'), T('ROM V2.6 in its sockets', 'ROM V2.6 in den Sockeln')], top=True)
+    block(20, 130, 228, 260, 'a7100', T('ZVE, slot 3', 'ZVE, Steckplatz 3'), [T('original state, 4.9 MHz', 'Originalzustand, 4,9 MHz'), T('EPROMs: original ROM V1.1', 'EPROMs: Original-ROM V1.1')], top=True)
     block(35, 225, 198, 150, 'inner', T('Socket board', 'Sockelplatine'), [T('in the CPU socket over', 'im CPU-Sockel, über'), T('2 spare sockets,', '2 Schonsockel,'), T('series resistors', 'Serienwiderstände'), T('47–100 ohm', '47–100 Ohm')], 14, 16)
     block(20, 470, 228, 420, 'a7100', T('System bus X1', 'Systembus X1'), [T('backplane, slot 4', 'Rückverdrahtung, Platz 4'), '', T('KES with Gotek:', 'KES mit Gotek:'), T('reads and writes the', 'liest und schreibt den'), T('memory on this card', 'Speicher dieser Karte'), '', T('KGS, ABG, ASP, AFS:', 'KGS, ABG, ASP, AFS:'), T('unchanged', 'unverändert')], 14, top=True)
     text(134, 748, T('IDE LED: C11', 'IDE-LED: C11'), 14)
@@ -145,7 +145,7 @@ def card():
         block(780, y, 240, h, 'inner', t, l, 14, 15)
     # Raspberry Pi
     block(1175, 180, 260, 370, 'pi', 'Raspberry Pi 4B', [T('upside down in a cut-out', 'kopfüber in der Aussparung')], 14, 18, top=True)
-    block(1190, 245, 230, 150, 'inner', T('Emulator, own core', 'Emulator, eigener Kern'), [T('V30 with brake', 'V30 mit Bremse'), T('RAM up to 992K', 'RAM bis 992K'), T('IDE with image files', 'IDE mit Image-Dateien'), T('ROM V1.1 as a file', 'ROM V1.1 als Datei')], 14, 15)
+    block(1190, 245, 230, 150, 'inner', T('Emulator, own core', 'Emulator, eigener Kern'), [T('V30 with brake', 'V30 mit Bremse'), T('RAM up to 992K', 'RAM bis 992K'), T('IDE with image files', 'IDE mit Image-Dateien'), T('ROM V2.6 as a file', 'ROM V2.6 als Datei')], 14, 15)
     block(1190, 410, 230, 125, 'inner', 'Linux', [T('web interface, updates,', 'Webseite, Updates,'), T('debugger, daily states', 'Debugger, Tagesstände'), T('starts from microSD', 'startet von microSD')], 14, 15)
     # I2C chain
     block(1175, 640, 260, 185, 'own', T('I²C bus', 'I²C-Bus'), [T('clock chip with battery', 'Uhr mit Batterie'), T('voltages and temperature', 'Spannungen, Temperatur'), T('port expander: 2 LEDs,', 'Portbaustein: 2 LEDs,'), T('3 spare inputs', '3 freie Eingänge'), T('free connector', 'freier Stecker')], 14)

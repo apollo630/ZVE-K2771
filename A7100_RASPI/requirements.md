@@ -1,6 +1,6 @@
 # Raspberry Pi card: requirements (task A1)
 
-Status (2026-12-30): **first complete version, approved by Jens on 2026-12-30.** Collected from the wishes and decisions of Jens since 2026-12-27 in the [plan](plan.md), sorted, and each one with a test. A change of a requirement is entered here first.
+Status (2026-12-31): **first complete version, approved by Jens on 2026-12-30.** F2 changed by him on 2026-12-31 (defaults of the ROMs). Collected from the wishes and decisions of Jens since 2026-12-27 in the [plan](plan.md), sorted, and each one with a test. A change of a requirement is entered here first.
 "Test" names the task of the [plan](plan.md#plan) in which it is proved.
 
 ## Function
@@ -8,7 +8,7 @@ Status (2026-12-30): **first complete version, approved by Jens on 2026-12-30.**
 | No. | Requirement | Fulfilled if | Test |
 |---|---|---|---|
 | F1 | The Raspberry Pi replaces the CPU. Emulated are a V30 and an 8086 | test data of a real V20 pass; ACT, SCP and MUTOS run | B1, F3–F5 |
-| F2 | ROM: EPROMs of the ZVE (V2.6) or a file (V1.1), selectable. The EPROMs are not changed for this | both pass the ACT; V1.1 with its [own values](interfaces.md#settings) | F3, G2 |
+| F2 | ROM: default is our V30IDE ROM (V2.6) as a file in the Raspberry Pi. The EPROMs of the ZVE hold the original V1.1, as on a ZVE without sockets. The ROM can be selected in the web interface: V2.6, EPROMs, another file | both pass the ACT; V1.1 with its [own values](interfaces.md#settings) | F3, G2, G5 |
 | F3 | The clock switch stays: about 4.9 MHz and a fast clock, by program or fixed in the web interface | ROM V2.6 shows both clocks; MUTOS switches | F3, G3 |
 | F4 | RAM of 128K to 896K or 992K, selectable, without the SRAM card | total memory in the ACT; KES reads and writes it | F2, F3, G2 |
 | F5 | KES, AFS and the floppy station (Gotek) stay and work as today | ACT line `KES`, SCP starts from floppy, 400 KByte written and compared under MUTOS | F2–F5 |
