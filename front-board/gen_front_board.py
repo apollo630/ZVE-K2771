@@ -247,7 +247,6 @@ def monitor(d):
     # pull-ups at the connector
     p.row(["R13", "R15", "R27"], 190, 130, 22)
     p.put("V2.1", 200, 170)
-    p.put("C38.1", 226, 184)
     return p
 
 
