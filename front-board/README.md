@@ -17,7 +17,7 @@ Status 2026-12-31: **draft 6, some points measured** ([measured.txt](tracks/meas
 | `nc` at a pin | measured: not connected |
 | `GND` at D1.7, D9.1, D10.1 | not seen, taken from the pinout ([assumed.txt](tracks/assumed.txt)) |
 
-76 nets with 311 pins are drawn, D9.7 is not connected, 62 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
+77 nets with 313 pins are drawn, D9.7 is not connected, 60 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
 gates and flip-flops, whose tracks run below the ICs.
 
 - The board carries no reference numbers. The ones in the schematic were given for it, from top left to bottom right.
@@ -36,6 +36,9 @@ gates and flip-flops, whose tracks run below the ICs.
 - **Logic can pull `/AUX-RESET`, too:** the node between the key and R19 also goes to the output of the threshold switch D16 (A302D, open collector,
   supply 5PH). Its input comes from the AND gate D6 (pin 11), one input of which (pin 13) is the output of the NAND gate D5 (pin 8).
   So the reset of the computer comes from D16 over the same 100 Ω as from the key. Both ends of D16 are measured (D6.11 to D16.2, D16.4 to the key).
+- **Reset pulse (measured up to D5):** X4:A08, pulled up to 5P by R27, triggers the one-shot 2 of D10 (pin 10; time from R36 and C3). Its output `/Q` (pin 12) goes to the NAND gate
+  D5 (pin 9), whose output goes over D6 and D16 to `/AUX-RESET`. So probably every rising edge at X4:A08 gives a reset, for example when 5P comes up.
+  The second inputs D5.10 and D6.12 are not known yet.
 - **LEDs:** H1 (upper) is lit by D1.8 over R37 (130 Ω), H2 (middle) by D1.6 over R38 (1.1 kΩ), both from 5P. H3 (lower) has three leads: the common one gets
   its current over R21 (1.1 kΩ) from 5PH, the second (middle) goes to the output of the 555 D2 and to X4:A01 and X4:A05 (measured), the third to C5. D2 is wired as a free-running
   oscillator (R1 100 kΩ, R39, C40), so H3 flashes when D6.3 releases the reset input of D2.
