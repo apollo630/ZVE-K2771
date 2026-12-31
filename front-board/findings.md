@@ -1,6 +1,6 @@
 # Front board (FBG), KES, KGS and AFS: findings from the photos
 
-Working document, status 2026-12-31. Source: photos of Jens of 2026-12-28 and 2026-12-31 and the [photo of his front board before the change](pics/A7100-front-board.jpg). There is no original circuit diagram of the front board, only our [draft](README.md) (60 of 374 pins still open, measurements of Jens to follow). For the AFS also its manual (see [below](#afs-k517120)).
+Working document, status 2026-12-31. Source: photos of Jens of 2026-12-28 and 2026-12-31 and the [photo of his front board before the change](pics/A7100-front-board.jpg). There is no original circuit diagram of the front board, only our [draft](README.md) (59 of 374 pins still open, measurements of Jens to follow). For the AFS also its manual (see [below](#afs-k517120)).
 
 **The photos, the EPROM contents of the KES and the AFS manual must not go into the repository** (Jens, 2026-12-28). They are in the project files, folder `A7100_KES_KGS_FBG/` (the manual is `AFS-K5171.20.pdf` in the root), together with the other versions of the KGS ROM.
 
