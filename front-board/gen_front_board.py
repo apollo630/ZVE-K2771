@@ -214,7 +214,9 @@ def monitor(d):
     # supply monitoring
     p.put("Q1.1", 60, 50)
     p.put("D12.02", 60, 30)
-    p.put("C2.2", 82, 38)
+    p.vert("R14.2", 82, 18)
+    p.put("C2.2", 96, 30, 180)
+    p.put("R7.2", 114, 30, 180)
     p.put("R6.1", 78, 58, 0)
     p.put("V1.2", 100, 58, 180)
     p.put("Q2.3", 122, 50)
@@ -243,9 +245,8 @@ def monitor(d):
     p.put("R4.1", 128, 172)
     p.vert("C35.1", 146, 180)
     # pull-ups at the connector
-    p.row(["R13", "R14", "R15", "R27"], 190, 130, 22)
+    p.row(["R13", "R15", "R27"], 190, 130, 22)
     p.put("V2.1", 200, 170)
-    p.put("R7.1", 226, 170)
     p.put("C38.1", 226, 184)
     return p
 
