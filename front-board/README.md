@@ -22,7 +22,7 @@ gates and flip-flops, whose tracks run below the ICs.
 - The board carries no reference numbers. The ones in the schematic were given for it, from top left to bottom right.
 - The position of an IC (`8/22.1`) is pin 1, column/row in steps of 2.5 mm, seen from the component side with X4 at the top.
   All files in `tracks/` use the same coordinates.
-- Transistors (Q), parts with two leads in transistor cases (V) and nine resistors could not be read. Pins of Q and V are only counted.
+- Transistors (Q), parts with two leads in transistor cases (V) and ten resistors could not be read. Pins of Q and V are only counted.
 - Pins of the A302D as they fit the tracks: 1 supply, 2 input, 3 GND, 4 output (open collector). The A302 is the same as the
   TCA345 ([radiomuseum.org](https://radiomuseum.org/tubes/tube_a302.html), without a pinout).
 - The E355D is a timer IC; its pinout has not been found on a readable page, so its pins only have numbers.
