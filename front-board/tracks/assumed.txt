@@ -1,6 +1,4 @@
 # Connections that are not visible but follow from the function of the pin (supply pins of the ICs, input that has to be low).
 D1.7 GND
-D5.7 GND
 D9.1 GND
 D10.1 GND
-D10.8 GND
