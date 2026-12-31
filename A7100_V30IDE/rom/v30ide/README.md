@@ -403,7 +403,7 @@ The [CF test floppy](../../../floppy-images/src/cf-test/README.md) tells more (`
 On a second card, a ZVE K2771.50 out of a K8918 with sockets for the EPROMs, not modified, its original 8086 soldered (Jens, 2026-12-31). Nobody knows yet if this card works, so every step changes only one thing. The V30IDE card and its EPROMs stay as they are and are the way back.
 
 1. **On the table:** look at the card, +5 V and +12 V against GND without a short, compare the wire-wrap jumpers with [table 7-21](../../../original/sim/jumpers_K2771.10.txt). Read out its EPROMs.
-2. **V1.1 in the sockets, card in slot 3, one OPS in slot 2 instead of the SRAM card:** an original A7100. Expected: all lines GO, SCP starts from a floppy. An error here is an error of the card, not of the new ROM.
+2. **V1.1 in the sockets, card in slot 3, one OPS in slot 2 instead of the SRAM card:** an original A7100. The OPS must have the low front panel and the addresses 00000–3FFFF (X801–X810, X802–X809). Expected: all lines GO, SCP starts from a floppy. An error here is an error of the card, not of the new ROM.
 3. **V2.7 in the sockets, the same OPS.** Expected: `CPU 4.92 MHz … INTEL 8086`, `CLOCK SWITCH -` and `IDE -` with `NOT FITTED`, everything else GO, SCP starts from the floppy by itself. `Q` shows about 4.92 MHz, `QS` and `QF` give `Bad Command`.
 4. **V2.7 with the SRAM card** in slot 2 instead of the OPS (never both together). Expected: `RAM <= 992K` GO, no `PARITY-TEST`. SCP needs the disk that is changed for this memory; the original one stops while loading, with every ROM.
 5. Back to the V30IDE card. V2.7 with V30, 15 MHz and IDE can be tried there with the [test floppy](#test-floppy-the-rom-in-the-ram), without changing the EPROMs.
