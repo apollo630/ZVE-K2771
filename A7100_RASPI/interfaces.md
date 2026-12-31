@@ -87,7 +87,7 @@ With the card this is no longer necessary, because PA4 and PA5 have no wire any 
 |---|---|---|
 | 00000 to the end of the RAM (setting, 992K = F7FFF) | RAM in the Raspberry Pi, no bus cycle | the card answers, [8 rules](plan.md#result-of-a3-times-and-rules) |
 | end of the RAM to F7FFF | **emulated time-out:** 10 ms, reads 00 as the ZVE does, no bus cycle. The ACT accepts 6.7–15 ms | the card answers: reads FF, writes are lost, entry in the log |
-| F8000–FFFFF | ROM: a file (default: V30IDE ROM V2.6) or a copy of the EPROMs (original V1.1), in the RAM of the Raspberry Pi. Writes have no effect and never reach the bus. The EPROMs are only read if they are selected, once after each reset, and for the [dummy fetch](plan.md#run-led-as-bright-as-today) | as above |
+| F8000–FFFFF | ROM: a file (default: V30IDE ROM V2.7) or a copy of the EPROMs (original V1.1), in the RAM of the Raspberry Pi. Writes have no effect and never reach the bus. The EPROMs are only read if they are selected, once after each reset, and for the [dummy fetch](plan.md#run-led-as-bright-as-today) | as above |
 
 - **Every memory access at X1 comes from the KES,** because the emulated CPU never makes one. This keeps the FPGA simple: it does not need to know who is asking.
 - **The card answers the KES at every address** (changed, before: no answer above the end of the RAM). The KES has no time limit of its own, so a wrong address in a program would otherwise block the bus until the next reset. The present SRAM card answers every address, too.
@@ -116,7 +116,7 @@ With the card this is no longer necessary, because PA4 and PA5 have no wire any 
 
 The list is in the [plan](plan.md#settings-in-the-web-interface). Fixed here:
 
-Default (Jens, 2026-12-31): the V30IDE ROM (V2.6) as a file in the Raspberry Pi. The EPROMs of the ZVE hold the original V1.1 and can be selected.
+Default (Jens, 2026-12-31): the V30IDE ROM (V2.7) as a file in the Raspberry Pi. The EPROMs of the ZVE hold the original V1.1 and can be selected.
 
 | ROM V1.1 sets (from the EPROMs or as a file) | Value | Reason |
 |---|---|---|
