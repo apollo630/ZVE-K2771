@@ -1,5 +1,7 @@
 # IDE driver for MUTOS 1700: review
 
+MUTOS 1700 has no IDE support of its own. The driver was written by Jens together with the V30IDE piggyback board.
+
 **The driver source is not in this repository** (decision of Jens, 2026-12-22). This page only records how it works and the bugs we found. They are documented, not fixed (same decision).
 
 Reviewed files, received on 2026-12-22: `v30ide.c` and `v30ide.h` (the driver: `/dev/hd` = master, IDE DOM; `/dev/cf` = slave, CF card; four primary partitions each) and the parts of Jens in the kernel
