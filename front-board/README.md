@@ -17,7 +17,7 @@ Status 2026-12-31: **draft 6, some points measured** ([measured.txt](tracks/meas
 | `nc` at a pin | measured: not connected |
 | `GND` at D1.7, D9.1, D10.1 | not seen, taken from the pinout ([assumed.txt](tracks/assumed.txt)) |
 
-86 nets with 335 pins are drawn, D9.7 is not connected, 38 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
+86 nets with 336 pins are drawn, D9.7 is not connected, 37 of 374 pins are still open (before the photos of 2026-12-31: 155 of 384). Most of the open pins are inputs of the
 gates and flip-flops, whose tracks run below the ICs.
 
 - The board carries no reference numbers. The ones in the schematic were given for it, from top left to bottom right.
@@ -51,7 +51,7 @@ gates and flip-flops, whose tracks run below the ICs.
 - **Monitoring of 5P:** Q2 with V1 and R6 drives the line named `5P-GOOD` here (R12 to GND, R9 and C34 to the threshold switch D11).
   The outputs of D11 and D13 are joined. The open collector output of D12 (input X4:A07) has the pull-up R14 (1.5 kΩ to 5P) and goes over C2 (1.5 µF)
   and R7 to the joint of Q2 and V1.
-- **X4:B08** is neither 5PH nor GND (measured). Its track runs below C30, D16, C26 and D3 to the edge of C1 (1.5 µF), so probably over C1 to the joined outputs of D11 and D13.
+- **X4:B08** goes over C26 to Q3.1 (C26 measured) and is neither 5PH nor GND (measured). Its track runs below C30, D16, C26 and D3 to the edge of C1 (1.5 µF), so probably over C1 to the joined outputs of D11 and D13.
 - **RESET key:** contact between GND and R19 (100 Ω, beside the loudspeaker). The other end of R19 is `/AUX-RESET`, X4:B02. **Measured**, and it
   agrees with the block diagram of the operating manual. So the key pulls down `/AUX-RESET` directly, without logic in between.
   A continuity tester stays silent through R19, therefore the key first seemed to have no contact to X4.
