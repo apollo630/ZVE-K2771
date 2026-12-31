@@ -12,3 +12,8 @@
 
 Rule: `original/` describes only the card as Robotron built it. Everything that belongs to a modification goes into the folder of
 the modification. `python3 docs/check_links.py` checks all links between the documents.
+
+## License
+
+The work of this project is under the [MIT License](LICENSE). It does **not** cover the historical Robotron material in this repository (ROM images, manual, scanned schematics and what is
+derived from them): that is provided exclusively for archival, scientific and educational purposes. The files are listed in part 2 of [LICENSE](LICENSE). If you hold rights in them and object, please open an issue; they will be removed immediately.

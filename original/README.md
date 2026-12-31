@@ -16,3 +16,5 @@ The front board has its own folder: [`../front-board/`](../front-board/README.md
 Origin and checks of the statements in the reference documents: [verification record](../docs/verification.md).
 
 Paths in the documents of this folder are relative to `original/`.
+
+License: ROM images, manual and scans in this folder are historical Robotron material and not under the MIT License, see part 2 of [LICENSE](../LICENSE).
