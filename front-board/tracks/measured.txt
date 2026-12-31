@@ -1,3 +1,49 @@
-# Connections found with an ohmmeter or continuity tester: two pins per line, about 0 ohm between them.
+# Connections found with an ohmmeter or continuity tester: two pins per line, about 0 ohm between them. "nc" = no connection found.
 S1.1 R19.1
 R19.2 X4.B2
+D16.2 D6.11
+D16.4 S1.1
+X4.A8 D4.3
+X4.A8 D10.10
+R26.1 D4.4
+D9.4 D5.6
+D9.6 D9.2
+D9.7 nc
+X4.A5 X4.A1
+X4.A5 H3.2
+X4.B3 D1.2
+X4.B3 D1.3
+X4.B5 D7.9
+C2.1 via11,3.1
+C7.2 GND
+C23.2 GND
+C28.1 GND
+C31.1 GND
+C34.2 GND
+C38.1 GND
+D10.14 D10.1
+C4.1 D10.15
+R36.1 D10.7
+D10.6 GND
+D10.12 D5.9
+C16.1 C18.1
+C17.1 D9.5
+D4.8 D6.9
+D6.9 D3.1
+R20.1 C5.2
+D7.1 D3.4
+D3.6 C5.1
+# Measured as not joined with each other: D8.7 and D7.2; D4.10 and D5.5.
+D6.8 D7.10
+D4.10 D5.10
+# Measured as not joined: D8.7 and D7.5, 7.10, 7.11, 7.12; R30.2 and D5.3, 5.10 to 5.13; D7.5 and R22.2, Q3.2.
+R30.2 D6.10
+D7.5 D3.11
+R22.2 Q3.2
+C10.1 D4.9
+D2.8 5PH
+D14.1 5P
+D15.1 5P
+# Measured as not joined: D6.12 and R30, D7, D9; D7.9 and D8.1, D8.7; 5PH and X4.B8, C6.2, C25.1, C26.1.
+# Measured as not joined: X4.B8 and GND; D10.4 and D15.2.
+X4.B8 C26.1

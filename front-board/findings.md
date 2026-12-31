@@ -1,10 +1,10 @@
 # Front board (FBG), KES, KGS and AFS: findings from the photos
 
-Working document, status 2026-12-31. Source: photos of Jens of 2026-12-28 and 2026-12-31 and the [photo of his front board before the change](pics/A7100-front-board.jpg). There is no original circuit diagram of the front board, only our [draft](README.md) (85 of 374 pins still open, measurements of Jens to follow). For the AFS also its manual (see [below](#afs-k517120)).
+Working document, status 2026-12-31. Source: photos of Jens of 2026-12-28 and 2026-12-31 and the [photo of his front board before the change](pics/A7100-front-board.jpg). There is no original circuit diagram of the front board, only our [draft](README.md) (37 of 374 pins still open, measurements of Jens to follow). For the AFS also its manual (see [below](#afs-k517120)).
 
 **The photos, the EPROM contents of the KES and the AFS manual must not go into the repository** (Jens, 2026-12-28). They are in the project files, folder `A7100_KES_KGS_FBG/` (the manual is `AFS-K5171.20.pdf` in the root), together with the other versions of the KGS ROM.
 
-Marks: **[P]** read from a photo, **[H]** operating manual ([summary](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)), **[J]** said by Jens, **[C]** conclusion. Nothing here has been measured with an ohmmeter yet.
+Marks: **[P]** read from a photo, **[H]** operating manual ([summary](../original/docs/a7100-system.md#power-supply-and-front-panel-191-192-p-8387)), **[J]** said by Jens, **[C]** conclusion. Measured connections are listed in [measured.txt](tracks/measured.txt).
 
 ## Front board: the two boards
 
@@ -97,7 +97,7 @@ The 8284 needs less than 0.8 V for a safe Low, so the contact should have well b
 
 **What a good curve looks like at `/AUX-RESET` [C]:** C3 (10 µF) is at the line, so the slow rise after the release is normal. When the key is pressed, a good contact pulls the line to 0 V at once. Bad: a slow fall, a level that stops at 1 to 3 V, or jumps during one press.
 
-**Found on the photos of 2026-12-31 [P], [C]:** the node between key and R19 also goes to the open collector output of the threshold switch D16 (A302D at the standby supply), which the AND gate D6 drives. So the front board itself resets the computer over the same 100 Ω as the key. This does not weaken the key: an open collector output can only pull down. But it is the second thing at this line, and with the board without supply a path to 5PH through D16 may explain the 6.2 kΩ.
+**Found on the photos of 2026-12-31 [P], [C]:** the node between key and R19 also goes to the open collector output of the threshold switch D16 (A302D at the standby supply), which the AND gate D6 drives; measured on the same day [J]. So the front board itself resets the computer over the same 100 Ω as the key. This does not weaken the key: an open collector output can only pull down. But it is the second thing at this line, and with the board without supply a path to 5PH through D16 may explain the 6.2 kΩ.
 
 The new Raspberry Pi card does not depend on the key: the reset of its web interface pulls `/INIT` ([plan](../A7100_RASPI/plan.md#switching-on-off-and-reset)).
 

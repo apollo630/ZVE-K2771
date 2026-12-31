@@ -2,7 +2,7 @@
 """Generates the KiCad project (KiCad 7 format) of the A7100 front board from the traced tracks.
 
 Connections: nets.py, calculated from tracks/. Placement: the page functions below. Drawing: original/tools/gen_kicad.py.
-A red "?" is a pin whose connection is not known, an orange wire is a net that contains an assumed track.
+A red "?" is a pin whose connection is not known, "nc" a pin measured as not connected, an orange wire is a net that contains an assumed track.
 Usage: gen_front_board.py            (the PDF needs kicad-cli)
        gen_front_board.py --check    compares the netlist that KiCad exports with the traced nets
 """
@@ -18,7 +18,7 @@ import symbols as s  # noqa: E402
 import nets as traced  # noqa: E402
 from parts import G00, G04, G10, G74, G123, PARTS, _p  # noqa: E402
 
-RED, ORANGE = "200 0 0 1", "210 110 0 1"
+RED, ORANGE, BLACK = "200 0 0 1", "210 110 0 1", "60 60 60 1"
 CONST = ("5P", "5PH", "GND")
 D14S = {"14": "5PH", "07": "GND"}  # the names only decide on which side of the symbol the pin is drawn
 PARTS.update({
@@ -76,6 +76,7 @@ def pin_name(ref, pin):
 
 SIGNALS = {n for _, n in traced.NAMES}
 TYPES, VALUES, PLACE = {}, {}, {}
+NOT_CONNECTED = traced.not_connected()
 traced_types = {t for t, *_ in traced.ICS.values()}
 for ref, (typ, x, _, y, _) in traced.ICS.items():
     TYPES[ref], VALUES[ref], PLACE[ref] = typ, typ, "%g/%g" % (x, y)
@@ -109,7 +110,7 @@ def assign_refs(plist):
 
 
 class Design(g.Design):
-    date, rev = "2026-12-31", "draft 5"
+    date, rev = "2026-12-31", "draft 6"
 
     def __init__(self):
         self.parts, order = read_netlists()
@@ -131,7 +132,8 @@ class P(pages.P):
         for spec, (x, y, side, net) in self.pins.items():
             if net is None:
                 dx, dy = page.VEC[side]
-                self.texts.append((x + dx * .9, y + dy * .9, "?", 1.5, True, "", RED))
+                nc = "%s.%d" % (spec.split(".")[0], int(spec.split(".")[1])) in NOT_CONNECTED if spec.split(".")[1].isdigit() else False
+                self.texts.append((x + dx * .9, y + dy * .9, "nc" if nc else "?", 1 if nc else 1.5, True, "", BLACK if nc else RED))
         for net in sorted({v[3] for v in self.pins.values()} - {None} - set(CONST)):
             alone = sum(list(q.pins.values()).count(net) for q in self.d.plist) == 1  # signal whose far end is not known
             if (alone or not self.d.only_on(net, self.key)) and not any(lb[0] == net for lb in self.labels):  # one label for a net that leaves the page
@@ -212,7 +214,9 @@ def monitor(d):
     # supply monitoring
     p.put("Q1.1", 60, 50)
     p.put("D12.02", 60, 30)
-    p.put("C2.2", 82, 38)
+    p.vert("R14.2", 82, 18)
+    p.put("C2.2", 96, 30, 180)
+    p.put("R7.2", 114, 30, 180)
     p.put("R6.1", 78, 58, 0)
     p.put("V1.2", 100, 58, 180)
     p.put("Q2.3", 122, 50)
@@ -241,10 +245,8 @@ def monitor(d):
     p.put("R4.1", 128, 172)
     p.vert("C35.1", 146, 180)
     # pull-ups at the connector
-    p.row(["R13", "R14", "R15", "R27"], 190, 130, 22)
+    p.row(["R13", "R15", "R27"], 190, 130, 22)
     p.put("V2.1", 200, 170)
-    p.put("R7.1", 226, 170)
-    p.put("C38.1", 226, 184)
     return p
 
 
@@ -271,6 +273,7 @@ def logic(d):
         p.put("D4." + pin, 240, 34 + 20 * i)
     p.put("R25.1", 222, 54, 180)
     p.put("R24.1", 230, 114, 180)
+    p.vert("C10.1", 226, 118)
     p.put("R26.2", 226, 134, 180)
     p.vert("C7.1", 234, 142)
     p.vert("C9.1", 224, 142)
@@ -279,9 +282,10 @@ def logic(d):
     p.put("BZ1.1", 278, 76)
     p.put("Q3.1", 278, 100)
     p.vert("C25.2", 268, 108)
+    p.vert("R22.1", 296, 92)
     p.vert("C26.2", 256, 108)
     p.text(30, 176, "Parts with only one or no known connection", 1.5)
-    p.row(["C10", "C33", "C39", "C37", "R22", "R23"], 36, 188, 18)
+    p.row(["C33", "C39", "C37"], 36, 188, 18)
     return p
 
 
@@ -301,7 +305,9 @@ def timers(d):
     p.put("D10.09", 70, 166)
     p.vert("C23.1", 46, 146)
     p.vert("R35.1", 32, 146)
+    p.vert("C4.1", 18, 146)
     p.vert("C3.2", 46, 182)
+    p.vert("R36.1", 32, 182)
     p.put("V3.1", 130, 120)
     p.put("Q4.1", 130, 150)
     p.put("R18.2", 112, 120, 180)
@@ -329,7 +335,7 @@ pages.BOXES = {
 pages.LINES = []
 pages.HEADING = "Front board of the A7100 (031-1200) - DRAFT"
 pages.NOTES_AT = (285, 55, 6)
-pages.NOTES = ["How to read this draft", "Traced from photos of both sides, hardly measured.", "Red ? = connection not known: the track is hidden", "  below a part or its far end was not found.",
+pages.NOTES = ["How to read this draft", "Traced from photos of both sides, partly measured.", "Red ? = connection not known: the track is hidden", "  below a part or its far end was not found.", "nc = measured as not connected.",
                "Orange dashed = contains an assumed track.", "Reference numbers were given for this drawing,", "  the board carries none.",
                "IC position x/y: pin 1 in steps of 2.5 mm,", "  see README.md.", "Q, V: types and electrodes not known, pins are", "  numbered from left to right or top to bottom.",
                "IC pins at GND with hidden track (D1.7, D9.1,", "  D10.1) are taken from the pinout."]
