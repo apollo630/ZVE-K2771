@@ -408,7 +408,7 @@ On a second card, a ZVE K2771.50 out of a K8918 with sockets for the EPROMs, not
 4. **V2.7 with the SRAM card** in slot 2 instead of the OPS (never both together). Expected: `RAM <= 992K` GO, no `PARITY-TEST`. SCP needs the disk that is changed for this memory; the original one stops while loading, with every ROM.
 5. Back to the V30IDE card. V2.7 with V30, 15 MHz and IDE can be tried there with the [test floppy](#test-floppy-the-rom-in-the-ram), without changing the EPROMs.
 
-Slot 3 is the only one in which a ZVE gets the bus ([reason](../../../docs/project-notes.md)). An 8086 with the V30IDE board is only tested in the simulation.
+With KGS and ABG a ZVE only works in slot 3. For later tests slot 6 is possible, too, with an ABS instead of KGS and ABG ([details](../../../docs/project-notes.md)). An 8086 with the V30IDE board is only tested in the simulation.
 
 ### First test on the machine
 
