@@ -479,7 +479,7 @@ The [boot floppy](../floppy-images/src/boot/README.md) loads the MUTOS kernel fr
 
 MUTOS kernels, dumps and kernel sources from the deliveries are Robotron software and stay out of the repository.
 
-**One ROM for 8086 and V30, based on V2.6** (wish of Jens, 2026-12-31, for the V30IDE board and later the Raspberry Pi card). Checked, **waits for his release; the ROM is unchanged.** His requirements: the CPU detection, the name V30IDE and the clock switch stay, only the version rises; `INSW` is replaced by normal `IN`.
+**One ROM for 8086 and V30, based on V2.6** (wish of Jens, 2026-12-31, for the V30IDE board and later the Raspberry Pi card). Checked, **not released yet (2026-12-31), under discussion; the ROM is unchanged.** His requirements: the CPU detection, the name V30IDE and the clock switch stay, only the version rises; `INSW` is replaced by normal `IN`.
 Results of the check, **[S]** = simulated with a temporary copy of V2.6 that is not in the repository:
 
 - **Small change.** `INSW` in `ide.s` is the only V30 instruction in the ROM. With `IN`, `STOSW`, `LOOP`, the clock measurement for the 8086 and no stop for it, the self test runs with an 8086 at 4.92 MHz with 3 OPS and without IDE board (only `IDE ?` is NOGO), and at 3.69 MHz with IDE board and SRAM card all lines are GO and the test kernel starts from IDE [S].
@@ -491,6 +491,13 @@ Results of the check, **[S]** = simulated with a temporary copy of V2.6 that is 
 - **Without IDE board V2.6 ends with NOGO and never boots by itself.** Proposed: no error if neither the interface nor the clock switch is there.
 - **MUTOS from the IDE disk does not run with an 8086, whatever the ROM does.** The ROM loads the kernel, then its IDE driver reports `V30 IDE NOT found` because of `_isNEC`, and the start ends with `panic: iinit` [S, image of the DOM]. The driver also uses `INM` and `OUTM` and switches to 15 MHz. It would need three changes.
 - **Way to test a real 8086 without changing EPROMs:** V2.6 goes to the monitor with an 8086, and `B :F3:` starts the test floppy with the new ROM from there [S]. A real 8086 has never been tried with our ROM or its detection.
+- **Discussion after the check (Jens, 2026-12-31: not released yet, he wants to discuss the IDE error and the printer port).** Proposals:
+  - *IDE missing:* it is an error only if the V30IDE board is there, seen by its slow clock of 3.69 MHz. With 4.92 MHz and no answer the line says that the interface is not fitted, without NOGO.
+  - *Printer port:* without the V30IDE board port A is never switched to output. With it everything stays as in V2.6 and MUTOS: port A is an output for 4 µs when the ROM switches to 15 MHz, and only the status outputs of a printer are concerned [S for the time, C for the effect].
+- **Second card for the test (Jens): a ZVE K2771.50 out of a K8918,** EPROMs in sockets, otherwise unmodified, maybe other wire-wrap jumpers. Same hardware as the .10, real 8086 (P8086-2 on the photo in `original/pics`, there without a visible socket). So the new ROM can go into this card, and the EPROMs of the V30IDE card stay untouched. It tests exactly the case "8086, no clock switch, no IDE".
+  - Its ROM starts at F800:6100 with 4 × 8 KByte, so the address decoder is set as in the A7100 [C]. All other jumpers have to be compared with table 7-21 ([list](../original/sim/jumpers_K2771.10.txt)) before the first start.
+  - First V1.1 in its sockets, to separate faults of the card from faults of the new ROM: with an 8086 and the SRAM card V1.1 shows `USART/TIMER`, `KEYBOARD`, `ABS or KGS/ABG`, `PIC` and `ROMCHECKSUM` with GO, then stops with `Bad RAM` because of the 992K [S]. That is the good result there.
+  - Not covered: 8086 with the IDE interface (simulation only), V30 with 15 MHz and IDE (test floppy on the present card).
 - **`emu.c --8086` also executes instructions of the V30,** so it cannot find a forgotten one. It must stop there; the temporary copy did.
 - **V2.6 no longer gives the signal for a missing terminal card in the simulation.** Since `emu.c` returns 00 for an open bus (corrected 2026-12-30), the ROM takes the missing card as ready; the case `no terminal card` of `test_rom.py` fails, the other 111 pass. To be corrected with the new version.
 
