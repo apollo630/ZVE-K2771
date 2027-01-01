@@ -1,6 +1,6 @@
 # Emulator of the CPU (task B1)
 
-Status (2027-01-01): **written and tested as software on a PC.** All tests below are good. Not yet tried on a Raspberry Pi (B2) and not connected to the FPGA (B6, protocol from C1). Nothing here needs hardware.
+Status (2027-01-01): **written and tested as software on a PC.** All tests below are good. Not yet tried on a Raspberry Pi (B2) and not connected to the FPGA (B6, [protocol](../protocol.md) from C1). Nothing here needs hardware.
 
 An 8086 or a V30 with counted clocks, and everything around it that [`interfaces.md`](../interfaces.md) asks for: ports, clock switch, brake, keys from the browser, parity registers for ROM V1.1, debugger. It replaces the CPU part of [`emu.c`](../../A7100_V30IDE/sim/README.md#fast-simulation-emuc), which has global variables and no real time. The cards of `emu.c` are still used, as the machine for the tests.
 

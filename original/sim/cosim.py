@@ -579,7 +579,8 @@ def main():
         shutil.rmtree(folder, ignore_errors=True)
 
 
-def run(args, folder):
+def build(args, folder):
+    """Compiles the board simulation in this folder."""
     board = os.path.join(folder, "board.v")
     jumpers = "jumpers_K2771.10.txt"
     if args.k7672_wiring:
@@ -591,6 +592,10 @@ def run(args, folder):
     rom = "'-DROMDIR=\"%s\"'" % args.rom if args.rom else ""
     subprocess.run("iverilog -g2012 %s -I . -s cosim -o %s/cosim.vvp config.vh models_ttl.v models_lsi.v cpu_bfm.v %s backplane.v cosim.v"
                    % (rom, folder, board), shell=True, check=True)
+
+
+def run(args, folder):
+    build(args, folder)
     plusargs = ["+ops=%d" % args.ops] + ["+zps"] * args.zps + ["+kes"] * args.kes + ["+cold"] * args.cold
     if args.fault in STUCK:
         plusargs.append("+stuck=" + STUCK[args.fault])

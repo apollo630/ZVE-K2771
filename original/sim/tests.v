@@ -173,7 +173,7 @@ module tests;
       title("Bus arbiter and control inputs (3.9, tab. 7-3)");
       `CPU.read(0, 20'h20000, 1, r); `CPU.idle(2);
       check(bp.BUSY_n === 0, "board owns the bus");
-      force bp.dut.OVERRIDE_n = 1'b0; bp.m2_want = 1; `CPU.idle(10);
+      force bp.dut.OVERRIDE_n = 1'b0; #100 bp.m2_want = 1; `CPU.idle(10);
       check(bp.BUSY_n === 0, "/OVERRIDE = Low keeps the bus");
       `CPU.lock_n = 0; `CPU.idle(1); release bp.dut.OVERRIDE_n; `CPU.idle(10);
       check(bp.BUSY_n === 0, "LOCK keeps the bus");
