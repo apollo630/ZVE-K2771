@@ -107,6 +107,19 @@ With the card this is no longer necessary, because PA4 and PA5 have no wire any 
   7. A real character that arrives before the program has fetched the key is given first (added in B1).
 - This is software only, in B1. The test is a program with nested interrupts of timer and keyboard: [passed](emulator/README.md#tests) on 2027-01-01.
 
+### Interrupt of the IDE devices (possible later)
+
+Question of Jens, 2027-01-01. The present hardware has no interrupt line for the IDE devices, the driver of MUTOS waits in a loop and switches the interrupt of the device off (nIEN = 1). On the Raspberry Pi the emulator can insert one, in the same way as for the keyboard.
+
+- **Level:** IR4. It belongs to the printer, which the MUTOS kernel used here does not serve [S]. Only if nIEN = 0 and the level is not masked, so software of today never sees it.
+- **Benefit** [S, with an assumed device that needs 0.42 ms per command]: the share of the busy time spent waiting for the device is 1 % at 15 MHz, 7 % at 100 MHz and 13 % at 200 MHz. A switch to another process takes 1.7, 0.4 and 0.2 ms, so at 15 MHz the interrupt would cost more than it saves.
+- **Reads** do not need it: the image (125 MB) fits into the RAM of the Raspberry Pi, the answer is ready at once.
+- **Writes** that must reach the CF card are the only case. With 5 ms for each of them [C] the workload of 7 s at 200 MHz would wait 2.2 s. The real times come from B5.
+- **Driver:** it would poll for a short time and only then sleep until the interrupt. This is a change of MUTOS, after F5.
+- Copying the block by the emulator instead of by the CPU ("DMA") saves less than 1 % and is not worthwhile.
+
+Result: prepare the insertion at any level in the emulator ([hook 6](profiling.md#hooks-the-emulator-has-to-provide-now)), decide after B5. In the list of [later wishes](plan.md#later-wishes).
+
 ## Timer and PIC emulated later
 
 - **Counter 2 of the PIT always stays real:** it makes the clock of the USART [M, netlist]. Counters 0 and 1 can be emulated.

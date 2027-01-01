@@ -1,6 +1,6 @@
 # Emulator of the CPU (task B1)
 
-Status (2027-01-01): **written and tested as software on a PC.** All tests below are good. Not yet tried on a Raspberry Pi (B2) and not connected to the FPGA (B6, [protocol](../protocol.md) from C1). Nothing here needs hardware.
+Status (2027-01-01): **written and tested as software on a PC.** All tests below are good. An error with interrupted block transfers of the V30 was found with MUTOS and corrected on the same day ([below](#found-on-the-way)). Not yet tried on a Raspberry Pi (B2) and not connected to the FPGA (B6, [protocol](../protocol.md) from C1). Nothing here needs hardware.
 
 An 8086 or a V30 with counted clocks, and everything around it that [`interfaces.md`](../interfaces.md) asks for: ports, clock switch, brake, keys from the browser, parity registers for ROM V1.1, debugger. It replaces the CPU part of [`emu.c`](../../A7100_V30IDE/sim/README.md#fast-simulation-emuc), which has global variables and no real time. The cards of `emu.c` are still used, as the machine for the tests.
 
@@ -47,6 +47,10 @@ Commands: registers, memory, breakpoints, stop after a write, single steps, trac
 
 8080 mode of the V30 (`BRKEM`), 8087, and the old contents of the prefetch queue when a program changes the instructions directly behind itself. `BRKEM` and unknown codes are reported in the log and do nothing.
 
+### Hooks for measuring tools (planned)
+
+The [tools to tune MUTOS](../profiling.md#hooks-the-emulator-has-to-provide-now) need a ring for events, a place for sampling in `poll()`, a second translation of the core with counters, shared memory and the insertion of an interrupt at any level. They are added with the next work at the emulator (B2), not yet contained here.
+
 ## Tests
 
 Results of 2027-01-01 on a PC:
@@ -59,10 +63,11 @@ Results of 2027-01-01 on a PC:
 | all ports 0000–07FF and E000–EFFF ([`ports.asm`](test/ports.asm)) | as in the table, with the own functions at E130, the clock switch, word accesses and the delayed `OFF` |
 | nested interrupts of timer and keyboard, 62 real and inserted keys at the same time ([`keys.asm`](test/keys.asm)), 18 variants | no key lost or in the wrong order, no handler entered twice, right ISR and mask |
 | soft reset, HALT, RUN LED ([`reset.asm`](test/reset.asm)) | good |
+| interrupts during `REP` with a segment prefix, both orders ([`prefix.asm`](test/prefix.asm)) | V30: nothing lost; 8086: loses `REP` if it is not the last prefix, as the real one |
 | ROM V2.7 with V30: 15, 50, 100, 200, 400 MHz; from the EPROMs; 512K; with 8086 | all lines GO, clock shown within 0.2 % |
 | ROM V1.1 from the EPROMs, recognised by the checksum | all lines GO, with `PARITY-TEST`, 768K |
 | SCP 1700 from the floppy, V30 and 8086 | starts, `DIR` |
-| MUTOS 1700 from the image of the DOM, V30 with 15 and 100 MHz | login, some commands, also typed "in the browser" |
+| MUTOS 1700 from the image of the DOM, V30 with 15 and 100 MHz | login, some commands, also typed "in the browser"; after the correction also compiling, and a copied file of the size of the kernel is the same at 15, 100 and 200 MHz |
 | real time with three threads ([`threads.c`](test/threads.c)) | brake 4.915 of 4.9152 MHz and 49.99 of 50 MHz; 2000 blocks between CPU and KES without an error; debugger good |
 | the same programs translated for the Cortex-A72 and run in QEMU | good. This shows that the code is portable, not its speed and not the order of memory accesses of the real processor |
 
@@ -70,6 +75,7 @@ Speed on the PC: about 60 million instructions per second, including the simulat
 
 ## Found on the way
 
+- **Corrected on 2027-01-01: the V30 lost `REP` if an interrupt came during a block transfer with a segment prefix** (`REP ES: OUTSW`). The 8086 goes on at the last prefix, the V30 at the first. The IDE driver of MUTOS writes its blocks in this way, so writes to the disk were damaged now and then. The recordings cannot show it, because those of the V20 contain no interrupts. They were not repeated after the correction, which concerns only interrupted block instructions of the V30.
 - **The setting "clock fixed" and ROM V2.7:** with a V30 "always fast" is good, "always slow" gives `NOGO` in the line of the clock switch and ends in the monitor. With an 8086 the ROM never switches (`15 MHz ONLY WITH A V30`) and stays at 4.9 MHz; "always fast" gives `NOGO`. So a fast 8086 needs a change of the ROM, and G3 must show this in the web interface.
 - **MUTOS with a fast CPU can lose the first character of its first line** on the terminal (`ingle user login`): its driver takes the interrupt of the last character of the ROM for the one of its own first character. Seen at 100 MHz and more in the simulation, not at 15 MHz. Only this one character, no error of the emulator.
 - **The kernel of MUTOS needs the V30** because of the IDE driver. With an 8086 it does not find the disk.
