@@ -1,6 +1,6 @@
 # MUTOS 1700: possible improvements of the IDE driver and the kernel
 
-Status (2027-01-01): **collection of findings, nothing is changed.** Changes of MUTOS are planned only after it runs stable on the [Raspberry Pi card](../../A7100_RASPI/plan.md#later-wishes) (after F5) and need the word of Jens. The bugs of the driver are in its [review](mutos-ide-driver.md); this page lists what makes MUTOS faster, and what has to be observed when the driver is changed.
+Status (2027-01-01): **collection of findings, nothing is changed.** Changes of MUTOS are planned only after it runs stable on the [Raspberry Pi card](../../A7100_RASPI/plan.md#later-wishes) (after F5) and need the word of Jens. He intends to do the work on the kernel in a repository of its own (2027-01-01). The bugs of the driver are in its [review](mutos-ide-driver.md); this page lists what makes MUTOS faster, and what has to be observed when the driver is changed.
 
 Source code and programs of MUTOS and the source of the driver are not in this repository; here is only a description in words.
 Marks: **[S]** measured in the [emulator](../../A7100_RASPI/emulator/README.md) on a PC, **[K]** read in the kernel or the driver, **[C]** conclusion or estimate, not tested.
