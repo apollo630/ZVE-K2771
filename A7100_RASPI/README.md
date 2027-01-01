@@ -14,6 +14,7 @@ Planned reimplementation of the CPU side of the A7100: a card with a Raspberry P
 | [`fpga/`](fpga/README.md) | FPGA: design, [pin list](fpga/pins.md), tests and results (C1 to C5) |
 | [`trial-layout/`](trial-layout/README.md) | trial layout of the card in KiCad 10: placement, routing, findings, files for a price (C6) |
 | [`cpu-socket.md`](cpu-socket.md) | fitting the CPU socket of the K2771.50: steps, continuity of all 40 contacts, measurements |
+| [`profiling.md`](profiling.md) | concept of tools to tune MUTOS: memory map, `perf`, flame graphs; the hooks they need in the emulator. Built only after F5 |
 | [`review.md`](review.md) | critical review of the plan (phase R), 11 findings, all worked into the plan |
 | [`comparison.md`](comparison.md) | the three possibilities for a reimplementation. Jens decided for B, the Raspberry Pi in the CPU socket |
 | `pics/` | drawings of the plan (SVG), made by the `gen_*.py` scripts in `tools/` |

@@ -518,7 +518,7 @@ INLINE int interrupted(struct cpu *c)
 }
 
 /* Returns the clocks that are left. An interrupt leaves ip at the instruction, so that it goes on afterwards. The 8086 forgets all prefixes but the
-   last one then */
+   last one then, the V30 begins again at the first one (it keeps up to three, NEC user's manual) */
 static int string(struct cpu *c, int op, int over, int rep, u16 again)
 {
     if (!rep)
@@ -680,7 +680,7 @@ next:
     case 0x0F:
         if (V30) { n = nec_0f(c, over, taken); break; }
         TAKE(); c->s[CS] = pop(c); shadow(c, 1); N(8, 8); break;
-    case 0x26: case 0x2E: case 0x36: case 0x3E: over = op >> 3 & 3; c->clk += 2; again = c->ip - 1; goto next;
+    case 0x26: case 0x2E: case 0x36: case 0x3E: over = op >> 3 & 3; c->clk += 2; again = V30 ? taken : c->ip - 1; goto next;
     case 0x27: case 0x2F: {             /* DAA, DAS */
         u32 old = AL, v = old, k = c->cf, h = AF_ || (old & 15) > 9;
         TAKE();
@@ -834,8 +834,8 @@ next:
     case 0xE9: a = CODE16(); TAKE(); jump(c, c->ip + a, V30 ? 13 : 16); return;
     case 0xEA: a = CODE16(); b = CODE16(); TAKE(); c->s[CS] = b; jump(c, a, 15); return;
     case 0xEB: a = (s8)CODE8(); TAKE(); jump(c, c->ip + a, V30 ? 12 : 16); return;
-    case 0xF0: case 0xF1: c->clk += 2; again = c->ip - 1; goto next;    /* LOCK: the FPGA locks only the interrupt acknowledge */
-    case 0xF2: case 0xF3: rep = op; c->clk += 2; again = c->ip - 1; goto next;
+    case 0xF0: case 0xF1: c->clk += 2; again = V30 ? taken : c->ip - 1; goto next;    /* LOCK: the FPGA locks only the interrupt acknowledge */
+    case 0xF2: case 0xF3: rep = op; c->clk += 2; again = V30 ? taken : c->ip - 1; goto next;
     case 0xF4: TAKE(); c->halted = 1; c->bus->halt(c->ctx, 1); N(2, 2); break;
     case 0xF5: TAKE(); c->cf ^= 1; N(2, 2); break;
     case 0xF6: case 0xF7: {

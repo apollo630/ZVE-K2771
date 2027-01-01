@@ -21,6 +21,7 @@ Only the hardware of today is described here. The planned card with a Raspberry 
 | [`docs/memory-timing.md`](docs/memory-timing.md) | measured memory accesses at 3.75 and 15 MHz with OPS and SRAM card, where the wait states come from | present |
 | [`docs/cf-hotplug.md`](docs/cf-hotplug.md) | why only SanDisk cards can be inserted during operation and why the master gets read errors, tests and proposals | present |
 | [`docs/mutos-ide-driver.md`](docs/mutos-ide-driver.md) | review of the IDE driver for MUTOS 1700; the source is not in this repository (decision of Jens, 2026-12-22) | present |
+| [`docs/mutos-improvements.md`](docs/mutos-improvements.md) | findings about the speed of the MUTOS kernel and of the IDE driver, possible improvements (2027-01-01) | present |
 | `tools/` | generator and check of the schematic | present |
 | [`sim/`](sim/README.md) | simulation of the interrupt acknowledge and of accesses to memory, EPROM and ports at 15 MHz; [`emu.c`](sim/README.md#fast-simulation-emuc) runs the ROM, SCP 1700 and the start of MUTOS in less than a second | present |
 | `pics/` | photos of the piggyback board, the modified card and the machine, sketches and timing measurements (photos reduced to 3000 pixels; the date in `DSC*` is wrong) | present |

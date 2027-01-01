@@ -85,6 +85,18 @@ def reset():
     return "soft reset, HALT, LED", bad
 
 
+def prefix(cpu):
+    name = "prefix30" if cpu == "v30" else "prefix"
+    machine(["--cpu", cpu], ["--rom", rom(name)], name)
+    first, second, ticks, words, good = struct.unpack_from("<5H", memory(name), 0x30000)
+    bad = [] if good == 0x600D and ticks > 100 and second == 200 else ["second order %d of 200, %d ticks, %04X" % (second, ticks, good)]
+    if cpu == "v30" and (first != 200 or words != 20 * 256):            # all prefixes stay
+        bad.append("%d of 200 blocks, %d of 5120 words to the port" % (first, words))
+    if cpu == "8086" and first > 190:                                   # REP is lost
+        bad.append("%d blocks complete, REP should be lost" % first)
+    return "interrupts during REP with a segment prefix, %s (%d ticks)" % (cpu, ticks), bad
+
+
 def threads():
     r = subprocess.run([os.path.join(BUILD, "threads"), rom("threads")], capture_output=True, text=True, timeout=120)
     return "real time with three threads", [] if not r.returncode else [x for x in r.stdout.splitlines() if x.endswith("BAD")] or [r.stderr]
@@ -111,7 +123,7 @@ def main():
     a.add_argument("--mutos")
     a = a.parse_args()
     # real time first and alone
-    jobs = [(ports,), (reset,)]
+    jobs = [(ports,), (reset,), (prefix, "v30"), (prefix, "8086")]
     jobs += [(keys, v, c, k, t) for v in ("keys", "keys2") for c, k in (("v30", "program"), ("8086", "program"), ("v30", "fast")) for t in ("0.1", "0.1007", "3.1")]
     board = ["--original", "1", "--idle", "9"]
     eproms = ["--rom", V11] + board
