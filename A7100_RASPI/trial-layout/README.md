@@ -66,6 +66,21 @@ The files are made for the calculator: nothing is ordered with them. Jens upload
 4. The FPGA (`U13`) is probably shown as a shortfall. Then set it to "do not place" and take its price from "Global Sourcing" ([prices known so far](../plan.md#delivery-of-the-fpga)).
 5. The preview may show single chips turned by 90° or 180°: KiCad and JLCPCB count the angle from different positions. It does not change the price, but it must be corrected before a real order.
 
+**Result, looked up by Jens on 2027-01-01:** 241.88 EUR without shipping. Nothing was ordered.
+
+| Item | EUR |
+|---|---|
+| 5 boards (engineering 23.69, ENIG 19.80, boards 21.89) | 65.38 |
+| Set-up 7.81, stencil 1.47, soldering 4.18, nitrogen 0.81 | 14.27 |
+| Parts for two cards, 32 of the 33 types | 115.39 |
+| Fee for extended parts | 46.84 |
+| **Sum** | **241.88** |
+
+- Build time: 3 days for the boards and 3 to 4 days for the assembly.
+- Shipping is not included: 28.61 EUR were shown for the bare boards (0.77 kg), the fitted order has 2.11 kg. The page does not say whether VAT is included. With 30 to 50 EUR for shipping and a third FPGA the total is about 300 EUR (VAT included) to 380 EUR (VAT on top) [C].
+- **The FPGA was in stock at JLCPCB:** 55.71 EUR for two, 27.86 EUR each, instead of 35.87 EUR over "Global Sourcing" on 2026-12-28.
+- **Short in stock:** `U7` (74LVC273PW,112, C548525, none) and `U8`, `U9` (74LVC06APW,118, C131311, only 2). One of these two types is the one missing in the price. Candidates: SN74LVC273APWR and [SN74LVC06APWR](https://www.lcsc.com/product-detail/C7807.html) (C7807) of Texas Instruments; stock to be checked before the real parts list (E4).
+
 Leaded parts (X1, headers, sockets, LEDs, button, battery holder, GND loops) are not in the list, they are soldered by hand.
 
 ## Use

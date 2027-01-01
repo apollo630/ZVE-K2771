@@ -503,6 +503,8 @@ Jens asked for another critical check of the whole plan, above all of the decisi
 | Stock | 923 (Digi-Key), 120 (Verical, 39.12 EUR) | 47 (Mouser) |
 | Delivery to the warehouse | 8–18 working days | 10–20 working days |
 
+**On 2027-01-01 the MachXO2 was in stock at JLCPCB itself:** 27.86 EUR each, seen by Jens in the [price for the trial layout](trial-layout/README.md#a-price-at-jlcpcb).
+
 **The Gowin stays noted as an option** (Jens, 2026-12-30). Looked up again by him on that day: 66.44 EUR for one, 53.79 EUR each from ten pieces, stock 47, 10–20 working days, so nothing has changed. Three pieces cost about 92 EUR more than the MachXO2. A change is cheap only until the pin list of C1 is final; stock and price of both chips are compared again there.
 
 Comparison of the chips:
@@ -537,7 +539,7 @@ Comparison of the chips:
 
 | Way | Judgement |
 |---|---|
-| **As planned: one card, 2 of 5 fitted by the manufacturer** | **stays.** Cost calculated from single prices: circuit boards about 35 USD, [set-up, stencil, 30 types of parts, solder joints](https://jlcpcb.com/help/article/pcb-assembly-price) 84 USD, parts for two cards about 125 USD, shipping about 35 USD, so with 19 % VAT about 285 EUR [C]. With three FPGAs at the real price of 35.87 EUR about 340 EUR [C]; if VAT comes on top of this price, 20 EUR more. The estimate is now 280–380 EUR |
+| **As planned: one card, 2 of 5 fitted by the manufacturer** | **stays.** Cost calculated from single prices: circuit boards about 35 USD, [set-up, stencil, 30 types of parts, solder joints](https://jlcpcb.com/help/article/pcb-assembly-price) 84 USD, parts for two cards about 125 USD, shipping about 35 USD, so with 19 % VAT about 285 EUR [C]. With three FPGAs at the real price of 35.87 EUR about 340 EUR [C]; if VAT comes on top of this price, 20 EUR more. The estimate is now 280–380 EUR. **Confirmed on 2027-01-01 by the [price at JLCPCB](trial-layout/README.md#a-price-at-jlcpcb) for the trial layout:** 241.88 EUR without shipping and third FPGA, in total about 300–380 EUR |
 | FPGA as a bought plug-in module | rejected. The board of Lattice with this chip costs [147.50 USD](https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LCMXO2-7000HE-B-EVN/3906092), another module with enough pins [72 USD](https://www.waveshare.com/product/coreep4ce10.htm), but with other tools and another way of programming. Both need more than 100 additional contacts and height that is not there |
 | Own small FPGA board on a large simple card | rejected. Two orders with set-up and shipping instead of one, about 100 EUR more [C], and again more than 100 contacts |
 | Card only at X1, without the cable to the CPU socket (looked at on 2026-12-30) | no way to replace the CPU: keyboard, timer, PIC and EPROMs are local to the ZVE and not reachable over X1, and without a CPU in the socket the ZVE makes no bus cycles. It would only be a memory and IDE card for the V30 |

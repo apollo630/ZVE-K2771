@@ -214,6 +214,7 @@ Kept outside the repository, in the shared project folder:
 | 2027-01-01 | Raspberry Pi board: **Jens releases the trial layout C6** ("C6 freigeben"). New KiCad files are made with KiCad 10, the existing ones stay as they are (question of Jens). His PC runs Ubuntu 26.04 LTS since this day. |
 | 2027-01-01 | Raspberry Pi board, **C6 done: the card is feasible** with four layers on 154 × 160 mm, all lines routed. Changed by it: cut-out 54.4 × 22.5 mm (58 × 28 mm would have reached the fixing holes of the Raspberry Pi), rear edge of the card 5.5 mm behind the outer side of the panel, left bracket at about 120 mm because of the LEDs, `NMI` with its own buffer, measuring header behind the level shifters, pins of the FPGA exchanged inside the banks. [Result](../A7100_RASPI/trial-layout/README.md). |
 | 2027-01-01 | Raspberry Pi board, wish of Jens: a **price at JLCPCB with assembly** from the files of the trial layout. He uploads them himself, [settings](../A7100_RASPI/trial-layout/README.md#a-price-at-jlcpcb). |
+| 2027-01-01 | Raspberry Pi board, **price at JLCPCB looked up by Jens: 241.88 EUR** for 5 boards, two of them fitted, without shipping ([details](../A7100_RASPI/trial-layout/README.md#a-price-at-jlcpcb)). With shipping, a third FPGA and VAT about 300–380 EUR, inside the plan (280–380 EUR). The FPGA was in stock there for 27.86 EUR each; 74LVC273PW and 74LVC06APW were short. Nothing was ordered. |
 
 ## 4. Hardware facts
 
