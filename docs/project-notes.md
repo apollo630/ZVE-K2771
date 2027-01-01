@@ -47,6 +47,7 @@ Last update: 2027-01-01 (ROM V2.7 with 8086 and one or three OPS on the machine 
 | Measurements on the machine at both clocks: KES, port chips, EPROMs, RAM, IDE devices; start floppy that boots systems at 15 MHz | [floppy-images/src/measure/README.md](../floppy-images/src/measure/README.md) |
 | **Hardware tests for a standard A7100 and the A7100_V30IDE** (own floppy like LACS): commands, tests, test plugs | [floppy-images/src/hardware-test/README.md](../floppy-images/src/hardware-test/README.md) |
 | Fast simulation of the modified machine (V30, clock switch, IDE, KES): runs ROM, SCP 1700, CP/K and the start of MUTOS in less than a second | [sim/README.md](../A7100_V30IDE/sim/README.md#fast-simulation-emuc) |
+| **Emulated CPU for the Raspberry Pi (B1):** 8086 and V30 with counted clocks, ports, brake, keys, debugger; tests and results | [A7100_RASPI/emulator/README.md](../A7100_RASPI/emulator/README.md) |
 | 1 MiB SRAM card: design data, function, **why SCP 1700 and CP/K do not boot** | [sram/README.md](../A7100_V30IDE/sram/README.md) |
 
 Kept outside the repository, in the shared project folder:
@@ -199,6 +200,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-31 | **Front board, draft 6:** first results of the measuring list of Jens. D6.11 drives D16, D16.4 is at the RESET key, X4.A8 goes to D4.3 and D10.10, R26 to D4.4, D9.2 = D9.6, D9.7 not connected, X4.A5 to X4.A1 and the middle lead of the LED H3 (output of the 555 D2), X4.B3 to D1.2 and D1.3, X4.B5 to D7.9, C2.1 to R7; C7, C23, C28, C31, C34 and C38 have one side at GND, but C5, C6, C16, C25 and C26 do not. Path of the reset pulse: X4.A8 triggers D10 (R36, C3), its output D10.12 goes to D5.9, then D5.8, D6, D16 to `/AUX-RESET`. The other one-shot of D10 has C4, C23 and R35 at pin 15. Three assumptions were wrong: the reset of D9 (pin 4) comes from D5.6, not from D4.10; the clock D3.11 comes from D7.5, not from D10.4 (that goes to R23 and on below D15); X4.B8 goes to C26 (measured), is neither at 5PH nor at GND (its track runs below C30, D16, C26 and D3 to C1, last piece assumed; the GND track beside it ends at C7); D10.4 is not at D15.2. Also measured: R30 pulls up D6.10, R22 at Q3.2, C10 at D4.9, D2.8 at 5PH, D14.1 and D15.1 at 5P. 37 of 374 pins open. |
 | 2026-12-31 | Raspberry Pi board: the ROM file is now V2.7. The emulator must answer port E02C from the first access after RESET, otherwise V2.7 shows IDE and clock switch as `NOT FITTED`; shifts need the right clocks for each CPU ([details](../A7100_RASPI/plan.md#speed-and-rom-files)). **The second ZVE (K2771.50) works on the first try** (Jens): V2.7, original 8086, SRAM card, slot 3, all lines GO, SCP starts. So D3 and F2 are possible with an 8086 and without 10 kohm and bridge at CN1, if he decides for this card. The test with OPS cards is also good (2027-01-01). Open: CPU socket. |
 | 2026-12-31 | **Hard disks under MUTOS 1700** (Jens): no IDE support of its own, the IDE driver was written by him together with the V30IDE piggyback board. The hard disk support of MUTOS came only with the A7150, over the card AFP K5172, which is connected to the KES like the AFS. |
+| 2027-01-01 | Raspberry Pi board, **B1: the [emulator](../A7100_RASPI/emulator/README.md) is written and tested as software on a PC** (released by Jens on the same day). 4.8 million recorded tests of a real V20 and a real 8086 without a difference; ROM V2.7 (15 to 400 MHz), ROM V1.1, SCP 1700 and MUTOS 1700 run on the simulated machine. Open: speed on a Raspberry Pi 4B (B2), connection to the FPGA (B6) |
 | 2026-12-24 | **Rule: the newest floppy images are stored in the repository**, in [floppy-images](../floppy-images/README.md). Run its `build.sh` after every change of a floppy or of the ROM. Images with SCP, CP/K or MUTOS stay out. |
 | 2026-12-24 | **Rule: date and status in the Markdown files are always up to date.** |
 | 2026-12-24 | **Rule: reference documents (PDF and Markdown) are written like official documents:** no names of persons, no test dates, no history, no results of single runs. Origin and checks go to [verification.md](verification.md) or to the README of the part. Reference documents are: the documents in `original/docs/`, `chip-placement.md`, the READMEs of both schematics, of the piggyback board and of the SRAM card, `zve-changes.md`, and the ACT manual. Plans, reviews, measurements and this file are working records and keep names and dates. |
@@ -380,6 +382,18 @@ Other cards of the A7100 (from their manuals, confirmed with the ROM in the simu
 - **ROM V1.1 and NMI:** its character output sets PC7 = 1 every time, so the NMI is on again after every printed character. A program that does not want it has to clear PC7 after each output (found in the simulation).
   The output also reads the keyboard; a key pressed before is lost for the program unless it reads the USART first.
 
+### 8086 and V30: behaviour found with the recordings of real processors (2027-01-01)
+
+Source: comparison of the [emulator](../A7100_RASPI/emulator/README.md) with [SingleStepTests](https://github.com/SingleStepTests), a V20 for the V30. Useful for every emulator and for the FPGA.
+
+- **Interrupt entry:** the 8086 reads the vector first and then writes flags, CS and IP; the V30 writes first. Order if several are waiting: NMI, INTR, trap.
+- **No interrupt after** `MOV sreg` and `POP sreg` (any segment register, also NMI and trap) until the next instruction is done; after `STI` only INTR waits, and only if IF was 0. `POPF` of the 8086 decides with the old IF and TF, `IRET` with the new ones.
+- **Interrupted `REP`:** the 8086 goes on only with the last prefix before the instruction, so `REP` with a segment prefix loses one of them. It looks for an interrupt before it looks at CX.
+- **Undefined, but used:** `REP` before `MUL` or `IMUL` of the 8086 changes the sign of the result, before `IDIV` that of the quotient. `AAD` of the V30 always uses base 10. `AAM 0` of the V30 gives AH = FF and no interrupt. Opcode D6 of the V30 is `XLAT`. Quotients of -128 and -32768 are a divide error on both.
+- **Jump of the 8086:** a fetch that has begun holds it up. `LOOP` to itself takes 18 clocks without and 21 with one wait state (calculated from the recorded cycles), not 17 as in the data sheet. The timer test of ROM V1.1 accepts 18.1 to 22.3.
+- **Driver of the terminal card in MUTOS 1700:** the first character after the start can be lost with a fast CPU (from 100 MHz on in the simulation), because the driver takes the interrupt of the last character of the ROM for its own.
+- **ROM V2.7 and a fixed clock:** V30 "always fast" is good, "always slow" gives NOGO. With an 8086 the ROM always stays at the slow clock, "always fast" gives NOGO.
+
 ## 5. Errors found in documents
 
 | Document | Error |
@@ -435,6 +449,7 @@ A [German error list](https://claude.ai/artifact/FfJC6qAxEbLabDhjY7fCV4) for the
 - **Other EPROM images in the simulation of the board:** `cosim.py --rom <path>/ZVE-K2771.10-` runs them; with 1 MiB: `--no-zps --ops 4 --terminal kgs`.
 - **Fast simulation:** `cc -O2 -o build/emu emu.c` in `A7100_V30IDE/sim`, then `./build/emu` for the options. Use it for programs and operating systems on the modified machine, `original/sim` for the hardware. `--slow 15` runs the whole machine at 15 MHz,
   `--log-kes` and `--log-io` show what a program does.
+- **Emulated CPU (B1):** `make && make test` in `A7100_RASPI/emulator` (gcc, nasm, python3; about 10 s). Recordings: clone `SingleStepTests/v20` and `SingleStepTests/8086` from GitHub (MIT license, 3 GByte each, not in this repository; the address at codeberg.org named in the plan could not be reached from here) and run `test/recorded.py`. After a change of `src/cpu.c` run both.
 - **New ROM:** `make` and `make test` in `A7100_V30IDE/rom/v30ide` (bin86, python3, gcc). After a change of the source run both. A new feature gets a case in `test/test_rom.py`; the option `-v` shows the screens, words select cases.
 - **Floppy programs:** `floppy-images/src/measure/build.sh` shows how to make a bootable image for the Gotek: own code from byte 0 on, volume label at 180H, 653312 bytes. The first byte must not be 01.
 - **Branches:** the project's sessions can push but not delete branches on GitHub.

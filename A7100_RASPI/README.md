@@ -13,6 +13,7 @@ Planned reimplementation of the CPU side of the A7100: a card with a Raspberry P
 | [`review.md`](review.md) | critical review of the plan (phase R), 11 findings, all worked into the plan |
 | [`comparison.md`](comparison.md) | the three possibilities for a reimplementation. Jens decided for B, the Raspberry Pi in the CPU socket |
 | `pics/` | drawings of the plan (SVG), made by the `gen_*.py` scripts in `tools/` |
+| [`emulator/`](emulator/README.md) | the emulated CPU with ports, brake, keys and debugger (B1): written and tested on a PC on 2027-01-01 |
 | [`sim/`](sim/README.md) | the card in the simulation of the ZVE: all tests of the board, times against the data sheets, diagrams of the bus cycles |
 | `tools/` | generators of the drawings; calculations for the [CPU cable](tools/cable-noise.py) and the [leads of the logic analyser](tools/probe-noise.py); [`status-shares.py`](tools/status-shares.py) evaluates captures of the CPU status lines |
 
