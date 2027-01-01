@@ -553,6 +553,8 @@ t_chips:
         and     al,#0xfd
         mov     usart,al
         call    go
+        mov     word ptr mixes,#0
+        mov     si,#0xffff          ; distance of the last good value, none yet
         mov     cx,#20000           ; PIT: load counter 0, latch it and read it back
 chips1:
         mov     ax,#0x9e37          ; another number each time
@@ -579,6 +581,11 @@ chips1:
         mov     dx,bx
         sub     dx,ax               ; it has counted only a few steps
         cmp     dx,#0x0200
+        jnb     chips10
+        mov     si,dx
+        j       chips2
+chips10:
+        call    mixed
         jb      chips2
         push    cx
         mov     cx,ax
@@ -636,6 +643,66 @@ chips8:
 chips9:
         call    pause
         loop    chips8
+
+        mov     ax,mixes            ; remark: values latched during a count, in this run and since the start
+        or      ax,ax
+        je      chips12
+        call    newline4
+        mov     ax,#txt_mixes
+        call    puts
+        mov     ax,mixes
+        mov     cx,#0x0100
+        call    prword
+        mov     ax,#txt_mixall
+        call    puts
+        mov     ax,mixall
+        mov     cx,#0x0100
+        call    prword
+        mov     al,#0x29
+        call    putc
+chips12:
+        ret
+
+; The CPU and the PIT have different crystals. If the latch command comes at the moment of a count, the 8253 can latch a
+; mixture: some bits of the old value V, the others of the new one V - 1. This is no fault of the card. At DD00 -> DCFF
+; the mixture can be DD80, more than the loaded value.
+; BX = loaded, AX = read value, SI = distance between both at the last good access. CF = 1: AX is such a mixture, counted.
+; V can only be one of the four values around the usual distance. Changes DX
+mixed:
+        push    bx
+        push    cx
+        push    di
+        cmp     si,#0xffff
+        je      mixed8
+        mov     dx,bx
+        sub     dx,si
+        dec     dx
+        mov     cx,#4
+mixed1:
+        mov     di,dx               ; DI = bits that V and V - 1 have in common, they have to be right
+        dec     di
+        xor     di,dx
+        not     di
+        mov     bx,ax
+        xor     bx,dx
+        test    bx,di
+        je      mixed2
+        inc     dx
+        loop    mixed1
+mixed8:
+        clc
+        j       mixed9
+mixed2:
+        inc     word ptr mixes      ; at most 20000
+        inc     word ptr mixall
+        jne     mixed3
+        dec     word ptr mixall     ; stops at 65535
+mixed3:
+        stc
+mixed9:
+        pop     di
+        pop     cx
+        pop     bx
         ret
 
 chipsfail:                          ; text DI, AL = read value, BL = expected value

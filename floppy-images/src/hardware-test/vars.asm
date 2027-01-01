@@ -45,6 +45,8 @@ perports:                           ; ports of the parity error registers
 ; Variables with a value at the start
 ; ---------------------------------------------------------------------------------------------------------------------
         .even
+mixes:  .word   0                   ; test 32: values of counter 0 latched during a count, in this run
+mixall: .word   0                   ; the same since the start
 clk:    .word   0                   ; clock for the test: 0 slow, 2 fast
 isfast: .byte   0                   ; 1: the fast clock may be on
 wasfast: .byte  0                   ; 1: the fast clock was on at the start

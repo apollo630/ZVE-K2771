@@ -1,4 +1,4 @@
-HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
+HARDWARE TEST A7100 AND A7100_V30IDE, V1.3, 2027-01-01
 Output in the simulation (sim/emu.c), not of a real computer. Seconds since the computer was switched on, screen.
 Made by simulation_output.py. Blinking, bright, inverse and underlined text is not shown, # is a character of the second set.
 
@@ -7,188 +7,188 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 1. Standard A7100: 8086, 3 memory cards OPS, KGS, KES, ASP. All tests
 ====================================================================================================
 
-  28.969 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
-  28.970 s |
-  29.055 s | CPU:    8086, 4.92 MHZ, NO 8087
-  29.300 s | MEMORY: 768 KBYTE, OPS WITH THE PARITY PORTS 00 02 40
-  29.318 s | FOUND:  ABS OR KGS  KES  ASP
-  29.319 s |
-  29.361 s | T        ALL TESTS         T 02 0A  THESE TESTS       L  LIST OF THE TESTS
-  29.398 s | R        ALL, REPEATED     R 02 0A  THESE, REPEATED   S  SUMMARY
-  29.435 s | C S/F/B  CLOCK SLOW, FAST, BOTH     H  STOP AFTER AN ERROR ON/OFF
-  29.476 s | I        CONFIGURATION     ?  THIS HELP      E  END, BACK TO THE MONITOR
-  29.497 s | ANY KEY STOPS AFTER THE PRESENT TEST
-  29.498 s |
-  32.775 s | TEST>T
-  32.824 s | 00  DATA BUS                                                    PASSED
-  32.873 s | 01  ADDRESS BUS                                                 PASSED
-  32.906 s | 02  MEMORY FROM 20000                     20000 TO BFFFF
-  84.138 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
-  84.178 s |                                                                 PASSED
-  94.832 s | 03  MEMORY BELOW 20000                    00010 TO 1FFFF        PASSED
-  94.865 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO BFFFF
- 146.211 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
- 146.251 s |                                                                 PASSED
- 172.981 s | 05  MEMORY KEEPS DATA BELOW 20000         00010 TO 1FFFF        PASSED
- 173.026 s | 06  PARITY LOGIC OF THE OPS
- 173.067 s |     OPS 1  00000 TO 3FFFF  PORT 00
- 173.108 s |     OPS 2  40000 TO 7FFFF  PORT 02
- 173.129 s |     OPS 3  80000 TO BFFFF  PORT 40
- 176.892 s |     ODD PARITY  EVEN PARITY                                     PASSED
- 176.935 s | 07  PARITY LOGIC OF THE ZPS               NO ZPS                SKIPPED
- 177.000 s | 08  BYTE AND WORD ACCESSES                                      PASSED
- 182.810 s | 09  CPU INSTRUCTIONS                                            PASSED
- 182.852 s | 30  V30 INSTRUCTIONS                      NO V30                SKIPPED
- 182.895 s | 31  CLOCK SWITCH                          NO IDE INTERFACE      SKIPPED
- 183.203 s | 0A  TIMER 8253                            4.92 MHZ              PASSED
- 183.404 s | 0B  INTERRUPT CONTROLLER 8259                                   PASSED
- 183.488 s | 0C  SOFTWARE INTERRUPTS, TRAPS                                  PASSED
- 184.450 s | 0D  ROM CHECKSUM                                                PASSED
- 184.523 s | 0E  BUS TIME-OUT                          10.0 MS               PASSED
- 184.572 s | 0F  PARALLEL INTERFACE 8255                                     PASSED
- 184.983 s | 12  KEYBOARD INTERFACE 8251                                     PASSED
- 189.153 s | 32  CHIP REGISTERS, 20000 TIMES                                 PASSED
- 196.182 s | 33  BLOCK MOVES                                                 PASSED
- 196.226 s | 16  ARITHMETIC PROCESSOR 8087             NO 8087               SKIPPED
- 196.554 s | 1A  ASP COUNTERS                                                PASSED
- 196.579 s | 1B  ASP SERIAL INTERFACES
- 197.371 s |     POLLING  INTERRUPTS                                         PASSED
- 197.431 s | 1C  ASP PARALLEL INTERFACE                ONLY PARITY BIT       PASSED
- 197.647 s | 1D  TERMINAL CARD ABS, KGS                KGS ROM 11            PASSED
- 197.785 s | 1E  DISK CONTROLLER KES                   1.2 MS
- 205.149 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
- 207.438 s | 14  READ FLOPPIES                         F3                    PASSED
- 207.480 s | 34  IDE DEVICES                           NO IDE INTERFACE      SKIPPED
- 207.507 s | PASSES: 1  TESTS: 24  FAILED: 0  SKIPPED: 5
+  28.974 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.3, 2027-01-01
+  28.975 s |
+  29.060 s | CPU:    8086, 4.92 MHZ, NO 8087
+  29.305 s | MEMORY: 768 KBYTE, OPS WITH THE PARITY PORTS 00 02 40
+  29.323 s | FOUND:  ABS OR KGS  KES  ASP
+  29.324 s |
+  29.366 s | T        ALL TESTS         T 02 0A  THESE TESTS       L  LIST OF THE TESTS
+  29.403 s | R        ALL, REPEATED     R 02 0A  THESE, REPEATED   S  SUMMARY
+  29.440 s | C S/F/B  CLOCK SLOW, FAST, BOTH     H  STOP AFTER AN ERROR ON/OFF
+  29.481 s | I        CONFIGURATION     ?  THIS HELP      E  END, BACK TO THE MONITOR
+  29.502 s | ANY KEY STOPS AFTER THE PRESENT TEST
+  29.503 s |
+  32.780 s | TEST>T
+  32.829 s | 00  DATA BUS                                                    PASSED
+  32.878 s | 01  ADDRESS BUS                                                 PASSED
+  32.911 s | 02  MEMORY FROM 20000                     20000 TO BFFFF
+  84.143 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+  84.183 s |                                                                 PASSED
+  94.837 s | 03  MEMORY BELOW 20000                    00010 TO 1FFFF        PASSED
+  94.870 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO BFFFF
+ 146.216 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
+ 146.256 s |                                                                 PASSED
+ 172.986 s | 05  MEMORY KEEPS DATA BELOW 20000         00010 TO 1FFFF        PASSED
+ 173.031 s | 06  PARITY LOGIC OF THE OPS
+ 173.072 s |     OPS 1  00000 TO 3FFFF  PORT 00
+ 173.113 s |     OPS 2  40000 TO 7FFFF  PORT 02
+ 173.134 s |     OPS 3  80000 TO BFFFF  PORT 40
+ 176.897 s |     ODD PARITY  EVEN PARITY                                     PASSED
+ 176.940 s | 07  PARITY LOGIC OF THE ZPS               NO ZPS                SKIPPED
+ 177.005 s | 08  BYTE AND WORD ACCESSES                                      PASSED
+ 182.815 s | 09  CPU INSTRUCTIONS                                            PASSED
+ 182.857 s | 30  V30 INSTRUCTIONS                      NO V30                SKIPPED
+ 182.900 s | 31  CLOCK SWITCH                          NO IDE INTERFACE      SKIPPED
+ 183.209 s | 0A  TIMER 8253                            4.92 MHZ              PASSED
+ 183.409 s | 0B  INTERRUPT CONTROLLER 8259                                   PASSED
+ 183.493 s | 0C  SOFTWARE INTERRUPTS, TRAPS                                  PASSED
+ 184.455 s | 0D  ROM CHECKSUM                                                PASSED
+ 184.528 s | 0E  BUS TIME-OUT                          10.0 MS               PASSED
+ 184.577 s | 0F  PARALLEL INTERFACE 8255                                     PASSED
+ 184.989 s | 12  KEYBOARD INTERFACE 8251                                     PASSED
+ 189.267 s | 32  CHIP REGISTERS, 20000 TIMES                                 PASSED
+ 196.297 s | 33  BLOCK MOVES                                                 PASSED
+ 196.341 s | 16  ARITHMETIC PROCESSOR 8087             NO 8087               SKIPPED
+ 196.669 s | 1A  ASP COUNTERS                                                PASSED
+ 196.694 s | 1B  ASP SERIAL INTERFACES
+ 197.486 s |     POLLING  INTERRUPTS                                         PASSED
+ 197.546 s | 1C  ASP PARALLEL INTERFACE                ONLY PARITY BIT       PASSED
+ 197.762 s | 1D  TERMINAL CARD ABS, KGS                KGS ROM 11            PASSED
+ 197.900 s | 1E  DISK CONTROLLER KES                   1.2 MS
+ 205.264 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
+ 207.553 s | 14  READ FLOPPIES                         F3                    PASSED
+ 207.595 s | 34  IDE DEVICES                           NO IDE INTERFACE      SKIPPED
+ 207.622 s | PASSES: 1  TESTS: 24  FAILED: 0  SKIPPED: 5
 
 
 ====================================================================================================
 2. Standard A7100 with the terminal card ABS: test of the card with its reset
 ====================================================================================================
 
-  34.157 s | TEST>T 1D
-  37.526 s |
-  37.539 s |  TERMINAL CARD
-  37.584 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
-  37.631 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
-  37.675 s | ###############################################################################
-  37.723 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
-  37.724 s |
-  37.766 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
-  37.792 s | PASSES: 1  TESTS: 1  FAILED: 0  SKIPPED: 0
+  34.162 s | TEST>T 1D
+  37.531 s |
+  37.545 s |  TERMINAL CARD
+  37.589 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
+  37.636 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  37.681 s | ###############################################################################
+  37.728 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
+  37.729 s |
+  37.771 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
+  37.797 s | PASSES: 1  TESTS: 1  FAILED: 0  SKIPPED: 0
 
 
 ====================================================================================================
 3. A7100_V30IDE: V30, 992 KByte without parity, KGS, KES, ASP, two IDE devices. All tests
 ====================================================================================================
 
-  14.386 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
-  14.388 s |
-  14.443 s | CPU:    V30, 3.69 AND 15.00 MHZ, NO 8087
-  14.508 s | MEMORY: 992 KBYTE WITHOUT PARITY
-  14.536 s | FOUND:  ABS OR KGS  KES  ASP  IDE INTERFACE
-  14.537 s |
-  14.583 s | T        ALL TESTS         T 02 0A  THESE TESTS       L  LIST OF THE TESTS
-  14.622 s | R        ALL, REPEATED     R 02 0A  THESE, REPEATED   S  SUMMARY
-  14.663 s | C S/F/B  CLOCK SLOW, FAST, BOTH     H  STOP AFTER AN ERROR ON/OFF
-  14.707 s | I        CONFIGURATION     ?  THIS HELP      E  END, BACK TO THE MONITOR
-  14.730 s | ANY KEY STOPS AFTER THE PRESENT TEST
-  14.731 s |
-  18.007 s | TEST>T
-  18.061 s | 00  DATA BUS                        SLOW                        PASSED
-  18.110 s | 00  DATA BUS                        FAST                        PASSED
-  18.161 s | 01  ADDRESS BUS                     SLOW                        PASSED
-  18.209 s | 01  ADDRESS BUS                     FAST                        PASSED
-  18.244 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
-  83.162 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
-  83.205 s |                                                                 PASSED
-  83.240 s | 02  MEMORY FROM 20000               FAST  20000 TO F7FFF
- 105.581 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
- 105.624 s |                                                                 PASSED
- 115.637 s | 03  MEMORY BELOW 20000              SLOW  00000 TO 1FFFF        PASSED
- 119.116 s | 03  MEMORY BELOW 20000              FAST  00000 TO 1FFFF        PASSED
- 119.152 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO F7FFF
- 179.628 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
- 179.671 s |                                                                 PASSED
- 206.115 s | 05  MEMORY KEEPS DATA BELOW 20000         00000 TO 1FFFF        PASSED
- 206.161 s | 06  PARITY LOGIC OF THE OPS         SLOW  NO OPS                SKIPPED
- 206.206 s | 07  PARITY LOGIC OF THE ZPS         SLOW  NO ZPS                SKIPPED
- 206.283 s | 08  BYTE AND WORD ACCESSES          SLOW                        PASSED
- 206.339 s | 08  BYTE AND WORD ACCESSES          FAST                        PASSED
- 211.997 s | 09  CPU INSTRUCTIONS                SLOW                        PASSED
- 213.996 s | 09  CPU INSTRUCTIONS                FAST                        PASSED
- 214.049 s | 30  V30 INSTRUCTIONS                SLOW                        PASSED
- 214.097 s | 30  V30 INSTRUCTIONS                FAST                        PASSED
- 214.335 s | 31  CLOCK SWITCH                          3.69 AND 15.00 MHZ    PASSED
- 214.604 s | 0A  TIMER 8253                      SLOW  3.69 MHZ              PASSED
- 214.853 s | 0A  TIMER 8253                      FAST  15.00 MHZ             PASSED
- 215.059 s | 0B  INTERRUPT CONTROLLER 8259       SLOW                        PASSED
- 215.257 s | 0B  INTERRUPT CONTROLLER 8259       FAST                        PASSED
- 215.337 s | 0C  SOFTWARE INTERRUPTS, TRAPS      SLOW                        PASSED
- 215.394 s | 0C  SOFTWARE INTERRUPTS, TRAPS      FAST                        PASSED
- 216.328 s | 0D  ROM CHECKSUM                    SLOW                        PASSED
- 216.668 s | 0D  ROM CHECKSUM                    FAST                        PASSED
- 216.734 s | 0E  BUS TIME-OUT                    SLOW  10.0 MS               PASSED
- 216.800 s | 0E  BUS TIME-OUT                    FAST  10.0 MS               PASSED
- 216.852 s | 0F  PARALLEL INTERFACE 8255         SLOW                        PASSED
- 216.900 s | 0F  PARALLEL INTERFACE 8255         FAST                        PASSED
- 217.306 s | 12  KEYBOARD INTERFACE 8251         SLOW                        PASSED
- 217.723 s | 12  KEYBOARD INTERFACE 8251         FAST                        PASSED
- 221.572 s | 32  CHIP REGISTERS, 20000 TIMES     SLOW                        PASSED
- 222.843 s | 32  CHIP REGISTERS, 20000 TIMES     FAST                        PASSED
- 230.765 s | 33  BLOCK MOVES                     SLOW                        PASSED
- 233.548 s | 33  BLOCK MOVES                     FAST                        PASSED
- 233.594 s | 16  ARITHMETIC PROCESSOR 8087       SLOW  NO 8087               SKIPPED
- 233.923 s | 1A  ASP COUNTERS                    SLOW                        PASSED
- 234.197 s | 1A  ASP COUNTERS                    FAST                        PASSED
- 234.224 s | 1B  ASP SERIAL INTERFACES           SLOW
- 235.002 s |     POLLING  INTERRUPTS                                         PASSED
- 235.029 s | 1B  ASP SERIAL INTERFACES           FAST
- 235.828 s |     POLLING  INTERRUPTS                                         PASSED
- 235.891 s | 1C  ASP PARALLEL INTERFACE          SLOW  ONLY PARITY BIT       PASSED
- 235.943 s | 1C  ASP PARALLEL INTERFACE          FAST  ONLY PARITY BIT       PASSED
- 236.162 s | 1D  TERMINAL CARD ABS, KGS          SLOW  KGS ROM 11            PASSED
- 236.377 s | 1D  TERMINAL CARD ABS, KGS          FAST  KGS ROM 11            PASSED
- 236.517 s | 1E  DISK CONTROLLER KES             SLOW  1.1 MS
- 243.800 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
- 243.940 s | 1E  DISK CONTROLLER KES             FAST  1.1 MS
- 249.310 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
- 251.601 s | 14  READ FLOPPIES                         F3                    PASSED
- 252.969 s | 34  IDE DEVICES                           D0 D1                 PASSED
- 252.998 s | PASSES: 1  TESTS: 47  FAILED: 0  SKIPPED: 3
+  14.272 s | HARDWARE TEST A7100 AND A7100_V30IDE, V1.3, 2027-01-01
+  14.273 s |
+  14.329 s | CPU:    V30, 3.69 AND 15.00 MHZ, NO 8087
+  14.394 s | MEMORY: 992 KBYTE WITHOUT PARITY
+  14.422 s | FOUND:  ABS OR KGS  KES  ASP  IDE INTERFACE
+  14.423 s |
+  14.469 s | T        ALL TESTS         T 02 0A  THESE TESTS       L  LIST OF THE TESTS
+  14.508 s | R        ALL, REPEATED     R 02 0A  THESE, REPEATED   S  SUMMARY
+  14.548 s | C S/F/B  CLOCK SLOW, FAST, BOTH     H  STOP AFTER AN ERROR ON/OFF
+  14.593 s | I        CONFIGURATION     ?  THIS HELP      E  END, BACK TO THE MONITOR
+  14.615 s | ANY KEY STOPS AFTER THE PRESENT TEST
+  14.617 s |
+  17.893 s | TEST>T
+  17.947 s | 00  DATA BUS                        SLOW                        PASSED
+  17.995 s | 00  DATA BUS                        FAST                        PASSED
+  18.047 s | 01  ADDRESS BUS                     SLOW                        PASSED
+  18.094 s | 01  ADDRESS BUS                     FAST                        PASSED
+  18.130 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
+  83.047 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+  83.090 s |                                                                 PASSED
+  83.126 s | 02  MEMORY FROM 20000               FAST  20000 TO F7FFF
+ 104.451 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+ 104.494 s |                                                                 PASSED
+ 114.507 s | 03  MEMORY BELOW 20000              SLOW  00000 TO 1FFFF        PASSED
+ 117.829 s | 03  MEMORY BELOW 20000              FAST  00000 TO 1FFFF        PASSED
+ 117.864 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO F7FFF
+ 178.340 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
+ 178.383 s |                                                                 PASSED
+ 204.827 s | 05  MEMORY KEEPS DATA BELOW 20000         00000 TO 1FFFF        PASSED
+ 204.873 s | 06  PARITY LOGIC OF THE OPS         SLOW  NO OPS                SKIPPED
+ 204.919 s | 07  PARITY LOGIC OF THE ZPS         SLOW  NO ZPS                SKIPPED
+ 204.996 s | 08  BYTE AND WORD ACCESSES          SLOW                        PASSED
+ 205.051 s | 08  BYTE AND WORD ACCESSES          FAST                        PASSED
+ 210.709 s | 09  CPU INSTRUCTIONS                SLOW                        PASSED
+ 212.614 s | 09  CPU INSTRUCTIONS                FAST                        PASSED
+ 212.666 s | 30  V30 INSTRUCTIONS                SLOW                        PASSED
+ 212.714 s | 30  V30 INSTRUCTIONS                FAST                        PASSED
+ 212.950 s | 31  CLOCK SWITCH                          3.69 AND 15.00 MHZ    PASSED
+ 213.219 s | 0A  TIMER 8253                      SLOW  3.69 MHZ              PASSED
+ 213.468 s | 0A  TIMER 8253                      FAST  15.00 MHZ             PASSED
+ 213.674 s | 0B  INTERRUPT CONTROLLER 8259       SLOW                        PASSED
+ 213.871 s | 0B  INTERRUPT CONTROLLER 8259       FAST                        PASSED
+ 213.951 s | 0C  SOFTWARE INTERRUPTS, TRAPS      SLOW                        PASSED
+ 214.008 s | 0C  SOFTWARE INTERRUPTS, TRAPS      FAST                        PASSED
+ 214.942 s | 0D  ROM CHECKSUM                    SLOW                        PASSED
+ 215.270 s | 0D  ROM CHECKSUM                    FAST                        PASSED
+ 215.335 s | 0E  BUS TIME-OUT                    SLOW  10.0 MS               PASSED
+ 215.401 s | 0E  BUS TIME-OUT                    FAST  10.0 MS               PASSED
+ 215.454 s | 0F  PARALLEL INTERFACE 8255         SLOW                        PASSED
+ 215.501 s | 0F  PARALLEL INTERFACE 8255         FAST                        PASSED
+ 215.907 s | 12  KEYBOARD INTERFACE 8251         SLOW                        PASSED
+ 216.321 s | 12  KEYBOARD INTERFACE 8251         FAST                        PASSED
+ 220.263 s | 32  CHIP REGISTERS, 20000 TIMES     SLOW                        PASSED
+ 221.518 s | 32  CHIP REGISTERS, 20000 TIMES     FAST                        PASSED
+ 229.440 s | 33  BLOCK MOVES                     SLOW                        PASSED
+ 232.091 s | 33  BLOCK MOVES                     FAST                        PASSED
+ 232.138 s | 16  ARITHMETIC PROCESSOR 8087       SLOW  NO 8087               SKIPPED
+ 232.467 s | 1A  ASP COUNTERS                    SLOW                        PASSED
+ 232.740 s | 1A  ASP COUNTERS                    FAST                        PASSED
+ 232.767 s | 1B  ASP SERIAL INTERFACES           SLOW
+ 233.545 s |     POLLING  INTERRUPTS                                         PASSED
+ 233.572 s | 1B  ASP SERIAL INTERFACES           FAST
+ 234.366 s |     POLLING  INTERRUPTS                                         PASSED
+ 234.429 s | 1C  ASP PARALLEL INTERFACE          SLOW  ONLY PARITY BIT       PASSED
+ 234.480 s | 1C  ASP PARALLEL INTERFACE          FAST  ONLY PARITY BIT       PASSED
+ 234.699 s | 1D  TERMINAL CARD ABS, KGS          SLOW  KGS ROM 11            PASSED
+ 234.914 s | 1D  TERMINAL CARD ABS, KGS          FAST  KGS ROM 11            PASSED
+ 235.054 s | 1E  DISK CONTROLLER KES             SLOW  1.1 MS
+ 242.336 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
+ 242.476 s | 1E  DISK CONTROLLER KES             FAST  1.1 MS
+ 247.815 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -                 PASSED
+ 250.105 s | 14  READ FLOPPIES                         F3                    PASSED
+ 251.443 s | 34  IDE DEVICES                           D0 D1                 PASSED
+ 251.472 s | PASSES: 1  TESTS: 47  FAILED: 0  SKIPPED: 3
 
 
 ====================================================================================================
 4. Tests with test plugs
 ====================================================================================================
 
-  22.155 s | TEST>T 1B 1C 13
-  22.607 s | 1B  ASP SERIAL INTERFACES           SLOW  TEST PLUG FITTED (Y/N)? Y
-  22.634 s |
-  25.074 s |     POLLING  INTERRUPTS  PLUG: POLLING  ENABLE  LINES  SYNC     PASSED
-  25.101 s | 1B  ASP SERIAL INTERFACES           FAST
-  27.451 s |     POLLING  INTERRUPTS  PLUG: POLLING  ENABLE  LINES  SYNC     PASSED
-  27.902 s | 1C  ASP PARALLEL INTERFACE          SLOW  TEST PLUG FITTED (Y/N)? Y
-  27.994 s |                                                                 PASSED
-  28.070 s | 1C  ASP PARALLEL INTERFACE          FAST                        PASSED
-  28.521 s | 13  PRINTER INTERFACE WITH PLUG     SLOW  TEST PLUG FITTED (Y/N)? Y
-  28.574 s |                                                                 PASSED
-  28.623 s | 13  PRINTER INTERFACE WITH PLUG     FAST                        PASSED
-  28.650 s | PASSES: 1  TESTS: 6  FAILED: 0  SKIPPED: 0
+  22.041 s | TEST>T 1B 1C 13
+  22.493 s | 1B  ASP SERIAL INTERFACES           SLOW  TEST PLUG FITTED (Y/N)? Y
+  22.519 s |
+  24.960 s |     POLLING  INTERRUPTS  PLUG: POLLING  ENABLE  LINES  SYNC     PASSED
+  24.987 s | 1B  ASP SERIAL INTERFACES           FAST
+  27.323 s |     POLLING  INTERRUPTS  PLUG: POLLING  ENABLE  LINES  SYNC     PASSED
+  27.774 s | 1C  ASP PARALLEL INTERFACE          SLOW  TEST PLUG FITTED (Y/N)? Y
+  27.866 s |                                                                 PASSED
+  27.941 s | 1C  ASP PARALLEL INTERFACE          FAST                        PASSED
+  28.393 s | 13  PRINTER INTERFACE WITH PLUG     SLOW  TEST PLUG FITTED (Y/N)? Y
+  28.445 s |                                                                 PASSED
+  28.494 s | 13  PRINTER INTERFACE WITH PLUG     FAST                        PASSED
+  28.522 s | PASSES: 1  TESTS: 6  FAILED: 0  SKIPPED: 0
 
 
 ====================================================================================================
 5. Test 15: format a floppy, write, message of the drive
 ====================================================================================================
 
-  19.404 s | TEST>T 15
-  19.430 s | 15  WRITE TO A FLOPPY
-  24.660 s |     WRITE TO DRIVE F (0 TO 3) 1
-  24.709 s |     THE CONTENTS ARE READ BEFORE AND WRITTEN BACK, BUT AN ERROR CAN DAMAGE THEM
-  24.747 s |     TYPE FORMAT TO ERASE THE WHOLE FLOPPY AND FORMAT IT FIRST
-  30.343 s |     TYPE YES OR FORMAT TO GO ON: FORMAT
-  94.564 s |                                           F1 FORMATTING ..........
- 107.630 s |                                           F1
+  19.289 s | TEST>T 15
+  19.316 s | 15  WRITE TO A FLOPPY
+  24.546 s |     WRITE TO DRIVE F (0 TO 3) 1
+  24.595 s |     THE CONTENTS ARE READ BEFORE AND WRITTEN BACK, BUT AN ERROR CAN DAMAGE THEM
+  24.632 s |     TYPE FORMAT TO ERASE THE WHOLE FLOPPY AND FORMAT IT FIRST
+  30.229 s |     TYPE YES OR FORMAT TO GO ON: FORMAT
+  94.450 s |                                           F1 FORMATTING ..........
+ 107.516 s |                                           F1
  115.019 s |     OPEN AND CLOSE THE DRIVE, OR PRESS A KEY                    PASSED
  115.046 s | PASSES: 1  TESTS: 1  FAILED: 0  SKIPPED: 0
 
@@ -197,39 +197,39 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 6. Test 1D alone: reset, characters, test picture of the KGS
 ====================================================================================================
 
-  19.390 s | TEST>T 1D
-  30.775 s |
-  30.790 s |  TERMINAL CARD
-  30.839 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
-  30.890 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
-  30.932 s | ###############################################################################
-  30.984 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
-  30.985 s |
-  31.010 s | THE KGS SHOWS ITS TEST PICTURE FOR 20 S
-  51.012 s |
-  51.057 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
-  62.438 s |
-  62.454 s |  TERMINAL CARD
-  62.506 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
-  62.561 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
-  62.604 s | ###############################################################################
-  62.660 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
-  62.661 s |
-  62.687 s | THE KGS SHOWS ITS TEST PICTURE FOR 20 S
-  82.690 s |
-  82.737 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
-  82.764 s | PASSES: 1  TESTS: 2  FAILED: 0  SKIPPED: 0
+  19.275 s | TEST>T 1D
+  30.661 s |
+  30.676 s |  TERMINAL CARD
+  30.725 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
+  30.775 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  30.818 s | ###############################################################################
+  30.870 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
+  30.871 s |
+  30.895 s | THE KGS SHOWS ITS TEST PICTURE FOR 20 S
+  50.898 s |
+  50.943 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
+  62.322 s |
+  62.338 s |  TERMINAL CARD
+  62.390 s |  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmn
+  62.445 s | 0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  62.487 s | ###############################################################################
+  62.543 s | NORMAL BRIGHT UNDERLINED BLINKING INVERSE NORMAL
+  62.544 s |
+  62.570 s | THE KGS SHOWS ITS TEST PICTURE FOR 20 S
+  82.573 s |
+  82.620 s | 1D  TERMINAL CARD ABS, KGS                                      PASSED
+  82.647 s | PASSES: 1  TESTS: 2  FAILED: 0  SKIPPED: 0
 
 
 ====================================================================================================
 7. Test 22: the keys a, b and twice ESC
 ====================================================================================================
 
-  19.390 s | TEST>T 22
-  19.425 s | 22  KEYBOARD                              ESC TWICE ENDS
-  25.880 s | 61=a  62=b  1B=  1B=
-  25.925 s |                                                                 PASSED
-  25.952 s | PASSES: 1  TESTS: 1  FAILED: 0  SKIPPED: 0
+  19.276 s | TEST>T 22
+  19.310 s | 22  KEYBOARD                              ESC TWICE ENDS
+  25.766 s | 61=a  62=b  1B=  1B=
+  25.810 s |                                                                 PASSED
+  25.838 s | PASSES: 1  TESTS: 1  FAILED: 0  SKIPPED: 0
 
 
 ====================================================================================================
@@ -487,126 +487,126 @@ Made by simulation_output.py. Blinking, bright, inverse and underlined text is n
 16. Fault: one memory bit cannot become 0
 ====================================================================================================
 
-  36.549 s | TEST>T 02 04 33
-  36.584 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
- 101.501 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
- 101.526 s |     ADDRESS  EXPECTED  READ  WRONG BITS
- 101.556 s |     45678    A55A      A55B  0000 0000 0000 0001
- 101.587 s |     45678    A55A      A55B  0000 0000 0000 0001
- 101.617 s |     45678    A55A      A55B  0000 0000 0000 0001
- 101.647 s |     45678    9494      9495  0000 0000 0000 0001
- 101.678 s |     45678    5A5A      5A5B  0000 0000 0000 0001
- 101.725 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (5)
- 101.761 s | 02  MEMORY FROM 20000               FAST  20000 TO F7FFF
- 124.100 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
- 124.125 s |     ADDRESS  EXPECTED  READ  WRONG BITS
- 124.155 s |     45678    A55A      A55B  0000 0000 0000 0001
- 124.185 s |     45678    A55A      A55B  0000 0000 0000 0001
- 124.216 s |     45678    A55A      A55B  0000 0000 0000 0001
- 124.246 s |     45678    9494      9495  0000 0000 0000 0001
- 124.276 s |     45678    5A5A      5A5B  0000 0000 0000 0001
- 124.324 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (5)
- 124.359 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO F7FFF
- 184.834 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
- 184.859 s |     ADDRESS  EXPECTED  READ  WRONG BITS
- 184.889 s |     45678    5278      5279  0000 0000 0000 0001
- 184.920 s |     45678    AC86      AC87  0000 0000 0000 0001
- 184.967 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (2)
- 192.259 s | 33  BLOCK MOVES                     SLOW
- 192.919 s |     MEMORY AT E000:5678, EXPECTED 8792, READ 8793               FAILED (1)
- 195.488 s | 33  BLOCK MOVES                     FAST
- 195.733 s |     MEMORY AT E000:5678, EXPECTED 8792, READ 8793               FAILED (1)
- 195.760 s | PASSES: 1  TESTS: 5  FAILED: 5  SKIPPED: 0
- 195.787 s | TESTS WITH ERRORS SINCE THE START: 02 04 33
+  36.458 s | TEST>T 02 04 33
+  36.493 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
+ 101.410 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+ 101.435 s |     ADDRESS  EXPECTED  READ  WRONG BITS
+ 101.465 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 101.495 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 101.526 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 101.556 s |     45678    9494      9495  0000 0000 0000 0001
+ 101.586 s |     45678    5A5A      5A5B  0000 0000 0000 0001
+ 101.634 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (5)
+ 101.669 s | 02  MEMORY FROM 20000               FAST  20000 TO F7FFF
+ 122.993 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+ 123.018 s |     ADDRESS  EXPECTED  READ  WRONG BITS
+ 123.048 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 123.078 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 123.109 s |     45678    A55A      A55B  0000 0000 0000 0001
+ 123.139 s |     45678    9494      9495  0000 0000 0000 0001
+ 123.169 s |     45678    5A5A      5A5B  0000 0000 0000 0001
+ 123.217 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (5)
+ 123.252 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO F7FFF
+ 183.727 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
+ 183.752 s |     ADDRESS  EXPECTED  READ  WRONG BITS
+ 183.782 s |     45678    5278      5279  0000 0000 0000 0001
+ 183.813 s |     45678    AC86      AC87  0000 0000 0000 0001
+ 183.860 s |     ALL: 45678 TO 45678      0000 0000 0000 0001                FAILED (2)
+ 191.152 s | 33  BLOCK MOVES                     SLOW
+ 191.812 s |     MEMORY AT E000:5678, EXPECTED 8792, READ 8793               FAILED (1)
+ 194.258 s | 33  BLOCK MOVES                     FAST
+ 194.494 s |     MEMORY AT E000:5678, EXPECTED 8792, READ 8793               FAILED (1)
+ 194.521 s | PASSES: 1  TESTS: 5  FAILED: 5  SKIPPED: 0
+ 194.549 s | TESTS WITH ERRORS SINCE THE START: 02 04 33
 
 
 ====================================================================================================
 17. Fault: parity bit of a memory card OPS
 ====================================================================================================
 
-  36.922 s | TEST>T 02 04 06
-  36.955 s | 02  MEMORY FROM 20000                     20000 TO BFFFF
-  88.186 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
-  88.209 s |     ADDRESS  EXPECTED  READ  WRONG BITS
-  88.240 s |     45678    9494      -     PARITY LOW BYTE, PORT 02
-  88.271 s |     45678    6B6B      -     PARITY LOW BYTE, PORT 02
-  88.316 s |     ALL: 45678 TO 45678      PARITY LOW BYTE                    FAILED (2)
-  88.349 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO BFFFF
- 139.695 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
- 139.717 s |     ADDRESS  EXPECTED  READ  WRONG BITS
- 139.748 s |     45678    5379      -     PARITY LOW BYTE, PORT 02
- 139.779 s |     45678    AC86      -     PARITY LOW BYTE, PORT 02
- 139.824 s |     ALL: 45678 TO 45678      PARITY LOW BYTE                    FAILED (2)
- 139.869 s | 06  PARITY LOGIC OF THE OPS
- 139.910 s |     OPS 1  00000 TO 3FFFF  PORT 00
- 139.951 s |     OPS 2  40000 TO 7FFFF  PORT 02
- 139.972 s |     OPS 3  80000 TO BFFFF  PORT 40
- 143.735 s |     ODD PARITY  EVEN PARITY                                     PASSED
- 143.760 s | PASSES: 1  TESTS: 3  FAILED: 2  SKIPPED: 0
- 143.784 s | TESTS WITH ERRORS SINCE THE START: 02 04
+  36.927 s | TEST>T 02 04 06
+  36.960 s | 02  MEMORY FROM 20000                     20000 TO BFFFF
+  88.191 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+  88.214 s |     ADDRESS  EXPECTED  READ  WRONG BITS
+  88.245 s |     45678    9494      -     PARITY LOW BYTE, PORT 02
+  88.276 s |     45678    6B6B      -     PARITY LOW BYTE, PORT 02
+  88.321 s |     ALL: 45678 TO 45678      PARITY LOW BYTE                    FAILED (2)
+  88.354 s | 04  MEMORY KEEPS DATA FROM 20000          20000 TO BFFFF
+ 139.700 s |     ..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R..>B.....>W..>R
+ 139.722 s |     ADDRESS  EXPECTED  READ  WRONG BITS
+ 139.753 s |     45678    5379      -     PARITY LOW BYTE, PORT 02
+ 139.785 s |     45678    AC86      -     PARITY LOW BYTE, PORT 02
+ 139.829 s |     ALL: 45678 TO 45678      PARITY LOW BYTE                    FAILED (2)
+ 139.874 s | 06  PARITY LOGIC OF THE OPS
+ 139.915 s |     OPS 1  00000 TO 3FFFF  PORT 00
+ 139.956 s |     OPS 2  40000 TO 7FFFF  PORT 02
+ 139.977 s |     OPS 3  80000 TO BFFFF  PORT 40
+ 143.740 s |     ODD PARITY  EVEN PARITY                                     PASSED
+ 143.765 s | PASSES: 1  TESTS: 3  FAILED: 2  SKIPPED: 0
+ 143.789 s | TESTS WITH ERRORS SINCE THE START: 02 04
 
 
 ====================================================================================================
 18. Fault: memory too slow for 15 MHz
 ====================================================================================================
 
-  35.537 s | TEST>T 02 33
-  35.573 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
- 100.490 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
- 100.533 s |                                                                 PASSED
- 100.569 s | 02  MEMORY FROM 20000               FAST  20000 TO F7FFF
- 122.911 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
- 122.935 s |     ADDRESS  EXPECTED  READ  WRONG BITS
- 122.966 s |     38D3E    A55A      A55B  0000 0000 0000 0001
- 122.996 s |     69A7E    A55A      A55B  0000 0000 0000 0001
- 123.026 s |     9A7BE    A55A      A55B  0000 0000 0000 0001
- 123.057 s |     CB4FE    A55A      A55B  0000 0000 0000 0001
- 123.087 s |     2423E    5AA5      5AA4  0000 0000 0000 0001
- 123.117 s |     54F7E    5AA5      5AA4  0000 0000 0000 0001
- 123.148 s |     85CBE    5AA5      5AA4  0000 0000 0000 0001
- 123.178 s |     B69FE    5AA5      5AA4  0000 0000 0000 0001
- 123.226 s |     ALL: 2423E TO F5180      0000 0001 0000 0001                FAILED (49)
- 131.148 s | 33  BLOCK MOVES                     SLOW                        PASSED
- 132.029 s | 33  BLOCK MOVES                     FAST
- 132.077 s |     MEMORY AT E000:9682, EXPECTED C8FB, READ C8FA
- 132.126 s |     MEMORY AT E000:A3C8, EXPECTED 2666, READ 2667
- 132.174 s |     MEMORY AT E000:B10E, EXPECTED BB6D, READ BB6C
- 134.062 s |     MEMORY AT E000:BE54, EXPECTED 20B3, READ 20B2               FAILED (12)
- 134.089 s | PASSES: 1  TESTS: 4  FAILED: 2  SKIPPED: 0
- 134.115 s | TESTS WITH ERRORS SINCE THE START: 02 33
+  35.452 s | TEST>T 02 33
+  35.488 s | 02  MEMORY FROM 20000               SLOW  20000 TO F7FFF
+ 100.405 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+ 100.448 s |                                                                 PASSED
+ 100.484 s | 02  MEMORY FROM 20000               FAST  20000 TO F7FFF
+ 121.810 s |     ....>B0....>R1....>R2....>R3....>R4....>R5....>R6....>R7....>R8....>R9
+ 121.835 s |     ADDRESS  EXPECTED  READ  WRONG BITS
+ 121.865 s |     38D3E    A55A      A55B  0000 0000 0000 0001
+ 121.895 s |     69A7E    A55A      A55B  0000 0000 0000 0001
+ 121.926 s |     9A7BE    A55A      A55B  0000 0000 0000 0001
+ 121.956 s |     CB4FE    A55A      A55B  0000 0000 0000 0001
+ 121.986 s |     2423E    5AA5      5AA4  0000 0000 0000 0001
+ 122.017 s |     54F7E    5AA5      5AA4  0000 0000 0000 0001
+ 122.047 s |     85CBE    5AA5      5AA4  0000 0000 0000 0001
+ 122.077 s |     B69FE    5AA5      5AA4  0000 0000 0000 0001
+ 122.126 s |     ALL: 2423E TO F5180      0000 0001 0000 0001                FAILED (49)
+ 130.047 s | 33  BLOCK MOVES                     SLOW                        PASSED
+ 130.889 s | 33  BLOCK MOVES                     FAST
+ 130.936 s |     MEMORY AT E000:9682, EXPECTED C8FB, READ C8FA
+ 130.984 s |     MEMORY AT E000:A3C8, EXPECTED 2666, READ 2667
+ 131.031 s |     MEMORY AT E000:B10E, EXPECTED BB6D, READ BB6C
+ 132.830 s |     MEMORY AT E000:BE54, EXPECTED 20B3, READ 20B2               FAILED (12)
+ 132.857 s | PASSES: 1  TESTS: 4  FAILED: 2  SKIPPED: 0
+ 132.883 s | TESTS WITH ERRORS SINCE THE START: 02 33
 
 
 ====================================================================================================
 19. Fault: RAM of the disk controller, reported by its diagnosis
 ====================================================================================================
 
-  24.847 s | TEST>C S
-  24.855 s | CLOCK: SLOW
-  29.514 s | TEST>T 1E
-  29.653 s | 1E  DISK CONTROLLER KES             SLOW  1.1 MS
-  29.706 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -
-  29.736 s |     KES DIAGNOSIS: ROM, EXPECTED 0000, READ 0008
-  29.788 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
-  29.818 s |     KES DIAGNOSIS: RAM, EXPECTED 0000, READ 0008
-  29.870 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
-  29.901 s |     KES DIAGNOSIS: CTC, EXPECTED 0000, READ 0008
-  29.952 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
-  29.983 s |     KES DIAGNOSIS: DMA, EXPECTED 0000, READ 0008
-  36.996 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00                  FAILED (6)
-  37.024 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
-  37.047 s | TESTS WITH ERRORS SINCE THE START: 1E
+  24.732 s | TEST>C S
+  24.740 s | CLOCK: SLOW
+  29.398 s | TEST>T 1E
+  29.538 s | 1E  DISK CONTROLLER KES             SLOW  1.1 MS
+  29.591 s |     FIRMWARE: KES 1.0 CHANNEL 2 - AFS 1.0 AFP -
+  29.621 s |     KES DIAGNOSIS: ROM, EXPECTED 0000, READ 0008
+  29.673 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
+  29.703 s |     KES DIAGNOSIS: RAM, EXPECTED 0000, READ 0008
+  29.755 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
+  29.785 s |     KES DIAGNOSIS: CTC, EXPECTED 0000, READ 0008
+  29.837 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00
+  29.868 s |     KES DIAGNOSIS: DMA, EXPECTED 0000, READ 0008
+  36.881 s |     STATUS 08 00 00 00 00 00 00 00 00 00 00 00                  FAILED (6)
+  36.909 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
+  36.932 s | TESTS WITH ERRORS SINCE THE START: 1E
 
 
 ====================================================================================================
 20. Fault: floppy with an unreadable cylinder
 ====================================================================================================
 
-  19.404 s | TEST>T 14
-  21.707 s | 14  READ FLOPPIES                         F1
-  21.857 s |     F1 CYLINDER 20 HEAD 0 READ ERROR 1000
-  22.008 s |     F1 CYLINDER 20 HEAD 1 READ ERROR 1000
-  22.159 s |     F1 CYLINDER 21 HEAD 0 READ ERROR 1000
-  22.202 s |     F1 CYLINDER 21 HEAD 1 READ ERROR 1000
-  29.249 s |                                           F3                    FAILED (4)
-  29.277 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
-  29.300 s | TESTS WITH ERRORS SINCE THE START: 14
+  19.289 s | TEST>T 14
+  21.592 s | 14  READ FLOPPIES                         F1
+  21.743 s |     F1 CYLINDER 20 HEAD 0 READ ERROR 1000
+  21.894 s |     F1 CYLINDER 20 HEAD 1 READ ERROR 1000
+  22.045 s |     F1 CYLINDER 21 HEAD 0 READ ERROR 1000
+  22.088 s |     F1 CYLINDER 21 HEAD 1 READ ERROR 1000
+  29.135 s |                                           F3                    FAILED (4)
+  29.162 s | PASSES: 1  TESTS: 1  FAILED: 1  SKIPPED: 0
+  29.186 s | TESTS WITH ERRORS SINCE THE START: 14

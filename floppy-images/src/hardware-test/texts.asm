@@ -113,7 +113,7 @@ n_ide:      .asciz  "IDE DEVICES"
 ; ---------------------------------------------------------------------------------------------------------------------
 txt_title:
         .byte   10,10
-        .ascii  "HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25"
+        .ascii  "HARDWARE TEST A7100 AND A7100_V30IDE, V1.3, 2027-01-01"
         .byte   10,10,0
 txt_cpu:
         .asciz  "CPU:    "
@@ -400,6 +400,10 @@ txt_eprint:
         .asciz  "STATUS LINES"
 txt_epit:
         .asciz  "COUNTER 0"
+txt_mixes:
+        .asciz  "COUNTER 0 READ DURING A COUNT: "
+txt_mixall:
+        .asciz  " (SINCE THE START: "
 txt_ectc:
         .asciz  "COUNTER BITS THAT CHANGE"
 txt_ectcint:

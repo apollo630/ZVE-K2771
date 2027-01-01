@@ -2,9 +2,9 @@
 
 A collection of 33 tests for the hardware of an A7100, in the style of the Robotron test floppy "LACS". It starts from a floppy drive without an operating system and **runs on an original A7100** (8086, memory cards OPS, with or without ZPS and ASP) **and on the A7100_V30IDE** (V30, SRAM card, IDE, clock switch).
 
-**State (2027-01-01): version 1.2. All tests pass in the [simulation](#tests-in-the-simulation) of both computers, and [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 and `T 1D` also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Only the tests with [plugs](#test-plugs) have not run on the machine, because there are no plugs.** **On an unmodified ZVE with its 8086 `T` also ends without an error** with the SRAM card (2026-12-31) and with three OPS (2027-01-01, [results](#results-on-the-machine-version-12)). Test 16 (8087) has never run against an 8087, because the simulation has none.
+**State (2027-01-01): version 1.3, only test 32 is [different](#changes), not run on the machine yet. All tests pass in the [simulation](#tests-in-the-simulation) of both computers. Version 1.2 on the machine: [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 and `T 1D` also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Only the tests with [plugs](#test-plugs) have not run on the machine, because there are no plugs.** **On an unmodified ZVE with its 8086 `T` also ends without an error** with the SRAM card (2026-12-31) and with three OPS (2027-01-01, [results](#results-on-the-machine-version-12)). Test 16 (8087) has never run against an 8087, because the simulation has none.
 
-**Use, all tests, messages and test plugs: [reference manual](doc/Hardware-Test.md) ([PDF](doc/Hardware-Test-V1.2.pdf)).** What it looks like: [simulation-output.txt](simulation-output.txt).
+**Use, all tests, messages and test plugs: [reference manual](doc/Hardware-Test.md) ([PDF](doc/Hardware-Test-V1.3.pdf)).** What it looks like: [simulation-output.txt](simulation-output.txt).
 
 **Why:** the LACS floppy for the A7100 (Robotron number 1.56.703000.0) has not been found. The one for the A7150 also runs on an A7100, but reports errors where the hardware differs: [comparison](#lacs). This program follows the description of the 23 tests in the A7100 documentation (wish of Jens: rebuild all of them, and add tests for V30 and IDE). It is new and contains no Robotron code.
 
@@ -44,6 +44,17 @@ Run by Jens on 2026-12-26 (same cards as below, ROM V2.6 in the EPROMs), 20 phot
 
 **The same ZVE with three OPS and the ABS, an original A7100** (Jens, 2027-01-01; ASP in slot 1): `768 KBYTE, OPS WITH THE PARITY PORTS 00 02 40`, `T` ends with **`TESTS: 24 FAILED: 0 SKIPPED: 5`**, the same as in the simulation (07, 16, 30, 31, 34). Clock 4.91 MHz, bus time-out 12.4 ms, 1D: `ABS`, 1E: 1.3 ms. `T 1D` alone also passes. Photos: [start](../../../A7100_V30IDE/pics/hwtest-8086-768k-start-2027-01-01.jpg), [end](../../../A7100_V30IDE/pics/hwtest-8086-768k-end-2027-01-01.jpg), [terminal card](../../../A7100_V30IDE/pics/hwtest-8086-768k-terminal-card-2027-01-01.jpg).
 
+**Test 32 again and again on the same ZVE** (Jens, 2027-01-01 in the evening; ROM V2.7, 8086 still soldered, SRAM card): `R 32` gave about one error every 2 minutes, 3 in the first 55 runs; all other automatic tests on the photo 2 runs each without an error. Four lines are known, all of counter 0. Each of them is a mixture of two neighbouring values of the counter, 12 ticks after it was loaded:
+
+| `EXPECTED` | `READ` | Latched at the step |
+|---|---|---|
+| DD0C | DD80 | DD00 → DCFF |
+| 8C8C | 8CC0 | 8C80 → 8C7F |
+| 270C | 2780 | 2700 → 26FF |
+| CE0C | CE80 | CE00 → CDFF |
+
+So the test was too strict, and the card shows no fault here (conclusion from the values and the simulation, not measured with a scope). The PIT of this card is a KR580VI53. Jens was not sure if the two errors without a note were also of counter 0. Version 1.3 counts such values instead of reporting them.
+
 **Test picture of the KGS** (`ESC ^`, first part of 21): the seven short marks at the second vertical line and the slow erasing from the bottom to the top belong to it. They test the split control: the picture is hidden step by step up to the next mark (KGS manual, "Aufruf Testbild"; firmware 1453 to 15BE, marks from the table at 1561). The simulation with the real firmware draws the same marks at the same places. It shows only one of the two graphics planes, so two of the bright fields are missing there.
 
 ![Test picture on the machine (left) and in the simulation (right)](../../../A7100_V30IDE/pics/kgs-test-picture-machine-simulation.jpg)
@@ -70,6 +81,8 @@ The real firmware also showed a second error: after `ESC c` and `ESC ^` the KGS 
 Both errors stayed hidden because the simulation was more tolerant than the cards. With the [real firmware of the KGS](../../../A7100_V30IDE/sim/README.md#fast-simulation-emuc) and the corrected model of the KES it now shows the same picture with version 1.1: hang in 1D and 21, `FAILED (12)` in 14.
 
 ## Changes
+
+**Version 1.3** (2027-01-01, wish of Jens): test 32 recognises a value of counter 0 that was latched at the moment of a count ([found on the machine](#results-on-the-machine-version-12)). It is counted and shown, not reported as an error. How: the test remembers the distance between the loaded and the read value of the last good access. A wrong value is such a mixture if it agrees with one of the four values V around this distance in all bits that V and V - 1 have in common. Calculated for wrong bits that are noticed at all: of errors in bit 4, 5, 6 and 7 the test takes 25, 12, 6 and 3 % for a mixture, above that at most 1.4 %, of random values almost none. So a faulty line is still reported.
 
 **Version 1.2:** INT cleared for every answer of the terminal card (1D, 21), end of reset and test picture found with `CAN`, sector identification only on side 0 (14).
 
@@ -101,11 +114,11 @@ The connections are in the [manual](doc/Hardware-Test.md#3-test-plugs). Their so
 
 ## Tests in the simulation
 
-`test_hwtest.py` runs 58 cases in the [fast simulation](../../../A7100_V30IDE/sim/README.md#fast-simulation-emuc) (needs `build.sh` here and `make` in `A7100_V30IDE/rom/v30ide`), last on 2026-12-25 without an error:
+`test_hwtest.py` runs 61 cases in the [fast simulation](../../../A7100_V30IDE/sim/README.md#fast-simulation-emuc) (needs `build.sh` here and `make` in `A7100_V30IDE/rom/v30ide`), last on 2027-01-01 without an error:
 
 - **good computers:** A7100_V30IDE with the original ROM (started from the monitor) and with the new one; A7100 with the original ROM, 8086 and three OPS, with KGS or ABS, with one OPS at port 42, with ZPS, two OPS and ASP
 - **real firmware of the KGS:** all tests, and 1D and 21 alone
-- **faults:** RAM cell, parity bit, address lines, RAM and ROM too slow for 15 MHz, OPS without parity errors, dead counters, rare errors of the 8253, broken interrupt lines, KES diagnosis, AFS, terminal card, unreadable floppy and IDE sectors, slow or missing IDE devices, every channel of the ASP
+- **faults:** RAM cell, parity bit, address lines, RAM and ROM too slow for 15 MHz, OPS without parity errors, dead counters, rare errors of the 8253, a wrong bit of it, values latched during a count, broken interrupt lines, KES diagnosis, AFS, terminal card, unreadable floppy and IDE sectors, slow or missing IDE devices, every channel of the ASP
 
 Each fault must be reported by the right test. The simulation models of KES, ZPS, ASP and test plugs were checked with the Robotron tests 07, 13, 1A, 1B, 1C and 1E, which also pass there.
 
