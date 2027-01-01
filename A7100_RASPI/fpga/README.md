@@ -1,6 +1,6 @@
 # FPGA of the Raspberry Pi card
 
-Status (2027-01-01): **design complete in the simulation (tasks C1 to C5).** It fits into the MachXO2-7000 and the MachXO2-4000 with 100 MHz. Nothing has been tried on hardware; the [trial layout C6](../trial-layout/README.md) uses it with the final pin list, later comes the link on the real Raspberry Pi (B6).
+Status (2027-01-01): **design complete in the simulation (tasks C1 to C5).** It fits into the MachXO2-7000 and the MachXO2-4000. 100 MHz are reached by the -7000 without reserve, with speed grade -6 by both with reserve. Nothing has been tried on hardware; the [trial layout C6](../trial-layout/README.md) uses it with the final pin list, later comes the link on the real Raspberry Pi (B6).
 
 | File | Content |
 |---|---|
