@@ -1,8 +1,8 @@
 ;==============================================================================
 ; v30ide.s - main file: ROM of the A7100_V30IDE, monitor V1.5 with new self test (ACT), disk drivers and boot routines
 ;
-; Board: ZVE K2771.10 with NEC V30 and the V30IDE board (clock switch, IDE interface), or without this board and with NEC V30
-;        or Intel 8086. All code uses only instructions of the 8086
+; Board: ZVE K2771.10 with V30 and the V30IDE board (clock switch, IDE interface), or without this board and with V30
+;        or 8086. All code uses only instructions of the 8086
 ; ROM:   32 KByte, F8000 to FFFFF, one code segment F800
 ;
 ; The monitor is the one of the original ROM. Its files are included from original/roms/ROM_A7100/src and are at the

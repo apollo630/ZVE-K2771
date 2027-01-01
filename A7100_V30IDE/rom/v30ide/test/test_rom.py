@@ -24,7 +24,7 @@ OLD_ROM = os.path.join(HERE, "..", "..", "..", "..", "original", "roms", "ROM_A7
 # The ACT of the original ROM stops with 992 KByte, so the floppy is started from the monitor
 START_RAM = "--rom {old} --fd3 {ram} --on 'MONITOR  A 7100, V1.1' '~B:F3:_' "
 
-START = ["A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . NEC V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
+START = ["A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 20", "CPU 3.69 MHz . . . . V30 GO", "CPU 15.00 MHz . . . . . CLOCK SWITCHED GO",
          "USART/TIMER . . GO", "KEYBOARD . . . . . GO"]
 SRAM = ["RAM-TEST TOTAL MEMORY = 992K", "RAM <= 992K . . . . . . . . GO"]
 SCREEN = ["ABS or KGS/ABG . . . . . . . . GO"]
@@ -39,7 +39,7 @@ NOGO = ["A C T COMPLETE...NOGO AND EXIT TO MONITOR"] + MONITOR
 AT = "--on 'MONITOR  A' "                           # keys that are typed as soon as the monitor is there
 SLOW = "AT 3.69 MHz "
 FAST_ONLY = "15.00 MHz IS TOO FAST FOR THIS TEST, STAYING AT 3.69 MHz"
-CPU_8086 = ["CPU 3.69 MHz . . . . INTEL 8086 GO"]
+CPU_8086 = ["CPU 3.69 MHz . . . . 8086 GO"]
 ONLY_V30 = "CLOCK SWITCH - 15 MHz ONLY WITH A V30 NOT USED"
 NO_SWITCH = "CLOCK SWITCH - NOT FITTED"
 NO_IDE = "IDE - NOT FITTED"
@@ -111,29 +111,29 @@ CASES = [
     ("8086, commands", "--8086 --hd0 {ide} --keys C " + AT + "Q_~QS_~QF_~Q_~B:I0:_", [".Q", "3.69 MHz", ".QS", "Bad Command", ".QF", "Bad Command", ".Q", "3.69 MHz", KERNEL]),
     ("8086, interface does not answer", "--8086 --no-ide", CPU_8086 + [ONLY_V30, "IDE ? NOGO"] + NOGO),
     # The ZVE without the V30IDE board. The simulation reports an error if port A becomes an output
-    ("original ZVE, 8086, 3 OPS, floppy", ORIGINAL + "--8086 --ops 3 --fd0 {floppy}", ["CPU 4.92 MHz . . . . INTEL 8086 GO", NO_SWITCH, "USART/TIMER . . GO", "KEYBOARD . . . . . GO", "TOTAL MEMORY = 768K",
+    ("original ZVE, 8086, 3 OPS, floppy", ORIGINAL + "--8086 --ops 3 --fd0 {floppy}", ["CPU 4.92 MHz . . . . 8086 GO", NO_SWITCH, "USART/TIMER . . GO", "KEYBOARD . . . . . GO", "TOTAL MEMORY = 768K",
      "PARITY-TEST . . . . GO"] + SCREEN + ["PIC . . *. ?. GO", "ROMCHECKSUM . GO", "GENERAL . . . . . . . . . GO", "KES . . . . . . . GO", ":F0: . TESTFLOPPY GO", NO_IDE] + BOOT + ["BLOCKS GOOD", "!NOGO"]),
     ("original ZVE, PA4 reads 0", "--original 0 --8086 --ops 1 --fd3 {floppy}", [NO_SWITCH, NO_IDE] + BOOT + ["BLOCKS GOOD", "!NOGO"]),
     ("original ZVE, 8086, SRAM card, SCP", ORIGINAL + "--8086 --fd1 {program}", [NO_SWITCH, "RAM-TEST TOTAL MEMORY = 992K", NO_IDE] + BOOT + ["SUM GOOD", "!NOGO"]),
-    ("original ZVE, V30", ORIGINAL + "--ops 2 --fd0 {floppy}", ["CPU 4.92 MHz . . . . NEC V30 GO", NO_SWITCH, NO_IDE] + BOOT + ["BLOCKS GOOD", "!NOGO"]),
-    ("original ZVE, V30, PA4 reads 0", "--original 0 --fd0 {floppy}", ["CPU 4.92 MHz . . . . NEC V30 GO", NO_SWITCH, NO_IDE] + BOOT + ["BLOCKS GOOD", "!NOGO"]),
+    ("original ZVE, V30", ORIGINAL + "--ops 2 --fd0 {floppy}", ["CPU 4.92 MHz . . . . V30 GO", NO_SWITCH, NO_IDE] + BOOT + ["BLOCKS GOOD", "!NOGO"]),
+    ("original ZVE, V30, PA4 reads 0", "--original 0 --fd0 {floppy}", ["CPU 4.92 MHz . . . . V30 GO", NO_SWITCH, NO_IDE] + BOOT + ["BLOCKS GOOD", "!NOGO"]),
     ("original ZVE, no floppy", ORIGINAL + "--8086 " + AT + "B_~QF_~Q_", [NO_IDE, "NO DEVICE IS READY NOGO"] + NOGO + ["NO DEVICE READY", ".QF", "Bad Command", "4.92 MHz"]),
     ("original ZVE, floppy without label", ORIGINAL + "--8086 --fd0 {empty}", ["NO BOOT LABEL GO"] + BOOT + ["NO DEVICE READY"] + MONITOR + ["!NOGO"]),
     ("original ZVE, RAM error", "--original 0 --8086 --ram-fault 0x23456 --idle 14", ["RAM <= 992K . ? . . . . . . NOGO", "FIRST ERROR AT 2000:3456"] + NOGO + ["!AT 4.92 MHz", "!TOO FAST"]),
-    ("original ZVE, timer 0 defective", ORIGINAL + "--8086 --pit-dead 0 --idle 12", ["CPU 4.92 MHz . . ? . INTEL 8086 NOGO"] + NOGO),
-    ("original ZVE, V30, timer 0 defective", "--original 0 --pit-dead 0 --idle 12", ["CPU 4.92 MHz . . ? . NEC V30 NOGO", NO_SWITCH, NO_IDE] + NOGO),
+    ("original ZVE, timer 0 defective", ORIGINAL + "--8086 --pit-dead 0 --idle 12", ["CPU 4.92 MHz . . ? . 8086 NOGO"] + NOGO),
+    ("original ZVE, V30, timer 0 defective", "--original 0 --pit-dead 0 --idle 12", ["CPU 4.92 MHz . . ? . V30 NOGO", NO_SWITCH, NO_IDE] + NOGO),
     ("original ZVE, V30, timer 1 defective", "--original 0 --pit-dead 1 --log-tone --seconds 60", ["(HALT:"]),
     ("original ZVE, V30, timer 2 defective", "--original 0 --pit-dead 2 --log-tone --seconds 60", ["(HALT:"]),
     ("original ZVE, no terminal card", ORIGINAL + "--8086 --no-kgs --log-tone --seconds 60", ["(tone: 32 beeps", "(HALT:", "!A C T -"]),
-    ("original ZVE, RAM floppy", ORIGINAL + "--8086 --rom {old} --fd3 {ram} --on 'MONITOR  A 7100, V1.1' '~B:F3:_' --idle 30", ["LOADING ................ OK", "V2.7 V30IDE FROM RAM 20", "INTEL 8086 GO", NO_SWITCH, "TOTAL MEMORY = 960K", NO_IDE]),
+    ("original ZVE, RAM floppy", ORIGINAL + "--8086 --rom {old} --fd3 {ram} --on 'MONITOR  A 7100, V1.1' '~B:F3:_' --idle 30", ["LOADING ................ OK", "V2.7 V30IDE FROM RAM 20", "8086 GO", NO_SWITCH, "TOTAL MEMORY = 960K", NO_IDE]),
     ("oscillator with 12 MHz", "--fast 12 --fd0 {floppy}", ["CPU 12.00 MHz . . . . . CLOCK SWITCHED GO", "BLOCKS GOOD", "!NOGO"]),
     ("very fast CPU, 100 MHz", "--fast 100.5 --hd0 {ide}", ["CPU 100.", KERNEL, "!NOGO"]),
-    ("original clock generator, 4.9152 MHz", "--slow 4.9152 --fd0 {floppy}", ["CPU 4.92 MHz . . . . NEC V30 GO", "BLOCKS GOOD", "!NOGO"]),
-    ("clock does not change", "--fast 3.6864", ["CPU 3.69 MHz . . . . NEC V30 GO", "CPU 3.69 MHz . ? . . . EXPECTED AT LEAST 7.50 MHz NOGO", "USART/TIMER . . GO", "GENERAL . . . - . . . . . GO"] + NOGO
+    ("original clock generator, 4.9152 MHz", "--slow 4.9152 --fd0 {floppy}", ["CPU 4.92 MHz . . . . V30 GO", "BLOCKS GOOD", "!NOGO"]),
+    ("clock does not change", "--fast 3.6864", ["CPU 3.69 MHz . . . . V30 GO", "CPU 3.69 MHz . ? . . . EXPECTED AT LEAST 7.50 MHz NOGO", "USART/TIMER . . GO", "GENERAL . . . - . . . . . GO"] + NOGO
      + ["!TOO FAST", "!DISAGREE"]),
     ("clock does not change, 4.9152 MHz", "--slow 4.9152 --fast 4.9152", ["CPU 4.92 MHz . ? . . . EXPECTED AT LEAST 7.50 MHz NOGO", "GENERAL . . . - . . . . . GO"] + NOGO + ["!TOO FAST"]),
     ("EPROMs too slow", "--rom-slow 1000 --hd0 {ide}", ["CPU 15.00 MHz . . ? ? . STAYING AT 3.69 MHz NOGO", "ROMCHECKSUM . GO"] + NOGO),
-    ("EPROM 262 defective", "--rom {bad262}", ["CPU 3.69 MHz . . . ? NEC V30 NOGO", "ROMCHECKSUM ? EPROM 262 NOGO"] + NOGO),
+    ("EPROM 262 defective", "--rom {bad262}", ["CPU 3.69 MHz . . . ? V30 NOGO", "ROMCHECKSUM ? EPROM 262 NOGO"] + NOGO),
     ("EPROM 260 defective", "--rom {bad260}", ["ROMCHECKSUM ? EPROM 260 NOGO"] + NOGO),
     ("EPROM 261 defective", "--rom {bad261}", ["ROMCHECKSUM ? EPROM 261 NOGO"] + NOGO),
     ("EPROM 259 defective", "--rom {bad259}", ["ROMCHECKSUM ? EPROM 259 NOGO"] + NOGO),
@@ -161,7 +161,7 @@ CASES = [
     ("keyboard reports an error", "--keyboard k7672-bad", ["KEYBOARD ? . . . . NOGO"] + NOGO),
     ("no keyboard", "--keyboard none", ["KEYBOARD ? ? . ? ? NOGO"] + NOGO),
     # Other chips and cards
-    ("timer 0 defective", "--pit-dead 0 --idle 12", ["CPU 3.69 MHz . . ? . NEC V30 NOGO", "PIC ? . *. ?. NOGO"] + NOGO),
+    ("timer 0 defective", "--pit-dead 0 --idle 12", ["CPU 3.69 MHz . . ? . V30 NOGO", "PIC ? . *. ?. NOGO"] + NOGO),
     ("timer 1 defective", "--pit-dead 1 --log-tone --seconds 20", ["(HALT:", "!tone", "!A C T -"]),
     ("timer 2 defective", "--pit-dead 2 --log-tone --seconds 20", ["(HALT:", "!tone", "!A C T -"]),
     ("timer 0 not loaded once, CPU", "--pit-lost 0,2,1 --hd0 {ide}", START[1:3] + ["TIMERS DISAGREED (61", "USART/TIMER . . GO", KERNEL, "!NOGO"]),
