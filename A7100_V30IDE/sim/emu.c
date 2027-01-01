@@ -33,7 +33,7 @@ static struct {
     int v30, ide, quiet, kes_log, io_log, idle_stop, busy_ff, kes_forget, bus_retry;
     double slow, fast;                  /* clocks in MHz */
     double seconds;                     /* limit */
-    double pit_noise, pit_bit_p, ram_mix;   /* see --pit-noise, --pit-bit, --ram-mix */
+    double pit_noise, pit_bit_p, pit_race, ram_mix;     /* see --pit-noise, --pit-bit, --pit-race, --ram-mix */
     int pit_latches;                        /* see --pit-latches */
     double kes_start, kes_first, kes_busy, kes_int, kes_op, kes_sector, kes_poll;   /* ms, see usage() */
     double kes_bus;                     /* time in ns until the memory answers the KES, see kes_block() */
@@ -835,6 +835,18 @@ static u16 pit_value(int c)
     return all - (mode == 3 ? 2 * n : n) % all;     /* mode 2 and 3 start again, mode 3 (square wave) counts by two */
 }
 
+/* The CPU and the PIT have different crystals. If a value is latched at the moment of a count (here: in the part --pit-race of
+   a tick after it), each bit can be the old or the new one. Seen with the KR580VI53 of the ZVE K2771.50 on 2027-01-01 */
+static u16 pit_latch(int c)
+{
+    u16 v = pit_value(c);
+    if (opt.pit_race && pit[c].start >= 0 && ticks(c) > pit[c].start && now() / pit_ps[c] - ticks(c) < opt.pit_race) {
+        u16 old = (u16)(drand48() * 65536);
+        v = (v & ~old) | ((v + 1) & old);
+    }
+    return v;
+}
+
 static int pit_loads[3];                /* values that were loaded at the fast clock, see --pit-lost */
 
 static int pit_noise(void) { return opt.pit_noise && fast && drand48() < opt.pit_noise; }
@@ -848,7 +860,7 @@ static void pit_out(int c, u8 v)
     if (c == 3) {
         c = v >> 6;
         if (c == 3) return;
-        if (!(v & 0x30)) { if (!pit[c].latched && (opt.pit_latches == 3 || !(pit[0].latched | pit[1].latched | pit[2].latched))) { pit[c].latch = pit_value(c); pit[c].latched = 1; if (c == opt.pit_bit[0] && drand48() < opt.pit_bit_p) pit[c].latch ^= 1 << opt.pit_bit[1]; } return; }
+        if (!(v & 0x30)) { if (!pit[c].latched && (opt.pit_latches == 3 || !(pit[0].latched | pit[1].latched | pit[2].latched))) { pit[c].latch = pit_latch(c); pit[c].latched = 1; if (c == opt.pit_bit[0] && drand48() < opt.pit_bit_p) pit[c].latch ^= 1 << opt.pit_bit[1]; } return; }
         pit[c].mode = v >> 1 & 7; pit[c].rw = v >> 4 & 3; pit[c].ff = pit[c].wff = pit[c].latched = 0; pit[c].start = -1;
         if (!c) { pit_due = NEVER; irq(2, pit[c].mode != 0); }
         return;
@@ -2608,6 +2620,7 @@ static void usage(void)
          "  --pit-lost C,N,M       fault: at the fast clock counter C does not get the values number N to N + M - 1 that are loaded\n"
          "  --pit-latches 3        the PIT holds the values of all three counters at once, like an 82C54 (default 1: only one, as on the card)\n"
          "  --pit-bit C,B,P        fault: with the probability P bit B is wrong when the value of counter C is latched\n"
+         "  --pit-race P           a value that is latched within the part P of a tick after a count is a mixture of the old and the new one\n"
          "  --pit-slip C,S         fault: counter C loses 1 of 100 clocks from S seconds after the start on\n"
          "  --pit-noise P,SEED     fault: at the fast clock every access to the PIT fails with the probability P\n"
          "  --fd-change N,SECOND   the floppy in drive N is changed: the KES sends its message\n"
@@ -2668,6 +2681,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--ram-line")) { opt.ram_line = atoi(v); i++; }
         else if (!strcmp(a, "--pit-dead")) { opt.pit_dead = atoi(v); i++; }
         else if (!strcmp(a, "--pit-bit")) { if (sscanf(v, "%d,%d,%lf", opt.pit_bit, opt.pit_bit + 1, &opt.pit_bit_p) != 3) usage(); i++; }
+        else if (!strcmp(a, "--pit-race")) { opt.pit_race = atof(v); i++; }
         else if (!strcmp(a, "--pit-slip")) { if (sscanf(v, "%d,%d", &opt.pit_slip, &opt.pit_slip_at) != 2) usage(); i++; }
         else if (!strcmp(a, "--pit-noise")) { long seed = 1; sscanf(v, "%lf,%ld", &opt.pit_noise, &seed); srand48(seed); i++; }
         else if (!strcmp(a, "--pit-lost")) { if (sscanf(v, "%d,%d,%d", opt.pit_lost, opt.pit_lost + 1, opt.pit_lost + 2) != 3) usage(); i++; }

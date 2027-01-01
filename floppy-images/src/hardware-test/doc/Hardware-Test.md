@@ -4,7 +4,7 @@ Program HWTEST for the A7100 and the A7100_V30IDE
 
 | Subject | Valid for |
 |---|---|
-| Program | version V1.2 |
+| Program | version V1.3 |
 | CPU card | ZVE K2771.10 with 8086 (4.92 MHz), or with V30IDE board (NEC V30, 3.69 and 15 MHz) |
 | Memory | 1 to 3 cards OPS K3571, also with ZPS, or a memory card without parity with up to 1 MiB |
 | Terminal card | ABS K7071, or KGS K7070 with ABG K7072 |
@@ -32,7 +32,7 @@ The floppy has 80 cylinders, two sides and 653,312 bytes: track 0 on side 0 with
 3. The program shows its version and what it has found, then the prompt `TEST>`.
 
 ```
-HARDWARE TEST A7100 AND A7100_V30IDE, V1.2, 2026-12-25
+HARDWARE TEST A7100 AND A7100_V30IDE, V1.3, 2027-01-01
 
 CPU:    8086, 4.92 MHZ, NO 8087
 MEMORY: 768 KBYTE, OPS WITH THE PARITY PORTS 00 02 40
@@ -263,7 +263,16 @@ Then two words of each card get wrong parity in the low byte, the high byte, and
 
 **12 KEYBOARD INTERFACE 8251.** 256 characters through the test loop of the CPU card, then the interrupt at level 6. The keyboard restarts, this takes up to 1 s.
 
-**32 CHIP REGISTERS, 20000 TIMES.** 20,000 accesses to the registers of each of the four chips. It finds rare errors, above all at 15 MHz. Do not press a key.
+**32 CHIP REGISTERS, 20000 TIMES.** 20,000 accesses to the registers of each of the four chips. It finds rare errors, above all at 15 MHz. Do not press a key. Messages: `COUNTER 0`, `PORT B`, `MASK REGISTER`, `USART STATUS`.
+
+```
+32  CHIP REGISTERS, 20000 TIMES
+    COUNTER 0 READ DURING A COUNT: 1 (SINCE THE START: 5)       PASSED
+```
+
+This line is not an error. The CPU and the 8253 have different crystals. If the program latches the counter at the very moment of a count, the 8253 can return a mixture: some bits belong to the old value, the others to the new one. At the step from DD00 to DCFF for example it can return DD80. The test counts such values for this run and since the start of the program. Every other wrong value of the counter is an error.
+
+A few of them in many runs are normal. If the number grows with every run, or `FAILED` also appears, the 8253 or the data bus may be faulty, because a few single wrong bits look like such a mixture. Not every mixture is noticed: the counter goes on between writing and reading, so the test accepts all values up to 511 below the loaded one.
 
 **13 PRINTER INTERFACE WITH PLUG.** Needs a [test plug](#3-test-plugs). Data lines, status lines, the signals /STROBE and /ACK, and the interrupt at level 4.
 
