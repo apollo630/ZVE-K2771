@@ -9,7 +9,7 @@ The newest version of every floppy that is made in this repository, ready for a 
 | [`measure.img`](measure.img) | 1.0, 2026-12-23 | [measures the card](src/measure/README.md) at both clocks | yes |
 | [`boot15.img`](boot15.img) | 1.0, 2026-12-23 | [start floppy](src/measure/README.md#start-floppy-for-15-mhz): switches to 15 MHz, then boots another floppy | yes |
 | [`timertest.img`](timertest.img) | 1.2, 2026-12-25 | [compares two ways to read the timers of the PIT](src/timer-test/README.md), for the timer error after a cold start | yes |
-| [`hwtest.img`](hwtest.img) | 1.3, 2027-01-01 | [hardware test](src/hardware-test/README.md) for a standard A7100 and the A7100_V30IDE, like the Robotron floppy LACS | V1.3 not yet, [V1.2 yes](src/hardware-test/README.md#results-on-the-machine-version-12) |
+| [`hwtest.img`](hwtest.img) | 1.3, 2027-01-01 | [hardware test](src/hardware-test/README.md) for a standard A7100 and the A7100_V30IDE, like the Robotron floppy LACS | [test 32 of V1.3](src/hardware-test/README.md#results-on-the-machine-version-13) and [all of V1.2](src/hardware-test/README.md#results-on-the-machine-version-12), no errors |
 | [`v30ideboot.img`](v30ideboot.img) | 1.1 | [loads the MUTOS kernel](src/boot/README.md) from the IDE DOM or the CF card, by Jens | by Jens |
 
 The sources are in `src/`, one folder with a README for each floppy; only the source of `v30ide-ram.img` is with the [ROM](../A7100_V30IDE/rom/v30ide/README.md).

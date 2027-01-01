@@ -2,7 +2,7 @@
 
 A collection of 33 tests for the hardware of an A7100, in the style of the Robotron test floppy "LACS". It starts from a floppy drive without an operating system and **runs on an original A7100** (8086, memory cards OPS, with or without ZPS and ASP) **and on the A7100_V30IDE** (V30, SRAM card, IDE, clock switch).
 
-**State (2027-01-01): version 1.3, only test 32 is [different](#changes), not run on the machine yet. All tests pass in the [simulation](#tests-in-the-simulation) of both computers. Version 1.2 on the machine: [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 and `T 1D` also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Only the tests with [plugs](#test-plugs) have not run on the machine, because there are no plugs.** **On an unmodified ZVE with its 8086 `T` also ends without an error** with the SRAM card (2026-12-31) and with three OPS (2027-01-01, [results](#results-on-the-machine-version-12)). Test 16 (8087) has never run against an 8087, because the simulation has none.
+**State (2027-01-01): version 1.3, only test 32 is [different](#changes). It [runs on the machine](#results-on-the-machine-version-13) without an error. All tests pass in the [simulation](#tests-in-the-simulation) of both computers. Version 1.2 on the machine: [on the A7100_V30IDE](#results-on-the-machine-version-12) `T` ended with 47 tests, 0 failed, 3 skipped; 14, 15, 21, 22 and `T 1D` also pass there. The [two errors of version 1.1](#results-on-the-machine-version-11) are gone. Only the tests with [plugs](#test-plugs) have not run on the machine, because there are no plugs.** **On an unmodified ZVE with its 8086 `T` also ends without an error** with the SRAM card (2026-12-31) and with three OPS (2027-01-01, [results](#results-on-the-machine-version-12)). Test 16 (8087) has never run against an 8087, because the simulation has none.
 
 **Use, all tests, messages and test plugs: [reference manual](doc/Hardware-Test.md) ([PDF](doc/Hardware-Test-V1.3.pdf)).** What it looks like: [simulation-output.txt](simulation-output.txt).
 
@@ -25,6 +25,10 @@ A collection of 33 tests for the hardware of an A7100, in the style of the Robot
 3. `T` runs all tests: about 3 minutes on an A7100, 4 minutes on the A7100_V30IDE, plus the time of a real drive. The last lines tell the numbers of the tests with errors. The screen shows only 25 lines, so repeat such a test alone (`T 0A`) and take a photo of its messages.
 
 Nothing is written to floppies or IDE devices, except by test 15 after a question.
+
+## Results on the machine (version 1.3)
+
+Run by Jens on 2027-01-01 (ZVE K2771.50 with V2.7, 8086 still soldered, SRAM card): `R 32` with **806 passes, 0 failed, `SINCE THE START: 11`**. So none of the four chips gave a wrong answer in about 16 million rounds each. The 11 values latched during a count are one in 73 runs; with version 1.2 it was 3 in 55. The reason for the difference is not known, probably the changed program meets the moment of a count less often. The other tests are the same as in version 1.2 and were not repeated.
 
 ## Results on the machine (version 1.2)
 
