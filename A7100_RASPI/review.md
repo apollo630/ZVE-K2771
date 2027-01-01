@@ -1,5 +1,7 @@
 # Raspberry Pi card: critical review (phase R)
 
+Note (2027-01-01): the card gets an [unmodified ZVE K2771.50](plan.md#the-zve-for-the-card-k277150) with its 8086 and ROM V2.7. So A7, the 10 kohm and the V30 in D3 and F2 of this review are out of date; the text below is the state of 2026-12-30.
+
 Status (2026-12-30): review finished, all findings are worked into the [plan](plan.md). Phase A was released by Jens on the same day. The way for the DOM image in finding 7 is settled: Jens already has a copy. Nothing is ordered or built.
 Marks: **[S]** simulated on 2026-12-30, **[D]** document in the repository or data sheet, **[C]** conclusion or estimate, not tested.
 

@@ -45,7 +45,7 @@ text(860, 200, T('counter board (sample of the card), plugged into slot 4', 'Geg
 box(690, 126, 66, 36, 'part')
 box(830, 146, 180, 17, 'socket', 2)
 box(822, 118, 196, 26, 'chip', 2)
-text(920, 137, T('V30 of the ZVE', 'V30 der ZVE'), 15, color='#fff')
+text(920, 137, T('8086 of the ZVE', '8086 der ZVE'), 15, color='#fff')
 text(860, 228, T('Later the new card takes the place of the counter board.', 'Später tritt die neue Karte an die Stelle der Gegenplatine.'), 15, color='#51606f')
 
 # 2. counter board from above, outline and positions as in gen_slot4_panel.py (pi4)
@@ -75,7 +75,7 @@ out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in
 part(18, 146, 91, 11, 'part', T('X1: +5 V, GND, bridge, /INIT', 'X1: +5 V, Masse, Brücke, /INIT'))
 part(156, 78, 12, 73, 'part', T('CPU cable', 'CPU-Kabel'), up=True)
 part(150, 80, 3, 69, 'res')
-part(130, 88, 15, 53, 'chip', T('V30 of the ZVE', 'V30 der ZVE'), up=True)
+part(130, 88, 15, 53, 'chip', T('8086 of the ZVE', '8086 der ZVE'), up=True)
 for i in range(20):
     for x in (128.4, 145.2):
         part(x, 90 + i * 2.54, 1.4, 1, 'cable')
@@ -105,7 +105,7 @@ part(50, 131, 17, 6, 'res', '', 12)
 part(72, 131, 12, 6, 'chip', '', 12)
 text(round(qx(67), 1), round(qy(125), 1), T('fuse, protective diode', 'Sicherung, Schutzdiode'), 13)
 N = [T('Same outline, holes and connector', 'Umriss, Löcher und Steckerplätze sind'), T('positions as the later card.', 'wie bei der späteren Karte.'), '',
-     T('+5 V for V30 and Raspberry Pi', '+5 V für V30 und Raspberry Pi'), T('come from X1, as later. Fuse and diode', 'kommen aus X1. Sicherung und Schutz-'), T('protect the Raspberry Pi.', 'diode schützen den Raspberry Pi.'), '',
+     T('+5 V for 8086 and Raspberry Pi', '+5 V für 8086 und Raspberry Pi'), T('come from X1, as later. Fuse and diode', 'kommen aus X1. Sicherung und Schutz-'), T('protect the Raspberry Pi.', 'diode schützen den Raspberry Pi.'), '',
      T('The button pulls /INIT to GND: this', 'Der Taster zieht /INIT auf Masse und'), T('proves the reset of the later card.', 'erprobt so den Reset der Karte.'), '',
      T('Black points beside the test points', 'Die schwarzen Punkte neben den Mess-'), T('are GND, for the short ground', 'punkten sind Masse, für die kurze'), T('spring of the probe.', 'Massefeder am Tastkopf.'), '',
      T('2 layers, only through-hole parts.', '2 Lagen, nur bedrahtete Teile.')]
