@@ -4,7 +4,7 @@ The newest version of every floppy that is made in this repository, ready for a 
 
 | Image | Version | Purpose | Run on the machine |
 |---|---|---|---|
-| [`v30ide-ram.img`](v30ide-ram.img) | ROM V2.7, 2026-12-31 | runs the [new ROM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram) in the RAM, without changing the EPROMs. For V30 and 8086 | V2.7 not yet, V2.6 yes |
+| [`v30ide-ram.img`](v30ide-ram.img) | ROM V2.7, 2027-01-01 | runs the [new ROM](../A7100_V30IDE/rom/v30ide/README.md#test-floppy-the-rom-in-the-ram) in the RAM, without changing the EPROMs. For V30 and 8086 | V2.7 not yet, V2.6 yes |
 | [`cftest.img`](cftest.img) | 1.1, 2026-12-24 | [tests CF cards](src/cf-test/README.md) beside the DOM | yes |
 | [`measure.img`](measure.img) | 1.0, 2026-12-23 | [measures the card](src/measure/README.md) at both clocks | yes |
 | [`boot15.img`](boot15.img) | 1.0, 2026-12-23 | [start floppy](src/measure/README.md#start-floppy-for-15-mhz): switches to 15 MHz, then boots another floppy | yes |

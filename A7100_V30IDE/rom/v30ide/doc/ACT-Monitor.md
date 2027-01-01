@@ -1,12 +1,12 @@
 # A7100 Confidence Test (ACT) and Monitor Commands - Reference Manual
 
-ROM of the CPU card ZVE K2771 with NEC V30 or Intel 8086, with or without the V30IDE board
+ROM of the CPU card ZVE K2771 with NEC V30 or 8086, with or without the V30IDE board
 
 | Subject | Valid for |
 |---|---|
 | ROM | version V2.7 with monitor V1.5 |
 | CPU card | ZVE K2771.10 or K2771.50, with one of the [set-ups](#18-set-ups-of-the-cpu-card) described in section 1.8 |
-| CPU | NEC V30 or Intel 8086 |
+| CPU | NEC V30 or 8086 |
 | V30IDE board | clock 3.69 and 15 MHz, IDE interface. Not necessary |
 | Memory | memory card without parity with up to 1 MiB, or 1 to 3 cards OPS K3571 |
 | Terminal card | ABS K7071, or KGS K7070 with ABG K7072 |
@@ -28,7 +28,7 @@ The source files of the ROM are described in the [README of the ROM](../README.m
 ### 1.1 Screen after a successful test
 
 ```
-A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 2026-12-31
+A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 2027-01-01
  TEST:                                                        STATUS:
 CPU 3.69 MHz   . . . .      NEC V30                             GO
 CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
@@ -211,7 +211,7 @@ The ROM finds out at the start which CPU is fitted and whether the V30IDE board 
 Start of the ACT with an 8086 and three OPS cards on a CPU card without the V30IDE board:
 
 ```
-CPU 4.92 MHz   . . . .      INTEL 8086                          GO
+CPU 4.92 MHz   . . . .      8086                                GO
 CLOCK SWITCH   -                                             NOT FITTED
 USART/TIMER    . .                                              GO
 ...
@@ -273,7 +273,7 @@ The line shows the measured clock and the type of the CPU.
 
 | Check | What is tested | `?` means |
 |---|---|---|
-| 1 | The CPU executes instructions. Its type is shown on the right: `NEC V30` or `INTEL 8086`. | Does not appear. |
+| 1 | The CPU executes instructions. Its type is shown on the right: `NEC V30` or `8086`. | Does not appear. |
 | 2 | The RAM 00000–00FFF works. | Does not appear: an error of this RAM is a [fatal error](#3-fatal-errors) and ends the ACT before. |
 | 3 | Timer 0 agrees with the other timers, and the slow clock is between 3.30 and 5.40 MHz. | Timer 0 is defective, or the slow clock is wrong. The V30IDE board supplies 3.69 MHz, the original clock generator of the ZVE 4.92 MHz. |
 | 4 | The check sum of the EPROMs is correct, see [ROMCHECKSUM](#210-romchecksum). | An EPROM is defective, wrongly programmed, or in the wrong socket. |

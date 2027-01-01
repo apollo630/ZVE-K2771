@@ -320,7 +320,7 @@ test_basic_clock:
 
 test_basic_8086:
         call    act_print
-        .asciz  "INTEL 8086"
+        .asciz  "8086"
         ret
 
 ;------------------------------------------------------------------------------
