@@ -1,6 +1,6 @@
 # FPGA of the Raspberry Pi card
 
-Status (2027-01-01): **design complete in the simulation (tasks C1 to C5).** It fits into the MachXO2-7000 and the MachXO2-4000 with 100 MHz. Nothing has been tried on hardware; the next step is the trial layout C6, later the link on the real Raspberry Pi (B6).
+Status (2027-01-01): **design complete in the simulation (tasks C1 to C5).** It fits into the MachXO2-7000 and the MachXO2-4000. 100 MHz are reached by the -7000 without reserve, with speed grade -6 by both with reserve. Nothing has been tried on hardware; the [trial layout C6](../trial-layout/README.md) uses it with the final pin list, later comes the link on the real Raspberry Pi (B6).
 
 | File | Content |
 |---|---|
@@ -55,19 +55,19 @@ Yosys 0.72 and nextpnr (version 4f840b1), slowest speed grade (-4):
 | logic cells | 1611 of 6864 (23 %) | 1611 of 4320 (37 %) |
 | flip-flops | 1185 | 1185 |
 | block RAM | 3 of 26 | 3 of 10 |
-| clock reached, needed are 100 MHz | 100.1 and 101.1 MHz | 103.0 and 100.3 MHz |
+| clock reached, needed are 100 MHz, four placements | 95.1 to 101.4 MHz, 3 of 4 pass | 93.4 to 98.8 MHz, none passes |
 
-The clock depends on the start value of the placement (`SEED`); two of four tries reach 100 MHz. That is enough to show that it works, but there is no reserve. **Before the order the timing is checked with Lattice Diamond** as planned, and the version that is loaded must have passed the timing check. If it gets tight, there are two ways:
+The pins are those of the [trial layout](../trial-layout/README.md) (2027-01-01). With the first pin list of the same day the results were 96.6 to 101.1 MHz (2 of 4) and 100.3 and 103.0 MHz for the MachXO2-4000; the clock depends more on the start value of the placement (`SEED`) than on the pins. That is enough to show that the design works, but there is no reserve. **Before the order the timing is checked with Lattice Diamond** as planned, and the version that is loaded must have passed the timing check. If it gets tight, there are two ways:
 
-- **The same chip in a faster speed grade**, same pins, same configuration flow. Four placements each of the same netlist for the MachXO2-7000, 2027-01-01:
+- **The same chip in a faster speed grade**, same pins, same configuration flow. Four placements each for the MachXO2-7000 (`GRADE=6 ./build.sh`), 2027-01-01:
 
   | Speed grade | clock reached | pass 100 MHz |
   |---|---|---|
-  | -4 | 96.6 to 101.1 MHz | 2 of 4 |
-  | -5 | 111.9 to 121.7 MHz | 4 of 4 |
-  | -6 | 112.4 to 130.6 MHz | 4 of 4 |
+  | -4 | 95.1 to 101.4 MHz | 3 of 4 |
+  | -5, first pin list | 111.9 to 121.7 MHz | 4 of 4 |
+  | -6 | 120.5 to 130.1 MHz | 4 of 4 |
 
-  Availability and price: [plan.md](../plan.md#result-of-c1-to-c5-the-fpga-in-the-simulation).
+  The MachXO2-4000 reaches 132 MHz with -6 (one placement). Availability and price: [plan.md](../plan.md#result-of-c1-to-c5-the-fpga-in-the-simulation).
 - **80 MHz:** the filter then needs about 5 to 8 ns more. The reserve of 66 ns at the socket holds with typical chips of the ZVE; with the slowest chips and the slow case of the card the address comes at 80 of 83 ns ([times](../bus-cycles.md#times)), so all times would have to be simulated again.
 
 **Heat [C]:** static current 12.9 mA from 3.3 V at 25 °C ([data sheet](https://www.farnell.com/datasheets/1673542.pdf)), with this design at 100 MHz estimated 0.2 to 0.5 W. With [28.8 °C/W](https://www.mouser.lt/pdfDocs/FPGA-TN-02044-4-5-Thermal-Management.pdf) without moving air the chip is 6 to 15 °C warmer than the air; 85 °C inside the chip are allowed. No heat sink. The Power Calculator of Diamond gives the exact value (before the order).

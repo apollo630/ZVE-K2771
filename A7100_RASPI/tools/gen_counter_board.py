@@ -85,7 +85,7 @@ for i, name in enumerate(('CLK', 'NMI', 'READY', 'RESET', '+5 V')):
     text(round(x - 12, 1), round(y + 5, 1), name, 13, 'end')
 out.append(f'<rect x="{qx(118):.1f}" y="{qy(84):.1f}" width="14" height="38" rx="7" fill="none" stroke="#1d2733" stroke-width="5"/>')
 text(round(qx(118) - 12, 1), round(qy(78) + 5, 1), 'GND', 13, 'end')
-out.append(f'<rect x="{qx(45):.1f}" y="{qy(28):.1f}" width="{58 * K:.1f}" height="{28 * K:.1f}" fill="#fff" stroke="#c2571a" stroke-width="2" stroke-dasharray="7 5"/>')
+out.append(f'<rect x="{qx(45):.1f}" y="{qy(25.5):.1f}" width="{58 * K:.1f}" height="{25.5 * K:.1f}" fill="#fff" stroke="#c2571a" stroke-width="2" stroke-dasharray="7 5"/>')
 out.append(f'<rect x="{qx(46):.1f}" y="{qy(90):.1f}" width="{56 * K:.1f}" height="{85 * K:.1f}" rx="6" fill="#cfe3f5" fill-opacity="0.85" stroke="#2a6aa8" stroke-width="2"/>')
 part(47, 32, 5, 51, 'part')
 text(round(qx(77), 1), round(qy(62), 1), 'Raspberry Pi 4B', 14, weight=700)

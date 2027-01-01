@@ -259,7 +259,7 @@ def pi4():
     sb(-2.5, P5, 5, 1.5, 'panel')
     sb(-2.5, P4, 2.5, face - 8.3 - P4, 'panel')
     sb(-2.5, 35, 2.5, P4 + 20 - 35, 'panel')
-    sb(28, card - 1.6, 70, 1.6, 'pcb')
+    sb(25.5, card - 1.6, 70, 1.6, 'pcb')
     text(ax(60), az(card - 1.6) + 20, T('new card, slot 4', 'neue Karte, Steckplatz 4'), 'b')
     sb(BACK + 3, face, 85, 1.6, 'pi')
     for y in (7.5, 12.5, 17.5, 35.5, 45.5, 55.5, 65.5, 75.5):
@@ -301,7 +301,7 @@ def pi4():
     text(qx(206.5), qy(38) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
     box(170.2, 58, 72.6, 23, 'part', 3, T('plug, faces the inside', 'Stecker, zeigt nach innen'))
     out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (247.5, 0), (247.5, STRIP), (168, STRIP), (168, 160), (14.2, 160))) + '" class="card"/>')
-    box(left - 1, 0, 58, 28, 'cut')
+    box(left - 1, 0, 58, 25.5, 'cut')
     box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
     box(20, 112, 52, 24, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
     box(SLOT[0] + 1, 1, 63.5, 8, 'part', 3, T('measuring header', 'Messleiste'))
@@ -325,7 +325,7 @@ def pi4():
         box(left + 52, y - w / 2, 5, w, 'con', 1)
         if n:
             text(qx(left + 59), qy(y) + 6, n, 's', 'start')
-    text(qx(left + 28), qy(28) - 8, T('cut-out in the card', 'Aussparung in der Karte'), 's')
+    text(qx(left + 28), qy(25.5) - 8, T('cut-out in the card', 'Aussparung in der Karte'), 's')
     for x in HANDLES:
         box(x + 2, 0, 13.5, 13, 'grip', 2)       # foot of the handle, screwed to the corner of the card
         out.append(f'<circle cx="{qx(x + 8.7):.1f}" cy="{qy(6.5):.1f}" r="{1.6 * k:.1f}" class="screw"/>')

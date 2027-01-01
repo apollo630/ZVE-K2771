@@ -24,7 +24,7 @@
 <rect x="162.5" y="150.7" width="55.0" height="16.5" rx="0" class="panel"/>
 <rect x="162.5" y="319.0" width="27.5" height="71.5" rx="0" class="panel"/>
 <rect x="162.5" y="170.5" width="27.5" height="16.5" rx="0" class="panel"/>
-<rect x="498.0" y="348.7" width="770.0" height="17.6" rx="0" class="pcb"/>
+<rect x="470.5" y="348.7" width="770.0" height="17.6" rx="0" class="pcb"/>
 <text x="850.0" y="386.3" class="b" text-anchor="middle">new card, slot 4</text>
 <rect x="256.0" y="210.1" width="935.0" height="17.6" rx="0" class="pi"/>
 <rect x="272.5" y="199.1" width="6.6" height="11.0" rx="0" class="pin"/>
@@ -58,7 +58,7 @@
 <rect x="842.9" y="1063.0" width="334.0" height="105.8" rx="3" class="part"/>
 <text x="1009.9" y="1121.9" class="w" text-anchor="middle">plug, faces the inside</text>
 <polygon points="125.3,1435.6 1198.5,1435.6 1198.5,1362.0 832.8,1362.0 832.8,699.6 125.3,699.6" class="card"/>
-<rect x="267.0" y="1306.8" width="266.8" height="128.8" rx="0" class="cut"/>
+<rect x="267.0" y="1318.3" width="266.8" height="117.3" rx="0" class="cut"/>
 <rect x="142.8" y="713.4" width="418.6" height="50.6" rx="3" class="part"/>
 <text x="352.1" y="744.7" class="w" text-anchor="middle">X1: +5 V, GND, system bus</text>
 <rect x="152.0" y="810.0" width="239.2" height="110.4" rx="3" class="part"/>
@@ -92,7 +92,7 @@
 <rect x="510.8" y="1127.4" width="23.0" height="32.2" rx="1" class="con"/>
 <text x="543.0" y="1149.5" class="s" text-anchor="start">Micro-HDMI</text>
 <rect x="510.8" y="1189.5" width="23.0" height="32.2" rx="1" class="con"/>
-<text x="400.4" y="1298.8" class="s" text-anchor="middle">cut-out in the card</text>
+<text x="400.4" y="1310.3" class="s" text-anchor="middle">cut-out in the card</text>
 <rect x="131.3" y="1375.8" width="62.1" height="59.8" rx="2" class="grip"/>
 <circle cx="162.1" cy="1405.7" r="7.4" class="screw"/>
 <rect x="1131.8" y="1375.8" width="62.1" height="59.8" rx="2" class="grip"/>
