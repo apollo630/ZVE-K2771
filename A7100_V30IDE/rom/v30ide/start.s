@@ -315,7 +315,7 @@ test_basic_clock:
         cmp     byte ptr [cpu_v30],#0
         je      test_basic_8086
         call    act_print
-        .asciz  "NEC V30"
+        .asciz  "V30"
         ret
 
 test_basic_8086:

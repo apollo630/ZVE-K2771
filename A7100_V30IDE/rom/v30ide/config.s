@@ -1,7 +1,7 @@
 ;==============================================================================
 ; config.s - values that may be changed for a new version
 ;
-; A7100_V30IDE ROM (ZVE K2771.10 with NEC V30 or 8086, with or without the V30IDE board)
+; A7100_V30IDE ROM (ZVE K2771.10 with V30 or 8086, with or without the V30IDE board)
 ; The title with version and date is in title.s.
 ;==============================================================================
 

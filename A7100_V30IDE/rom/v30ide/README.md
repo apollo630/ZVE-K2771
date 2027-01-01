@@ -1,8 +1,8 @@
 # New ROM for the A7100_V30IDE
 
-ROM for the ZVE K2771 with NEC V30 or 8086, with or without the V30IDE board, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.5; self test (ACT), disk drivers and boot routines are new.
+ROM for the ZVE K2771 with V30 or 8086, with or without the V30IDE board, requested by Jens on 2026-12-23. The monitor is the one of the original ROM V1.1 with three changed parts, now called V1.5; self test (ACT), disk drivers and boot routines are new.
 
-**State (2027-01-01): V2.7 runs on a machine with an 8086, with the SRAM card and with one and three OPS, all tests GO. The files here are the edition of 2027-01-01, which only differs in the [name of the 8086](#changes-in-v27). V2.6 is in the EPROMs of the V30IDE card and stays there.** V2.7 also supports the 8086 and a ZVE without the V30IDE board, see [changes in V2.7](#changes-in-v27). Its first test is on a second card, a ZVE K2771.50 with its original 8086 ([steps and results](#first-test-of-v27)). With V30, 15 MHz and IDE it only ran in the simulation.
+**State (2027-01-01): V2.7 runs on a machine with an 8086, with the SRAM card and with one and three OPS, all tests GO. The files here are the edition of 2027-01-01, which only differs in the [names of the CPUs](#changes-in-v27). V2.6 is in the EPROMs of the V30IDE card and stays there.** V2.7 also supports the 8086 and a ZVE without the V30IDE board, see [changes in V2.7](#changes-in-v27). Its first test is on a second card, a ZVE K2771.50 with its original 8086 ([steps and results](#first-test-of-v27)). With V30, 15 MHz and IDE it only ran in the simulation.
 V2.6: all tests GO, also after a cold start; the timer error of V2.3 is gone ([results with the EPROMs](#results-with-the-eproms)). Before that it ran from the [test floppy](#test-floppy-the-rom-in-the-ram) without an error, like V2.0 and V2.2 to V2.4 ([results](#results-on-the-machine)): start from IDE, clock commands, BREAK and `OFF` work; SCP and MUTOS start from F3 (V2.0).
 V2.6 reads the timers in the right order, see [changes in V2.4 to V2.6](#changes-in-v24-to-v26). V2.3 was in the EPROMs on 2026-12-25 and 26; V2.4 and V2.5 never were. The remaining steps are in [first test on the machine](#first-test-on-the-machine).
 Some CF cards (Cisco, no-name) stay `NOT READY`: the DOM covers their status, no ROM can change this ([test floppy](../../../floppy-images/src/cf-test/README.md#results-on-the-machine-version-11)).
@@ -33,12 +33,12 @@ One ROM for the V30 and the 8086, for the card with the V30IDE board, for an unm
 
 There are two editions of V2.7. They can be told apart by the date in the title:
 
-| Date in the title | Text for an 8086 | Where |
+| Date in the title | Names of the CPU on the screen | Where |
 |---|---|---|
-| 2026-12-31 | `INTEL 8086` | in the EPROMs of the ZVE K2771.50 until its CPU socket is fitted |
-| 2027-01-01 | `8086` | files of this repository |
+| 2026-12-31 | `INTEL 8086`, `NEC V30` | in the EPROMs of the ZVE K2771.50 until its CPU socket is fitted |
+| 2027-01-01 | `8086`, `V30` | files of this repository |
 
-The ROM can only recognise the type of the CPU, not its manufacturer: an 8086 can also come from another company or be a Soviet clone (Jens, 2027-01-01). Nothing else was changed, all tests were repeated in the simulation.
+The ROM can only recognise the type of the CPU, not its manufacturer: an 8086 can also come from another company or be a Soviet clone, and the V30 was not only made by NEC (Jens, 2027-01-01). Nothing else was changed, all tests were repeated in the simulation.
 
 | Subject | V2.6 | V2.7 |
 |---|---|---|
@@ -123,7 +123,7 @@ Start without a floppy, times from the simulation, IDE devices as on the machine
  6.6  beep: start of the RAM test, 9.4 beep: end
  9.5  A C T - A7100 CONFIDENCE TEST, V2.7 V30IDE VERSION, 2027-01-01
        TEST:                                                        STATUS:
-      CPU 3.69 MHz   . . . .      NEC V30                             GO
+      CPU 3.69 MHz   . . . .      V30                                 GO
       CPU 15.00 MHz  . . . . .    CLOCK SWITCHED                      GO
       USART/TIMER    . .                                              GO
       KEYBOARD       . . . . .                                        GO
@@ -156,7 +156,7 @@ In both cases the ACT ends with NOGO in the monitor. The checks of the timers ar
 
 | Line | Dots and messages |
 |---|---|
-| CPU 3.69 MHz | with the type of the CPU, `NEC V30` or `8086`. 1 always good, 2 RAM 00000–00FFF, 3 clock and timer 0, 4 check sum of the EPROMs |
+| CPU 3.69 MHz | with the type of the CPU, `V30` or `8086`. 1 always good, 2 RAM 00000–00FFF, 3 clock and timer 0, 4 check sum of the EPROMs |
 | CPU 15.00 MHz | check by a program in the RAM: 1 clock has changed, 2 frequency and timers, 3 EPROMs, read four times, 4 copying from EPROM to RAM, 5 ports of PIC and PPI. An error in 1, 3, 4 or 5: `STAYING AT 3.69 MHz`; only a clock that is too slow: `EXPECTED AT LEAST 7.50 MHz`; only timers that never agree: `TIMERS DISAGREE`. Every faster clock is right, the value on the screen is always measured |
 | CLOCK SWITCH | instead of the line for 15 MHz, always `-`: `NOT FITTED` without the V30IDE board, `15 MHz ONLY WITH A V30`, `NOT USED` for an 8086 on this board |
 | USART/TIMER | 1 USART, 2 timer 2 |
