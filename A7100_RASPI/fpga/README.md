@@ -57,7 +57,22 @@ Yosys 0.72 and nextpnr (version 4f840b1), slowest speed grade (-4):
 | block RAM | 3 of 26 | 3 of 10 |
 | clock reached, needed are 100 MHz | 100.1 and 101.1 MHz | 103.0 and 100.3 MHz |
 
-The clock depends on the start value of the placement (`SEED`); two of four tries reach 100 MHz. That is enough to show that it works, but there is no reserve. **Before the order the timing is checked with Lattice Diamond** as planned, and the version that is loaded must have passed the timing check. If it gets tight, 80 MHz are possible: the filter then needs about 5 to 8 ns more, the reserve at the socket is 66 ns.
+The clock depends on the start value of the placement (`SEED`); two of four tries reach 100 MHz. That is enough to show that it works, but there is no reserve. **Before the order the timing is checked with Lattice Diamond** as planned, and the version that is loaded must have passed the timing check. If it gets tight, there are two ways:
+
+- **The same chip in a faster speed grade**, same pins, same configuration flow. Four placements each of the same netlist for the MachXO2-7000, 2027-01-01:
+
+  | Speed grade | clock reached | pass 100 MHz |
+  |---|---|---|
+  | -4 | 96.6 to 101.1 MHz | 2 of 4 |
+  | -5 | 111.9 to 121.7 MHz | 4 of 4 |
+  | -6 | 112.4 to 130.6 MHz | 4 of 4 |
+
+  Availability and price: [plan.md](../plan.md#result-of-c1-to-c5-the-fpga-in-the-simulation).
+- **80 MHz:** the filter then needs about 5 to 8 ns more. The reserve of 66 ns at the socket holds with typical chips of the ZVE; with the slowest chips and the slow case of the card the address comes at 80 of 83 ns ([times](../bus-cycles.md#times)), so all times would have to be simulated again.
+
+**Heat [C]:** static current 12.9 mA from 3.3 V at 25 °C ([data sheet](https://www.farnell.com/datasheets/1673542.pdf)), with this design at 100 MHz estimated 0.2 to 0.5 W. With [28.8 °C/W](https://www.mouser.lt/pdfDocs/FPGA-TN-02044-4-5-Thermal-Management.pdf) without moving air the chip is 6 to 15 °C warmer than the air; 85 °C inside the chip are allowed. No heat sink. The Power Calculator of Diamond gives the exact value (before the order).
+
+**Layout:** only one track carries 100 MHz, the short one from the oscillator to pin 128. Outputs change much more slowly, but their edges are fast (1 to 2 ns), and these decide the layout: unbroken GND layer below, capacitors at every supply pin, series resistors, see the [rules of the plan](../plan.md#layers-layout-and-cost).
 
 ## Use
 

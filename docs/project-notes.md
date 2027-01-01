@@ -206,6 +206,7 @@ Kept outside the repository, in the shared project folder:
 | 2026-12-23 | **The new ROM boots at 15 MHz.** The slow clock is only used for a short basic test, to repeat a failed test, and if the parts fail at 15 MHz. |
 | 2027-01-01 | Raspberry Pi board: **Jens approves A2 and releases C1 to C5 and B1** (choice on a card: "A2, C1 bis C5 und B1"). Not released: trial layout C6 and all purchases. |
 | 2027-01-01 | Raspberry Pi board, **C1 to C5 done in the simulation.** [Pin list](../A7100_RASPI/fpga/pins.md) with 97 signals and 8 free pins, [protocol](../A7100_RASPI/protocol.md), [FPGA design](../A7100_RASPI/fpga/README.md) for MachXO2-7000 and -4000 with 100 MHz (no reserve, Diamond must confirm). Self test of ROM V1.1 ends with GO with the card in the socket. KES: 142 ns per write, 424 ns per read, limit 600 ns. MachXO2 stays after a new look at the stock. |
+| 2027-01-01 | Raspberry Pi board, questions of Jens about the 100 MHz: **the same FPGA in speed grade -6 gives the missing reserve** (112 to 131 MHz in four placements, -4: 97 to 101 MHz), same pins, 76 pieces at Digi-Key, about 5 EUR more each; proposed, not decided. Heat estimated at 0.2 to 0.5 W, no heat sink. In the layout only the track from the oscillator carries 100 MHz. [Numbers](../A7100_RASPI/fpga/README.md#size-and-speed). |
 
 ## 4. Hardware facts
 
