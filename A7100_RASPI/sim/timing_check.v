@@ -47,14 +47,14 @@ module timing_check;
   always @(negedge act) begin sp = $time; put(3, $time - f); end
   always @(posedge clk) begin r = $time; if (act && t1) begin put(0, $time - sa); t1 = 0; end end
   always @(negedge clk) begin
-    if (!act && t4) begin put(1, $time - sp); if (rd_cyc) begin put(10, $time - av); e_hold = 1; end t4 = 0; end
+    if (!act && t4) begin put(1, $time - sp); if (rd_cyc) begin put(10, $time - av); e_hold = 1; rdv = $time; end t4 = 0; end
     if (act && s !== 3'b011 && !t1) t4 = 1;
     f = $time;
   end
   wire rd_cyc = (`D.DB_CS_n === 1'b0) && (`D.DB_DIR === 1'b1);
   reg e_hold; initial e_hold = 0;
   always @(a[15:0]) begin
-    if (e_hold && $time > f) begin put(11, $time - f); e_hold = 0; end
+    if (e_hold && $time > rdv) begin put(11, $time - rdv); e_hold = 0; end
     if (ale_f != 0) begin put(5, $time - ale_f); ale_f = 0; end
     if (wt_r != 0) begin put(9, $time - wt_r); wt_r = 0; end
     av = $time;

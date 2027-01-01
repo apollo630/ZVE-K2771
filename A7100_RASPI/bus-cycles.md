@@ -1,6 +1,6 @@
 # Raspberry Pi card: signals and bus cycles at the 8086 socket (task A2)
 
-Status (2026-12-30): **first complete version, waits for the approval of Jens.** Basis for C1 to C3 (FPGA) and D1 (socket board). Nothing is built yet.
+Status (2027-01-01): **approved by Jens on 2027-01-01.** Basis for the [FPGA](fpga/README.md) (C1 to C5, done in the simulation on the same day) and D1 (socket board). Nothing is built yet. Confirmed with the real design; changed by it: `/TEST` does not go to the FPGA, and a write to the EPROMs is refused.
 Marks: **[N]** netlist of the ZVE, **[D]** data sheet, **[S]** [simulation](sim/README.md) of the ZVE with the card in the socket, **[C]** calculated or concluded, not tested.
 
 The ZVE runs in its original state: 8284, `CLK` 4.9152 MHz, period 203.5 ns, High for one third. The 8284 guarantees 69.8 ns High and 120.6 ns Low [D].
@@ -26,7 +26,7 @@ The card behaves like an 8086 in maximum mode. All limits below come from the ch
 | 19 | `CLK` | ZVE | 8284 DLBG; also 8288, 8289, wait generator | – | time base of every cycle. Input only, no load but the level shifter |
 | 21 | `RESET` | ZVE | inverter FNCW, made from the line `/INIT` | – | High: [all drivers off at once](#reset-and-start) |
 | 22 | `READY` | ZVE | 8284; also X2:C05 | – | [ends the cycle](#ready-and-the-end-of-the-status) |
-| 23 | `/TEST` | ZVE | fixed to GND by X911–X925 | – | read, always Low: `WAIT` never waits |
+| 23 | `/TEST` | ZVE | fixed to GND by X911–X925 | – | always Low: `WAIT` never waits. Not at the FPGA, only at the port expander, to check the cable |
 | 24, 25 | `QS1`, `QS0` | nobody | test connector X4 only | – | not in the cable, pads on the socket board |
 | 26, 27, 28 | `/S0`, `/S1`, `/S2` | card, always | two 8288 (GJDI, EODI), 8289 (FLDI), latch AEBW, `/S0` and `/S1` also ENBO (wait generator), X4 | 2.5 mA (`/S2` 2.1) | driven High when nothing is to do. Pull-ups for the time without an FPGA |
 | 29 | `/LOCK` | card, always | FNCO (74LS10) to the arbiter, X4 | 0.4 mA | Low only in the [interrupt acknowledge](#interrupt-acknowledge) |
@@ -147,7 +147,7 @@ It also wants a command of at least 400 ns, and the ZVE gives 407 ns. This is a 
 
 ## Rules for the FPGA
 
-1. The FPGA runs with its own clock of at least 100 MHz. `CLK` is an input like the others, with two flip-flops and a filter of 2 samples; no logic is clocked with it directly.
+1. The FPGA runs with its own clock of at least 100 MHz. `CLK` is an input like the others, an edge counts when two samples agree; no logic is clocked with it directly.
 2. Edge to output: at least 10 ns, at most 80 ns, at the socket. Aim 60 ns.
 3. `/BHE` keeps its level from T1 to the end of T4. The ZVE has no latch for it.
 4. Read data: value of 10 to 20 ns before the falling edge that begins T4.
@@ -164,7 +164,7 @@ It also wants a command of at least 400 ns, and the ZVE gives 407 ns. This is a 
 | Point | Settled in |
 |---|---|
 | Edges and levels at the end of the cable, above all `CLK` | D3, with the counter board and an oscilloscope |
-| Real delays of FPGA and level shifters | C1, C5 with the timing report |
+| Real delays of FPGA and level shifters | First values from the timing report of the free tools (C5): 7 ns from a pin to the flip-flop, 9 ns from the flip-flop to a pin. With them the sum is about that of the slow case, which passes with 66 ns reserve at the address. To be checked with Diamond before the order |
 | Real times of KGS, KES and ASP up to `/XACK` (here 290 ns assumed) | D3, logic analyser |
 | 8286 and 8287: no data sheet at hand, 35 ns assumed as the slowest value | not needed for the result |
 

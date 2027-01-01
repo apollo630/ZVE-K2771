@@ -1,12 +1,13 @@
 # Simulation of the card in the CPU socket
 
-Status (2026-12-30): made for task A2, results in [bus-cycles.md](../bus-cycles.md). Needs Icarus Verilog 12 and Python 3, uses the board simulation in [`original/sim`](../../original/sim/README.md).
+Status (2027-01-01): made for task A2, results in [bus-cycles.md](../bus-cycles.md). The real design has its own tests in [`../fpga/sim`](../fpga/README.md); they use `timing_check.v`, `slow_models.sh` and `times.py` from here. Needs Icarus Verilog 12 and Python 3, uses the board simulation in [`original/sim`](../../original/sim/README.md).
 
 | File | Content |
 |---|---|
-| `cpu_fpga.v` | the card seen from the CPU socket. Same tasks as `original/sim/cpu_bfm.v`, but built like the later FPGA: free-running 100 MHz clock, inputs known only as samples, fixed delays of cable and level shifters. Not the design of the FPGA, that is made in C2 and C3 |
+| `cpu_fpga.v` | the card seen from the CPU socket. Same tasks as `original/sim/cpu_bfm.v`, but built like the later FPGA: free-running 100 MHz clock, inputs known only as samples, fixed delays of cable and level shifters. Not the design of the FPGA, that is in [`../fpga`](../fpga/README.md) |
 | `timing_check.v` | measures the times at the socket and at the chips behind it during all tests and compares them with the data sheets |
 | `run.sh` | runs all tests of the board (`original/sim/tests.v`) with the card, about 30 s |
+| `slow_models.sh`, `times.py` | parts of `run.sh`: models with the longest delays of the data sheets; smallest value of every time over all parts |
 | `cycles.v` | one example of every bus cycle with waits, length and times |
 | `diagrams.py` | runs `cycles.v` and draws the diagrams `../pics/bus-*.svg` |
 

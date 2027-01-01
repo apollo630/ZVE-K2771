@@ -69,7 +69,7 @@ A fast CPU can access the chips faster than they allow. The FPGA keeps the dista
 | KES, KGS, ASP | no value found | **1 µs** |
 
 The second value of the USART prevents that a fast program sees "transmitter ready" from before its own write and overwrites the character.
-Without the rule the time between two commands is only about 2 clocks = 400 ns at 4.9 MHz, because the FPGA has no instruction fetches between two cycles [C]. Tested in C3.
+Without the rule the time between two commands is only about 2 clocks = 400 ns at 4.9 MHz, because the FPGA has no instruction fetches between two cycles [C]. Tested in C3 (2027-01-01) with the [FPGA design](fpga/README.md#results): at least 1.22 µs at every chip, 4.5 µs and 12.2 µs at the USART [S].
 
 ### PPI port A stays an input
 
