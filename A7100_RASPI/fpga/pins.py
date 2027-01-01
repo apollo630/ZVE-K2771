@@ -28,13 +28,15 @@ PORTS = {
     "pa": ("PI_A%d", "in", "Raspberry Pi"), "attn": ("PI_ATTN", "out", "Raspberry Pi"), "wake": ("PI_WAKE", "out, open drain", "Raspberry Pi"),
     "dbg": ("DBG%d", "out", "measuring header"), "ide_led": ("IDE_LED", "out", "X1"),
 }
+# Order found with the trial layout (../trial-layout/): the chip is turned by 180 degrees, pins 1-36 look to the CPU cable, 37-72 to X1,
+# 73-108 to the Raspberry Pi (in the order of its header). None = free pin.
 ORDER = {
     "left": (LEFT, bus("ad", 0, 15) + ["ad_dir", "cpu_oe_n"] + ["zclk"] + bus("ah", 0, 3) + ["bhe_n"] + bus("s_n", 0, 2) + ["lock_n", "ready"]),
-    "bottom": (BOTTOM, bus("xb", 0, 19) + ["adr_oe_n", "dat_oe_n", "dat_dir", "slow_oe_n", "int_clk", "bhen_n", "mrdc_n", "mwtc_n"]),
-    "right": (RIGHT, bus("dbg", 0, 2) + ["ide_led"] + bus("pd", 8, 15) + ["prd_n", "pwr_n"] + bus("pa", 0, 1) + ["attn", "wake"] + bus("pd", 0, 7)),
-    "top": (TOP, ["reset", "intr", "nmi", "xack_oe_n", "xack_n", "init_n", "init_drv", "iorc_n", "iowc_n", "osc", "busy_n", "inta_n", "cbrq_n", "bclk_n"]),
+    "bottom": (BOTTOM, bus("xb", 0, 19)[::-1] + ["dat_dir", "dat_oe_n", "adr_oe_n", "slow_oe_n", "int_clk", "bhen_n", "mwtc_n", "mrdc_n"]),
+    "right": (RIGHT, ["ide_led", "wake", "pa[1]", "pd[6]", "pd[7]", "pd[9]", "pd[10]", "pd[14]", "pd[15]", "attn", "pd[2]", "pd[1]", None, "pd[3]", "pd[0]", "pwr_n",
+                      "pa[0]", "prd_n", "pd[4]", "pd[5]", "pd[11]", "pd[8]", None, "pd[12]", "pd[13]", None, "dbg[2]", "dbg[1]", "dbg[0]"]),
+    "top": (TOP, ["init_drv", "xack_oe_n", "xack_n", "init_n", "iorc_n", "iowc_n", "busy_n", "osc", "inta_n", "cbrq_n", "bclk_n", None, None, None, None, "reset", "intr", "nmi"]),
 }
-FREE_NOTE = {"top": "card supply", "right": "bank 1, wired to GPIO25, GPIO26 and a pad"}
 
 
 def assign():
@@ -45,10 +47,8 @@ def assign():
             pins[128] = "osc"
             numbers.remove(128)
             names = [n for n in names if n != "osc"]
-        assert len(names) <= len(numbers), side
+        assert len(names) == len(numbers), side
         pins.update(zip(numbers, names))
-        for n in numbers[len(names):]:
-            pins[n] = None
     return pins
 
 
@@ -107,4 +107,5 @@ def main():
         print('FREQUENCY PORT "osc" 100.0 MHz;')
 
 
-main()
+if __name__ == "__main__":
+    main()
