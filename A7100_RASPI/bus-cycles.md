@@ -1,6 +1,6 @@
 # Raspberry Pi card: signals and bus cycles at the 8086 socket (task A2)
 
-Status (2026-12-30): **first complete version, waits for the approval of Jens.** Basis for C1 to C3 (FPGA) and D1 (socket board). Nothing is built yet.
+Status (2027-01-01): **first complete version, approved by Jens on 2027-01-01.** Basis for C1 to C3 (FPGA) and D1 (socket board). Nothing is built yet.
 Marks: **[N]** netlist of the ZVE, **[D]** data sheet, **[S]** [simulation](sim/README.md) of the ZVE with the card in the socket, **[C]** calculated or concluded, not tested.
 
 The ZVE runs in its original state: 8284, `CLK` 4.9152 MHz, period 203.5 ns, High for one third. The 8284 guarantees 69.8 ns High and 120.6 ns Low [D].
