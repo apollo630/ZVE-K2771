@@ -1,6 +1,6 @@
 # Raspberry Pi card: ports, memory and interrupts (task A4)
 
-Status (2026-12-30): **first complete version, approved by Jens on 2026-12-30.** Corrected on the same day in A2: a real time-out reads 00, not FF. Basis for B1 (emulator), C1 to C4 (FPGA) and G2 (settings). Nothing is built yet.
+Status (2027-01-01): **first complete version, approved by Jens on 2026-12-30.** Corrected on the same day in A2: a real time-out reads 00, not FF. Basis for B1 (emulator), C1 to C4 (FPGA) and G2 (settings). Implemented and tested as software on a PC since 2027-01-01: the [emulator](emulator/README.md) (B1). No hardware is built yet.
 Marks: **[M]** measured or taken from the netlist, **[S]** simulated with [`emu.c`](../A7100_V30IDE/sim/README.md), **[D]** data sheet or manual, **[C]** conclusion, not tested.
 
 - **real:** the FPGA makes a bus cycle to the real chip or card.
@@ -103,7 +103,9 @@ With the card this is no longer necessary, because PA4 and PA5 have no wire any 
   3. While it is in service, IRR and ISR are read with the inserted bit. MUTOS reads the ISR [S].
   4. The EOI that belongs to it is not passed on, otherwise the PIC would end another interrupt.
   5. A program that only polls the status, such as the monitor, gets the key without an interrupt.
-- This is software only, in B1. The test is a program with nested interrupts of timer and keyboard.
+  6. While it is in service, the same and all lower levels are masked in the real PIC, otherwise the PIC would interrupt the handler. The program reads its own mask (added in B1).
+  7. A real character that arrives before the program has fetched the key is given first (added in B1).
+- This is software only, in B1. The test is a program with nested interrupts of timer and keyboard: [passed](emulator/README.md#tests) on 2027-01-01.
 
 ## Timer and PIC emulated later
 

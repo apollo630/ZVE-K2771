@@ -1,6 +1,6 @@
 # Raspberry Pi card: requirements (task A1)
 
-Status (2026-12-31): **first complete version, approved by Jens on 2026-12-30.** F2 changed by him on 2026-12-31 (defaults of the ROMs). Collected from the wishes and decisions of Jens since 2026-12-27 in the [plan](plan.md), sorted, and each one with a test. A change of a requirement is entered here first.
+Status (2027-01-01): **first complete version, approved by Jens on 2026-12-30.** F2 changed by him on 2026-12-31 (defaults of the ROMs), M1, M9 and W5 adapted on 2027-01-01 (the card gets a [K2771.50](plan.md#the-zve-for-the-card-k277150)). Collected from the wishes and decisions of Jens since 2026-12-27 in the [plan](plan.md), sorted, and each one with a test. A change of a requirement is entered here first.
 "Test" names the task of the [plan](plan.md#plan) in which it is proved.
 
 ## Function
@@ -38,7 +38,7 @@ Status (2026-12-31): **first complete version, approved by Jens on 2026-12-30.**
 
 | No. | Requirement | Fulfilled if | Test |
 |---|---|---|---|
-| M1 | The ZVE goes back to its original state. Afterwards nothing is soldered to it | comparison with the [list of changes](../A7100_V30IDE/docs/zve-changes.md) | G5 |
+| M1 | The ZVE is in its original state, except the sockets for CPU and EPROMs. After the CPU socket nothing is soldered to it | no wires and cut tracks, original chips, EPROMs with V1.1 | G5 |
 | M2 | One card in slot 4 with a cable to the CPU socket; supply over X1 | fits with all cards, housing closed | D3, F2 |
 | M3 | `RUN` is as bright as today, green and red as today | compared on the machine, FPGA gives [HALT and fetch](plan.md#run-led-as-bright-as-today) | C3, F3 |
 | M4 | IDE LED over X1:C11 of slot 4 | lights at an access | F4 |
@@ -46,7 +46,7 @@ Status (2026-12-31): **first complete version, approved by Jens on 2026-12-30.**
 | M6 | Signals can be measured with all cards in place: header for 5 pods, 2 GND loops | leads fit with the machine open at the rear | D3 |
 | M7 | All connectors that will be needed later are there; no line of X1 is missing | [list of lines](plan.md#lines-of-x1) checked contact by contact | E4 |
 | M8 | Reserve for an emulated timer and PIC, and for the 8087 | possible with software only, see [interfaces](interfaces.md#timer-and-pic-emulated-later) | C1 |
-| M9 | A fault of the Raspberry Pi or an empty FPGA never disturbs the bus | card in the machine without a configuration, SRAM card and V30 in the sockets: ACT is GO | F2 |
+| M9 | A fault of the Raspberry Pi or an empty FPGA never disturbs the bus | card in the machine without a configuration, SRAM card in slot 2 and the 8086 in the socket of the ZVE: ACT is GO | F2 |
 | M10 | Temperature and supply are in their limits | several hours of operation, below 75 °C, +5 V at least 4.85 V | D3, F6 |
 
 ## Way of working
@@ -57,7 +57,7 @@ Status (2026-12-31): **first complete version, approved by Jens on 2026-12-30.**
 | W2 | No phase starts without the word of Jens. All orders are placed by him |
 | W3 | Before the design and before the order everything is measured again |
 | W4 | Cards are pulled as rarely as possible; the work of a pull is listed before |
-| W5 | The machine stays usable during the project; between the steps the present state can be restored by plugging until G5 |
+| W5 | The machine stays usable during the project; the V30IDE card stays complete, so the present state can be restored by exchanging the ZVE (from F2 on also the SRAM card, from F5 on also the DOM) |
 | W6 | Parts: in stock, short lead time, price checked before they are proposed |
 | W7 | Cost and actual cost in one table outside of the repository |
 

@@ -2623,6 +2623,10 @@ static void usage(void)
     exit(1);
 }
 
+#ifndef EMU_RUN
+#define EMU_RUN run                     /* A7100_RASPI/emulator/test/cards.c uses the cards of this file with another CPU */
+#endif
+
 int main(int argc, char **argv)
 {
     long n = 0;
@@ -2721,7 +2725,7 @@ int main(int argc, char **argv)
     ide_reset();
     cpu_reset();
     next_ev = 0;
-    run();
+    EMU_RUN();
     tone_end();
     if (opt.tone_log && led.halts) printf("%8.3f s | (HALT: %d times, every %.0f ms)\n", led.halt_first / 1e12, led.halts, (now() - led.halt_first) / 1e9 / led.halts);
     if (on_i < on_n) printf("--- this text has not appeared: %s\n", on[on_i].text);

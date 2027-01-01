@@ -92,6 +92,7 @@ port of the PIT. The script looks for the longest access time (in steps of 5 ns)
 
 Runs a ROM image and programs from floppies in a fraction of the real time: the self test (ACT) and the start of SCP 1700 take less than a second. Made on 2026-12-23 for the [new ROM](../rom/new-rom-plan.md) and the
 [measuring floppy](../../floppy-images/src/measure/README.md). The gates of the board are not simulated (that is [`original/sim`](../../original/sim/README.md) and the scripts above), only what a program sees: registers, times, interrupts.
+Since 2027-01-01 its cards are also the test machine of the [emulator for the Raspberry Pi](../../A7100_RASPI/emulator/README.md), which has its own CPU.
 
 ```
 mkdir -p build && cc -O2 -o build/emu emu.c
