@@ -14,7 +14,7 @@ Jens wants to make MUTOS faster, the kernel and where it is worthwhile the progr
 
 ## Why it does not disturb MUTOS
 
-The tools look at MUTOS from outside. Nothing is installed in MUTOS, no program runs there, and no byte of its memory is changed. Two kinds of influence must be kept apart:
+The tools look at MUTOS from outside. Nothing is installed in MUTOS, no program runs there, and no byte of its memory is changed. There is only one MUTOS kernel, the unchanged one on its disk. Two kinds of influence must be kept apart:
 
 - **What MUTOS sees:** the emulator counts the clocks of every instruction and waits until the real time has caught up. Work of a tool is no instruction of MUTOS, so it costs no counted clock. In the trial the same work took exactly the same number of instructions and the same emulated time with and without the tools (36,885,924 instructions, 67.933 s), also with the heat map and with a live page at 25 and 200 updates per second [S].
 - **What the Raspberry Pi has to do:** at 15 MHz the additional work comes out of the time in which the emulator waits anyway. Only at the highest speeds can it reduce the speed that is reached [C].
@@ -47,7 +47,7 @@ Limits: functions written in assembler without a frame can hide their caller. A 
 
 ## The web page
 
-A [trial of the page](#trial) exists with recorded data. The final one becomes a page of the web interface.
+A [trial of the page](#trial) exists with recorded data. The final one becomes a page of the web interface, in English (Jens, 2027-01-01); details are settled later.
 
 - **Memory map:** 1 MiB in cells of 1 KB. Kernel and programs in two colour families, TEXT, DATA with BSS and heap, and stack in different steps. Buffers of the kernel and free memory are marked.
 - **Click on a process:** number, parent, state, what it waits for, command, sizes, CPU time, system calls per second, its flame graph.
@@ -73,7 +73,7 @@ They run on the Raspberry Pi, over SSH. Working name `mperf`. The A7100 itself n
 
 The recordings can be exported in the folded format of the known flame graph scripts and as JSON for Perfetto and the Firefox Profiler, so that existing programs can show them.
 
-**Sampling or exact counting:** sampling (about 1000 per second of emulated time, at times that are not a multiple of the clock interrupt) costs nearly nothing and suits most questions. As the emulator sees every instruction, an exact count per function is possible as well, with the second copy of the core.
+**Sampling or exact counting:** sampling (about 1000 per second of emulated time, at times that are not a multiple of the clock interrupt) costs nearly nothing and suits most questions. As the emulator sees every instruction, an exact count per function is possible as well, with the second version of the instruction loop.
 
 ## More ideas
 
@@ -92,7 +92,7 @@ They are small, but later they would touch the core and make its tests necessary
 |---|---|---|
 | 1 | **Ring for events** in the emulator: port read and write, entry of an interrupt (hardware, software, NMI), `IRET`, HALT; each with emulated time, CS:IP, SP, process and value. If nobody reads, the oldest are lost and counted, the emulator never waits | `trace`, `latency`, time line |
 | 2 | **Place for the sampling in `poll()`**, which is called about every microsecond anyway: copies registers and the chain of frames | `top`, `record`, flame graphs |
-| 3 | **The core translated twice:** the normal one without any counter, and a second one with counters for heat map and exact counting; change between two instructions while MUTOS runs | heat map, `annotate` without permanent cost |
+| 3 | **Two versions of the instruction loop in the emulator program** (`cpu.c`, a part of the Linux program, **not** a second MUTOS kernel): the normal one without any counter, and one with counters for heat map and exact counting; change between two instructions while MUTOS runs | heat map, `annotate` without permanent cost |
 | 4 | **Memory of the A7100, counters and ring in shared memory**, for other processes only readable | live page and tools as processes of their own: an error there cannot stop the emulator |
 | 5 | **Two times:** emulated clock and real time | separates slow MUTOS from waiting for hardware |
 | 6 | **Insert an interrupt at any level**, not only at IR6 and IR1 for the keyboard | [interrupt of the IDE devices](interfaces.md#interrupt-of-the-ide-devices-possible-later) |
@@ -102,17 +102,7 @@ The FPGA and the card need nothing for this.
 
 ## First results
 
-Workload of 80 s at 15 MHz: compile a program in the background, meanwhile a recursive list of `/usr` with `sort`, further small programs [S]. They show what the tools are good for, and are no order to change anything.
-
-| Finding | Consequence |
-|---|---|
-| 39 % of the time is spent in the kernel; path names take 18 %, inodes 6 %, reading blocks 4 %, the IDE driver 2 % | the search for path names is the most expensive part |
-| copying blocks takes 5.7 % and is done byte by byte | a word copy with `REP MOVSW` is several times faster, a small change |
-| a fifth of the time of `ls -l` goes into the date: a loop over all years since 1970 for every file | fast calculation in the C library |
-| `ls`, `sort`, `expr`, `cc`, `dd` do not share their TEXT between processes | link them with shared TEXT, saves memory and loading |
-| only 20 block buffers, about 10 KB free in the data segment of the kernel | a few more buffers fit |
-| every change of a process takes 1.7 ms at 15 MHz because its area of 2 KB is copied twice | part of the design of the kernel, only a later candidate |
-| 325,000 of 367,500 port cycles set or read the mask of the PIC. At assumed 1.1 µs each, all port cycles are 0.5 % of the busy time at 15 MHz, but 5.8 % at 200 MHz | at high speed the emulator can answer reads of the mask itself, about half of them |
+Workload of 80 s at 15 MHz: compile a program in the background, meanwhile a recursive list of `/usr` with `sort`, further small programs [S]. 39 % of the time is spent in the kernel. The most expensive part is the search for path names (18 %); the IDE driver takes only about 3 %. All findings with possible improvements are in [MUTOS 1700: possible improvements](../A7100_V30IDE/docs/mutos-improvements.md).
 
 ## Trial
 

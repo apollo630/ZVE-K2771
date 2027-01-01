@@ -109,13 +109,13 @@ With the card this is no longer necessary, because PA4 and PA5 have no wire any 
 
 ### Interrupt of the IDE devices (possible later)
 
-Question of Jens, 2027-01-01. The present hardware has no interrupt line for the IDE devices, the driver of MUTOS waits in a loop and switches the interrupt of the device off (nIEN = 1). On the Raspberry Pi the emulator can insert one, in the same way as for the keyboard.
+Question of Jens, 2027-01-01. The present hardware has no interrupt line for the IDE devices, the driver of MUTOS waits in a loop and switches the interrupt of the device off with every read and write (nIEN = 1). On the Raspberry Pi the emulator can insert one, in the same way as for the keyboard.
 
-- **Level:** IR4. It belongs to the printer, which the MUTOS kernel used here does not serve [S]. Only if nIEN = 0 and the level is not masked, so software of today never sees it.
+- **Level:** IR4. It belongs to the printer, which the MUTOS kernel used here does not serve [S]. Only if nIEN = 0 and the level is not masked. The request ends when the status is read, as with a real device: the present driver identifies the devices at the start with nIEN = 0 and all levels masked, a request that stayed would come later [S].
 - **Benefit** [S, with an assumed device that needs 0.42 ms per command]: the share of the busy time spent waiting for the device is 1 % at 15 MHz, 7 % at 100 MHz and 13 % at 200 MHz. A switch to another process takes 1.7, 0.4 and 0.2 ms, so at 15 MHz the interrupt would cost more than it saves.
 - **Reads** do not need it: the image (125 MB) fits into the RAM of the Raspberry Pi, the answer is ready at once.
 - **Writes** that must reach the CF card are the only case. With 5 ms for each of them [C] the workload of 7 s at 200 MHz would wait 2.2 s. The real times come from B5.
-- **Driver:** it would poll for a short time and only then sleep until the interrupt. This is a change of MUTOS, after F5.
+- **Driver:** it would poll for a short time and only then sleep until the interrupt. This is a change of MUTOS, after F5 ([what to observe](../A7100_V30IDE/docs/mutos-improvements.md#if-the-driver-gets-interrupts)).
 - Copying the block by the emulator instead of by the CPU ("DMA") saves less than 1 % and is not worthwhile.
 
 Result: prepare the insertion at any level in the emulator ([hook 6](profiling.md#hooks-the-emulator-has-to-provide-now)), decide after B5. In the list of [later wishes](plan.md#later-wishes).

@@ -49,7 +49,7 @@ Commands: registers, memory, breakpoints, stop after a write, single steps, trac
 
 ### Hooks for measuring tools (planned)
 
-The [tools to tune MUTOS](../profiling.md#hooks-the-emulator-has-to-provide-now) need a ring for events, a place for sampling in `poll()`, a second translation of the core with counters, shared memory and the insertion of an interrupt at any level. They are added with the next work at the emulator (B2), not yet contained here.
+The [tools to tune MUTOS](../profiling.md#hooks-the-emulator-has-to-provide-now) need a ring for events, a place for sampling in `poll()`, a second version of `cpu.c` with counters, shared memory and the insertion of an interrupt at any level. They are added with the next work at the emulator (B2), not yet contained here.
 
 ## Tests
 

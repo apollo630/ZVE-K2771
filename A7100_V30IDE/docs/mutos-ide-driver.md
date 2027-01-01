@@ -2,7 +2,7 @@
 
 MUTOS 1700 has no IDE support of its own. Its own hard disk support came with the A7150 and uses the controller card AFP K5172, which is connected to the KES like the AFS. The driver was written by Jens together with the V30IDE piggyback board.
 
-**The driver source is not in this repository** (decision of Jens, 2026-12-22). This page only records how it works and the bugs we found. They are documented, not fixed (same decision).
+**The driver source is not in this repository** (decision of Jens, 2026-12-22). This page only records how it works and the bugs we found. They are documented, not fixed (same decision). Speed, and what a driver with interrupts has to observe: [possible improvements](mutos-improvements.md).
 
 Reviewed files, received on 2026-12-22: `v30ide.c` and `v30ide.h` (the driver: `/dev/hd` = master, IDE DOM; `/dev/cf` = slave, CF card; four primary partitions each) and the parts of Jens in the kernel
 files `c.c` (device tables, root and swap device), `genio.c` (device names) and `mch.c` (sector transfer `_hdio`, CPU detection `_isNEC`, `_haltcpu` with clock switching, reboot and power off).

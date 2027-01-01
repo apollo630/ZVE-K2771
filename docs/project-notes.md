@@ -51,6 +51,7 @@ Last update: 2027-01-01 (Raspberry Pi board: the K2771.50 is its ZVE, A2 approve
 | **Trial layout of the Raspberry Pi card (C6):** placement, routing, findings for the final layout, files for a price at JLCPCB | [A7100_RASPI/trial-layout/README.md](../A7100_RASPI/trial-layout/README.md) |
 | **Emulated CPU for the Raspberry Pi (B1):** 8086 and V30 with counted clocks, ports, brake, keys, debugger; tests and results | [A7100_RASPI/emulator/README.md](../A7100_RASPI/emulator/README.md) |
 | **Tools to tune MUTOS on the Raspberry Pi** (concept): memory map, `perf`, flame graphs, hooks in the emulator, first results | [A7100_RASPI/profiling.md](../A7100_RASPI/profiling.md) |
+| **Possible improvements of the MUTOS kernel and of the IDE driver:** where the time goes, what to observe for a driver with interrupts | [mutos-improvements.md](../A7100_V30IDE/docs/mutos-improvements.md) |
 | 1 MiB SRAM card: design data, function, **why SCP 1700 and CP/K do not boot** | [sram/README.md](../A7100_V30IDE/sram/README.md) |
 
 Kept outside the repository, in the shared project folder:
@@ -219,6 +220,8 @@ Kept outside the repository, in the shared project folder:
 | 2027-01-01 | Raspberry Pi board, **agreed with Jens: the core first** (card, emulated CPU, memory, MUTOS from the CF card). Extras are built only when MUTOS runs stable on the card (after F5); new wishes go into the list [later wishes](../A7100_RASPI/plan.md#later-wishes). After the CPU socket the speed on a real Raspberry Pi 4B (B2) is proposed early |
 | 2027-01-01 | Raspberry Pi board, wish of Jens: **tools to tune MUTOS** (memory map of the 1 MiB with heat map in real time, tools like `perf`, flame graphs). [Concept](../A7100_RASPI/profiling.md), not released for building. Trial on a PC: possible from outside without any change of MUTOS and without an influence on its counted time; 0.6 % more work in the emulator, 5.5 % with the heat map. Only the hooks in the emulator are needed early (B2) |
 | 2027-01-01 | Raspberry Pi board, question of Jens: **interrupt for the emulated IDE devices?** Useful only at high speeds and for writes that must reach the card; no benefit at 15 MHz. Possible at IR4 without hardware, [assessment](../A7100_RASPI/interfaces.md#interrupt-of-the-ide-devices-possible-later), decision after B5 |
+| 2027-01-01 | **Findings about the speed of MUTOS** (wish of Jens: a file of their own): [mutos-improvements.md](../A7100_V30IDE/docs/mutos-improvements.md). 39 % of a mixed workload is kernel time, 18 % the search for path names, because each directory entry is copied byte by byte before it is compared. The IDE driver takes about 3 % at 15 MHz. Nothing is changed in MUTOS |
+| 2027-01-01 | Web page with the memory map: Jens likes the trial, **the page is in English**, details are settled later |
 | 2027-01-01 | **Error in the emulator of B1, corrected:** the V30 repeats an interrupted block instruction from its first prefix, the 8086 from the last. Before, `REP ES: OUTSW` of the MUTOS driver lost words, and writes to the disk were damaged. Recordings without interrupts cannot find this ([details](../A7100_RASPI/emulator/README.md#found-on-the-way)) |
 
 ## 4. Hardware facts

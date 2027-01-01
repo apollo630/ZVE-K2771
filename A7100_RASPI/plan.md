@@ -1159,7 +1159,7 @@ Agreed with Jens on 2027-01-01: **the core comes first** (card, emulated CPU, me
 |---|---|---|---|
 | web page with the memory map of MUTOS, heat map, in real time | 2027-01-01 | [hooks](profiling.md#hooks-the-emulator-has-to-provide-now) 1 to 5 and 7 | H3 |
 | tools like `perf`, flame graphs | 2027-01-01 | the same hooks | H2 |
-| changes of MUTOS after the [first results](profiling.md#first-results) | 2027-01-01 | nothing | H4 |
+| [improvements of MUTOS](../A7100_V30IDE/docs/mutos-improvements.md), kernel and IDE driver | 2027-01-01 | nothing | H4 |
 | [interrupt of the IDE devices](interfaces.md#interrupt-of-the-ide-devices-possible-later), whole image in the RAM of the Raspberry Pi | 2027-01-01 | hook 6; image in the RAM is checked in B5 | decision after B5, driver after F5 |
 | mask of the PIC read from a copy in the emulator, for high speeds | 2027-01-01, proposal of Claude | nothing | G3 |
 | 8087 | 2026-12-28 | nothing | after G |
