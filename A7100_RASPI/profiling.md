@@ -86,7 +86,7 @@ The recordings can be exported in the folded format of the known flame graph scr
 
 ## Hooks the emulator has to provide now
 
-They are small, but later they would touch the core and make its tests necessary again. So they come with the next work at the emulator, B2 at the latest, where their cost is measured on the Raspberry Pi. The tools behind them are not part of it.
+They are small, but later they would touch the core and make its tests necessary again. So they come with the next work at the emulator, before F3 (not part of the release of B2), where their cost is measured on the Raspberry Pi. The tools behind them are not part of it.
 
 | No. | Hook | Needed for |
 |---|---|---|
@@ -112,7 +112,7 @@ Made on 2027-01-01 with a changed copy of the emulator. The data hold process na
 
 | Step | Content | Condition |
 |---|---|---|
-| H1 | hooks 1 to 7 in the emulator, cost measured | with B2, at the latest before F3 |
+| H1 | hooks 1 to 7 in the emulator, cost measured | before F3 |
 | H2 | reader for symbols, processes and stacks; `stat`, `top`, `record`, `flame`, `trace`, `ps`, `map` | after F5 |
 | H3 | web page with map, heat map, time line, flame graph, live | after H2 and G4 |
 | H4 | fixed set of tasks, comparison before and after, first changes of MUTOS | after H2 |

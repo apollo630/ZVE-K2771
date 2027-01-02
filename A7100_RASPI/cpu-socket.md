@@ -1,6 +1,6 @@
 # CPU socket of the ZVE K2771.50
 
-Status (2027-01-02): **socket fitted by Jens, all 40 contacts have continuity, [measured](plan.md#result-of-the-measurements-at-the-k277150). Open: shorts, test in the machine (step 8).** The K2771.50 is the [ZVE for the Raspberry Pi card](plan.md#the-zve-for-the-card-k277150). Its soldered 8086 was replaced by a 40-pin precision socket with round contacts, pitch 2.54 mm. The CPU is now a Siemens SAB 8086-P (5 MHz type). From now on nothing is soldered to this card any more.
+Status (2027-01-02): **finished. Socket fitted by Jens, all 40 contacts have continuity, [measured](plan.md#result-of-the-measurements-at-the-k277150), [good in the machine](#test-in-the-machine).** The K2771.50 is the [ZVE for the Raspberry Pi card](plan.md#the-zve-for-the-card-k277150). Its soldered 8086 was replaced by a 40-pin precision socket with round contacts, pitch 2.54 mm. The CPU is now a Siemens SAB 8086-P (5 MHz type). From now on nothing is soldered to this card any more.
 Marks: **[N]** netlist of the ZVE, **[C]** conclusion, not tested.
 
 ## Steps
@@ -13,6 +13,18 @@ Marks: **[N]** netlist of the ZVE, **[C]** conclusion, not tested.
 6. **Continuity and shorts** without CPU, see below. The card is not connected to anything.
 7. **Measurements for the socket board**, see below.
 8. **EPROMs** with [V2.7 of 2027-01-01](../A7100_V30IDE/rom/v30ide/README.md#changes-in-v27), 8086 into the socket (notch to the right), card into slot 3 in place of the V30IDE card, SRAM card in slot 2. Expected: all lines GO, CPU shown as `8086`, `CLOCK SWITCH` and `IDE` `NOT FITTED`, SCP starts.
+
+## Test in the machine
+
+Run by Jens on 2027-01-02: K2771.50 with the new socket, Siemens SAB 8086-P, ROM V2.7, 4.91 MHz.
+
+| Test | Result |
+|---|---|
+| ACT | good |
+| Full run of the [hardware test floppy](../floppy-images/src/hardware-test/README.md) | `TESTS: 23, FAILED: 0, SKIPPED: 6`. The 6 skipped tests need parts that this computer does not have, the same number as with the old CPU |
+| `R 32` | `PASSES: 474`, 0 failed, `SINCE THE START: 10` |
+
+The 10 are [values latched during a count](../floppy-images/src/hardware-test/README.md#changes), no errors: one in 47 runs, with the old CPU one in 73 (11 in 806). The difference is within the chance of such small numbers, so neither socket nor CPU have changed anything. Whether SCP was started was not reported; the hardware test itself was loaded from a floppy.
 
 ## Continuity
 

@@ -1,6 +1,6 @@
 # Emulator of the CPU (task B1)
 
-Status (2027-01-01): **written and tested as software on a PC.** All tests below are good. An error with interrupted block transfers of the V30 was found with MUTOS and corrected on the same day ([below](#found-on-the-way)). Not yet tried on a Raspberry Pi (B2) and not connected to the FPGA (B6, [protocol](../protocol.md) from C1). Nothing here needs hardware.
+Status (2027-01-02): **written and tested as software on a PC.** All tests below are good. An error with interrupted block transfers of the V30 was found with MUTOS and corrected on 2027-01-01 ([below](#found-on-the-way)). Not yet tried on a Raspberry Pi ([B2](bench/README.md), released and prepared) and not connected to the FPGA (B6, [protocol](../protocol.md) from C1). Nothing here needs hardware.
 
 An 8086 or a V30 with counted clocks, and everything around it that [`interfaces.md`](../interfaces.md) asks for: ports, clock switch, brake, keys from the browser, parity registers for ROM V1.1, debugger. It replaces the CPU part of [`emu.c`](../../A7100_V30IDE/sim/README.md#fast-simulation-emuc), which has global variables and no real time. The cards of `emu.c` are still used, as the machine for the tests.
 
@@ -11,6 +11,7 @@ An 8086 or a V30 with counted clocks, and everything around it that [`interfaces
 | [`src/debug.c`](src/debug.c) | debugger, commands as text |
 | [`src/link.h`](src/link.h) | what the emulator needs from the FPGA. The program behind it follows with B6 |
 | [`test/`](test/) | test machine, test programs, recordings |
+| [`bench/`](bench/README.md) | measurement on a Raspberry Pi: speed, pauses of Linux, GPIO registers, temperature (B2) |
 
 ## Use
 
@@ -71,7 +72,7 @@ Results of 2027-01-01 on a PC:
 | real time with three threads ([`threads.c`](test/threads.c)) | brake 4.915 of 4.9152 MHz and 49.99 of 50 MHz; 2000 blocks between CPU and KES without an error; debugger good |
 | the same programs translated for the Cortex-A72 and run in QEMU | good. This shows that the code is portable, not its speed and not the order of memory accesses of the real processor |
 
-Speed on the PC: about 60 million instructions per second, including the simulated cards. The value of the Raspberry Pi is measured in B2.
+Speed on the PC: about 60 million instructions per second, including the simulated cards. The value of the Raspberry Pi is measured in [B2](bench/README.md).
 
 ## Found on the way
 
