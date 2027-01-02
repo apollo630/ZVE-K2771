@@ -28,7 +28,7 @@ Nothing is written to floppies or IDE devices, except by test 15 after a questio
 
 ## Results on the machine (version 1.3)
 
-Run by Jens on 2027-01-01 (ZVE K2771.50 with V2.7, 8086 still soldered, SRAM card): `R 32` with **806 passes, 0 failed, `SINCE THE START: 11`**. So none of the four chips gave a wrong answer in about 16 million rounds each. The 11 values latched during a count are one in 73 runs; with version 1.2 it was 3 in 55. The reason for the difference is not known, probably the changed program meets the moment of a count less often. The other tests are the same as in version 1.2 and were not repeated.
+Run by Jens on 2027-01-01 (ZVE K2771.50 with V2.7, 8086 still soldered, SRAM card): `R 32` with **806 passes, 0 failed, `SINCE THE START: 11`**. So none of the four chips gave a wrong answer in about 16 million rounds each. The 11 values latched during a count are one in 73 runs; with version 1.2 it was 3 in 55. The reason for the difference is not known, probably the changed program meets the moment of a count less often. The other tests are the same as in version 1.2 and were not repeated. **Again on 2027-01-02** with the [new CPU socket and a Siemens SAB 8086-P](../../../A7100_RASPI/cpu-socket.md#test-in-the-machine): full run with 23 tests, 0 failed, 6 skipped; `R 32` with 474 passes, 0 failed, `SINCE THE START: 10`.
 
 ## Results on the machine (version 1.2)
 

@@ -1066,7 +1066,7 @@ Step 1 also contains the [link test](#review-of-2026-12-28) with a small FPGA bo
 **State and next steps**
 
 1. **Card tested unchanged, passed** [M]: in slot 3 with its original 8086, V2.7 and the SRAM card all lines of the ACT are GO (4.91 MHz, 992K), SCP starts (2026-12-31); also with one and three OPS cards and the ABS (2027-01-01). Its jumpers are the factory setting of the A7100, only X701–X702 (shield of the current loop) is missing.
-2. **CPU socket: fitted on 2027-01-02, all 40 contacts have continuity, the test in the machine is open.** Jens replaced the soldered 8086 (AMD P8086-2) by a precision socket with round contacts and a pitch of 2.54 mm, the same kind as on the V30IDE card, with a Siemens SAB 8086-P in it, and tests again with the V2.7 of 2027-01-01. [Steps, continuity of all 40 contacts, measurements](cpu-socket.md). This is the largest risk of this way, because the board has inner layers and pads at 2.5 mm. If it fails, the [V30IDE card](#if-the-v30ide-card-must-be-used-after-all) can still be used.
+2. **CPU socket: fitted on 2027-01-02, all 40 contacts have continuity, [all tests in the machine are good](cpu-socket.md#test-in-the-machine).** Jens replaced the soldered 8086 (AMD P8086-2) by a precision socket with round contacts and a pitch of 2.54 mm, the same kind as on the V30IDE card, with a Siemens SAB 8086-P in it, and tested again with V2.7. [Steps, continuity of all 40 contacts, measurements](cpu-socket.md). This was the largest risk of this way, because the board has inner layers and pads at 2.5 mm. If it fails, the [V30IDE card](#if-the-v30ide-card-must-be-used-after-all) can still be used.
 3. **Electrolytic capacitors** (1988): replaced on the V30IDE card. If they are replaced here, then in the same soldering session.
 4. **Measure this card before D1:** rows 4, 5, 7, 19 and 20 of the [list](#to-be-measured-before-the-design) were measured on the V30IDE card. On the photos the electrolytic capacitors are larger and lie or stand differently, so the heights below the Raspberry Pi and on the way of the cable can differ.
 5. **IDE LED:** the wire at X1:C11 of slot 3 is needed by the V30IDE card, the one of slot 4 by the new card. Proposal: connect C11 of both slots, then no wire has to be moved when the ZVE is exchanged [C]. An unmodified ZVE has no connection there.
@@ -1163,7 +1163,7 @@ Measured by Jens on 2027-01-02 (rows 4, 5, 7, 19 and 20 above), compared with th
 - **Contact 1:** both cards have the same board. The solder side photo of a K2771.50 (`original/pics`) gives about 8.3 mm for the pad of pin 1. The socket with 2.54 mm pitch is 0.76 mm longer than the row of pads, so contact 1 lies between 0 and 0.4 mm further out (flush with pad 1 or centred): **7.9–8.3 mm expected [C]**. The final value of 8.3 mm fits to this, the first one of 7 mm did not.
 - **Effect:** only about 2 mm are free between socket board and guide rail. The outline of the socket board and the notch stay where they are, the pins of the socket board move: about 0.6 mm to the right and about 1 mm towards the panel. The hole for the pull strap near contact 1 has to be placed again. This is done in D1; the cardboard model (D2) checks it in the machine.
 - **CPU:** the soldered AMD P8086-2 (8 MHz) was destroyed when it was taken out, as planned. Now a Siemens SAB 8086-P is in the socket, the type for 5 MHz. The machine runs at 4.91 MHz, which is inside the limit.
-- **Still open:** shorts between neighbouring contacts, test in the machine with V2.7.
+- **Test in the machine: good** ([results](cpu-socket.md#test-in-the-machine)). So the K2771.50 is ready for the socket board.
 
 ## Open questions
 
@@ -1197,7 +1197,7 @@ The [CPU socket of the K2771.50](cpu-socket.md) and its measurements come before
 
 ### Later wishes
 
-Agreed with Jens on 2027-01-01: **the core comes first** (card, emulated CPU, memory, MUTOS from the CF card). Extras are built only when MUTOS runs stable on the card (after F5). New wishes are collected here until then; nothing in this list is released. Next steps stay the [CPU socket](cpu-socket.md), then an early measurement of the speed on a real Raspberry Pi 4B (B2), which needs its own word of Jens.
+Agreed with Jens on 2027-01-01: **the core comes first** (card, emulated CPU, memory, MUTOS from the CF card). Extras are built only when MUTOS runs stable on the card (after F5). New wishes are collected here until then; nothing in this list is released. The [CPU socket](cpu-socket.md) is finished since 2027-01-02. Next step is an early measurement of the speed on a real Raspberry Pi 4B (B2), which needs its own word of Jens.
 
 | Wish | From | What has to be prepared now | When |
 |---|---|---|---|
