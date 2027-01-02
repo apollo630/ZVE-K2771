@@ -1,6 +1,6 @@
 # Trial layout of the Raspberry Pi card (C6)
 
-Status (2027-01-01): done. **The card is feasible: all parts fit on 154 × 160 mm with four layers, and every line can be routed.** Released by Jens on 2027-01-01, as a trial only. This is not the card that will be ordered: schematic (E1 to E3), mechanics (E5) and final layout (E6) come later, and nothing here was checked against data sheets pin by pin.
+Status (2027-01-02): done, **outline changed afterwards:** the final card gets a [full right side behind the CPU socket](../plan.md#full-right-side-behind-the-cpu-socket), so the CPU header moves there. The files here show the former outline. **The card is feasible: all parts fit on 154 × 160 mm with four layers, and every line can be routed.** Released by Jens on 2027-01-01, as a trial only. This is not the card that will be ordered: schematic (E1 to E3), mechanics (E5) and final layout (E6) come later, and nothing here was checked against data sheets pin by pin.
 
 ![Card from above, placement](pics/placement.png)
 

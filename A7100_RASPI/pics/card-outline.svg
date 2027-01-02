@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1930 1210" width="1930" height="1210" font-family="DejaVu Sans,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>
-<text x="40.0" y="46.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">1. Plan so far</text>
+<text x="40.0" y="46.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">1. Until 2027-01-02</text>
 <rect x="44.3" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
 <rect x="886.0" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
 <polygon points="55.1,666.0 172.5,666.0 172.5,585.0 368.3,585.0 368.3,666.0 895.0,666.0 895.0,608.4 608.8,608.4 608.8,90.0 55.1,90.0" fill="#dcebdc" stroke="#2f7d43" stroke-width="2.5"/>
@@ -18,7 +18,7 @@
 <rect x="32.8" y="667.8" width="878.4" height="12.6" fill="#d9d6c8" stroke="#1d2733" />
 <text x="472.0" y="704.4" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">panel (rear of the machine)</text>
 <text x="472.0" y="76.0" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">backplane</text>
-<text x="1000.0" y="46.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">2. Proposal: full right side behind the socket</text>
+<text x="1000.0" y="46.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">2. New outline: full right side behind the socket</text>
 <rect x="1004.3" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
 <rect x="1846.0" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
 <polygon points="1015.1,666.0 1132.5,666.0 1132.5,585.0 1328.3,585.0 1328.3,666.0 1855.0,666.0 1855.0,608.4 1568.8,608.4 1568.8,360.0 1855.0,360.0 1855.0,90.0 1015.1,90.0" fill="#dcebdc" stroke="#2f7d43" stroke-width="2.5"/>
@@ -42,7 +42,7 @@
 <rect x="992.8" y="667.8" width="878.4" height="12.6" fill="#d9d6c8" stroke="#1d2733" />
 <text x="1432.0" y="704.4" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">panel (rear of the machine)</text>
 <text x="1432.0" y="76.0" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">backplane</text>
-<text x="280.0" y="800.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">3. Proposal in section at the CPU socket</text>
+<text x="280.0" y="800.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">3. New outline in section at the CPU socket</text>
 <rect x="300.0" y="825.8" width="1120.0" height="11.2" fill="#609d6d" stroke="#1d2733" />
 <text x="510.0" y="878.0" font-size="14" text-anchor="middle" fill="#51606f" font-weight="400">KES, slot 5 (solder pins down to 36 mm)</text>
 <path d="M300.0,858.0 L1420.0,858.0" stroke="#b03030" stroke-dasharray="7 5"/>

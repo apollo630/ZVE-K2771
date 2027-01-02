@@ -48,16 +48,15 @@
 <text x="146.0" y="193.5" class="b" text-anchor="end">gap 2.1</text>
 <polyline points="151.5,187.5 201.0,187.5" class="dim"/>
 <text x="40.0" y="675.6" class="h" text-anchor="start">2. Card in slot 4 from above</text>
-<rect x="823.6" y="764.0" width="332.1" height="292.1" rx="0" class="cpu"/>
-<rect x="863.6" y="764.0" width="292.1" height="322.0" rx="0" class="cpu"/>
-<text x="1012.2" y="883.6" class="b" text-anchor="middle">CPU cable, 50 wires,</text>
-<text x="1012.2" y="905.6" class="b" text-anchor="middle">about 20 cm, with a loop</text>
 <rect x="842.0" y="1122.8" width="335.8" height="184.0" rx="3" class="sock"/>
 <text x="1009.9" y="1242.8" class="b" text-anchor="middle">socket board on the ZVE,</text>
 <text x="1009.9" y="1265.8" class="b" text-anchor="middle">one slot below</text>
 <rect x="842.9" y="1063.0" width="334.0" height="105.8" rx="3" class="part"/>
 <text x="1009.9" y="1121.9" class="w" text-anchor="middle">plug, faces the inside</text>
-<polygon points="125.3,1435.6 1198.5,1435.6 1198.5,1362.0 832.8,1362.0 832.8,699.6 125.3,699.6" class="card"/>
+<polygon points="125.3,1435.6 1198.5,1435.6 1198.5,1362.0 832.8,1362.0 832.8,1044.6 1198.5,1044.6 1198.5,699.6 125.3,699.6" class="card"/>
+<rect x="863.6" y="911.2" width="292.1" height="156.4" rx="0" class="cpu"/>
+<text x="1009.9" y="984.8" class="b" text-anchor="middle">CPU cable, 50 wires,</text>
+<text x="1009.9" y="1006.8" class="b" text-anchor="middle">straight, with a loop</text>
 <rect x="267.0" y="1318.3" width="266.8" height="117.3" rx="0" class="cut"/>
 <rect x="142.8" y="713.4" width="418.6" height="50.6" rx="3" class="part"/>
 <text x="352.1" y="744.7" class="w" text-anchor="middle">X1: +5 V, GND, system bus</text>
@@ -71,10 +70,10 @@
 <text x="708.6" y="1368.0" class="w" text-anchor="middle">buffers</text>
 <rect x="142.8" y="1118.2" width="110.4" height="110.4" rx="3" class="part"/>
 <text x="198.0" y="1179.4" class="w" text-anchor="middle">FPGA</text>
-<rect x="676.4" y="846.8" width="64.4" height="230.0" rx="3" class="part"/>
-<text transform="translate(713.6,961.8) rotate(-90)" class="w" text-anchor="middle">level shifters CPU</text>
-<rect x="777.6" y="741.0" width="55.2" height="335.8" rx="3" class="part"/>
-<text transform="translate(810.2,908.9) rotate(-90)" class="w" text-anchor="middle">CPU cable</text>
+<rect x="888.0" y="750.2" width="239.2" height="64.4" rx="3" class="part"/>
+<text x="1007.6" y="788.4" class="w" text-anchor="middle">level shifters CPU</text>
+<rect x="842.0" y="828.4" width="335.8" height="92.0" rx="3" class="part"/>
+<text x="1009.9" y="880.4" class="w" text-anchor="middle">header and plug of the CPU cable</text>
 <text x="685.6" y="1196.4" class="s" text-anchor="middle">free: supply, reserve</text>
 <text x="685.6" y="1217.4" class="s" text-anchor="middle">pads, headers</text>
 <rect x="271.6" y="1017.0" width="257.6" height="391.0" rx="6" class="pi"/>
@@ -101,6 +100,7 @@
 <circle cx="557.7" cy="1417.2" r="5.5" class="screw"/>
 <rect x="1035.2" y="1398.8" width="36.8" height="36.8" rx="0" class="grip"/>
 <circle cx="1053.6" cy="1417.2" r="5.5" class="screw"/>
+<text x="1009.9" y="1343.6" class="s" text-anchor="middle">notch, 16 to 85 mm deep</text>
 <text x="1058.2" y="1382.7" class="s" text-anchor="middle">strip of the card</text>
 <rect x="60.0" y="1435.6" width="1205.2" height="11.5" rx="0" class="panel"/>
 <rect x="279.9" y="1435.6" width="78.2" height="11.5" rx="0" class="cut"/>

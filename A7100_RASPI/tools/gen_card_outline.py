@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the proposed outline of the Raspberry Pi card with a full right side behind the CPU socket (../plan.md).
+"""Draws the former and the new outline of the Raspberry Pi card, with a full right side behind the CPU socket (../plan.md).
 
 Usage: python3 gen_card_outline.py en|de > ../pics/card-outline.svg
 Positions as in gen_slot4_panel.py: x in mm from the left end of the panel, y in mm from the panel towards the backplane."""
@@ -87,9 +87,9 @@ def section(x0, y0, title):
     text(X(56), Z(-7.5), T('notch in the card, 69 mm: room for socket board, plug, fingers and the offset of the cards', 'Ausschnitt in der Karte, 69 mm: Platz für Sockelplatine, Stecker, Finger und den Versatz der Karten'), 14)
 
 
-top(40, 90, False, T('1. Plan so far', '1. Bisheriger Plan'))
-top(1000, 90, True, T('2. Proposal: full right side behind the socket', '2. Vorschlag: rechte Seite hinter dem Sockel voll'))
-section(300, 830, T('3. Proposal in section at the CPU socket', '3. Vorschlag im Schnitt am CPU-Sockel'))
+top(40, 90, False, T('1. Until 2027-01-02', '1. Bis 02.01.2027'))
+top(1000, 90, True, T('2. New outline: full right side behind the socket', '2. Neuer Umriss: rechte Seite hinter dem Sockel voll'))
+section(300, 830, T('3. New outline in section at the CPU socket', '3. Neuer Umriss im Schnitt am CPU-Sockel'))
 W, H = 1930, 1210
 print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="DejaVu Sans,Arial,sans-serif">'
       '<rect width="100%" height="100%" fill="#fff"/>\n' + '\n'.join(out) + '\n</svg>')
