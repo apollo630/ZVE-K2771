@@ -83,7 +83,7 @@ python3 sim/selftest.py --progress       # needs unicorn, 15 min
 ./build.sh 7000                  # or 4000; SEED=2 = other placement
 ```
 
-**`selftest.py`** is [`cosim.py`](../../original/sim/README.md#the-original-rom-in-a-complete-a7100) with the card: Unicorn executes the instructions, every port, interrupt acknowledge and HALT goes over the link and the FPGA to the ZVE, and the KES reaches the RAM only through X1 and the FPGA. RAM and parity registers are in the emulator, as [interfaces.md](../interfaces.md) says. Of the EPROMs every 16th word is read through the socket. While nothing happens the clock of the FPGA stands still to save computing time. The instructions come from Unicorn, not from the [emulator of B1](../README.md); both come together in B6.
+**`selftest.py`** is [`cosim.py`](../../original/sim/README.md#the-original-rom-in-a-complete-a7100) with the card: Unicorn executes the instructions, every port, interrupt acknowledge and HALT goes over the link and the FPGA to the ZVE, and the KES reaches the RAM only through X1 and the FPGA. RAM and parity registers are in the emulator, as [interfaces.md](../interfaces.md) says. Of the EPROMs every 16th word is read through the socket. While nothing happens the clock of the FPGA stands still to save computing time. The instructions come from Unicorn, not from the [emulator of B1](../emulator/README.md); both come together in B6.
 
 `board.sh` puts the orders directly into the registers of the FPGA, because those tests look at signals a fixed number of clocks after the start of a cycle. `link.sh` and `selftest.py` use the lines of the Raspberry Pi.
 
