@@ -1,6 +1,6 @@
 # CPU socket of the ZVE K2771.50
 
-Status (2027-01-02): **socket fitted by Jens, all 40 contacts have continuity, [measured](plan.md#result-of-the-measurements-at-the-k277150). Open: shorts, distance of contact 1 from the edge again, test in the machine (step 8).** The K2771.50 is the [ZVE for the Raspberry Pi card](plan.md#the-zve-for-the-card-k277150). Its soldered 8086 was replaced by a 40-pin precision socket with round contacts, pitch 2.54 mm. The CPU is now a Siemens SAB 8086-P (5 MHz type). From now on nothing is soldered to this card any more.
+Status (2027-01-02): **socket fitted by Jens, all 40 contacts have continuity, [measured](plan.md#result-of-the-measurements-at-the-k277150). Open: shorts, test in the machine (step 8).** The K2771.50 is the [ZVE for the Raspberry Pi card](plan.md#the-zve-for-the-card-k277150). Its soldered 8086 was replaced by a 40-pin precision socket with round contacts, pitch 2.54 mm. The CPU is now a Siemens SAB 8086-P (5 MHz type). From now on nothing is soldered to this card any more.
 Marks: **[N]** netlist of the ZVE, **[C]** conclusion, not tested.
 
 ## Steps
