@@ -120,6 +120,8 @@ Question of Jens, 2026-12-28: can logical ports be added later (clock, network, 
 
 Asked for by Jens on 2026-12-30, drawn with [`gen_block_diagrams.py`](tools/gen_block_diagrams.py). They are drafts: part numbers and numbers of lines are final after C1 and E1 to E3.
 
+Where the chips of the ZVE, the FPGA and the Raspberry Pi take part in each bus access: [Bus-Access.md](docs/Bus-Access.md).
+
 **[Link test](#link-test-accessories) with the small FPGA board (B6):**
 
 ![Block diagram of the link test](pics/block-linktest.svg)
