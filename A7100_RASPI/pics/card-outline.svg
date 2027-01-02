@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1930 1210" width="1930" height="1210" font-family="DejaVu Sans,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>
+<text x="40.0" y="46.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">1. Until 2027-01-02</text>
+<rect x="44.3" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
+<rect x="886.0" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
+<polygon points="55.1,666.0 172.5,666.0 172.5,585.0 368.3,585.0 368.3,666.0 895.0,666.0 895.0,608.4 608.8,608.4 608.8,90.0 55.1,90.0" fill="#dcebdc" stroke="#2f7d43" stroke-width="2.5"/>
+<rect x="65.2" y="97.2" width="331.2" height="32.4" fill="#28435e" stroke="#1d2733" />
+<text x="230.8" y="120.6" font-size="15" text-anchor="middle" fill="#fff" font-weight="400">X1</text>
+<rect x="169.6" y="349.2" width="201.6" height="306.0" fill="#d0e3f3" stroke="#2a6aa8" />
+<text x="270.4" y="486.0" font-size="16" text-anchor="middle" fill="#1d2733" font-weight="400">Raspberry Pi 4B</text>
+<rect x="616.0" y="421.2" width="262.8" height="144.0" fill="#fbeedd" stroke="#b4541a" />
+<text x="747.4" y="493.2" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">socket board</text>
+<text x="747.4" y="512.2" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">on the ZVE</text>
+<rect x="619.6" y="385.2" width="255.6" height="57.6" fill="#b4541a" stroke="#1d2733" />
+<rect x="572.8" y="122.4" width="36.0" height="262.8" fill="#28435e" stroke="#1d2733" />
+<polygon points="632.2,385.2 862.6,385.2 862.6,140.4 608.8,140.4 608.8,370.8 632.2,370.8" fill="#aeb9c5"/>
+<text x="742.0" y="262.8" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">cable, folded</text>
+<text x="742.0" y="281.8" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">by 90°</text>
+<rect x="32.8" y="667.8" width="878.4" height="12.6" fill="#d9d6c8" stroke="#1d2733" />
+<text x="472.0" y="704.4" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">panel (rear of the machine)</text>
+<text x="472.0" y="76.0" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">backplane</text>
+<text x="1000.0" y="46.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">2. New outline: full right side behind the socket</text>
+<rect x="1004.3" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
+<rect x="1846.0" y="90.0" width="19.8" height="576.0" fill="#c9ced4" stroke="none" />
+<polygon points="1015.1,666.0 1132.5,666.0 1132.5,585.0 1328.3,585.0 1328.3,666.0 1855.0,666.0 1855.0,608.4 1568.8,608.4 1568.8,360.0 1855.0,360.0 1855.0,90.0 1015.1,90.0" fill="#dcebdc" stroke="#2f7d43" stroke-width="2.5"/>
+<polygon points="1568.8,360.0 1855.0,360.0 1855.0,90.0 1568.8,90.0" fill="#a9d6ae" stroke="none"/>
+<rect x="1025.2" y="97.2" width="331.2" height="32.4" fill="#28435e" stroke="#1d2733" />
+<text x="1190.8" y="120.6" font-size="15" text-anchor="middle" fill="#fff" font-weight="400">X1</text>
+<rect x="1129.6" y="349.2" width="201.6" height="306.0" fill="#d0e3f3" stroke="#2a6aa8" />
+<text x="1230.4" y="486.0" font-size="16" text-anchor="middle" fill="#1d2733" font-weight="400">Raspberry Pi 4B</text>
+<rect x="1576.0" y="421.2" width="262.8" height="144.0" fill="#fbeedd" stroke="#b4541a" />
+<text x="1707.4" y="493.2" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">socket board</text>
+<text x="1707.4" y="512.2" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">on the ZVE</text>
+<rect x="1579.6" y="385.2" width="255.6" height="57.6" fill="#b4541a" stroke="#1d2733" />
+<rect x="1592.2" y="255.6" width="230.4" height="129.6" fill="#aeb9c5" stroke="none" />
+<rect x="1568.8" y="212.4" width="277.2" height="50.4" fill="#28435e" stroke="#1d2733" />
+<text x="1707.4" y="244.8" font-size="15" text-anchor="middle" fill="#fff" font-weight="400">CPU cable at the card</text>
+<text x="1707.4" y="306.0" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">cable, straight</text>
+<text x="1707.4" y="154.8" font-size="17" text-anchor="middle" fill="#1d2733" font-weight="700">new area</text>
+<text x="1439.2" y="399.6" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">notch</text>
+<text x="1439.2" y="418.6" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">16 to 85 mm</text>
+<path d="M1500.4,406.8 L1565.2,406.8" stroke="#51606f" stroke-width="2"/>
+<rect x="992.8" y="667.8" width="878.4" height="12.6" fill="#d9d6c8" stroke="#1d2733" />
+<text x="1432.0" y="704.4" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">panel (rear of the machine)</text>
+<text x="1432.0" y="76.0" font-size="15" text-anchor="middle" fill="#51606f" font-weight="400">backplane</text>
+<text x="280.0" y="800.0" font-size="20" text-anchor="start" fill="#1d2733" font-weight="700">3. New outline in section at the CPU socket</text>
+<rect x="300.0" y="825.8" width="1120.0" height="11.2" fill="#609d6d" stroke="#1d2733" />
+<text x="510.0" y="878.0" font-size="14" text-anchor="middle" fill="#51606f" font-weight="400">KES, slot 5 (solder pins down to 36 mm)</text>
+<path d="M300.0,858.0 L1420.0,858.0" stroke="#b03030" stroke-dasharray="7 5"/>
+<rect x="300.0" y="1110.0" width="1120.0" height="11.2" fill="#609d6d" stroke="#1d2733" />
+<text x="1140.0" y="1089.0" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">ZVE, slot 3</text>
+<rect x="647.9" y="1047.0" width="175.0" height="63.0" fill="#e5e7ea" stroke="#1d2733" />
+<text x="735.4" y="1083.4" font-size="14" text-anchor="middle" fill="#1d2733" font-weight="400">EPROMs</text>
+<rect x="506.5" y="1080.6" width="128.1" height="29.4" fill="#5d7389" stroke="#1d2733" />
+<text x="570.2" y="1100.9" font-size="13" text-anchor="middle" fill="#fff" font-weight="400">CPU socket</text>
+<rect x="506.5" y="1050.5" width="128.1" height="29.4" fill="#5d7389" stroke="#1d2733" />
+<text x="570.2" y="1070.8" font-size="13" text-anchor="middle" fill="#fff" font-weight="400">spare 1</text>
+<rect x="506.5" y="1020.4" width="128.1" height="29.4" fill="#5d7389" stroke="#1d2733" />
+<text x="570.2" y="1040.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="400">spare 2</text>
+<rect x="508.6" y="994.5" width="16.8" height="24.5" fill="#8091aa" stroke="#1d2733" />
+<rect x="615.7" y="994.5" width="16.8" height="24.5" fill="#8091aa" stroke="#1d2733" />
+<rect x="496.0" y="983.3" width="280.0" height="11.2" fill="#609d6d" stroke="#1d2733" />
+<rect x="706.0" y="918.9" width="63.0" height="64.4" fill="#28435e" stroke="#1d2733" />
+<rect x="748.0" y="926.6" width="98.0" height="49.0" fill="#b4541a" stroke="#1d2733" />
+<rect x="300.0" y="967.9" width="112.0" height="11.2" fill="#2f7d43" stroke="#1d2733" />
+<rect x="895.0" y="967.9" width="525.0" height="11.2" fill="#2f7d43" stroke="#1d2733" />
+<text x="1266.0" y="1006.4" font-size="15" text-anchor="middle" fill="#1d2733" font-weight="400">card, slot 4</text>
+<rect x="1084.0" y="911.2" width="98.0" height="49.0" fill="#b4541a" stroke="#1d2733" />
+<rect x="1161.0" y="903.5" width="63.0" height="64.4" fill="#28435e" stroke="#1d2733" />
+<path d="M846.0,951.1 C930.0,951.1 902.0,875.5 965.0,875.5 S1000.0,935.7 1084.0,935.7" fill="none" stroke="#7f8b99" stroke-width="7"/>
+<text x="1028.0" y="886.0" font-size="14" text-anchor="start" fill="#1d2733" font-weight="400">loop for about 1 cm of movement</text>
+<path d="M412.0,1138.0 L895.0,1138.0" stroke="#2f7d43" stroke-width="3"/>
+<text x="692.0" y="1162.5" font-size="14" text-anchor="middle" fill="#1d2733" font-weight="400">notch in the card, 69 mm: room for socket board, plug, fingers and the offset of the cards</text>
+</svg>

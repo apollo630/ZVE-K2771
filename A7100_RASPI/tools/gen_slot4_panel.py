@@ -27,6 +27,7 @@ SB = (170.0, 73.0, 28.0, 40.0)           # socket board: left, width, distance f
 ROWS = (31.0, 46.3)                      # pin rows of the CPU socket, distance from the panel
 PI = 31.3                                # component side of the Raspberry Pi 4B: card at 20.3, header 11.0
 STRIP = 16.0                             # depth of the card strip that carries the right handle and the panel
+NOTCH = 85.0                             # the notch above the CPU socket ends here, behind it the card has its full width
 BACK = 3.0                               # its sockets begin this far behind the panel, the bent edge of the ZVE panel ends at 2.5 (5.0 from its outer side)
 P3, P4, P5 = -3.8, 16.5, 36.8            # lower edges of the panels in slots 3 to 5; upper edge of the ZVE panel measured: 16.0-16.5
 KES = 36.0                               # end of the solder pins of the KES, measured below 3 mm
@@ -198,14 +199,17 @@ def fitting():
             text(qx(80), qz(36.3) + 4, T('KES, slot 5', 'KES, Steckplatz 5'), 's')
             box(161, -4.5, 4, 46.5, 'bus')
             text(qx(167), qz(20), T('backplane', 'Rückverdrahtung'), 't', 'start')
-        box(0, 18.7, 160, 1.6, 'ghost', 0, dc)
+        box(0, 18.7, NOTCH, 1.6, 'ghost', 0, dc)
+        for y, d in ((0, STRIP), (NOTCH, 160 - NOTCH)):
+            box(y, 18.7, d, 1.6, 'pcb', 0, dc)
         box(-2.5, P4, 2.5, 20, 'panel', 0, dc)
         stack(lambda y: qx(y, dz), qz, s, lift)
         z = 22.7 + lift
-        out.append(f'<path d="M{qx(78, dz):.1f},{qz(z):.1f} C{qx(92, dz):.1f},{qz(z):.1f} {qx(94, dz):.1f},{qz(15.5):.1f} {qx(104, dz):.1f},{qz(15.5):.1f} '
-                   f'S{qx(116, dc):.1f},{qz(20):.1f} {qx(122, dc):.1f},{qz(20.3):.1f}" class="wire2"/>')
-        box(78, 20.3, 73, 9, 'part', 2, dc)
-        text(qx(114, dc), qz(24.8) + 6, T('CPU cable at the new card', 'CPU-Kabel an der neuen Karte'), 'w')
+        out.append(f'<path d="M{qx(78, dz):.1f},{qz(z):.1f} C{qx(91, dz):.1f},{qz(z):.1f} {qx(86, dz):.1f},{qz(33.5):.1f} {(qx(95, dz) + qx(95, dc)) / 2:.1f},{qz(33.5):.1f} '
+                   f'S{qx(99, dc):.1f},{qz(24.9):.1f} {qx(112, dc):.1f},{qz(24.9):.1f}" class="wire2"/>')
+        box(123, 20.3, 9, 9.2, 'con', 0, dc)
+        box(112, 21.4, 14, 7, 'plug', 2, dc)
+        text(qx(134, dc), qz(24.8) + 6, T('CPU cable', 'CPU-Kabel'), 't', 'start')
         text(qx(105, dz), qz(5), T('ZVE, slot 3', 'ZVE, Steckplatz 3'), 'b')
         if n == 1:
             text(qx(162), qz(19.5) + 6, T('new card, slot 4', 'neue Karte, Platz 4'), 't', 'start')
@@ -223,8 +227,8 @@ def fitting():
             line([(qx(-32), qz(1)), (qx(-20), qz(1))], 'arrow')
             text(qx(-33), qz(1) + 6, T('then', 'danach'), 't', 'end')
         y0 = qz(-4.5) + 16
-    text(40, y0 + 18, T('Green dashed: the new card lies to the left of the CPU socket, not above it. It goes first, because the sockets of the',
-                        'Grün gestrichelt: Die neue Karte liegt links neben dem 8086-Sockel, nicht darüber. Sie geht voraus, weil die Buchsen des'), 's', 'start')
+    text(40, y0 + 18, T('Green dashed: notch of the new card above the CPU socket. The new card goes first, because the sockets of the',
+                        'Grün gestrichelt: Ausschnitt der neuen Karte über dem 8086-Sockel. Die neue Karte geht voraus, weil die Buchsen des'), 's', 'start')
     text(40, y0 + 40, T('Raspberry Pi 4B are behind the bent edge of the ZVE panel.', 'Raspberry Pi 4B hinter der umgebogenen Kante des ZVE-Slotblechs sitzen.'), 's', 'start')
     return y0 + 58, 1370
 
@@ -292,15 +296,14 @@ def pi4():
                 text(qx(x + w / 2), qy(y + d / 2) + 6 + 21 * j - 10.5 * n, t, lc)
     text(40, yt - 24, T('2. Card in slot 4 from above', '2. Karte in Steckplatz 4 von oben'), 'h', 'start')
     left = 46.0                          # left edge of the Raspberry Pi
-    box(166, 82.5, 72.2, 63.5, 'cpu')
-    box(174.7, 76, 63.5, 70, 'cpu')
-    text(qx(207), qy(120), T('CPU cable, 50 wires,', 'CPU-Kabel, 50-polig,'), 'b')
-    text(qx(207), qy(120) + 22, T('about 20 cm, with a loop', 'etwa 20 cm, mit Schlaufe'), 'b')
     box(SB[0], SB[2], SB[1], SB[3], 'sock', 3)
     text(qx(206.5), qy(43) + 5, T('socket board on the ZVE,', 'Sockelplatine auf der ZVE,'), 'b')
     text(qx(206.5), qy(38) + 5, T('one slot below', 'einen Steckplatz tiefer'), 'b')
     box(170.2, 58, 72.6, 23, 'part', 3, T('plug, faces the inside', 'Stecker, zeigt nach innen'))
-    out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (247.5, 0), (247.5, STRIP), (168, STRIP), (168, 160), (14.2, 160))) + '" class="card"/>')
+    out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (247.5, 0), (247.5, STRIP), (168, STRIP), (168, NOTCH), (247.5, NOTCH), (247.5, 160), (14.2, 160))) + '" class="card"/>')
+    box(174.7, 80, 63.5, 34, 'cpu')
+    text(qx(206.5), qy(98), T('CPU cable, 50 wires,', 'CPU-Kabel, 50-polig,'), 'b')
+    text(qx(206.5), qy(98) + 22, T('straight, with a loop', 'gerade, mit Schlaufe'), 'b')
     box(left - 1, 0, 58, 25.5, 'cut')
     box(18, 146, 91, 11, 'part', 3, T('X1: +5 V, GND, system bus', 'X1: +5 V, Masse, Systembus'))
     box(20, 112, 52, 24, 'part', 3, T('level shifters X1', 'Pegelwandler X1'))
@@ -309,10 +312,8 @@ def pi4():
         box(x, 2, 3.5, 5, 'grip', 2)
     box(116, 12, 50, 8, 'part', 3, T('buffers', 'Puffer'))
     box(18, 45, 24, 24, 'part', 3, 'FPGA')
-    box(134, 78, 14, 50, 'part', 3)
-    vtext(qx(141) + 5, qy(103), T('level shifters CPU', 'Pegelwandler CPU'))
-    box(156, 78, 12, 73, 'part', 3)
-    vtext(qx(162) + 5, qy(114.5), T('CPU cable', 'CPU-Kabel'))
+    box(180, 135, 52, 14, 'part', 3, T('level shifters CPU', 'Pegelwandler CPU'))
+    box(170, 112, 73, 20, 'part', 3, T('header and plug of the CPU cable', 'Wanne und Stecker des CPU-Kabels'))
     text(qx(136), qy(52), T('free: supply, reserve', 'frei: Versorgung, Reserve'), 's')
     text(qx(136), qy(52) + 21, T('pads, headers', 'Lötpunkte, Stiftleisten'), 's')
     box(left, BACK + 3, 56, 85, 'pi', 6)
@@ -332,6 +333,7 @@ def pi4():
     for x in (104.2, 212):
         box(x, 0, 8, 8, 'grip')                 # metal brackets between card and panel
         out.append(f'<circle cx="{qx(x + 4):.1f}" cy="{qy(4):.1f}" r="{1.2 * k:.1f}" class="screw"/>')
+    text(qx(206.5), qy(20), T('notch, 16 to 85 mm deep', 'Ausschnitt, Tiefe 16 bis 85 mm'), 's')
     text(qx(217), qy(11.5), T('strip of the card', 'Streifen der Karte'), 's')
     box(0, -2.5, W, 2.5, 'panel')
     box(left + 1.8, -2.5, 17, 2.5, 'cut')

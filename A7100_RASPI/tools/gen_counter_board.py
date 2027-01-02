@@ -39,7 +39,7 @@ box(120, 164, 250, 12, 'board', 2)
 text(112, 175, T('socket board', 'Sockelplatine'), 15, 'end')
 box(300, 126, 66, 36, 'part')
 out.append(f'<path d="M366 144 C 470 80, 600 80, 690 144" fill="none" stroke="{FILL["cable"]}" stroke-width="11"/>')
-text(528, 78, T('CPU cable, 50 wires, 20 cm', 'CPU-Kabel, 50 Adern, 20 cm'), 16)
+text(528, 78, T('CPU cable, 50 wires', 'CPU-Kabel, 50 Adern'), 16)
 box(660, 164, 400, 12, 'board', 2)
 text(860, 200, T('counter board (sample of the card), plugged into slot 4', 'Gegenplatine (Maßmuster), im Steckplatz 4 gesteckt'), 16)
 box(690, 126, 66, 36, 'part')
@@ -70,15 +70,17 @@ def part(x, y, w, d, kind, label='', size=14, color='#fff', up=False, extra=''):
         text(cx, cy + 5, label, size, color=color)
 
 
-out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (247.5, 0), (247.5, 16), (168, 16), (168, 160), (14.2, 160)))
+out.append('<polygon points="' + ' '.join(f'{qx(x):.1f},{qy(y):.1f}' for x, y in ((14.2, 0), (247.5, 0), (247.5, 16), (168, 16), (168, 85), (247.5, 85), (247.5, 160), (14.2, 160)))
            + f'" fill="{FILL["pcb"]}" stroke="{FILL["board"]}" stroke-width="2.5"/>')
 part(18, 146, 91, 11, 'part', T('X1: +5 V, GND, bridge, /INIT', 'X1: +5 V, Masse, Brücke, /INIT'))
-part(156, 78, 12, 73, 'part', T('CPU cable', 'CPU-Kabel'), up=True)
-part(150, 80, 3, 69, 'res')
-part(130, 88, 15, 53, 'chip', T('8086 of the ZVE', '8086 der ZVE'), up=True)
+part(170, 112, 73, 12, 'part', T('CPU cable', 'CPU-Kabel'))
+part(172, 127, 69, 3, 'res')
+part(180, 135, 53, 15, 'chip', T('8086 of the ZVE', '8086 der ZVE'))
 for i in range(20):
-    for x in (128.4, 145.2):
-        part(x, 90 + i * 2.54, 1.4, 1, 'cable')
+    for y in (133.4, 150.2):
+        part(182 + i * 2.54, y, 1, 1.4, 'cable')
+text(round(qx(206), 1), round(qy(50), 1), T('notch above the', 'Ausschnitt über dem'), 14, color='#51606f')
+text(round(qx(206), 1), round(qy(50) + 18, 1), T('CPU socket', '8086-Sockel'), 14, color='#51606f')
 for i, name in enumerate(('CLK', 'NMI', 'READY', 'RESET', '+5 V')):
     x, y = qx(118), qy(134 - i * 9)
     out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#e2c15a" stroke="#1d2733"/><circle cx="{x + 14:.1f}" cy="{y:.1f}" r="5" fill="#1d2733"/>')
@@ -97,7 +99,7 @@ for x in (104.2, 212):
     part(x, 0, 8, 8, 'socket')
 text(round(qx(140), 1), round(qy(28), 1), T('empty: no FPGA,', 'leer: kein FPGA,'), 14, color='#51606f')
 text(round(qx(140), 1), round(qy(28) + 18, 1), T('no level shifters', 'keine Pegelwandler'), 14, color='#51606f')
-text(round(qx(226.5), 1), round(qy(7), 1), T('strip', 'Streifen'), 14, color='#51606f')
+text(round(qx(201.5), 1), round(qy(7), 1), T('strip', 'Streifen'), 14, color='#51606f')
 part(128, 1, 63.5, 8, 'part', T('measuring header', 'Messleiste'), 13)
 part(24, 126, 12, 12, 'chip', '/INIT', 12)
 text(round(qx(30), 1), round(qy(120), 1), T('reset button', 'Reset-Taster'), 13)
