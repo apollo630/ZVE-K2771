@@ -1,6 +1,6 @@
 # CPU socket of the ZVE K2771.50
 
-Status (2027-01-01): **next step at the hardware, done by Jens.** The K2771.50 is the [ZVE for the Raspberry Pi card](plan.md#the-zve-for-the-card-k277150). Its soldered 8086 is replaced by a 40-pin precision socket with round contacts, pitch 2.54 mm. Afterwards nothing is soldered to this card any more.
+Status (2027-01-02): **socket fitted by Jens, all 40 contacts have continuity, [measured](plan.md#result-of-the-measurements-at-the-k277150). Open: shorts, test in the machine (step 8).** The K2771.50 is the [ZVE for the Raspberry Pi card](plan.md#the-zve-for-the-card-k277150). Its soldered 8086 was replaced by a 40-pin precision socket with round contacts, pitch 2.54 mm. The CPU is now a Siemens SAB 8086-P (5 MHz type). From now on nothing is soldered to this card any more.
 Marks: **[N]** netlist of the ZVE, **[C]** conclusion, not tested.
 
 ## Steps
@@ -8,7 +8,7 @@ Marks: **[N]** netlist of the ZVE, **[C]** conclusion, not tested.
 1. **Before soldering:** take a photo of the area around the CPU and measure the highest part near it (row 5 below), because it is easier without a socket in the way.
 2. **Take the 8086 out.** Safest for the board: cut its legs close to the body and pull them out one by one. This destroys the chip, so first make sure that the other 8086 is at hand; any 8086 for 5 MHz or more fits at 4.9 MHz. Pins 1, 20, 33 and 40 carry GND and +5 V and probably need more heat (inner layers) [C].
 3. **Clean the holes** and look at them with a magnifier: every ring on both sides still there, no bridge.
-4. **Electrolytic capacitors** (1988): if they are to be replaced, then now.
+4. **Electrolytic capacitors** (1988): if they are to be replaced, then now. Decided on 2027-01-02: they stay for now, one was unsoldered and its capacitance is good.
 5. **Socket in.** The pads have a pitch of 2.5 mm, the socket 2.54 mm. Over 20 pins that is 0.76 mm. So centre it: about 0.4 mm too much at each end. Notch to the right like the 8086. Solder two opposite corners first, check that it is flat, then the rest.
 6. **Continuity and shorts** without CPU, see below. The card is not connected to anything.
 7. **Measurements for the socket board**, see below.
