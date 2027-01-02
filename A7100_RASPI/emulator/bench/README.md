@@ -45,7 +45,7 @@ Nothing is connected to the 40-pin header. The program reads the GPIO registers 
 
 4. Short trial, half a minute: `sudo python3 bench/measure.py --quick`
 5. First run, about 40 minutes: `sudo python3 bench/measure.py`. The window must stay open: if the connection is lost, the program restores the settings and ends. To go on without a connection, start it with `sudo systemd-run --unit=measure --working-directory=$PWD python3 bench/measure.py`; `journalctl -fu measure` then shows the lines.
-6. Keep cores 2 and 3 free of Linux: add ` isolcpus=2,3 irqaffinity=0,1` at the end of the one line in `/boot/firmware/cmdline.txt`, then `sudo reboot`. Second run with the same command as in step 5. Now the last part uses real-time priority.
+6. Keep cores 2 and 3 free of Linux: `sudo sed -i '1s/$/ isolcpus=2,3 irqaffinity=0,1/' /boot/firmware/cmdline.txt` adds this at the end of the one line, then `sudo reboot`. Second run with the same command as in step 5. Now the last part uses real-time priority.
 7. Both files `result-*.txt` contain no names, addresses or serial numbers.
 
 The supply must be good: `throttled=0x0` in all lines. Bit 0 or 16 means that the voltage was too low, bit 2 or 18 that the processor was slowed down.
